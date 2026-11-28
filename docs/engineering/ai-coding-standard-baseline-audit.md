@@ -73,7 +73,13 @@
 
 不罗列琐碎风格差异，也不把过程证据缺失推断成违规。
 
-## 7. 后续处理
+## 7. 分批执行与进度恢复
+
+本次审查采用共同规范库的[既有代码 AI 基线审查与分批执行规范](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0930-LEGACY-CODE-BASELINE-AUDIT.md)。
+
+项目侧进度台账：[ai-coding-standard-audit-progress.md](ai-coding-standard-audit-progress.md)。每次继续审查前先读取进度台账；每批结束更新已检查范围、发现、未检查范围和下一步建议。所有批次继续使用本报告顶部记录的固定 SHA，不跟随 main 最新提交漂移。第一轮仍只检查和记录，不修改业务代码。
+
+## 8. 后续处理
 
 1. 完成各模块盘点和重点代码检查。
 2. 汇总少量真正值得关注的发现，区分确认问题、潜在风险和可改进项。
