@@ -1,3 +1,11 @@
+# V10.73.9 Restore Entry Cloud Login — 2026-11-29
+
+- Restored account sign-in after choosing the Personal or Admin entry. A successful sign-in establishes the cloud session before entering the workspace, so whole-cloud upload/download is available without opening the Account & Sync dialog.
+- Kept Account & Sync in the Admin management toolbar for connection settings, re-authentication, and logout.
+- Corrected logout state ordering so the app reliably returns to the entry chooser.
+- Preserved whole-cloud timestamp comparison, overwrite confirmation, remote re-check, and failure protection.
+- Static checks completed; real-browser login and whole-cloud upload/download acceptance remains pending.
+
 # V10.73.8 Whole-Cloud Sync Event Delegation Fix — 2026-11-29
 
 - Changed the one-click whole-cloud upload/download actions to document-level event delegation registered at the very start of the main script, so clicks are not lost if the panel is rebuilt or later initialization is interrupted.
