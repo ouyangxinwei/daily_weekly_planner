@@ -24,6 +24,7 @@
 | 日常开发规则（只使用 main） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
 | 仓库管理模块 | [仓库管理说明](docs/repository-management.md) |
 | 当前开发状态 | [当前开发交接](docs/current-handoff.md) |
+| 共同规范库关联试点（待实施） | [试点方案与恢复清单](docs/engineering/standards-integration-pilot.md) |
 | Agent 自动化工作流（PLAN.md + run-plan.ps1） | [Agent 工作流实施指南](docs/agent-workflow.md) |
 | AI Agent 管理、独立调度与文档审查系统设计 | [AI Agent 系统设计](docs/ai-agent-system.md) |
 | 个人公司网站的设计、数据库、API 和阶段记录 | [公司网站开发文档](docs/company-website/README.md) |
