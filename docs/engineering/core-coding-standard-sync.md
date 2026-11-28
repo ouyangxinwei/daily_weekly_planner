@@ -1,6 +1,6 @@
 # L0 共同核心编码规范双向同步台账
 
-- 状态：**机制已建立（文档层面）；尚无待处理的具体规则变更**
+- 状态：**机制已建立（文档层面）；核心规范基线审查进行中**
 - 维护项目：`ouyangxinwei/daily_weekly_planner`
 - 共同规范库：`ouyangxinwei/oooo_Dev_Standard`
 - L0 权威正文：[0920-AI-CODING-BEHAVIOR-STANDARD.md](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)
@@ -44,6 +44,7 @@
 | 日期 | 来源 | 变更摘要 | 项目侧处理 | 共同规范库处理 | 状态 |
 |---|---|---|---|---|---|
 | 2026-11-29 | 双方协作机制建立 | 将七项规定确立为 L0；明确 L1 项目补充、双向检查通知、权威来源和冲突处理 | 建立本台账并更新项目执行摘要及试点说明 | 更新 1650 跨仓库试点记录 | 已记录；未涉及规则正文修改 |
+| 2026-11-29 | 慢慢计划既有代码基线审查 | 以 main 提交 `0275fb361857c6d67ac0a271e657b7ef3dcfde1a` 为固定代码基准，启动七项规范的务实自查；第一轮只检查和记录 | 新增 `docs/engineering/ai-coding-standard-baseline-audit.md`；不修改业务代码 | 本次仅引用 0920 作为审查依据，不涉及共同规范正文变更 | 进行中；项目源码盘点尚未完成 |
 
 ## 5. 每次变更必须留下的信息
 
