@@ -11,6 +11,7 @@
 > 在线入口可用于访问应用；某个提交是否已部署，以 GitHub Actions 中 GitHub Pages 的实际部署结果为准。
 
 ## 从这里开始
+| 编码前第一步 | [AI 编码行为七项基本规定](docs/ai-coding-behavior-standard.md)（每次编码前必读） |
 
 | 想了解 | 文档 |
 |---|---|
@@ -19,6 +20,7 @@
 | 版本需求、设计、验收和交付历史 | [开发历史与历史交付档案](docs/development-history.md) |
 | 技术架构、数据结构和关键实现 | [技术手册](docs/technical_manual.md) |
 | 部署、更新和故障排查 | [部署与故障排查](docs/deployment_and_troubleshooting.md) |
+| AI 编码行为（编码前必读） | [AI 编码行为七项基本规定](docs/ai-coding-behavior-standard.md) |
 | AI 协作开发约定 | [AI 协作开发指南](docs/ai_collaboration_guide.md) |
 | 跨仓库统一代码审查标准 | [REVIEW.md](REVIEW.md) |
 | 日常开发规则（只使用 main） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
