@@ -113,6 +113,17 @@
 - **专题文档**：[AI 工作管理模块设计规范](../ai-work-management.md)（第 10～13 节）
 - **最后核对日期**：2026-11-29
 
+### P-005：Claude Code 云端定时任务与 GitHub 仓库访问试点
+
+- **状态**：暂停，待重新决策
+- **所属范围**：外部工具试点（Claude / GitHub）；试点仓库为 daily_weekly_planner
+- **当前进度**：普通 Claude 会话曾成功从临时克隆读取 `pending-work.md`；原云端 Routine 两次运行均遇到 HTTP 403；创建替代 Routine 时遇到 HTTP 401 `github_token_missing`。
+- **已完成内容**：明确首轮只读审计目标、目标仓库和文件；记录普通会话读取成功与云端 Routine 授权失败之间的区别；建立后续恢复步骤。
+- **未完成内容**：完成 claude.ai 与 GitHub OAuth 连接；确认 Chat 模式与 Code 模式中用户所说的 Task 分别指什么；创建并测试附加目标仓库的只读 Routine。
+- **下一步**：用户决定恢复时，先确认旧 Routine 是否仍启用，再完成 GitHub OAuth 和仓库范围授权；创建新 Routine 并立即测试读取 `docs/project-management/pending-work.md`，成功后才停用旧 Routine。
+- **专题文档**：[Claude Code 云端定时任务试点记录](./claude-code-scheduled-task-trial.md)
+- **最后核对日期**：2026-11-29
+
 ## 6. 盘点输出建议
 
 用户要求盘点时，优先按状态分组，并对每项简要展示：
