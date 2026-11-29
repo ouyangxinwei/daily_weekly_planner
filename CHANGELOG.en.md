@@ -1,3 +1,12 @@
+# V10.73.12 AI Work Management Supabase Manual Cloud Sync — 2026-11-29
+
+- Added “Upload to Cloud” and “Download from Cloud” for AI Work Management, reusing the app's existing username/password session without storing passwords or authentication keys.
+- Added a dedicated `ai_work_management_data` snapshot table: one row per existing planner account, with a single `payload jsonb` field for tools, accounts, categories and click statistics, plus a server-side `updated_at` concurrency token.
+- Added the `ai-work-management-api` Edge Function. It revalidates existing database credentials on every request; the table has RLS enabled and direct access by anon/authenticated roles is revoked.
+- Before upload/download, compares local and cloud snapshot `updatedAt` values (data last-modified times), displays both times and the comparison, and asks before overwriting. It re-reads the cloud snapshot after confirmation and uses the server timestamp for atomic concurrency protection.
+- Sync operations do not replace the data last-modified time with the sync time. Downloads preserve the cloud snapshot's original `updatedAt`. Changes during confirmation cancel the operation; failures preserve existing data.
+- Playwright regression tests were added but not run. Real-browser acceptance and GitHub Pages deployment are not confirmed. The Supabase table and Edge Function are deployed; end-to-end validation with a real login is still required.
+
 # V10.73.11 AI Work Management JSON Backup and Restore — 2026-11-29
 
 - Added JSON export and import for the complete AI tool, account, category, and click-statistics data.
