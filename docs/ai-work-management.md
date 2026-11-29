@@ -18,11 +18,12 @@
 
 ## 2. 当前数据状态
 
-**目前 AI 工具管理数据保存在当前浏览器的独立 LocalStorage，不是 Supabase 云端数据库表。**
+**AI 工作管理以当前浏览器 LocalStorage 为日常数据源，并可通过手动操作备份到 Supabase 云端快照；不会自动实时同步。**
 
 - 本地数据键：`planner:ai-work-management:v1`。
 - 当前项目使用自定义 planner 用户名/密码登录（不是直接使用 Supabase Auth 的 auth.users）；AI 工作管理通过独立 Edge Function 接入云端。
-- 本地数据与其他模块分开保存，不纳入现有计划数据备份或其他模块的数据分区。
+- 云端数据位于 `public.ai_work_management_data`，每个 planner 用户一行；完整业务内容保存在一个 `payload jsonb` 字段中。
+- 本地数据与其他模块分开保存，不纳入现有计划数据备份或其他模块的数据分区；云端 AI 快照也与其他模块同步数据完全隔离。
 - 不保存密码、登录凭据、Token、API Key 等认证秘密。
 
 ## 3. 剩余开发范围：数据安全与迁移
