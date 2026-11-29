@@ -4,6 +4,8 @@ test('AI workspace creates and edits tools and maintains a single 1-5 star ratin
   const toolName = `e2e-ai-tool-${Date.now()}`;
   await page.locator('#workspace-ai').click();
   await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
+  await expect(page.locator('#aiwm-app [data-ai="accounts"]')).toHaveCount(0);
+  await expect(page.locator('#aiwm-account-form')).toHaveCount(0);
   await page.locator('#aiwm-app [data-ai="add-tool"]').click();
   await page.locator('#aiwm-tool-form [name="shortName"]').fill(toolName);
   await page.locator('#aiwm-tool-form [name="url"]').fill('https://example.com/');
