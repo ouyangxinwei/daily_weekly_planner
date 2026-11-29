@@ -1,3 +1,11 @@
+# V10.73.11 AI Work Management JSON Backup and Restore — 2026-11-29
+
+- Added JSON export and import for the complete AI tool, account, category, and click-statistics data.
+- Imports validate format, schema version, record relationships, and HTTP(S) website URLs. Records merge by ID; local records absent from the file are retained, and create/update counts are shown for confirmation.
+- Invalid files, cancelled imports, and local-storage failures leave existing data unchanged. A JSON backup can also restore the workspace when local data is unreadable.
+- Manual cloud sync is not implemented yet. The preliminary Supabase design is one row per user with one JSONB snapshot field, not multiple business-detail tables.
+- Added Playwright regression coverage. Automated tests, post-change browser acceptance, and Pages deployment have not yet been verified.
+
 # V10.73.10 AI Work Management Audit Fix — 2026-11-29
 
 - Fixed the undefined URL-validation function used when creating or editing AI tools; both flows now use the shared HTTP(S)-only validator.
