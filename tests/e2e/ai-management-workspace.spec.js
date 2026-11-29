@@ -130,3 +130,26 @@ test('AI workspace warns before downloading an older cloud snapshot and leaves l
   const after = await page.evaluate(() => localStorage.getItem('planner:ai-work-management:v1'));
   expect(after).toBe(before);
 });
+
+
+test('AI workspace downloads a cloud snapshot while preserving its original last-modified timestamp', async ({ authenticatedPage: page }) => {
+  const remoteUpdatedAt = '2026-11-28T12:34:56.000Z';
+  let gets = 0;
+  await page.route('**/functions/v1/ai-work-management-api/snapshot', async route => {
+    gets += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({data:{payload:{schemaVersion:1,updatedAt:remoteUpdatedAt,categories:['Cloud'],tools:[],accounts:[]},updated_at:'2026-11-29T00:00:00.000Z'}})
+    });
+  });
+  await page.locator('#workspace-ai').click();
+  await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#aiwm-app [data-ai="cloud-download"]').click();
+  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('planner:ai-work-management:v1') || 'null')?.updatedAt)).toBe(remoteUpdatedAt);
+  expect(gets).toBe(2);
+  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('planner:ai-work-management:v1')));
+  expect(restored.categories).toContain('Cloud');
+  expect(restored.tools).toHaveLength(0);
+});
