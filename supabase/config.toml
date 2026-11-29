@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.agent-api]
 verify_jwt = false
+
+[functions.ai-work-management-api]
+verify_jwt = false
