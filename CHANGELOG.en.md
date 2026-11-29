@@ -1,3 +1,14 @@
+# V10.73.13 AI Tool Ratings and Account Management Removal — 2026-11-29
+
+- Reframed AI Work Management as an AI tools library. Each tool has one overall 1–5 star rating, including an unrated state, inline star editing, edit-form clearing, rating filters and rating sorting.
+- Removed the legacy account-management feature completely: account model, account list/dialog/CRUD, account types, model-account links, account status, rate-limit/recovery fields, account priority, account statistics/filters, and account-related delete restrictions.
+- The planner application's own sign-in credentials and Supabase credential validation are unchanged.
+- Upgraded the LocalStorage schema from v1 to v2. Legacy local data migrates automatically, preserving tools, categories, click statistics and the original updatedAt; ratings default to null and old account data is discarded. Failed migration leaves the original stored value intact.
+- New JSON exports contain no account fields. Legacy schema v1 JSON remains importable; tool data is retained and account records are ignored. Ratings are validated as null or integers from 1 to 5.
+- Legacy cloud schema v1 snapshots remain downloadable and are converted to v2. New uploads use schema v2 only.
+- Preserved the single Supabase JSONB snapshot, business timestamp comparison, overwrite confirmation, second cloud read, expected_updated_at concurrency guard, local-snapshot change check and failure protection.
+- Updated the Supabase Edge Function and database RPC validation. Playwright regression tests were updated but not run. Real-browser acceptance and Pages deployment are not confirmed.
+
 # V10.73.12 AI Work Management Supabase Manual Cloud Sync — 2026-11-29
 
 - Added “Upload to Cloud” and “Download from Cloud” for AI Work Management, reusing the app's existing username/password session without storing passwords or authentication keys.
