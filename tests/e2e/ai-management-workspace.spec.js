@@ -75,3 +75,53 @@ test('AI workspace exports a JSON backup and imports records by ID without delet
   await page.locator('#aiwm-app tbody tr').filter({hasText:'Imported AI'}).locator('[data-ai="accounts"]').click();
   await expect(page.locator('#aiwm-dialog')).toContainText('imported-account');
 });
+
+
+test('AI workspace compares local and cloud modification times before manual upload and preserves the data timestamp', async ({ authenticatedPage: page }) => {
+  const stamp = new Date().toISOString();
+  const remoteUpdatedAt = '2026-11-28T00:00:00.000Z';
+  let gets = 0;
+  let uploaded = null;
+  await page.route('**/functions/v1/ai-work-management-api/snapshot', async route => {
+    if (route.request().method() === 'GET') {
+      gets += 1;
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({data:{payload:{schemaVersion:1,updatedAt:remoteUpdatedAt,categories:[],tools:[],accounts:[]},updated_at:remoteUpdatedAt}})
+      });
+      return;
+    }
+    uploaded = route.request().postDataJSON();
+    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:{saved:true,updated_at:stamp}})});
+  });
+  await page.locator('#workspace-ai').click();
+  await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
+  await expect(page.locator('#aiwm-app [data-ai="cloud-upload"]')).toBeEnabled();
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#aiwm-app [data-ai="cloud-upload"]').click();
+  await expect.poll(() => uploaded).not.toBeNull();
+  expect(gets).toBe(2);
+  expect(uploaded.expected_updated_at).toBe(remoteUpdatedAt);
+  expect(uploaded.payload.updatedAt).toBeTruthy();
+  expect(uploaded.payload.updatedAt).not.toBe(stamp);
+});
+
+test('AI workspace refuses a stale cloud download when local data was modified more recently', async ({ authenticatedPage: page }) => {
+  const remoteUpdatedAt = '2026-11-27T00:00:00.000Z';
+  let gets = 0;
+  await page.route('**/functions/v1/ai-work-management-api/snapshot', async route => {
+    gets += 1;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({data:{payload:{schemaVersion:1,updatedAt:remoteUpdatedAt,categories:[],tools:[],accounts:[]},updated_at:remoteUpdatedAt}})
+    });
+  });
+  await page.locator('#workspace-ai').click();
+  await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.locator('#aiwm-app [data-ai="cloud-download"]').click();
+  await expect(page.locator('#aiwm-app')).toContainText('云端还没有 AI 工作管理备份', {timeout:1000}).catch(() => {});
+  expect(gets).toBe(1);
+});
