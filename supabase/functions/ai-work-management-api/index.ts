@@ -137,9 +137,8 @@ async function readBody(req: Request): Promise<JsonObject> {
 function validateSnapshot(payload: unknown): JsonObject {
   if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new ApiError(400, "INVALID_SNAPSHOT");
   const data = payload as JsonObject;
-  if (data.schemaVersion !== 1 || !Array.isArray(data.categories) ||
-      !Array.isArray(data.tools) || !Array.isArray(data.accounts) ||
-      data.categories.length > 100 || data.tools.length > 500 || data.accounts.length > 1000 ||
+  if (data.schemaVersion !== 2 || "accounts" in data || !Array.isArray(data.categories) ||
+      !Array.isArray(data.tools) || data.categories.length > 100 || data.tools.length > 500 ||
       typeof data.updatedAt !== "string" || Number.isNaN(Date.parse(data.updatedAt))) {
     throw new ApiError(400, "INVALID_SNAPSHOT");
   }
@@ -147,23 +146,14 @@ function validateSnapshot(payload: unknown): JsonObject {
   for (const item of data.tools) {
     if (!item || typeof item !== "object" || Array.isArray(item)) throw new ApiError(400, "INVALID_SNAPSHOT");
     const tool = item as JsonObject;
+    const rating = tool.rating;
     if (typeof tool.id !== "string" || !tool.id || toolIds.has(tool.id) ||
         typeof tool.shortName !== "string" || !tool.shortName.trim() ||
-        typeof tool.url !== "string" || !/^https?:\/\//i.test(tool.url)) {
+        typeof tool.url !== "string" || !/^https?:\/\//i.test(tool.url) ||
+        !(rating === null || (typeof rating === "number" && Number.isInteger(rating) && rating >= 1 && rating <= 5))) {
       throw new ApiError(400, "INVALID_SNAPSHOT");
     }
     toolIds.add(tool.id);
-  }
-  const accountIds = new Set<string>();
-  for (const item of data.accounts) {
-    if (!item || typeof item !== "object" || Array.isArray(item)) throw new ApiError(400, "INVALID_SNAPSHOT");
-    const account = item as JsonObject;
-    if (typeof account.id !== "string" || !account.id || accountIds.has(account.id) ||
-        typeof account.toolId !== "string" || !toolIds.has(account.toolId) ||
-        typeof account.username !== "string" || !account.username.trim()) {
-      throw new ApiError(400, "INVALID_SNAPSHOT");
-    }
-    accountIds.add(account.id);
   }
   if (new TextEncoder().encode(JSON.stringify(data)).byteLength > MAX_BODY_BYTES) {
     throw new ApiError(413, "REQUEST_TOO_LARGE");
