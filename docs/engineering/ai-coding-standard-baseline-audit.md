@@ -263,3 +263,57 @@
 本关联单元静态源码审查完成，新增 A-009、A-010 两项潜在风险；未确认已发生的数据错误。没有修改业务代码。E2E 文件采用 mock API，不能据此声称 Edge Function/SQL 集成通过；本次也没有运行 E2E 或连接真实 Supabase。
 
 下一步进入第二个关联单元：任务截止日期筛选、自动项目进度，以及状态/活动历史之间的关系。
+
+
+## 13. 公司业务模块第二个关联单元：截止日期、自动进度与历史（2026-11-29）
+
+### 13.1 检查范围
+
+固定代码基准仍为 `0275fb361857c6d67ac0a271e657b7ef3dcfde1a`。本次沿着任务日期、任务状态、项目进度和历史事件的联动检查：
+
+- 日期筛选：`company-task-date-filter.js`、`company-business.js` 的任务完整集筛选/分页、`tests/e2e/company-task-due-date.spec.js`；对照 `docs/company-website/phase-1i-e-task-due-date-filters.md`。
+- 自动项目进度：`company-business.js` 的项目/任务编辑载荷和显示；`20261120065100_company_project_progress_linkage_stage_1h.sql` 的任务与项目触发器；参考 `tests/e2e/company-business.spec.js`；对照 `docs/company-website/phase-1h-project-task-progress.md`。
+- 状态历史：`20261124120058_company_record_status_history_phase_3b_c.sql`、`company-api/index.ts` 的 `/status-history`、`company-business.js` 的 `loadAllStatusHistory()`、`company-business-trends.js` 的完成趋势统计。
+- 活动历史：`20261124223326_company_record_activity_phase_3b_d.sql`、`20261124223414_company_business_activity_history_phase_3b_d.sql`、`20261124223517_company_activity_history_deduplicate_phase_3b_d.sql`、`20261124223644_company_activity_history_empty_records_phase_3b_d.sql`、`20261124224743_company_customer_status_activity_phase_3b_d.sql`，以及前端 `loadAllActivityHistory()`、`openStatusHistory()` 和 API `/activity-history`。
+- 参考设计记录：`docs/company-website/phase-3b-c-status-history.md`、`docs/company-website/phase-3b-d-business-activity.md`。
+
+### 13.2 潜在风险 A-011：自动进度统计字段可能产生非业务活动历史噪声
+
+- 分类：潜在风险；优先级：低。
+- 证据：
+  - 自动项目进度触发器在任务增删、状态变化或改派项目后，更新项目 `data.progress_percent`、`data.progress_task_total`、`data.progress_task_completed`。
+  - 最终活动历史触发器 `company_log_record_activity()` 在比较 JSONB data 键时只排除 `progress_percent`（`k <> 'progress_percent'`），没有排除 `progress_task_total` 和 `progress_task_completed`。
+  - 因此任务变化触发项目重算时，项目记录本身会产生一次 UPDATE；活动历史触发器可能把这两个派生统计字段记录为普通项目修改。
+  - Phase 3-B-D 设计文档明确要求自动项目进度计算产生的进度更新不生成噪声活动；当前实现只过滤了百分比字段，没有过滤同属自动计算结果的任务总数/完成数。
+- 实际影响：每次任务新增、删除或状态变化，都可能在项目活动时间线上额外显示一次“修改”事件，字段名为 `progress_task_total` / `progress_task_completed`。这会使用户误以为项目业务资料被手动修改，并增加活动历史噪声；不影响任务数据或进度计算结果。
+- 建议：暂不修改。若后续决定修复，采用最小范围：活动字段差异计算时同时排除 `progress_task_total`、`progress_task_completed`，并在专项验证中确认项目真实字段修改仍会记录、自动重算不再产生额外活动。
+- 边界：这是由触发器调用链和最终活动记录函数静态推导的结果；本次没有在真实数据库执行任务变更并读取历史以实测复现。
+
+### 13.3 符合/可保留的设计
+
+**任务截止日期筛选**
+- `getLocalDateKey()` 使用浏览器本地年月日，日期比较按 YYYY-MM-DD 日期键进行，避免把截止日期当作 UTC 时间戳进行比较。
+- `overdue` 定义为截止日期早于本地今天且状态不是 `completed`；`today` 为本地今天；`next7` 为今天至第 6 天（共 7 个日历日）；`none` 匹配空或无效日期键。
+- 任务列表先读取完整任务集，再组合名称、状态、项目和截止日期筛选，最后计算总数并分页；与阶段 1-I-E 文档定义一致。
+- 基准中存在对应 Playwright mock API 用例，覆盖逾期、今日、7 日边界、无日期、组合筛选和分页。本次未运行该测试。
+
+**自动项目进度**
+- 数据库触发器覆盖 task INSERT、UPDATE（类型/父项目/状态）、DELETE；改派时同时重算旧项目和新项目。
+- 项目进入 auto 模式或新建为 auto 时立即重算；auto 模式下 API 阻止客户端直接修改自动进度字段；手动模式不被任务状态变化覆盖。
+- 进度公式为已完成任务数 / 全部任务数 × 100%，四舍五入；没有任务时为 0%；统计数字同步保存。
+- 受影响项目按 ID 顺序锁定，并在数据库事务中更新；手动进度单独保存在 `manual_progress_percent`，切回 manual 时恢复。
+- 基准中存在 Playwright mock API 测试覆盖手动/自动切换、0/50/100%、任务新增/删除/状态变化。本次未运行测试；mock 测试不能代替数据库并发和触发器集成验证。
+
+**状态与活动历史**
+- 状态历史对 project/task/follow_up 记录初始状态和真实状态变化；使用数据库 `clock_timestamp()`，不接受客户端时间；重复写入相同状态不会生成状态变化事件。
+- customer 状态不进入状态历史表，而由活动历史记录 status 字段变化，符合阶段 3-B-C / 3-B-D 的范围定义。
+- 普通活动历史仅记录变更字段名，不记录字段值；项目/任务/跟进状态事件由 status history 单独记录，统一查询时合并，避免重复记录状态事件。
+- 历史上线前不回填，避免用当前状态或 updated_at 伪造历史。状态历史随业务记录删除级联清理；活动历史不设业务记录外键，以保留删除事件，符合阶段设计文档。
+- 历史表启用 RLS、撤销客户端直接访问；由 SECURITY DEFINER RPC 在账号认证和 owner 范围内读取，再经 company-api 暴露。
+- 基准中存在 V10.61/V10.62 验证脚本，但本次没有执行；没有真实 Supabase 数据库集成测试结论。
+
+### 13.4 本批结论与下一步
+
+本关联单元静态源码审查完成，新增 A-011 一项低优先级潜在风险。日期筛选、自动进度和历史记录主流程与其阶段设计基本一致；没有确认任务数据或项目进度计算错误。
+
+未修改业务代码，未运行测试，未连接真实 Supabase。下一步进入第三个关联单元：业务总览、待办、趋势、经营决策、客户关系健康、项目交付和收支贡献等分析纯计算模块及其输入数据完整性。
