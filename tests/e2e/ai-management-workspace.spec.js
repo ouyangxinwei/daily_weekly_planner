@@ -61,7 +61,7 @@ test('AI workspace exports a JSON backup and imports records by ID without delet
     page.waitForEvent('download'),
     page.locator('#aiwm-app [data-ai="export-json"]').click()
   ]);
-  expect(download.suggestedFilename()).toMatch(/^ai-work-management-.*\\.json$/);
+  expect(download.suggestedFilename()).toMatch(/^ai-work-management-.*\.json$/);
   const stamp = new Date().toISOString();
   const backup = {format:'planner-ai-work-management-backup',formatVersion:1,exportedAt:stamp,data:{
     schemaVersion:1,updatedAt:stamp,categories:['E2E'],
