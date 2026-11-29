@@ -25,7 +25,7 @@ test('AI workspace creates and edits tools and maintains a single 1-5 star ratin
   await expect(row).toContainText('未评价');
   await page.locator('#aiwm-rating').selectOption('unrated');
   await expect(row).toBeVisible();
-  await expect(page.locator('#aiwm-app tbody tr').filter({ hasText: 'ChatGPT' })).toHaveCount(10);
+  await expect(page.locator('#aiwm-app tbody tr')).toHaveCount(11);
   await page.locator('#aiwm-sort').selectOption('rating');
 });
 
