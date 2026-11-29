@@ -136,6 +136,66 @@ Object.assign(dictionaries.en,{"Agent 工作流":"Agent Workflow","AI 工作管�
 Object.assign(dictionaries.ja,{"Agent 工作流":"Agent ワークフロー","AI 工作管理":"AIワーク管理","AI 工具与账号资料库":"AIツール・アカウントライブラリ","功能建设中":"開発中","当前开放资源库第一阶段；工作调度、使用记录和云端手动同步将在后续阶段逐步加入。":"現在はリソースライブラリの第1段階を公開中です。タスク管理、利用履歴、クラウド手動同期は今後追加します。","新增 AI 工具":"AIツールを追加","搜索工具名称、功能或备注":"ツール名・機能・メモを検索","全部分类":"すべてのカテゴリ","按名称排序":"名前順","按点击次数排序":"クリック数順","按最近点击排序":"最近のクリック順","显示隐藏工具":"非表示ツールを表示","隐藏已隐藏工具":"非表示ツールを隠す","AI 工具":"AIツール","账号":"アカウント","可用账号":"利用可能なアカウント","限流账号":"利用制限中のアカウント","AI 名称缩写":"AI略称","主要功能":"主な機能","语音支持":"音声対応","用户名 / 账号":"ユーザー名 / アカウント","备注":"メモ","点击次数":"クリック数","操作":"操作","待填写":"未入力","待添加账号":"アカウント未登録","管理账号":"アカウント管理","编辑":"編集","隐藏":"非表示","显示":"表示","新增账号":"アカウントを追加","保存":"保存","取消":"キャンセル","删除":"削除","暂无可显示的工具。":"表示できるツールがありません。","工具名称不能为空。":"ツール名を入力してください。","请填写有效的官网网址。":"有効な公式サイトURLを入力してください。","此工具仍有关联账号，请先删除账号或隐藏工具。":"このツールにはアカウントが紐づいています。先に削除するか、ツールを非表示にしてください。","暂无账号":"アカウントがありません","预计已恢复，请确认":"復旧予定時刻を過ぎています。状態を確認してください","可用":"利用可能","限流":"利用制限中","停用":"停止","待确认":"未確認","是":"はい","否":"いいえ","免费":"無料","付费":"有料","企业":"法人","试用":"試用","其他":"その他","账号用户名":"アカウントのユーザー名","账号类型":"アカウント種別","模型名称（可填写多个）":"モデル名（複数可）","账号状态":"アカウント状態","限流/预计恢复时间":"利用制限・復旧予定日時","限流说明":"利用制限の説明","使用优先级":"利用優先度","高":"高","中":"中","低":"低","账号备注":"アカウントメモ","完整名称（选填）":"正式名称（任意）","官网网址":"公式サイトURL","分类":"カテゴリ","工具备注":"ツールメモ","主要功能（例如：日文修改、代码开发）":"主な機能（例：日本語の校正、コード開発）","账号列表":"アカウント一覧","账号已保存":"アカウントを保存しました","工具已保存":"ツールを保存しました","工具已删除":"ツールを削除しました","账号已删除":"アカウントを削除しました","确定删除此 AI 工具吗？":"このAIツールを削除しますか？","确定删除此账号吗？":"このアカウントを削除しますか？","本地数据读取失败，为避免覆盖，已进入只读状态。请先检查浏览器存储数据。":"ローカルデータを読み込めません。既存データの上書きを防ぐため読み取り専用にしました。","本地保存失败，原数据已保留。":"ローカル保存に失敗しました。元のデータは保持されています。","本地保存（当前设备）":"この端末にローカル保存","新增工具":"ツールを追加","编辑工具":"ツールを編集","编辑账号":"アカウントを編集","工具资料":"ツール情報","账号资料":"アカウント情報","最后点击":"最終クリック","没有记录":"記録なし","请先填写账号用户名。":"アカウントのユーザー名を入力してください。","账号所属工具不存在。":"選択したツールが存在しません。","暂时无法保存。":"現在保存できません。","关闭":"閉じる","返回账号列表":"アカウント一覧に戻る"});
 Object.assign(dictionaries.en,{"管理员入口":"Administrator Entry","个人入口":"Personal Entry","管理员工作区":"Administrator Workspace","登录并进入管理员工作区":"Sign in to Administrator Workspace","管理员管理":"Administrator Tools","退出登录":"Sign Out","请选择进入方式。个人入口进入简洁界面；管理员入口进入完整管理界面。两个入口都需要使用现有账号登录。":"Choose an entry. Personal opens the simplified interface; Administrator opens the full management interface. Both require your existing account sign-in.","登录后显示管理工具、测试画面、账号同步和系统诊断入口。":"After signing in, access management tools, test screens, account sync and system diagnostics.","两个入口只切换界面显示，不代表账号权限；所有数据访问仍由现有登录、API 和数据库规则控制。":"The two entries only change the interface. They do not grant account permissions; existing sign-in, API and database rules still control data access.","使用现有数据库账号登录，进入管理员管理界面。":"Sign in with your existing database account to open the administrator interface.","使用现有数据库账号登录，进入个人计划和工作管理。":"Sign in with your existing database account to open your personal planner and workspace."});
 Object.assign(dictionaries.ja,{"管理员入口":"管理者入口","个人入口":"個人入口","管理员工作区":"管理者ワークスペース","登录并进入管理员工作区":"ログインして管理者ワークスペースへ","管理员管理":"管理者ツール","退出登录":"ログアウト","请选择进入方式。个人入口进入简洁界面；管理员入口进入完整管理界面。两个入口都需要使用现有账号登录。":"利用方法を選択してください。個人入口は簡易画面、管理者入口は管理機能を含む画面を開きます。どちらも既存アカウントでのログインが必要です。","登录后显示管理工具、测试画面、账号同步和系统诊断入口。":"ログイン後、管理ツール、テスト画面、アカウント同期、システム診断を利用できます。","两个入口只切换界面显示，不代表账号权限；所有数据访问仍由现有登录、API 和数据库规则控制。":"2つの入口は画面表示を切り替えるだけで、アカウント権限を付与しません。データアクセスは既存のログイン、API、データベースのルールに従います。","使用现有数据库账号登录，进入管理员管理界面。":"既存のデータベースアカウントでログインし、管理者画面を開きます。","使用现有数据库账号登录，进入个人计划和工作管理。":"既存のデータベースアカウントでログインし、個人の計画とワークスペースを開きます。"});
+Object.assign(dictionaries.en,{
+"上传到云端":"Upload to Cloud","从云端下载":"Download from Cloud","从 Supabase 云端下载恢复":"Restore from Supabase Cloud",
+"可选择 JSON 备份文件或云端快照恢复数据。":"Restore data from a JSON backup file or a cloud snapshot.",
+"本地数据可通过 JSON 备份，也可手动上传/下载 Supabase 云端快照。每次操作前比较双方数据最后修改时间，并在覆盖前确认。":"Back up locally as JSON or manually upload/download a Supabase snapshot. The last-modified time on both sides is compared before each operation, with confirmation before overwriting.",
+"数据最后修改":"Last data modification","AI 工作管理云端同步确认":"AI Work Management Cloud Sync Confirmation",
+"本地数据最后修改时间：":"Local data last modified: ","云端数据最后修改时间：":"Cloud data last modified: ",
+"双方均无可确认的修改时间":"Neither side has a confirmed modification time","云端尚无快照":"No cloud snapshot yet",
+"本地修改时间无法确认，云端已有数据":"Local modification time is unavailable; cloud data exists",
+"双方数据最后修改时间相同":"Local and cloud data have the same last-modified time",
+"注意：本次操作将用较旧的数据覆盖较新数据。":"Warning: this operation will overwrite newer data with older data.",
+"确认将本地完整快照上传并覆盖云端吗？":"Upload the complete local snapshot and overwrite the cloud copy?",
+"确认将云端完整快照下载并覆盖本地吗？":"Download the complete cloud snapshot and overwrite local data?",
+"本地数据无法读取，不能上传；请先从 JSON 或云端恢复。":"Local data cannot be read. Upload is disabled; restore from JSON or the cloud first.",
+"本地数据最后修改时间无效，已停止上传。":"The local last-modified time is invalid. Upload was stopped.",
+"云端快照已变化，已取消上传。请重新操作。":"The cloud snapshot changed. Upload was cancelled; try again.",
+"本地数据在确认期间发生变化，已取消上传。请重新操作。":"Local data changed during confirmation. Upload was cancelled; try again.",
+"云端未确认保存结果。":"The cloud did not confirm the save.",
+"云端还没有 AI 工作管理备份，请先上传。":"There is no AI Work Management backup in the cloud. Upload first.",
+"云端快照已变化，已取消下载。请重新操作。":"The cloud snapshot changed. Download was cancelled; try again.",
+"本地数据在确认期间发生变化，已取消下载。请重新操作。":"Local data changed during confirmation. Download was cancelled; try again.",
+"本地保存失败，原有数据已保留。":"Local save failed. Original data has been retained.",
+"AI 工作管理数据已上传；数据最后修改时间保持不变。":"AI Work Management data uploaded. Its last-modified time was preserved.",
+"云端数据已下载；保留云端数据最后修改时间。":"Cloud data downloaded. The cloud data's last-modified time was preserved.",
+"已取消云端同步，原有数据未修改。":"Cloud sync cancelled. Existing data was not changed.",
+"云端登录已失效，请重新登录。":"Cloud sign-in expired. Please sign in again.",
+"云端数据在操作期间发生变化，请重新比较时间后再试。":"Cloud data changed during the operation. Compare timestamps again and retry.",
+"云端拒绝了无效的数据快照。":"The cloud rejected an invalid data snapshot.",
+"操作过于频繁，请稍后再试。":"Too many requests. Try again later.",
+"请先登录 Supabase。":"Sign in to Supabase first."
+});
+Object.assign(dictionaries.ja,{
+"上传到云端":"クラウドにアップロード","从云端下载":"クラウドからダウンロード","从 Supabase 云端下载恢复":"Supabaseクラウドから復元",
+"可选择 JSON 备份文件或云端快照恢复数据。":"JSONバックアップファイルまたはクラウドスナップショットからデータを復元できます。",
+"本地数据可通过 JSON 备份，也可手动上传/下载 Supabase 云端快照。每次操作前比较双方数据最后修改时间，并在覆盖前确认。":"ローカルデータはJSONでバックアップでき、Supabaseのスナップショットを手動でアップロード／ダウンロードできます。操作前に双方の最終変更時刻を比較し、上書き前に確認します。",
+"数据最后修改":"データ最終変更","AI 工作管理云端同步确认":"AIワーク管理クラウド同期の確認",
+"本地数据最后修改时间：":"ローカルデータ最終変更：","云端数据最后修改时间：":"クラウドデータ最終変更：",
+"双方均无可确认的修改时间":"双方とも変更時刻を確認できません","云端尚无快照":"クラウドスナップショットがありません",
+"本地修改时间无法确认，云端已有数据":"ローカルの変更時刻を確認できません。クラウドデータは存在します",
+"双方数据最后修改时间相同":"ローカルとクラウドの最終変更時刻は同じです",
+"注意：本次操作将用较旧的数据覆盖较新数据。":"注意：この操作では古いデータで新しいデータを上書きします。",
+"确认将本地完整快照上传并覆盖云端吗？":"ローカルの完全なスナップショットをアップロードしてクラウドを上書きしますか？",
+"确认将云端完整快照下载并覆盖本地吗？":"クラウドの完全なスナップショットをダウンロードしてローカルを上書きしますか？",
+"本地数据无法读取，不能上传；请先从 JSON 或云端恢复。":"ローカルデータを読み込めないためアップロードできません。JSONまたはクラウドから復元してください。",
+"本地数据最后修改时间无效，已停止上传。":"ローカルデータの最終変更時刻が無効なため、アップロードを停止しました。",
+"云端快照已变化，已取消上传。请重新操作。":"クラウドスナップショットが変更されたためアップロードをキャンセルしました。再試行してください。",
+"本地数据在确认期间发生变化，已取消上传。请重新操作。":"確認中にローカルデータが変更されたためアップロードをキャンセルしました。再試行してください。",
+"云端未确认保存结果。":"クラウドから保存確認を受け取れませんでした。",
+"云端还没有 AI 工作管理备份，请先上传。":"クラウドにAIワーク管理のバックアップがありません。先にアップロードしてください。",
+"云端快照已变化，已取消下载。请重新操作。":"クラウドスナップショットが変更されたためダウンロードをキャンセルしました。再試行してください。",
+"本地数据在确认期间发生变化，已取消下载。请重新操作。":"確認中にローカルデータが変更されたためダウンロードをキャンセルしました。再試行してください。",
+"本地保存失败，原有数据已保留。":"ローカル保存に失敗しました。元のデータは保持されています。",
+"AI 工作管理数据已上传；数据最后修改时间保持不变。":"AIワーク管理データをアップロードしました。最終変更時刻は維持されています。",
+"云端数据已下载；保留云端数据最后修改时间。":"クラウドデータをダウンロードしました。クラウド側の最終変更時刻を維持しています。",
+"已取消云端同步，原有数据未修改。":"クラウド同期をキャンセルしました。既存データは変更されていません。",
+"云端登录已失效，请重新登录。":"クラウドログインの有効期限が切れました。再ログインしてください。",
+"云端数据在操作期间发生变化，请重新比较时间后再试。":"操作中にクラウドデータが変更されました。時刻を再比較してやり直してください。",
+"云端拒绝了无效的数据快照。":"無効なデータスナップショットはクラウドに保存できません。",
+"操作过于频繁，请稍后再试。":"操作が頻繁すぎます。しばらくしてから再試行してください。",
+"请先登录 Supabase。":"先にSupabaseへログインしてください。"
+});
 function getLanguage(){return language}
 function locale(){return locales[language]}
 function t(value){return trimTranslate(value,language)}
