@@ -1,38 +1,40 @@
-# 当前交接 — V10.73.12 AI 工作管理 Supabase 手动云端同步
+# 当前交接 — V10.73.13 AI 工具综合评分与账号管理移除
 
 ## 当前状态
 - 分支：`main`；`development` 暂停维护。
-- 版本：`10.73.12`。
-- AI 工作管理已新增「上传到云端」「从云端下载」。
-- Supabase 表 `public.ai_work_management_data` 已创建；Edge Function `ai-work-management-api` 已部署。
-- 云端每个 planner 用户一行：`username`、单一 `payload jsonb`、服务端 `updated_at`。
-- 使用现有 planner 用户名/密码登录；不使用 `auth.users` / `auth.uid()` 作为身份映射。RLS 已启用，anon/authenticated 直接访问已撤销；Edge Function 每次请求重新验证现有账号。
-- 上传/下载前比较本地 `state.updatedAt` 与云端 `payload.updatedAt`，两者都是数据最后修改时间；云端行 `updated_at` 仅作并发令牌。
-- 确认后再次读取云端；上传使用服务端时间条件更新，检测并发变化；下载检查本地快照未变化并保留云端原始 `updatedAt`。
-- 代码和 Playwright 回归用例已提交 main；测试尚未运行，真实浏览器验收和 Pages 部署尚未确认。
+- 版本：`10.73.13`。
+- AI 工作管理由「工具与账号管理台」调整为「AI 工具资料库」；每个工具单独维护一个 1～5 星综合评分，未评价为 null。
+- 旧账号管理整体移除：账号数据结构、账号列表/弹窗/CRUD、账号类型、账号状态、限流时间、账号统计、状态筛选和删除工具的关联账号限制。
+- 应用 planner 登录账号与 Supabase 凭据验证不变。
+- LocalStorage 仍使用 `planner:ai-work-management:v1`，内部 schemaVersion 升级到 2。旧 schema v1 本地数据迁移时保留工具/分类/点击统计和原 updatedAt，新增空评分并移除账号资料；迁移失败不覆盖原始数据。
+- 新 JSON 导出为 schema v2，不含账号字段；旧 JSON schema v1 可导入，旧账号字段忽略。
+- 旧云端 schema v1 快照可下载并转换；新上传只允许 schema v2。
+- Supabase 单 JSONB 快照、业务时间比较、覆盖确认、云端二次读取、expected_updated_at 并发保护、本地快照变化检查和失败回滚保持不变。
+- Supabase Edge Function 已更新到版本 2；数据库写入 RPC 已更新为 schema v2 与评分字段校验。
+- Playwright 已更新回归用例，但尚未运行；真实浏览器验收与 Pages 部署尚未确认。
 
 ## 下一步
-1. 确认最新 main 对应 GitHub Pages build/deploy。
-2. 登录真实 planner 账号，打开 AI 工作管理，检查上传/下载按钮状态。
-3. 测试首次上传、双方时间比较、较旧数据覆盖警告、取消操作。
-4. 测试下载后本地 `updatedAt` 与云端 payload 保持一致。
-5. 检查确认期间云端变化、网络错误、本地存储损坏时不会静默覆盖或丢失数据。
-6. 运行新增 Playwright 回归用例（若本地环境允许）；分别记录自动化测试、真实浏览器验收和 Pages 部署结果。
+1. 执行 `npm run test:e2e -- tests/e2e/ai-management-workspace.spec.js`。
+2. 检查评分新增/修改/清除、星级筛选/排序、统计。
+3. 用旧 schema v1 LocalStorage 验证自动迁移，确认原工具数据和原 updatedAt 保留、账号数据不再出现。
+4. 用旧 JSON v1 验证导入；导出新 JSON 确认 schema v2 且无 accounts。
+5. 验证旧云端 schema v1 可下载迁移；新快照上传只包含 rating 与工具数据。
+6. 用真实 planner 账号验证云端时间比较、较旧数据覆盖警告、取消、并发变化、网络错误与本地保存失败保护。
+7. 确认最新 main HEAD 对应 GitHub Pages build/deploy。不得将静态检查或 Playwright 结果等同于真实用户验收。
 
-## Supabase 实施说明
-- Migration：`supabase/migrations/20261129110041_ai_work_management_snapshot_cloud_sync.sql`（已应用）。
-- 表：`public.ai_work_management_data`。
-- Edge Function：`supabase/functions/ai-work-management-api/index.ts`（已部署，verify_jwt=false；函数内部使用 Basic 凭据验证和 service role RPC）。
+## Supabase
+- 项目 ID：`kopvznygsqsheibsjjvv`。
+- 表：`public.ai_work_management_data`；每用户一行、单一 `payload jsonb`。
+- Edge Function：`ai-work-management-api`，ACTIVE，verify_jwt=false；函数内部执行 Basic planner 凭据验证。
 - API：`GET/POST /functions/v1/ai-work-management-api/snapshot`。
-- 前端不得持有 service_role/secret key；只使用现有页面会话中的公开 key 和用户名/密码。
-- JSON 快照大小上限 5 MB；工具最多 500 条、账号最多 1000 条、分类最多 100 项。
-- 同步时间字段分工：`payload.updatedAt` 是数据最后修改时间；表的 `updated_at` 是服务端写入时间，只用于并发保护。
+- 新快照：schemaVersion 2，顶层不允许 accounts；工具 rating 必须是 null 或 1～5 整数。
+- 业务时间：payload.updatedAt；并发令牌：表行 updated_at。两者不可混用。
 
 ## 验证边界
-- Supabase migration 应用成功；表存在且 RLS 已启用；anon/authenticated 无表直接读取和 RPC 执行权限；service_role 有专用 RPC 执行权限。
-- Edge Function 部署状态 ACTIVE。
-- 尚未使用真实用户凭据执行完整上传/下载请求；不能标记端到端验收完成。
+- 数据库 migration 已应用；Edge Function 已重新部署。
+- 尚未使用真实用户凭据执行完整上传/下载。
 - 尚未运行 Playwright；尚未确认 Pages 部署。
+- 不要在报告中写成端到端验收完成。
 
 ---
 
