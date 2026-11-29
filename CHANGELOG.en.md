@@ -1,3 +1,11 @@
+# V10.73.10 AI Work Management Audit Fix — 2026-11-29
+
+- Fixed the undefined URL-validation function used when creating or editing AI tools; both flows now use the shared HTTP(S)-only validator.
+- Revalidate stored URLs when rendering tool links. Historical non-HTTP(S) URLs are displayed as plain text and are not clickable.
+- Added account-status filtering for Available, Rate-limited, Disabled, and Pending accounts.
+- Added Playwright regression coverage for tool creation/editing, account creation, status filtering, and unsafe URL handling.
+- Regression tests are included but were not run before this commit. Manual browser acceptance and Pages deployment remain pending.
+
 # V10.73.9 Restore Entry Cloud Login — 2026-11-29
 
 - Restored account sign-in after choosing the Personal or Admin entry. A successful sign-in establishes the cloud session before entering the workspace, so whole-cloud upload/download is available without opening the Account & Sync dialog.
