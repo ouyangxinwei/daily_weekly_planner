@@ -217,4 +217,6 @@ Object.assign(dictionaries.en,{"AI 工具资料库":"AI tools library","已评�
 Object.assign(dictionaries.ja,{"AI 工具资料库":"AIツール一覧","已评价":"評価済み","平均评分":"平均評価","未评价":"未評価","综合评分":"総合評価","评分筛选":"評価で絞り込み","全部评分":"すべての評価","按评分排序":"評価順","旧版本中的账号资料将被忽略，不会导入。":"旧バックアップのアカウント情報は無視され、インポートされません。","当前本地数据无法读取。将使用此 JSON 文件恢复 AI 工具资料，继续吗？":"ローカルデータを読み込めません。このJSONファイルからAIツール情報を復元しますか？"});
 Object.assign(dictionaries.en,{"导入采用按 ID 合并：文件中不存在的本地工具会保留；相同 ID 的工具会以文件内容更新。":"Import merges by ID: local tools missing from the file are retained; matching IDs are updated from the file.","评分必须为 1～5 星。":"Rating must be from 1 to 5 stars."});
 Object.assign(dictionaries.ja,{"导入采用按 ID 合并：文件中不存在的本地工具会保留；相同 ID 的工具会以文件内容更新。":"ID単位で統合します。ファイルにないローカルツールは保持し、同じIDのツールはファイルの内容で更新します。","评分必须为 1～5 星。":"評価は1～5星で指定してください。"});
+Object.assign(dictionaries.en,{"降序":"Descending","升序":"Ascending","点击排序":"Click to sort"});
+Object.assign(dictionaries.ja,{"降序":"降順","升序":"昇順","点击排序":"クリックして並べ替え"});
 })();
