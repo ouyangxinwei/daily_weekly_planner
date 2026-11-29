@@ -1,6 +1,6 @@
 # AI 工作管理模块设计
 
-- 文档状态：**现有功能已完成浏览器验收；剩余开发仅保留数据安全与迁移。**
+- 文档状态：**V10.73.12 云端手动同步已进入 main；Supabase 后端已部署，真实浏览器端到端验收待执行。**
 - 所属项目：`ouyangxinwei/daily_weekly_planner`
 - 产品定位：个人 AI 工具与账号管理台。
 - 使用方式：桌面端优先，移动端基本可用；沿用现有原生 HTML/CSS/JS 和登录体系。
@@ -21,7 +21,7 @@
 **目前 AI 工具管理数据保存在当前浏览器的独立 LocalStorage，不是 Supabase 云端数据库表。**
 
 - 本地数据键：`planner:ai-work-management:v1`。
-- 当前项目虽有登录及 Supabase 云端数据功能，但 AI 工具管理尚未接入云端表/API。
+- 当前项目使用自定义 planner 用户名/密码登录（不是直接使用 Supabase Auth 的 auth.users）；AI 工作管理通过独立 Edge Function 接入云端。
 - 本地数据与其他模块分开保存，不纳入现有计划数据备份或其他模块的数据分区。
 - 不保存密码、登录凭据、Token、API Key 等认证秘密。
 
@@ -41,18 +41,19 @@
 
 ### 3.2 Supabase 云端手动同步
 
-- **状态：待实施；数据库结构仅为初步方案，不视为最终版。**
-- 复用应用现有登录身份；每个用户只保存一份 AI 工作管理 JSON 快照。
-- 暂定表：`ai_work_management_data`。
-- 暂定字段：
-  - `user_id uuid`：用户 ID，主键并关联 `auth.users(id)`。
-  - `payload jsonb`：唯一的大型业务数据字段，存放完整 JSON 快照（工具、账号、分类、点击统计及 schemaVersion）。
-  - `updated_at timestamptz`：最近云端更新时间。
-- 不拆分工具、账号、分类、点击事件等业务明细表；未来数据结构变化优先通过 JSON 的 schemaVersion 和应用层迁移处理。
-- 正式实施时启用 RLS，仅允许 `auth.uid() = user_id` 的已登录用户读取/写入自己的记录；前端不得使用 service_role 密钥。
-- 提供「上传到云端」和「从云端下载」两个明确操作，不做自动实时同步；同步采用完整快照语义。
-- 上传/下载前显示本地/云端更新时间及覆盖影响，并要求用户确认；失败时保留原数据。
-- 本方案仅用于当前阶段估算，正式建表前仍需核对项目现有登录会话、Data API 暴露设置和 RLS 规则。
+- **状态：已实现 V10.73.12；Supabase 表与 Edge Function 已部署，真实浏览器端到端验收待执行。**
+- 复用应用现有 planner 用户名/密码登录身份；每个用户只保存一份 AI 工作管理 JSON 快照。
+- 表：`public.ai_work_management_data`。字段：
+  - `username text`：主键，关联 `planner_credentials(username)`，对应现有 planner 登录身份。
+  - `payload jsonb`：唯一业务数据大字段，保存工具、账号、分类、点击统计、schemaVersion 和数据最后修改时间 `updatedAt`。
+  - `updated_at timestamptz`：云端写入时间，仅用作并发控制令牌，不用于判断业务数据新旧。
+- 不拆分工具、账号、分类、点击事件等业务明细表；未来结构变化优先通过 JSON 的 schemaVersion 和应用层迁移处理。
+- 表启用 RLS，并撤销 `public`、`anon`、`authenticated` 的直接访问权限；只有 Edge Function 使用服务端密钥调用专用 RPC。前端不包含 service_role/secret key。Edge Function 每次请求重新验证现有 planner 凭据。
+- Edge Function：`ai-work-management-api`，路径 `/functions/v1/ai-work-management-api/snapshot`；支持读取和写入完整快照。
+- 提供「上传到云端」和「从云端下载」两个明确操作，不做自动实时同步。
+- **时间比较规则：** 比较本地快照 `updatedAt` 与云端 `payload.updatedAt`，二者均代表数据最后修改时间。云端表的 `updated_at` 只作为确认后再次读取和写入时的并发保护令牌。
+- 操作前显示双方数据最后修改时间和新旧判断；若将用较旧数据覆盖较新数据，明确警告并要求用户确认。确认后再次读取云端；上传使用 `expected_updated_at` 条件更新，若云端期间变化则拒绝写入。下载前也再次读取并检查本地快照未发生变化。
+- 上传/下载不把数据最后修改时间改为同步时间；下载保留云端原始 `updatedAt`。网络、验证、并发或本地保存失败时保留原数据。
 
 ## 4. 暂不开发
 
@@ -69,11 +70,11 @@
 
 - JSON 可正常导出、校验、导入；取消或异常不会丢失已有数据。
 - 云端数据使用当前登录身份隔离，不同用户之间不可互相读取或修改。
-- 上传/下载有明确确认、结果提示和失败保护。
+- 上传/下载比较双方数据最后修改时间，有明确确认、结果提示、二次读取和并发冲突保护。
 - 本地与云端数据均只属于 AI 工具管理独立分区。
 - 真实浏览器验证 JSON 备份恢复、云端同步、权限隔离及异常场景。
 - 未实际完成并验证的功能不得标记为完成。
 
 ## 6. 当前结论
 
-现有工具和账号管理功能已完成浏览器验收。当前数据仍保存在浏览器 LocalStorage。V10.73.11 已加入 JSON 导入/导出代码；本次修改后的真实浏览器验收尚待执行。后续只剩 Supabase 云端手动快照上传/下载。
+现有工具和账号管理功能已完成浏览器验收。AI 数据保存在独立 LocalStorage；JSON 导入/导出已加入 V10.73.11。V10.73.12 已加入 Supabase 手动上传/下载，后端表与 Edge Function 已部署。真实浏览器端到端验收（首次上传、时间比较、下载覆盖、并发冲突、恢复和错误保护）尚待执行。
