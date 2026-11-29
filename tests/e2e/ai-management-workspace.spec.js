@@ -109,6 +109,16 @@ test('AI workspace exports account-free JSON and imports legacy JSON while ignor
   expect(imported.accounts).toBeUndefined();
   expect(imported.tools.find(tool => tool.id === 'e2e-import-tool').rating).toBeNull();
   expect(JSON.stringify(imported)).not.toContain('legacy-account-name');
+
+  const beforeInvalidImport = await page.evaluate(() => localStorage.getItem('planner:ai-work-management:v1'));
+  const invalid = {format:'planner-ai-work-management-backup',formatVersion:1,exportedAt:stamp,data:{
+    schemaVersion:2,updatedAt:stamp,categories:[],
+    tools:[{id:'invalid-rating',shortName:'Invalid Rating',url:'https://example.net/',rating:6}]
+  }};
+  await page.locator('#aiwm-import-file').setInputFiles({name:'invalid-rating.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});
+  await expect(page.locator('#aiwm-toast')).toContainText('JSON 文件无效');
+  const afterInvalidImport = await page.evaluate(() => localStorage.getItem('planner:ai-work-management:v1'));
+  expect(afterInvalidImport).toBe(beforeInvalidImport);
 });
 
 test('AI workspace compares timestamps and uploads rating-only snapshots without changing the business timestamp', async ({ authenticatedPage: page }) => {
