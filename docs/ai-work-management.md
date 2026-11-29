@@ -1,81 +1,65 @@
 # AI 工作管理模块设计
 
-- 文档状态：**V10.73.12 云端手动同步已进入 main；Supabase 后端已部署，真实浏览器端到端验收待执行。**
-- 所属项目：`ouyangxinwei/daily_weekly_planner`
-- 产品定位：个人 AI 工具与账号管理台。
-- 使用方式：桌面端优先，移动端基本可用；沿用现有原生 HTML/CSS/JS 和登录体系。
+- 文档状态：**V10.73.13：工具综合评分、旧账号管理移除、旧数据兼容迁移已进入 main；Supabase Edge Function 与数据库验证已更新。真实浏览器验收和 Pages 部署待确认。**
+- 产品定位：个人 AI 工具资料库，不管理 AI 服务账号。
+- 当前数据 schema：`schemaVersion: 2`。
 
 ## 1. 模块用途
 
-集中管理常用 AI 工具、对应账号、用途、账号状态和限流信息，方便快速查找及打开官网。
+集中管理常用 AI 工具的资料、用途、官网、分类、语音支持、综合评分和备注，方便比较、查找及快速打开官网。
 
-当前已实现并经用户确认浏览器验收 OK 的功能：
-- AI 工具资料及多个账号的新增、编辑、删除/隐藏。
-- 工具官网入口及点击次数。
-- 账号状态、限流时间提示。
-- 搜索和状态筛选。
-- 独立本地数据保存。
+每个 AI 工具只维护一个 **1～5 星综合评分**，不按免费/付费账号或不同模型拆分评分。新工具默认为未评价（`rating: null`），可在列表中直接点星评分，也可在编辑窗口修改或清除评分。
 
-## 2. 当前数据状态
+## 2. 当前功能
 
-**AI 工作管理以当前浏览器 LocalStorage 为日常数据源，并可通过手动操作备份到 Supabase 云端快照；不会自动实时同步。**
+- AI 工具新增、编辑、删除、隐藏/显示。
+- 工具官网入口、点击次数、最近点击时间。
+- 工具分类、主要功能、语音支持和备注。
+- 1～5 星综合评分；未评价状态；星级筛选和按评分排序。
+- 工具数量、已评价数量、平均评分、未评价数量统计。
+- JSON 完整导入/导出。
+- Supabase 手动上传/下载；比较本地与云端数据最后修改时间；覆盖前确认；确认后重新读取云端；上传并发条件更新；下载前检查本地快照；失败时保留原数据。
 
-- 本地数据键：`planner:ai-work-management:v1`。
-- 当前项目使用自定义 planner 用户名/密码登录（不是直接使用 Supabase Auth 的 auth.users）；AI 工作管理通过独立 Edge Function 接入云端。
-- 云端数据位于 `public.ai_work_management_data`，每个 planner 用户一行；完整业务内容保存在一个 `payload jsonb` 字段中。
-- 本地数据与其他模块分开保存，不纳入现有计划数据备份或其他模块的数据分区；云端 AI 快照也与其他模块同步数据完全隔离。
-- 不保存密码、登录凭据、Token、API Key 等认证秘密。
+**已整体移除：** AI 工具资料库内部的用户名/账号、多个账号、套餐/账号类型、模型账号关联、账号状态、限流/恢复时间、账号优先级、账号列表/弹窗/CRUD、账号统计与账号状态筛选。删除工具不再受关联账号限制。
 
-## 3. 剩余开发范围：数据安全与迁移
+应用本身的 planner 登录用户名/密码及 Supabase 会话验证完全保留，不属于本次删除范围。
 
-只保留以下两项，暂不扩展为 AI 工作流或任务管理平台。
+## 3. 数据模型与兼容策略
 
-### 3.1 JSON 导入 / 导出
+- LocalStorage 键仍为 `planner:ai-work-management:v1`，避免改变存储位置。
+- `schemaVersion` 升级为 `2`。
+- 顶层结构为 `{ schemaVersion, updatedAt, categories, tools }`，不再包含 `accounts`。
+- 每个工具新增 `rating`：整数 1～5 或 `null`。
+- 旧本地 schema v1 自动迁移：保留工具、分类、点击统计及原 `updatedAt`；新增空评分；删除旧账号数据；写入 schema v2。
+- 迁移写入失败或原数据无法解析时，不覆盖原始 LocalStorage 数据，进入只读恢复流程。
+- 新 JSON 导出仅包含 schema v2 工具数据，不包含账号字段。
+- 旧 JSON schema v1 仍可导入：工具与分类保留，评分默认为未评价，旧账号数据忽略；按工具 ID 合并，保留本地独有工具。
+- 云端旧 schema v1 快照仍可下载并转换为 schema v2；新上传只接受 schema v2。
+- `formatVersion: 1` 的 JSON 外层格式保持不变，降低文件层面兼容成本。
 
-- **状态：已加入代码（V10.73.11）；本次修改后的真实浏览器验收待执行。**
-- 可导出完整 AI 工具、账号、分类和点击统计数据。
-- 导入前校验 JSON 格式、schemaVersion、记录 ID、工具/账号关联及 HTTP(S) 官网地址。
-- 按记录 ID 合并；文件中不存在的本地记录保留，相同 ID 的记录按导入文件更新。
-- 显示新增/更新数量并要求用户确认；取消、格式错误或本地保存失败时不修改原数据。
-- 本地数据无法读取时，可选择 JSON 文件恢复。
-- 不导出任何密码、Token、API Key 或其他认证秘密。
+## 4. 本地数据与云端同步
 
-### 3.2 Supabase 云端手动同步
+**AI 工作管理以浏览器 LocalStorage 为日常数据源，通过手动操作备份到 Supabase 快照；不会自动实时同步。**
 
-- **状态：已实现 V10.73.12；Supabase 表与 Edge Function 已部署，真实浏览器端到端验收待执行。**
-- 复用应用现有 planner 用户名/密码登录身份；每个用户只保存一份 AI 工作管理 JSON 快照。
-- 表：`public.ai_work_management_data`。字段：
-  - `username text`：主键，关联 `planner_credentials(username)`，对应现有 planner 登录身份。
-  - `payload jsonb`：唯一业务数据大字段，保存工具、账号、分类、点击统计、schemaVersion 和数据最后修改时间 `updatedAt`。
-  - `updated_at timestamptz`：云端写入时间，仅用作并发控制令牌，不用于判断业务数据新旧。
-- 不拆分工具、账号、分类、点击事件等业务明细表；未来结构变化优先通过 JSON 的 schemaVersion 和应用层迁移处理。
-- 表启用 RLS，并撤销 `public`、`anon`、`authenticated` 的直接访问权限；只有 Edge Function 使用服务端密钥调用专用 RPC。前端不包含 service_role/secret key。Edge Function 每次请求重新验证现有 planner 凭据。
-- Edge Function：`ai-work-management-api`，路径 `/functions/v1/ai-work-management-api/snapshot`；支持读取和写入完整快照。
-- 提供「上传到云端」和「从云端下载」两个明确操作，不做自动实时同步。
-- **时间比较规则：** 比较本地快照 `updatedAt` 与云端 `payload.updatedAt`，二者均代表数据最后修改时间。云端表的 `updated_at` 只作为确认后再次读取和写入时的并发保护令牌。
-- 操作前显示双方数据最后修改时间和新旧判断；若将用较旧数据覆盖较新数据，明确警告并要求用户确认。确认后再次读取云端；上传使用 `expected_updated_at` 条件更新，若云端期间变化则拒绝写入。下载前也再次读取并检查本地快照未发生变化。
-- 上传/下载不把数据最后修改时间改为同步时间；下载保留云端原始 `updatedAt`。网络、验证、并发或本地保存失败时保留原数据。
+- 表：`public.ai_work_management_data`；每个 planner 用户一行，业务内容保存在单个 `payload jsonb` 字段。
+- Edge Function：`ai-work-management-api`，API：`GET/POST /functions/v1/ai-work-management-api/snapshot`。
+- Edge Function 每次请求重新验证现有 planner 凭据；表启用 RLS，anon/authenticated 无直接访问权限。
+- 新云端快照必须是 schema v2，且不允许出现 `accounts`；每个工具的 `rating` 必须为 null 或 1～5 的整数。
+- 本地 `updatedAt` 与云端 `payload.updatedAt` 是业务数据最后修改时间；数据库行 `updated_at` 只作为并发保护令牌。
+- 上传/下载前显示双方修改时间及新旧判断；覆盖前要求用户确认。确认后重新读取云端；上传使用 `expected_updated_at` 条件更新；下载前检查本地快照未变化。
+- 同步不会把业务 `updatedAt` 改成同步时间；下载保留云端原始时间。网络、验证、并发或本地保存失败时保留原数据。
+- 不拆分业务明细表，不改用 Supabase Auth 身份映射。
 
-## 4. 暂不开发
+## 5. 完成标准与验证边界
 
-以下原设计内容暂时不纳入当前开发计划：
-- 工作任务管理及 AI 能力匹配。
-- 自动推荐工具或自动分配任务。
-- AI 使用记录、统计分析。
-- 与现有 Work 模块深度整合。
-- 自动实时云同步。
+- [x] 旧账号管理代码与界面移除。
+- [x] 工具综合评分、未评价状态、星级筛选、评分排序和统计。
+- [x] 旧 LocalStorage schema v1 迁移到 v2。
+- [x] 旧 JSON schema v1 导入兼容。
+- [x] 旧云端 schema v1 下载兼容；新上传 schema v2。
+- [x] Supabase Edge Function 与数据库写入校验更新。
+- [ ] Playwright 自动化回归执行。
+- [ ] 真实用户浏览器验收（评分维护、JSON、云端上传/下载、覆盖取消、并发与失败保护）。
+- [ ] 当前 main 对应 GitHub Pages build/deploy 确认。
 
-如未来确有需要，再单独讨论，不作为本轮交付条件。
-
-## 5. 完成标准
-
-- JSON 可正常导出、校验、导入；取消或异常不会丢失已有数据。
-- 云端数据使用当前登录身份隔离，不同用户之间不可互相读取或修改。
-- 上传/下载比较双方数据最后修改时间，有明确确认、结果提示、二次读取和并发冲突保护。
-- 本地与云端数据均只属于 AI 工具管理独立分区。
-- 真实浏览器验证 JSON 备份恢复、云端同步、权限隔离及异常场景。
-- 未实际完成并验证的功能不得标记为完成。
-
-## 6. 当前结论
-
-现有工具和账号管理功能已完成浏览器验收。AI 数据保存在独立 LocalStorage；JSON 导入/导出已加入 V10.73.11。V10.73.12 已加入 Supabase 手动上传/下载，后端表与 Edge Function 已部署。真实浏览器端到端验收（首次上传、时间比较、下载覆盖、并发冲突、恢复和错误保护）尚待执行。
+静态代码检查、自动化测试、真实浏览器验收和 Pages 部署必须分别记录，不能互相替代。
