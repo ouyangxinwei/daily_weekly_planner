@@ -61,3 +61,24 @@
 - 下一步建议：
 - 基准是否保持不变：是 / 否（如否，说明原因；不得静默更换基准）
 
+
+
+## 6. 第二批：公司业务模块（2026-11-29）
+
+- 状态：**进行中（关联文件盘点完成；源码关联单元待逐批审查）**
+- 固定审查 SHA：`0275fb361857c6d67ac0a271e657b7ef3dcfde1a`。
+- 本次确认的主要文件关系：
+  - 客户管理：`company-website.js` → `company-api` 的 `/customers` 路由 → `company_records` 的 customer 记录。
+  - 项目/任务/跟进：`company-business.js` → `company-record-loader.js`、`company-task-date-filter.js` 和 `company-api` 的 `/records`、`/projects/:id/tasks` → `company_records`。
+  - 客户与项目关系预览/快捷导航：`company-website.js` 调用 `CompanyBusiness.loadCustomerRelations()`；`company-business.js` 汇总项目、任务、跟进并提供关联记录跳转。
+  - 业务总览/待办/趋势/经营决策/客户关系健康/项目交付/贡献分析：由 `company-business.js` 调用独立纯计算模块 `company-overview-metrics.js`、`company-todo-center.js`、`company-project-customer-overview.js`、`company-business-trends.js`、`company-decision-center.js`、`company-contribution-analysis.js`、`company-customer-health.js`、`company-project-delivery-analysis.js`。
+  - 交易/业务文档/附件：`company-records-workspace.js` → `company-records-rules.js` → `company-api` 的 records/files 路由 → `company_records` 与私有 Storage bucket。
+  - 服务端边界：`supabase/functions/company-api/index.ts`、`list-all.ts`、`validation.ts`；数据基础由 `20261120032536_company_records_stage_1b.sql`、限流迁移、文件 Storage 迁移及后续状态/活动历史迁移构成。
+- 建议关联审查单元顺序：
+  1. 客户/项目/任务/跟进 CRUD、父子/关联关系、跨模块导航与完整分页缓存（前端 + API + SQL）。
+  2. 任务截止日期筛选、自动项目进度与相关状态历史。
+  3. 业务分析纯计算模块及其输入数据完整性。
+  4. 交易/文档/附件上传下载和文件生命周期。
+  5. company-api 认证、限流、服务端校验、数据库授权/关系约束的整体交叉复核。
+- 本次只完成关系盘点和部分代码定位，不将其计为任何关联单元审查完成；未修改业务代码，未执行 E2E 或连接真实 Supabase。
+- 下一步：从单元 1 开始，核对客户/项目/任务/跟进的前端写入载荷、API 校验、SQL 关系约束及删除保护是否一致。
