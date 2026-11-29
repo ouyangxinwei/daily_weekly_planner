@@ -95,3 +95,20 @@
 - 测试边界：E2E 测试通过 mock company-api 验证界面交互，不等同于真实 Edge Function/SQL 集成测试。本次没有连接 Supabase 或运行 E2E。
 - 下一步：第二个关联单元“任务截止日期筛选、自动项目进度与状态/活动历史”。
 
+
+
+### 6.2 第二个关联单元：任务截止日期、自动项目进度与历史（2026-11-29）
+
+- 状态：**已完成静态源码审查；未运行测试或真实数据库验证**。
+- 检查文件：
+  - 日期筛选：`company-task-date-filter.js`、`company-business.js`、`tests/e2e/company-task-due-date.spec.js`、`docs/company-website/phase-1i-e-task-due-date-filters.md`。
+  - 自动进度：`company-business.js`、`supabase/migrations/20261120065100_company_project_progress_linkage_stage_1h.sql`、`tests/e2e/company-business.spec.js`、`docs/company-website/phase-1h-project-task-progress.md`。
+  - 状态/活动历史：`20261124120058_company_record_status_history_phase_3b_c.sql`、`20261124223326_company_record_activity_phase_3b_d.sql`、`20261124223414_company_business_activity_history_phase_3b_d.sql`、`20261124223517_company_activity_history_deduplicate_phase_3b_d.sql`、`20261124223644_company_activity_history_empty_records_phase_3b_d.sql`、`20261124224743_company_customer_status_activity_phase_3b_d.sql`、`company-business.js`、`company-api/index.ts`、`company-business-trends.js`。
+- 发现：
+  - A-011（潜在风险，低）：自动进度触发器更新项目的 `progress_percent`、`progress_task_total`、`progress_task_completed`；活动历史触发器只排除 `data.progress_percent`，未排除另外两个派生统计字段。因此每次任务增删或完成状态变化，项目活动历史可能额外出现一次包含 `data.progress_task_total` / `data.progress_task_completed` 的“修改”事件。详见审查报告第 13 节。
+- 符合/可保留：
+  - 截止日期筛选按浏览器本地日期计算；未来 7 天包含今天至第 6 天；逾期排除已完成任务；先对完整任务集组合搜索/状态/项目/日期筛选，再分页，符合阶段 1-I-E 约定。
+  - 自动进度由数据库事务触发器重算，覆盖任务新增、删除、状态变化和项目改派；项目锁按 ID 顺序获取；手动模式进度不被任务状态覆盖；切换模式按既定规则恢复手动值。
+  - 状态历史只在初始状态和真实状态变化时记录，时间由数据库生成；活动时间线合并普通字段活动和状态变化；客户状态单独作为 activity 字段记录；历史不回填符合“不可伪造旧历史”的约定。
+- 测试边界：基准中有日期筛选和项目进度的 Playwright mock API 测试，以及 V10.61/V10.62 静态合同验证脚本；它们不是真实数据库触发器/历史时间线集成测试。本次没有运行这些测试，也没有连接 Supabase。
+- 下一步：第三个关联单元“业务分析纯计算模块及其输入数据完整性”。
