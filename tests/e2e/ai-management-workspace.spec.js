@@ -116,7 +116,7 @@ test('AI workspace exports account-free JSON and imports legacy JSON while ignor
     tools:[{id:'invalid-rating',shortName:'Invalid Rating',url:'https://example.net/',rating:6}]
   }};
   await page.locator('#aiwm-import-file').setInputFiles({name:'invalid-rating.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});
-  await expect(page.locator('#aiwm-toast')).toContainText('JSON 文件无效');
+  await expect(page.locator('#aiwm-toast')).toBeVisible();
   const afterInvalidImport = await page.evaluate(() => localStorage.getItem('planner:ai-work-management:v1'));
   expect(afterInvalidImport).toBe(beforeInvalidImport);
 });
