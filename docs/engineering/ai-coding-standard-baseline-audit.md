@@ -182,3 +182,34 @@
 - 本次为固定 SHA 上的静态源码与 SQL 契约检查，没有连接用户 Supabase、没有执行真实上传/下载、没有模拟 LocalStorage 故障，也没有运行浏览器测试。
 - 发现 A-004、A-005 均为条件性数据完整性风险，尚未证明在用户当前数据中已经发生。
 - 第一批两个关联单元的计划检查范围已完成；主应用与共享基础模块的本次约定范围可以标记完成。公司业务模块及其他区域仍待后续审查。
+
+
+## 11. 第二批：公司业务模块关联文件盘点（2026-11-29）
+
+### 11.1 文件与数据流关系
+
+本次仍固定使用 `0275fb361857c6d67ac0a271e657b7ef3dcfde1a`，先依据基准提交的仓库树和源码导入关系建立审查分组：
+
+| 业务边界 | 前端与共享模块 | 服务端/数据契约 |
+|---|---|---|
+| 客户管理 | `company-website.js` | `company-api` 的 `/customers`；`company_records` 中 `customer` 类型 |
+| 项目、任务、跟进 | `company-business.js`、`company-record-loader.js`、`company-task-date-filter.js` | `/records`、`/projects/:id/tasks`；`company_records` 的 parent/related 关系 |
+| 关系预览与跨模块导航 | `company-website.js`、`company-business.js` | 通过客户、项目、任务、跟进记录 ID 关联 |
+| 业务分析 | `company-overview-metrics.js`、`company-todo-center.js`、`company-project-customer-overview.js`、`company-business-trends.js`、`company-decision-center.js`、`company-contribution-analysis.js`、`company-customer-health.js`、`company-project-delivery-analysis.js` | 由 company-api 读取的完整业务记录集 |
+| 交易、文档、附件 | `company-records-workspace.js`、`company-records-rules.js` | company-api records/files 路由、`company_records`、私有 `company-documents` Storage bucket |
+| API 与数据底座 | — | `supabase/functions/company-api/{index.ts,list-all.ts,validation.ts}`；company records、限流、Storage、状态历史及活动历史 migrations |
+
+### 11.2 建议审查顺序
+
+1. **核心记录与关系链**：客户/项目/任务/跟进 CRUD、父子与 related 关系、客户和项目关系预览、快捷导航、完整分页及缓存。跨前端、Edge API 和 SQL 一起审查。
+2. **任务与项目状态**：截止日期筛选、自动项目进度、状态历史和活动历史。
+3. **分析计算**：总览、待办、趋势、经营决策、客户关系健康、项目交付和收支贡献，检查输入完整性、边界日期和统计口径。
+4. **交易、文档与附件**：金额/币种、业务关系、文件类型/大小/签名、上传失败清理、下载授权和删除生命周期。
+5. **API 与数据库安全交叉复核**：认证、限流、字段校验、owner 隔离、关系约束、RLS/RPC 权限和 Storage 私有边界。
+
+### 11.3 本次盘点阶段结论
+
+- 已识别公司业务模块主要前端入口、共享纯逻辑模块、Edge API、SQL migrations 和 E2E 测试范围。
+- 初步代码定位显示客户管理与项目/任务/跟进分属两个前端入口，但通过 `CompanyBusiness.loadCustomerRelations()` 和统一 company-api/records 数据模型连接；因此审查应以关系链为单位，不能只按文件逐个下结论。
+- 本次仅完成文件关系盘点及部分入口代码定位，**不代表上述任何关联单元已经审查完成**。目前没有登记新的确认问题或潜在风险；也不据此判定无问题。
+- 未修改业务代码、未运行 E2E、未连接真实 Supabase。下一步从“核心记录与关系链”单元开始，核对前端载荷、API 校验、SQL 关系约束及删除保护的一致性。
