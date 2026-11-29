@@ -1,27 +1,38 @@
-# 当前交接 — V10.73.11 AI 工作管理 JSON 备份与恢复
+# 当前交接 — V10.73.12 AI 工作管理 Supabase 手动云端同步
 
 ## 当前状态
 - 分支：`main`；`development` 暂停维护。
-- 版本：`10.73.11`。
-- AI 工具与账号管理既有功能已由用户完成真实浏览器验收。
-- 新增 JSON 导出、按 ID 合并导入、导入校验和损坏数据恢复入口。
-- 本次代码修改后的真实浏览器验收、自动化测试和 Pages 部署尚未确认。
-- AI 管理数据仍只保存在浏览器 LocalStorage；尚未接入 Supabase。
+- 版本：`10.73.12`。
+- AI 工作管理已新增「上传到云端」「从云端下载」。
+- Supabase 表 `public.ai_work_management_data` 已创建；Edge Function `ai-work-management-api` 已部署。
+- 云端每个 planner 用户一行：`username`、单一 `payload jsonb`、服务端 `updated_at`。
+- 使用现有 planner 用户名/密码登录；不使用 `auth.users` / `auth.uid()` 作为身份映射。RLS 已启用，anon/authenticated 直接访问已撤销；Edge Function 每次请求重新验证现有账号。
+- 上传/下载前比较本地 `state.updatedAt` 与云端 `payload.updatedAt`，两者都是数据最后修改时间；云端行 `updated_at` 仅作并发令牌。
+- 确认后再次读取云端；上传使用服务端时间条件更新，检测并发变化；下载检查本地快照未变化并保留云端原始 `updatedAt`。
+- 代码和 Playwright 回归用例已提交 main；测试尚未运行，真实浏览器验收和 Pages 部署尚未确认。
 
 ## 下一步
-1. 验收 JSON 导出文件内容和可再次导入。
-2. 验收按 ID 合并、保留本地独有记录、取消/无效文件不改动原数据。
-3. 验收 LocalStorage 损坏时通过 JSON 文件恢复。
-4. 完成上述验收后，再实施 Supabase 每用户一行、一个 JSONB 快照字段的手动上传/下载，并配置用户级 RLS。
+1. 确认最新 main 对应 GitHub Pages build/deploy。
+2. 登录真实 planner 账号，打开 AI 工作管理，检查上传/下载按钮状态。
+3. 测试首次上传、双方时间比较、较旧数据覆盖警告、取消操作。
+4. 测试下载后本地 `updatedAt` 与云端 payload 保持一致。
+5. 检查确认期间云端变化、网络错误、本地存储损坏时不会静默覆盖或丢失数据。
+6. 运行新增 Playwright 回归用例（若本地环境允许）；分别记录自动化测试、真实浏览器验收和 Pages 部署结果。
 
-## Supabase 初步方案
-- 暂定表：`ai_work_management_data`。
-- 业务快照仅一个 `payload jsonb` 大字段；`user_id` 和 `updated_at` 为必要元数据。
-- 不拆分工具、账号等明细表；该方案不是最终版，正式实施前再核对现有认证与 RLS。
+## Supabase 实施说明
+- Migration：`supabase/migrations/20261129130000_ai_work_management_cloud_sync.sql`（已应用）。
+- 表：`public.ai_work_management_data`。
+- Edge Function：`supabase/functions/ai-work-management-api/index.ts`（已部署，verify_jwt=false；函数内部使用 Basic 凭据验证和 service role RPC）。
+- API：`GET/POST /functions/v1/ai-work-management-api/snapshot`。
+- 前端不得持有 service_role/secret key；只使用现有页面会话中的公开 key 和用户名/密码。
+- JSON 快照大小上限 5 MB；工具最多 500 条、账号最多 1000 条、分类最多 100 项。
+- 同步时间字段分工：`payload.updatedAt` 是数据最后修改时间；表的 `updated_at` 是服务端写入时间，只用于并发保护。
 
-## 验证与部署
-- 本次新增 Playwright 回归用例，但未运行。
-- 静态代码检查、自动化测试、真实浏览器验收和 Pages 部署分别记录；没有证据不得标记通过或已部署。
+## 验证边界
+- Supabase migration 应用成功；表存在且 RLS 已启用；anon/authenticated 无表直接读取和 RPC 执行权限；service_role 有专用 RPC 执行权限。
+- Edge Function 部署状态 ACTIVE。
+- 尚未使用真实用户凭据执行完整上传/下载请求；不能标记端到端验收完成。
+- 尚未运行 Playwright；尚未确认 Pages 部署。
 
 ---
 
