@@ -78,7 +78,7 @@ test('AI workspace exports a JSON backup and imports records by ID without delet
 
 
 test('AI workspace compares local and cloud modification times before manual upload and preserves the data timestamp', async ({ authenticatedPage: page }) => {
-  const stamp = new Date().toISOString();
+  const serverUpdatedAt = '2026-11-29T00:00:00.000Z';
   const remoteUpdatedAt = '2026-11-28T00:00:00.000Z';
   let gets = 0;
   let uploaded = null;
@@ -104,7 +104,7 @@ test('AI workspace compares local and cloud modification times before manual upl
   expect(gets).toBe(2);
   expect(uploaded.expected_updated_at).toBe(remoteUpdatedAt);
   expect(uploaded.payload.updatedAt).toBeTruthy();
-  expect(uploaded.payload.updatedAt).not.toBe(stamp);
+  expect(uploaded.payload.updatedAt).not.toBe(serverUpdatedAt);
 });
 
 test('AI workspace warns before downloading an older cloud snapshot and leaves local data unchanged when cancelled', async ({ authenticatedPage: page }) => {
