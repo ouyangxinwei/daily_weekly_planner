@@ -213,3 +213,53 @@
 - 初步代码定位显示客户管理与项目/任务/跟进分属两个前端入口，但通过 `CompanyBusiness.loadCustomerRelations()` 和统一 company-api/records 数据模型连接；因此审查应以关系链为单位，不能只按文件逐个下结论。
 - 本次仅完成文件关系盘点及部分入口代码定位，**不代表上述任何关联单元已经审查完成**。目前没有登记新的确认问题或潜在风险；也不据此判定无问题。
 - 未修改业务代码、未运行 E2E、未连接真实 Supabase。下一步从“核心记录与关系链”单元开始，核对前端载荷、API 校验、SQL 关系约束及删除保护的一致性。
+
+
+## 12. 公司业务模块第一个关联单元：核心记录与关系链（2026-11-29）
+
+### 12.1 检查范围
+
+固定基准仍为 `0275fb361857c6d67ac0a271e657b7ef3dcfde1a`。本次围绕客户、项目、任务、跟进记录的 CRUD 和关系导航交叉检查：
+
+- 客户界面：`company-website.js` 的 API 请求、分页、客户创建/编辑/删除和关系摘要调用。
+- 项目/任务/跟进：`company-business.js` 的完整列表读取、关系汇总、项目详情、关联记录跳转、编辑载荷、删除与缓存失效。
+- 完整读取：`company-record-loader.js` 的分页完整性校验、在途请求共享、短期缓存和失效机制。
+- 服务端：`company-api/index.ts` 的通用字段校验、客户路由、records 路由、task-project 检查、列表分页；`list-all.ts` 的服务端分页扫描；`validation.ts`。
+- 数据库：`20261120032536_company_records_stage_1b.sql` 的表结构、owner 访问检查、关联记录检查、创建/更新/删除 RPC；`20261120065100_company_project_progress_linkage_stage_1h.sql` 的项目/任务进度触发器。
+- 参考 E2E：`company-website.spec.js`、`company-business.spec.js`、`company-navigation.spec.js`。这些测试通过 mock API 验证前端流程，不是实际 Supabase 集成测试。
+
+### 12.2 潜在风险 A-009：项目与跟进记录的关系类型/一致性没有完整由服务端强制
+
+- 分类：潜在风险；优先级：低/中。
+- 证据：
+  - 前端表单正常情况下会为项目选择客户；任务选择项目；跟进选择客户并可选其项目，并生成对应的 `parent_record_id`、`related_record_ids` 和 `data.customer_id/project_id`。
+  - Edge API 的 `validateRecordCreate()` 对 task 有额外 `assertTaskProject()`，创建/修改 task 时会读取父记录并确认其 `record_type === 'project'`。
+  - 但 project 和 follow_up 没有同等的类型/关系一致性校验。SQL 的 `company_assert_relations()` 主要检查父记录/related IDs 是否存在且属于同一 owner，没有检查父记录类型，也没有验证跟进记录中的 customer 与 project 是否对应。
+  - customer PATCH 的允许字段也包括通用 parent/related 字段；数据库通用 RPC 接受这些字段。
+- 实际影响：正常 UI 路径不容易触发；但若直接调用 API、未来新增客户端或出现前端缺陷，可能写入“项目挂在非客户记录下”或“跟进记录中的 customer/project 不匹配”等数据，导致客户关系摘要、筛选、导航和分析结果不一致。
+- 建议：暂不修改。后续若决定处理，优先在 Edge API 增加按 record_type 的关系类型/一致性校验；必要时再补数据库约束，避免只依赖前端表单。
+- 边界：本次是代码契约检查，未向真实 API 发送畸形请求，也未在真实数据库验证。
+
+### 12.3 潜在风险 A-010：完整分页读取没有确定性的唯一排序键
+
+- 分类：潜在风险；优先级：低/中。
+- 证据：
+  - SQL `company_list_records` 分页查询按 `updated_at DESC` 排序，没有追加唯一字段（例如 `id`）作为次级排序。
+  - 前端 `fetchCompleteList()` 和 Edge API `collectAllPages()` 会检查每页 total 是否一致、页长度是否合理以及最终条数是否等于 total；但不会检查跨页重复 ID，也无法识别被跳过的 ID。
+- 实际影响：当多条记录的 `updated_at` 相同时，数据库不保证这些记录跨请求的相对顺序稳定；若排序边界发生变化，分页可能出现重复或遗漏，而当前 total/条数检查未必能发现。分页期间有记录更新时，offset 分页也可能受到排序位置变化影响。
+- 建议：暂不修改。后续可先增加确定性的次级排序（如 `updated_at DESC, id ASC`）；如果需要强保证并发写入期间的快照完整性，再评估游标分页或一致性快照，不为低频个人业务过度设计。
+- 边界：这是根据 SQL 排序与分页算法识别的潜在风险，未通过并发压力测试复现。
+
+### 12.4 符合/可保留的设计
+
+- task 创建/修改时 Edge API 会确认父记录是当前用户可访问的 project；项目 ID 不是有效 project 时拒绝请求。
+- 数据库读取、更新和删除均按 `owner_username` 限定；关联检查拒绝引用其他 owner 的记录。
+- 删除 RPC 会阻止删除仍被其他记录通过 `parent_record_id` 或 `related_record_ids` 引用的记录。
+- 前端保存/删除后会失效关系缓存并刷新当前视图，避免正常操作继续使用旧缓存。
+- 客户关系加载失败时会显示不可用状态，而不是把失败误报为 0 条关联记录。
+
+### 12.5 结论与下一步
+
+本关联单元静态源码审查完成，新增 A-009、A-010 两项潜在风险；未确认已发生的数据错误。没有修改业务代码。E2E 文件采用 mock API，不能据此声称 Edge Function/SQL 集成通过；本次也没有运行 E2E 或连接真实 Supabase。
+
+下一步进入第二个关联单元：任务截止日期筛选、自动项目进度，以及状态/活动历史之间的关系。
