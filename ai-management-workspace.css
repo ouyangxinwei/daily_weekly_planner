@@ -2,3 +2,5 @@
 .aiwm-header-actions button{border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);padding:8px 11px;font-size:12px}.aiwm-header-actions button.primary{border:0;background:var(--brand);color:#fff}.aiwm-error button{border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);padding:9px 12px}.aiwm-error p{font-size:13px;color:var(--muted)}
 
 .aiwm-rating{display:flex;align-items:center;gap:2px;white-space:nowrap}.aiwm-rating button{border:0;background:transparent;color:#737b89;padding:1px 2px;font-size:18px;line-height:1.2;cursor:pointer}.aiwm-rating button.is-filled{color:#e0ad32}.aiwm-rating button:hover,.aiwm-rating button:focus-visible{color:#f0c34c;transform:scale(1.12)}.aiwm-table{min-width:940px}.aiwm-stats strong{font-variant-numeric:tabular-nums}
+
+.aiwm-rating-sort{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:750;cursor:pointer;white-space:nowrap}.aiwm-rating-sort:hover,.aiwm-rating-sort:focus-visible{color:var(--brand);text-decoration:underline}.aiwm-rating-sort span{font-size:10px;opacity:.85}
