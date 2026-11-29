@@ -107,7 +107,7 @@ test('AI workspace compares local and cloud modification times before manual upl
   expect(uploaded.payload.updatedAt).not.toBe(stamp);
 });
 
-test('AI workspace refuses a stale cloud download when local data was modified more recently', async ({ authenticatedPage: page }) => {
+test('AI workspace warns before downloading an older cloud snapshot and leaves local data unchanged when cancelled', async ({ authenticatedPage: page }) => {
   const remoteUpdatedAt = '2026-11-27T00:00:00.000Z';
   let gets = 0;
   await page.route('**/functions/v1/ai-work-management-api/snapshot', async route => {
@@ -120,8 +120,13 @@ test('AI workspace refuses a stale cloud download when local data was modified m
   });
   await page.locator('#workspace-ai').click();
   await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
-  page.once('dialog', dialog => dialog.dismiss());
+  const before = await page.evaluate(() => localStorage.getItem('planner:ai-work-management:v1'));
+  page.once('dialog', async dialog => {
+    expect(dialog.message()).toContain('本地数据较新');
+    await dialog.dismiss();
+  });
   await page.locator('#aiwm-app [data-ai="cloud-download"]').click();
-  await expect(page.locator('#aiwm-app')).toContainText('云端还没有 AI 工作管理备份', {timeout:1000}).catch(() => {});
-  expect(gets).toBe(1);
+  await expect.poll(() => gets).toBe(1);
+  const after = await page.evaluate(() => localStorage.getItem('planner:ai-work-management:v1'));
+  expect(after).toBe(before);
 });
