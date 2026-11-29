@@ -1,3 +1,10 @@
+# V10.73.14 Clickable Overall Rating Sort — 2026-11-29
+
+- The AI tools table's Overall Rating column header is now clickable. The first click sorts from 5 stars to 1 star; the next click reverses to 1 through 5 stars.
+- The header arrow and aria-sort attribute indicate the active direction. Unrated tools always remain at the bottom.
+- Existing rating dropdown sorting, other sort options, filters and rating editing remain available.
+- Added Playwright regression coverage for both directions and unrated placement. Script syntax checks passed; Playwright has not been run and Pages deployment is not confirmed.
+
 # V10.73.13 AI Tool Ratings and Account Management Removal — 2026-11-29
 
 - Reframed AI Work Management as an AI tools library. Each tool has one overall 1–5 star rating, including an unrated state, inline star editing, edit-form clearing, rating filters and rating sorting.
