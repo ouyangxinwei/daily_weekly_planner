@@ -52,3 +52,26 @@ test('AI workspace does not render unsafe stored URLs as clickable links', async
   await expect(page.locator('#aiwm-app [data-ai-tool-link="chatgpt"]')).toHaveCount(0);
   await expect(page.locator('#aiwm-app a[href^="javascript:"]')).toHaveCount(0);
 });
+
+
+test('AI workspace exports a JSON backup and imports records by ID without deleting local-only records', async ({ authenticatedPage: page }) => {
+  await page.locator('#workspace-ai').click();
+  await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#aiwm-app [data-ai="export-json"]').click()
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^ai-work-management-.*\\.json$/);
+  const stamp = new Date().toISOString();
+  const backup = {format:'planner-ai-work-management-backup',formatVersion:1,exportedAt:stamp,data:{
+    schemaVersion:1,updatedAt:stamp,categories:['E2E'],
+    tools:[{id:'e2e-import-tool',shortName:'Imported AI',fullName:'',url:'https://example.org/',primaryFunction:'Imported by E2E',category:'E2E',voiceSupport:'pending',note:'',visible:true,clickCount:2,lastClickedAt:null,createdAt:stamp,updatedAt:stamp}],
+    accounts:[{id:'e2e-import-account',toolId:'e2e-import-tool',username:'imported-account',accountType:'free',models:'',status:'available',limitUntil:'',limitNote:'',priority:'medium',note:'',createdAt:stamp,updatedAt:stamp}]
+  }};
+  page.once('dialog', dialog => dialog.accept());
+  await page.locator('#aiwm-import-file').setInputFiles({name:'ai-work-management-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))});
+  await expect(page.locator('#aiwm-app tbody tr').filter({hasText:'Imported AI'})).toBeVisible();
+  await expect(page.locator('#aiwm-app tbody tr').filter({hasText:'ChatGPT'})).toBeVisible();
+  await page.locator('#aiwm-app tbody tr').filter({hasText:'Imported AI'}).locator('[data-ai="accounts"]').click();
+  await expect(page.locator('#aiwm-dialog')).toContainText('imported-account');
+});
