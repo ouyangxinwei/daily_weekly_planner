@@ -20,7 +20,7 @@
 6. 运行新增 Playwright 回归用例（若本地环境允许）；分别记录自动化测试、真实浏览器验收和 Pages 部署结果。
 
 ## Supabase 实施说明
-- Migration：`supabase/migrations/20261129130000_ai_work_management_cloud_sync.sql`（已应用）。
+- Migration：`supabase/migrations/20261129110041_ai_work_management_snapshot_cloud_sync.sql`（已应用）。
 - 表：`public.ai_work_management_data`。
 - Edge Function：`supabase/functions/ai-work-management-api/index.ts`（已部署，verify_jwt=false；函数内部使用 Basic 凭据验证和 service role RPC）。
 - API：`GET/POST /functions/v1/ai-work-management-api/snapshot`。
