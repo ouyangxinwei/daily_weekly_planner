@@ -168,3 +168,26 @@ test('AI workspace downloads legacy cloud snapshots, discards old account data, 
   expect(restored.accounts).toBeUndefined();
   expect(restored.categories).toContain('Cloud');
 });
+
+test('AI workspace sorts by clicking the overall rating column header in both directions', async ({ authenticatedPage: page }) => {
+  await page.locator('#workspace-ai').click();
+  await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
+  const chatgpt = page.locator('#aiwm-app tbody tr').filter({ hasText: 'ChatGPT' });
+  const claude = page.locator('#aiwm-app tbody tr').filter({ hasText: 'Claude' });
+  await chatgpt.locator('[data-ai="set-rating"][data-rating="2"]').click();
+  const claudeAfterRender = page.locator('#aiwm-app tbody tr').filter({ hasText: 'Claude' });
+  await claudeAfterRender.locator('[data-ai="set-rating"][data-rating="5"]').click();
+
+  const header = page.locator('#aiwm-app [data-ai="sort-rating"]');
+  await header.click();
+  let rows = await page.locator('#aiwm-app tbody tr').allTextContents();
+  expect(rows.findIndex(row => row.includes('Claude'))).toBeLessThan(rows.findIndex(row => row.includes('ChatGPT')));
+  expect(await page.locator('#aiwm-app thead th').nth(3).getAttribute('aria-sort')).toBe('descending');
+  expect(rows.findIndex(row => row.includes('Gemini'))).toBeGreaterThan(rows.findIndex(row => row.includes('ChatGPT')));
+
+  await page.locator('#aiwm-app [data-ai="sort-rating"]').click();
+  rows = await page.locator('#aiwm-app tbody tr').allTextContents();
+  expect(rows.findIndex(row => row.includes('ChatGPT'))).toBeLessThan(rows.findIndex(row => row.includes('Claude')));
+  expect(await page.locator('#aiwm-app thead th').nth(3).getAttribute('aria-sort')).toBe('ascending');
+  expect(rows.findIndex(row => row.includes('Gemini'))).toBeGreaterThan(rows.findIndex(row => row.includes('Claude')));
+});
