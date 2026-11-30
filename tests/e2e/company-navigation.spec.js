@@ -7,6 +7,32 @@ const OTHER_PROJECT_ID = '00000000-0000-4000-8000-000000000065';
 const TASK_ID = '00000000-0000-4000-8000-000000000063';
 const FOLLOWUP_ID = '00000000-0000-4000-8000-000000000064';
 
+test('shared header stays consistent across all personal workspaces and plan modules', async ({ page }) => {
+  await openLocalTestApp(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('#module-work').click();
+  await expect(page.locator('#brand-title')).toHaveText('慢慢计划');
+  await expect(page.locator('#brand-tagline')).toHaveText('把想做的事，一件件完成');
+  await page.locator('#module-plan').click();
+
+  for (const workspace of ['plan', 'language', 'company', 'ai']) {
+    await page.locator('#workspace-' + workspace).click();
+    await expect(page.locator('#shared-workspace-header')).toBeVisible();
+    await expect(page.locator('#brand-title')).toHaveText('慢慢计划');
+    await expect(page.locator('#brand-tagline')).toHaveText('把想做的事，一件件完成');
+    await expect(page.locator('#language-select-home')).toBeVisible();
+    await expect(page.locator('#theme-toggle')).toBeVisible();
+    await expect(page.locator('#workspace-logout')).toBeVisible();
+    await expect(page.locator('#workspace-switch')).toHaveCSS('display', 'grid');
+    const navTops = await Promise.all(
+      ['plan', 'language', 'company', 'ai'].map(id =>
+        page.locator('#workspace-' + id).evaluate(el => Math.round(el.getBoundingClientRect().top))
+      )
+    );
+    expect(new Set(navTops).size).toBe(1);
+  }
+});
+
 test('company workspace supports navigation between customers, projects, tasks and follow-ups', async ({ page }) => {
   await openLocalTestApp(page);
   const customer = { id:CUSTOMER_ID, record_type:'customer', title:'Navigation Customer', business_type:'software', status:'active', data:{} };
