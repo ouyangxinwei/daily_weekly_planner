@@ -42,7 +42,15 @@ test('company workspace supports navigation between customers, projects, tasks a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#workspace-company').click();
   await expect(page.locator('#company-workspace-root')).toBeVisible();
+  await expect(page.locator('#shared-workspace-header')).toBeVisible();
+  await expect(page.locator('#brand-title')).toHaveText('慢慢计划');
+  await expect(page.locator('#brand-tagline')).toHaveText('把想做的事，一件件完成');
+  await expect(page.locator('#language-select-home')).toBeVisible();
+  await expect(page.locator('#theme-toggle')).toBeVisible();
+  await expect(page.locator('#shared-workspace-navigation')).toBeVisible();
   await expect(page.locator('#workspace-logout')).toBeVisible();
+  await expect(page.locator('#workspace-switch')).toHaveCSS('display', 'grid');
+  await expect(page.locator('#top-secondary')).toBeHidden();
   const workspaceButtonTops = await Promise.all(
     ['plan', 'language', 'company', 'ai'].map(id =>
       page.locator(`#workspace-${id}`).evaluate(el => Math.round(el.getBoundingClientRect().top))
