@@ -1,3 +1,13 @@
+# V10.73.18 Module Navigation and Action Row Separation — 2026-11-30
+
+- Put the nine Plan workspace entries on one dedicated first row: Plan, Work, Language, Organize, Results, Future, Memo, Development Diary and Learning Meetings.
+- The first row now handles module navigation only. It stays on one line and scrolls horizontally when the available width is insufficient.
+- Added a consistent second-row action area. Plan, Work, Language, Organize, Results, Future and Memo reuse one context-aware create button whose label follows the active module; Development Diary has its own “+ Add Entry” action.
+- Moved the diary create action out of the diary heading and into the shared second row. It still opens the existing diary form and save flow; no diary data or API behavior changed.
+- Unified action-button styling while keeping administrator management tools separate.
+- Updated the three-language changelogs, feature guide, development history, current handoff, version metadata and Service Worker cache identifier.
+- Code and documentation were updated; real-browser acceptance and Pages deployment remain unconfirmed.
+
 # V10.73.17 Unified Shared Workspace Header — 2026-11-30
 
 - Consolidated the brand name and tagline, language selector, theme toggle, four workspace links and sign-out control into one shared navigation region.
