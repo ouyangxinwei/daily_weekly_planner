@@ -609,7 +609,7 @@
     if (await persist(meetings.concat(pendingImport.ok), T('imported', { n }), { recovery: !loaded })) { pendingImport = null; aiSource = ''; view = 'list'; render(); }
   }
 
-  let previousModuleButtonId = null;
+  let previousModuleButtonId = null, previousDocumentTitle = '';
   function closeWorkspace() {
     if (workspace.hidden && !document.body.classList.contains('learning-meetings-mode')) return;
     workspace.hidden = true;
@@ -619,10 +619,13 @@
       button.setAttribute('aria-pressed', String(button.id === previousModuleButtonId));
     });
     $('open-learning-meetings')?.setAttribute('aria-pressed', 'false');
+    if (previousDocumentTitle) document.title = previousDocumentTitle;
+    previousDocumentTitle = '';
     previousModuleButtonId = null;
   }
 
   function openWorkspace() {
+    previousDocumentTitle = document.title;
     previousModuleButtonId = document.querySelector('.module-switch-row button[aria-pressed="true"]:not(#open-learning-meetings)')?.id || 'module-plan';
     document.body.classList.remove('diary-mode');
     $('module-diary')?.setAttribute('aria-pressed', 'false');
@@ -630,6 +633,7 @@
     $('open-learning-meetings')?.setAttribute('aria-pressed', 'true');
     workspace.hidden = false;
     document.body.classList.add('learning-meetings-mode');
+    document.title = T('title');
     view = 'list'; editingId = null; pendingImport = null; importError = ''; message = ''; messageDanger = false;
     load();
     render();
