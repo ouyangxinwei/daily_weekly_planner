@@ -10,7 +10,7 @@
 - 非目标：完整 E2E 回归、会议 CRUD、真实账号认证、云端同步、Pages 部署验证、生产环境验收。
 - 旧测试文件 `tests/e2e/learning-meetings.spec.js` 中的 Popup 选择器已改为页面内工作区选择器，以匹配 V10.73.20 当前 DOM；本次快速工作流只执行新的 smoke spec。
 - 报告目录 `playwright-report/` 和 `test-results/` 不提交到仓库；由本地查看或 Actions Artifact 下载。
-- 当前状态：测试代码和工作流已纳入 main；实际运行结果必须以对应 Actions Run 与报告制品为准，不得仅凭代码提交声称测试通过。
+- 实际运行：**PASS**（2026-11-30，Commit `5eac6c2f0a4a57d316fc7645e33b8b46fcedc147`）。GitHub Actions Run [#46343555732](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/46343555732) 成功；1 个测试通过、0 失败、0 跳过；测试本身约 1.03 秒，完整 CI 约 62 秒；HTML 报告内含 2 张真实截图。制品 `learning-meetings-smoke-6`，保留至 2026-12-14。
 
 ---
 
