@@ -1,3 +1,11 @@
+# V10.73.20 Learning Meetings as an In-Page Module — 2026-11-30
+
+- Replace the Learning Meetings popup dialog with an in-page workspace consistent with the other modules.
+- Selecting Learning Meetings displays its content in the page; selecting another module or workspace exits the view.
+- Preserve manual CRUD, filters, AI-assisted import, JSON import/export, and .ics export. The local storage key, data format, and cloud-sync boundaries remain unchanged.
+- Update version, Service Worker cache key, and project documentation.
+- Source structure reviewed; Playwright and real-browser acceptance were not run. Confirm Pages deployment from the Actions run for this main commit.
+
 # V10.73.18 Module Navigation and Action Row Separation — 2026-11-30
 
 - Put the nine Plan workspace entries on one dedicated first row: Plan, Work, Language, Organize, Results, Future, Memo, Development Diary and Learning Meetings.
