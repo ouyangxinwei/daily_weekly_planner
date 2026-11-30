@@ -1,0 +1,98 @@
+/* One authoritative layout for the shared workspace header.
+   Workspace-specific styles must not hide or rearrange these controls. */
+#app-shell>.shared-workspace-header{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"brand utilities" "navigation navigation";
+  align-items:center;
+  gap:14px 16px;
+  margin-bottom:22px;
+}
+#shared-workspace-header>.brand{grid-area:brand;min-width:0}
+#shared-workspace-header>.top-actions{
+  grid-area:utilities;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:8px;
+  min-width:0;
+  max-width:100%;
+}
+#shared-workspace-header .language-control-home{flex:0 0 auto}
+#shared-workspace-header #theme-toggle{white-space:normal;max-width:100%}
+#shared-workspace-navigation{
+  grid-area:navigation;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface);
+}
+#shared-workspace-navigation .workspace-switch{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:7px;
+  width:100%;
+  min-width:0;
+  border:0;
+  border-radius:0;
+  overflow:visible;
+}
+#shared-workspace-navigation .workspace-switch button{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-width:0;
+  min-height:42px;
+  margin:0;
+  padding:8px 9px;
+  border-radius:9px!important;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  text-align:center;
+  line-height:1.35;
+  font-size:13px;
+}
+#shared-workspace-navigation .workspace-switch button[aria-pressed="true"]{
+  background:var(--brand);
+  color:#fff;
+  border-color:var(--brand);
+}
+#shared-workspace-navigation #workspace-logout{
+  flex:0 0 auto;
+  white-space:nowrap;
+}
+.top-secondary{display:grid;gap:10px;margin:-8px 0 24px}
+.top-secondary .module-switch-row,.top-secondary .admin-management-tools{min-width:0}
+html[data-role="admin"] #shared-workspace-navigation{display:none!important}
+@media(max-width:640px){
+  #app-shell>.shared-workspace-header{
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"brand" "utilities" "navigation";
+    gap:11px;
+    margin-bottom:18px;
+  }
+  #shared-workspace-header>.top-actions{
+    justify-content:flex-start;
+    width:100%;
+    max-width:100%;
+  }
+  #shared-workspace-navigation{
+    grid-template-columns:minmax(0,1fr);
+    gap:8px;
+    padding:8px;
+  }
+  #shared-workspace-navigation .workspace-switch{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+  #shared-workspace-navigation .workspace-switch button{padding:7px 4px;font-size:11px;min-height:44px}
+  #shared-workspace-navigation #workspace-logout{justify-self:end}
+  .top-secondary{margin-top:-4px}
+}
+@media(max-width:360px){
+  #shared-workspace-navigation .workspace-switch{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #shared-workspace-navigation .workspace-switch button{font-size:12px}
+}
