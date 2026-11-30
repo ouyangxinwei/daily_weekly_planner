@@ -1,5 +1,5 @@
 /* Learning meetings full-page module — V10.73.20 */
-.learning-meetings-workspace{width:100%;max-width:760px;margin:0 auto 22px;padding:22px 24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 12px 38px #28305708}
+.learning-meetings-workspace{width:100%;max-width:820px;margin:0 auto 22px;padding:22px 24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 12px 38px #28305708}
 .learning-meetings-workspace[hidden]{display:none!important}
 .learning-meetings-workspace .lm-workspace-head{margin-bottom:12px}
 body.learning-meetings-mode #today-date,body.learning-meetings-mode #greeting,body.learning-meetings-mode #star-summary,body.learning-meetings-mode .sync-panel,body.learning-meetings-mode .planner-card,body.learning-meetings-mode #development-diary{display:none!important}
