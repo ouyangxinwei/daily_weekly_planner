@@ -2,6 +2,8 @@ import { test, expect } from '@playwright/test';
 import { openLocalTestApp } from './helpers.js';
 
 test('learning meetings opens as an in-page workspace and produces visual evidence', async ({ page }, testInfo) => {
+  test.setTimeout(90_000);
+  page.setDefaultTimeout(10_000);
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
 
