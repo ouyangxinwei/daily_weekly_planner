@@ -6,7 +6,7 @@
 - 测试场景：本地静态服务器启动 → 使用现有 E2E Mock 登录 → 页面初始状态截图 → 点击「学习会议」→ 检查页面内工作区、标题、导航选中状态、旧 Popup DOM 不存在 → 最终截图。
 - 输出：Playwright HTML 报告、JSON 结果、关键步骤 PNG 截图；失败时保留 Trace 和失败截图。
 - GitHub Actions：相关代码/测试/工作流文件推送到 main 后触发独立工作流；成功或失败均上传报告制品，保留 14 天。
-- 测试隔离：使用现有测试辅助函数 Mock 登录；拦截并阻断非登录 Supabase REST 请求；不读取或写入真实业务账号数据。
+- 测试隔离：使用现有测试辅助函数 Mock 登录；拦截并阻断非登录 Supabase REST 请求；不读取或写入真实业务账号数据。 登录辅助函数同时填充入口和同步配置字段，因为应用认证流程的 getCloudConfig 从同步设置字段读取 URL/Key。
 - 非目标：完整 E2E 回归、会议 CRUD、真实账号认证、云端同步、Pages 部署验证、生产环境验收。
 - 旧测试文件 `tests/e2e/learning-meetings.spec.js` 中的 Popup 选择器已改为页面内工作区选择器，以匹配 V10.73.20 当前 DOM；本次快速工作流只执行新的 smoke spec。
 - 报告目录 `playwright-report/` 和 `test-results/` 不提交到仓库；由本地查看或 Actions Artifact 下载。
