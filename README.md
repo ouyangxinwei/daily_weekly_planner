@@ -62,6 +62,13 @@
 
 简要版本变化分别维护在 [中文 CHANGELOG](CHANGELOG.md)、[English CHANGELOG](CHANGELOG.en.md) 和 [日本語 CHANGELOG](CHANGELOG.ja.md)。完整历史需求、影响分析、验收记录和交付说明集中在 [development-history.md](docs/development-history.md)，不再为每个版本重复创建多份 Markdown 文件。
 
+## Playwright 快速测试
+
+- 学习会议最小冒烟测试：`npm run test:e2e:learning-meetings-smoke`，只运行一个真实浏览器场景，不运行完整 E2E 套件。
+- 本地先执行 `npm install` 和 `npx playwright install chromium`；测试会启动本地静态服务器，并生成 `playwright-report/` HTML 报告及 `test-results/` 截图/JSON/失败 Trace。
+- GitHub Actions 会在相关文件推送到 `main` 后运行同一测试，并上传 `learning-meetings-smoke-*` 报告制品。报告和截图是本次运行生成的证据，不提交到仓库。
+- 当前试点验证页面加载、学习会议工作区显示、非 Popup 结构、导航选中状态及页面错误；不覆盖会议 CRUD、云端同步、生产登录或部署后验收。
+
 ## 开发协作
 
 **日常开发统一直接在 `main` 分支进行。** 不要求为日常工作创建开发分支或 PR；`development` 暂停维护、暂时保留，不作为开发、测试、合并或同步前置条件。修改后优先在真实页面验证；本地测试按实际需要进行，GitHub Actions 不作为每次开发的前置条件。GitHub Pages 仍以 `main` 为正式发布来源；只有确认目标提交对应的实际部署成功后，才能报告已部署。版本号、VERSION、CHANGELOG、Release 和 Service Worker 缓存等继续遵守现有版本管理规范。具体约定见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
