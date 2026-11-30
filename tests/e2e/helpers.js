@@ -31,9 +31,9 @@ export async function loginToLocalTestApp(page) {
   if (await personalEntry.isVisible().catch(() => false)) await personalEntry.click();
   await expect(page.locator('#access-form')).toBeVisible();
   await page.locator('#gate-key').fill('playwright-test-public-key');
-  // getCloudConfig reads the sync settings fields during entry authentication.
-  await page.locator('#sync-url').fill('https://example.supabase.co');
-  await page.locator('#sync-key').fill('playwright-test-public-key');
+  // getCloudConfig reads sync settings stored inside a closed dialog.
+  await page.locator('#sync-url').evaluate((element, value) => { element.value = value; }, 'https://example.supabase.co');
+  await page.locator('#sync-key').evaluate((element, value) => { element.value = value; }, 'playwright-test-public-key');
   await page.locator('#gate-password').fill('not-a-real-password');
   await page.locator('#access-form button[type="submit"]').click();
   await expect(page.locator('#app-shell')).toBeVisible();
