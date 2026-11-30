@@ -1,3 +1,24 @@
+# V10.73.17 统一公共工作区导航区域 — 2026-11-30
+
+## 本次修改
+- `#shared-workspace-header` 是唯一公共顶部区域，统一包含：
+  - 慢慢计划品牌名称与「把想做的事，一件件完成」宣传语
+  - 语言切换
+  - 主题切换
+  - 计划工作区、外语学习工作区、个人公司网站、AI 工作管理四个入口
+  - 退出登录
+- 新增 `workspace-header.css` 作为公共导航的唯一布局样式来源。四个工作区不应再通过各自 CSS 隐藏、移动或重排这些公共控件。
+- 计划模块按钮和管理员管理工具移动到 `#top-secondary` 独立区域；工作区可以按原页面逻辑隐藏该区域，不影响公共导航。
+- `company-website.css`、`language-workspace.css` 已移除针对公共导航的布局覆盖；AI 工作区不再通过 `top-actions` 选择器隐藏公共控件。
+- Service Worker 缓存版本：`daily-weekly-planner-v10-73-17-shared-workspace-header`。
+
+## 验证状态
+- 已更新公司工作区导航 E2E 回归断言。
+- Playwright 未运行；真实浏览器验收未完成。
+- Pages 部署必须以最新 main HEAD 对应的 GitHub Actions Pages build/deploy 成功为准。
+
+---
+
 # V10.73.16 补充 — 公司工作区导航修正
 
 - company-website.css 旧规则曾隐藏 #workspace-logout，现已加入排除名单。
