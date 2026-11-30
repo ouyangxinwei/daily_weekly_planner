@@ -2,7 +2,7 @@
 .learning-meetings-workspace{width:100%;max-width:820px;margin:0 auto 22px;padding:22px 24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 12px 38px #28305708}
 .learning-meetings-workspace[hidden]{display:none!important}
 .learning-meetings-workspace .lm-workspace-head{margin-bottom:12px}
-body.learning-meetings-mode #today-date,body.learning-meetings-mode #greeting,body.learning-meetings-mode #star-summary,body.learning-meetings-mode .sync-panel,body.learning-meetings-mode .planner-card,body.learning-meetings-mode #development-diary{display:none!important}
+body.learning-meetings-mode #today-date,body.learning-meetings-mode #greeting,body.learning-meetings-mode #star-summary,body.learning-meetings-mode .sync-panel,body.learning-meetings-mode .planner-card,body.learning-meetings-mode #development-diary,body.learning-meetings-mode .module-action-row,body.learning-meetings-mode .storage-error{display:none!important}
 @media(max-width:560px){.learning-meetings-workspace{padding:16px 15px;border-radius:17px}}
 .lm-subtitle{margin:-10px 0 14px;color:var(--muted);font-size:12px;line-height:1.6}
 .lm-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
