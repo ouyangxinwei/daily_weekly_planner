@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: learning-meetings-smoke-${{ github.ref }}
+  group: learning-meetings-smoke-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 jobs:
