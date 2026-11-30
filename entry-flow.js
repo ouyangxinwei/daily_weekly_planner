@@ -52,7 +52,7 @@
   $('choose-personal')?.addEventListener('click', () => showLogin('personal'));
   $('choose-admin')?.addEventListener('click', () => showLogin('admin'));
   $('personal-back')?.addEventListener('click', showEntry);
-  $('personal-logout')?.addEventListener('click', () => openExisting('sync-logout'));
+  $('workspace-logout')?.addEventListener('click', () => openExisting('sync-logout'));
   $('admin-return-entry')?.addEventListener('click', () => openExisting('sync-logout'));
 
   window.addEventListener('planner-cloud-authenticated', enterWorkspace);
