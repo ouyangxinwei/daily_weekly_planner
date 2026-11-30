@@ -1,13 +1,16 @@
-/* Learning meetings dialog — V10.71 */
-.learning-meetings-dialog{width:min(100% - 20px,760px);max-height:92vh}
-.learning-meetings-dialog .dialog-inner{max-height:92vh;overflow:auto}
+/* Learning meetings full-page module — V10.73.20 */
+.learning-meetings-workspace{width:100%;max-width:760px;margin:0 auto 22px;padding:22px 24px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 12px 38px #28305708}
+.learning-meetings-workspace[hidden]{display:none!important}
+.learning-meetings-workspace .lm-workspace-head{margin-bottom:12px}
+body.learning-meetings-mode #today-date,body.learning-meetings-mode #greeting,body.learning-meetings-mode #star-summary,body.learning-meetings-mode .sync-panel,body.learning-meetings-mode .planner-card,body.learning-meetings-mode #development-diary{display:none!important}
+@media(max-width:560px){.learning-meetings-workspace{padding:16px 15px;border-radius:17px}}
 .lm-subtitle{margin:-10px 0 14px;color:var(--muted);font-size:12px;line-height:1.6}
 .lm-toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .lm-message{margin:0 0 12px;padding:9px 12px;border-radius:10px;background:var(--brand-soft);color:var(--ink);font-size:13px}
 .lm-danger-text{background:#fff2f4;color:#9b2f43}
 .lm-note{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.6}
 .lm-empty{padding:28px 10px;text-align:center;color:var(--muted);font-size:13px}
-.lm-section h3,.lm-form h3,.learning-meetings-dialog h3{font-size:15px;margin:14px 0 8px}
+.lm-section h3,.lm-form h3,.learning-meetings-workspace h3{font-size:15px;margin:14px 0 8px}
 .lm-item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;background:var(--surface)}
 .lm-item.is-past{opacity:.65}
 .lm-item-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
