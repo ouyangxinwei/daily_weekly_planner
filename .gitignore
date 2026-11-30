@@ -6,3 +6,7 @@ tools/input/
 tools/output/
 language-workspace-import.json
 language-study-backup-*.json
+
+# Playwright reports and run artifacts (generated locally; CI uploads its own artifacts)
+playwright-report/
+test-results/
