@@ -9,8 +9,8 @@
   const REGIONS = ['tokyo', 'yokohama', 'online', 'other'];
   const FORMATS = ['offline', 'live', 'recorded', 'hybrid'];
   const $ = id => document.getElementById(id);
-  const dialog = $('learning-meetings-dialog');
-  if (!dialog) return;
+  const workspace = $('learning-meetings-workspace');
+  if (!workspace) return;
   const root = $('learning-meetings-root');
 
   const dictionaries = {
@@ -568,7 +568,6 @@
     }
     const t = $('learning-meetings-title'); if (t) t.textContent = T('title');
     const sub = $('learning-meetings-subtitle'); if (sub) sub.textContent = T('subtitle');
-    const closeBtn = $('learning-meetings-close'); if (closeBtn) closeBtn.setAttribute('aria-label', T('close'));
     const parts = [];
     if (message) parts.push(h('p', { className: 'lm-message' + (messageDanger ? ' lm-danger-text' : ''), role: 'status', text: message }));
     if (loaded) {
@@ -610,17 +609,36 @@
     if (await persist(meetings.concat(pendingImport.ok), T('imported', { n }), { recovery: !loaded })) { pendingImport = null; aiSource = ''; view = 'list'; render(); }
   }
 
-  async function openDialog() {
+  let previousModuleButtonId = null;
+  function closeWorkspace() {
+    if (workspace.hidden && !document.body.classList.contains('learning-meetings-mode')) return;
+    workspace.hidden = true;
+    document.body.classList.remove('learning-meetings-mode', 'diary-mode');
+    $('module-diary')?.setAttribute('aria-pressed', 'false');
+    document.querySelectorAll('.module-switch-row button').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.id === previousModuleButtonId));
+    });
+    $('open-learning-meetings')?.setAttribute('aria-pressed', 'false');
+    previousModuleButtonId = null;
+  }
+
+  function openWorkspace() {
+    previousModuleButtonId = document.querySelector('.module-switch-row button[aria-pressed="true"]:not(#open-learning-meetings)')?.id || 'module-plan';
+    document.body.classList.remove('diary-mode');
+    $('module-diary')?.setAttribute('aria-pressed', 'false');
+    document.querySelectorAll('.module-switch-row button').forEach(button => button.setAttribute('aria-pressed', 'false'));
+    $('open-learning-meetings')?.setAttribute('aria-pressed', 'true');
+    workspace.hidden = false;
+    document.body.classList.add('learning-meetings-mode');
     view = 'list'; editingId = null; pendingImport = null; importError = ''; message = ''; messageDanger = false;
-    if (!dialog.open) dialog.showModal();
     load();
     render();
   }
 
-  $('open-learning-meetings')?.addEventListener('click', openDialog);
-  $('learning-meetings-close')?.addEventListener('click', () => dialog.close());
-  window.addEventListener('planner-auth-change', () => { message = ''; if (dialog.open) dialog.close(); });
-  window.addEventListener('planner-language-change', () => { if (dialog.open) render(); });
+  $('open-learning-meetings')?.addEventListener('click', openWorkspace);
+  document.querySelectorAll('[id^="workspace-"]').forEach(button => button.addEventListener('click', closeWorkspace));
+  window.addEventListener('planner-auth-change', () => { message = ''; closeWorkspace(); });
+  window.addEventListener('planner-language-change', () => { if (!workspace.hidden) render(); });
 
-  window.PlannerLearningMeetings = Object.freeze({ toIcs, normalize, parseImport, aiPrompt });
+  window.PlannerLearningMeetings = Object.freeze({ toIcs, normalize, parseImport, aiPrompt, closeWorkspace });
 })();
