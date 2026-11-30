@@ -92,3 +92,13 @@ AI 返回的 snake_case 字段（`start_date`、`fee_type` 等）和原方案的
 9. 离线（PWA）时可以正常打开和编辑。
 
 建议补充的自动化测试：`.ics` 生成与导入换算的单元测试、company-api 校验函数测试、对话框的 Playwright 用例。
+
+
+## 本次快速冒烟测试结果（2026-11-30）
+
+- 状态：PASS；1 passed / 0 failed / 0 skipped。
+- 实际浏览器：Chromium（Playwright 1.56.1，GitHub Actions Ubuntu 24.04）。
+- 测试场景耗时约 1.03 秒；工作流总耗时约 62 秒（含依赖与浏览器安装）。
+- 两张截图已附加到 HTML 报告：应用初始状态、学习会议页面内工作区。
+- 报告/截图/JSON 结果制品：`learning-meetings-smoke-6`，在 [Actions Run #46343555732](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/46343555732) 页面下载，保留 14 天（至 2026-12-14）。
+- 此结果只覆盖本试点入口流程；不代表会议 CRUD、真实登录、云端同步、Pages 部署后验收或完整回归通过。
