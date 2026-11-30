@@ -1,3 +1,10 @@
+# V10.73.21 Default AI Work Management Sort by Overall Rating — 2026-11-30
+
+- AI Work Management now defaults to overall rating in descending order (5 to 1 stars); unrated tools remain last.
+- Preserve the rating-header direction toggle, rating dropdown sort, name/click/recent sorts, and existing filters.
+- Sorting changes only the current view; it does not modify tool ratings, business timestamps, JSON backups, or Supabase snapshots.
+- Add a Playwright regression test for the default sort direction and unrated-item placement.
+
 # V10.73.20 Learning Meetings as an In-Page Module — 2026-11-30
 
 - Replace the Learning Meetings popup dialog with an in-page workspace consistent with the other modules.
