@@ -4,7 +4,7 @@ import { openLocalTestApp } from './helpers.js';
 test('learning meetings can be created and persist in local browser storage', async ({ page }) => {
   await openLocalTestApp(page);
   await page.locator('#open-learning-meetings').click();
-  await expect(page.locator('#learning-meetings-dialog')).toBeVisible();
+  await expect(page.locator('#learning-meetings-workspace')).toBeVisible();
 
   await page.getByRole('button', { name: /新增会议/ }).click();
   await page.locator('.lm-form input[name="title"]').fill('V10.72 E2E learning meeting');
@@ -25,7 +25,7 @@ test('learning meetings preserve malformed local data and block writes until rec
 
   await openLocalTestApp(page);
   await page.locator('#open-learning-meetings').click();
-  await expect(page.locator('#learning-meetings-dialog')).toBeVisible();
+  await expect(page.locator('#learning-meetings-workspace')).toBeVisible();
   await expect(page.locator('#learning-meetings-root')).toContainText(/读取本地数据失败|Could not read local data|ローカルデータの読み込みに失敗/);
 
   const stored = await page.evaluate(() => localStorage.getItem('planner:learning_meetings'));
