@@ -1,3 +1,10 @@
+# V10.73.15 Shared Workspace Navigation and Sign-out — 2026-11-30
+
+- Moved the personal sign-out button into the shared top navigation so it remains available in Plan, Language Learning, Company Website and AI Work Management workspaces.
+- Reuses the existing sync-logout flow, preserving cloud-session cleanup, role-state cleanup and return-to-entry behavior. The administrator sign-out control is unchanged.
+- On narrow screens, the four workspace buttons stay on one row; the workspace switcher scrolls horizontally when space is limited instead of wrapping into multiple rows.
+- Updated the Service Worker cache version and added regression coverage for workspace navigation and sign-out. Playwright has not been run and Pages deployment is not confirmed.
+
 # V10.73.14 Clickable Overall Rating Sort — 2026-11-29
 
 - The AI tools table's Overall Rating column header is now clickable. The first click sorts from 5 stars to 1 star; the next click reverses to 1 through 5 stars.
