@@ -1,3 +1,10 @@
+# V10.73.16 Company Workspace Navigation Fix — 2026-11-30
+
+- Fixed the legacy top-action visibility selector in company-website.css so the shared sign-out button is no longer hidden in the Company Website workspace.
+- Strengthened narrow-screen navigation: the top action row stays on one horizontally scrollable line; workspace buttons cannot wrap or shrink; sign-out is explicitly visible.
+- Updated the Service Worker cache version and added Company workspace navigation regression assertions.
+- This addresses the Company-specific CSS omission in V10.73.15. Playwright has not been run and Pages deployment is pending confirmation.
+
 # V10.73.15 Shared Workspace Navigation and Sign-out — 2026-11-30
 
 - Moved the personal sign-out button into the shared top navigation so it remains available in Plan, Language Learning, Company Website and AI Work Management workspaces.
