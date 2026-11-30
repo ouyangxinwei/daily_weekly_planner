@@ -625,6 +625,7 @@
   }
 
   function openWorkspace() {
+    if (!workspace.hidden && document.body.classList.contains('learning-meetings-mode')) return;
     previousDocumentTitle = document.title;
     previousModuleButtonId = document.querySelector('.module-switch-row button[aria-pressed="true"]:not(#open-learning-meetings)')?.id || 'module-plan';
     document.body.classList.remove('diary-mode');
@@ -642,7 +643,7 @@
   $('open-learning-meetings')?.addEventListener('click', openWorkspace);
   document.querySelectorAll('[id^="workspace-"]').forEach(button => button.addEventListener('click', closeWorkspace));
   window.addEventListener('planner-auth-change', () => { message = ''; closeWorkspace(); });
-  window.addEventListener('planner-language-change', () => { if (!workspace.hidden) render(); });
+  window.addEventListener('planner-language-change', () => { if (!workspace.hidden) { document.title = T('title'); render(); } });
 
   window.PlannerLearningMeetings = Object.freeze({ toIcs, normalize, parseImport, aiPrompt, closeWorkspace });
 })();
