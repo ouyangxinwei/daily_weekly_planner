@@ -133,9 +133,18 @@ html[data-theme="dark"] .field-hint,html[data-theme="dark"] .search-empty,html[d
   <style id="shared-workspace-navigation-fix">
     @media(max-width:560px){
       #app-shell>.top{flex-wrap:wrap}
-      #app-shell>.top>.top-actions{flex:1 1 100%;width:100%;max-width:100%;justify-content:flex-start}
-      #app-shell>.top .workspace-switch{flex-wrap:nowrap;flex:0 1 auto;max-width:100%;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin}
+      #app-shell>.top>.top-actions{
+        flex:1 1 100%;width:100%;max-width:100%;min-width:0;
+        justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;
+        white-space:nowrap;scrollbar-width:thin;
+      }
+      #app-shell>.top>.top-actions>*{flex:0 0 auto}
+      #app-shell>.top .workspace-switch{
+        display:flex;flex-wrap:nowrap!important;flex:0 0 auto;
+        width:max-content;max-width:none;overflow:visible;white-space:nowrap;
+      }
       #app-shell>.top .workspace-switch button{flex:0 0 auto;white-space:nowrap}
+      #app-shell>.top #workspace-logout{display:inline-flex!important;visibility:visible!important;flex:0 0 auto}
     }
   </style>
 </head>
