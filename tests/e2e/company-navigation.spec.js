@@ -39,8 +39,16 @@ test('company workspace supports navigation between customers, projects, tasks a
     await cors(route,{status:404,contentType:'application/json',body:JSON.stringify({error:'NOT_FOUND'})});
   });
 
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#workspace-company').click();
   await expect(page.locator('#company-workspace-root')).toBeVisible();
+  await expect(page.locator('#workspace-logout')).toBeVisible();
+  const workspaceButtonTops = await Promise.all(
+    ['plan', 'language', 'company', 'ai'].map(id =>
+      page.locator(`#workspace-${id}`).evaluate(el => Math.round(el.getBoundingClientRect().top))
+    )
+  );
+  expect(new Set(workspaceButtonTops).size).toBe(1);
   await expect(page.locator('.cw-customer-relations')).toContainText('Navigation Project');
   await expect(page.locator('.cw-customer-relations')).toContainText('Navigation Task');
   await expect(page.locator('.cw-customer-relations')).toContainText('Navigation Follow-up');
