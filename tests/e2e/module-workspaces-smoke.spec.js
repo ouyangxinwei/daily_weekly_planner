@@ -42,3 +42,24 @@ test('work, language, organize, results and future modules save and restore loca
     await expect(page.locator('#task-list .task-title')).toHaveText(title);
   }
 });
+
+
+test('shared workspace navigation stays on one row and exposes sign-out in every personal workspace', async ({ authenticatedPage: page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const workspaceIds = ['plan', 'language', 'company', 'ai'];
+  for (const id of workspaceIds) {
+    const switchButton = page.locator(`#workspace-${id}`);
+    await switchButton.click();
+    await expect(switchButton).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#workspace-logout')).toBeVisible();
+  }
+
+  const buttonTops = await Promise.all(workspaceIds.map(id =>
+    page.locator(`#workspace-${id}`).evaluate(el => Math.round(el.getBoundingClientRect().top))
+  ));
+  expect(new Set(buttonTops).size).toBe(1);
+
+  await page.locator('#workspace-logout').click();
+  await expect(page.locator('#access-gate')).toBeVisible();
+  await expect(page.locator('#entry-screen')).toBeVisible();
+});
