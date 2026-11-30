@@ -1,3 +1,12 @@
+# V10.73.17 Unified Shared Workspace Header — 2026-11-30
+
+- Consolidated the brand name and tagline, language selector, theme toggle, four workspace links and sign-out control into one shared navigation region.
+- Added one authoritative grid layout: brand and display settings sit above the workspace navigation on desktop; workspace links and sign-out share a consistent navigation region. Narrow screens use the same responsive rules in every workspace.
+- Moved plan-module controls and administrator tools out of the shared header into a separate workspace-tools region. Existing workspace rules may hide those tools without affecting shared navigation.
+- Removed Company and Language workspace CSS overrides for shared navigation; added workspace-header.css to the Service Worker cache.
+- Added regression assertions for the shared header, brand, language, theme, workspace links and sign-out.
+- Playwright and real-browser acceptance have not been run. Confirm Pages deployment from the Actions run for the latest main commit.
+
 # V10.73.16 Company Workspace Navigation Fix — 2026-11-30
 
 - Fixed the legacy top-action visibility selector in company-website.css so the shared sign-out button is no longer hidden in the Company Website workspace.
