@@ -191,3 +191,22 @@ test('AI workspace sorts by clicking the overall rating column header in both di
   expect(await page.locator('#aiwm-app thead th').nth(3).getAttribute('aria-sort')).toBe('ascending');
   expect(rows.findIndex(row => row.includes('Gemini'))).toBeGreaterThan(rows.findIndex(row => row.includes('Claude')));
 });
+
+
+test('AI workspace defaults to overall rating descending with unrated tools last', async ({ authenticatedPage: page }) => {
+  await page.locator('#workspace-ai').click();
+  await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
+  await expect(page.locator('#aiwm-sort')).toHaveValue('rating');
+
+  const chatgpt = page.locator('#aiwm-app tbody tr').filter({ hasText: 'ChatGPT' });
+  await chatgpt.locator('[data-ai="set-rating"][data-rating="2"]').click();
+  const claude = page.locator('#aiwm-app tbody tr').filter({ hasText: 'Claude' });
+  await claude.locator('[data-ai="set-rating"][data-rating="5"]').click();
+
+  const rows = await page.locator('#aiwm-app tbody tr').allTextContents();
+  const claudeIndex = rows.findIndex(row => row.includes('Claude'));
+  const chatgptIndex = rows.findIndex(row => row.includes('ChatGPT'));
+  const geminiIndex = rows.findIndex(row => row.includes('Gemini'));
+  expect(claudeIndex).toBeLessThan(chatgptIndex);
+  expect(geminiIndex).toBeGreaterThan(chatgptIndex);
+});
