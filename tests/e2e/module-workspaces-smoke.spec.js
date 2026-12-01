@@ -1,6 +1,28 @@
 import { test, expect } from './fixtures.js';
 import { MODULES, addLocalTestRecord, loginToLocalTestApp } from './helpers.js';
 
+test('all nine plan module navigation buttons share dimensions and distinct color themes', async ({ authenticatedPage: page }) => {
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
+  const buttons = page.locator('.module-switch-row button');
+  await expect(buttons).toHaveCount(9);
+
+  const styles = await buttons.evaluateAll(elements => elements.map(element => {
+    const style = getComputedStyle(element);
+    return {
+      height: Math.round(element.getBoundingClientRect().height),
+      padding: style.padding,
+      fontSize: style.fontSize,
+      borderRadius: style.borderRadius,
+      background: style.backgroundColor
+    };
+  }));
+
+  for (const property of ['height', 'padding', 'fontSize', 'borderRadius']) {
+    expect(new Set(styles.map(style => style[property])).size, property).toBe(1);
+  }
+  expect(new Set(styles.map(style => style.background)).size).toBe(9);
+});
+
 // MVP smoke coverage for the five additional personal workspaces.
 // The shared fixture supplies mocked login and blocks non-login Supabase REST calls.
 const TARGET_MODULES = MODULES.filter(({ id }) =>

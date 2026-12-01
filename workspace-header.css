@@ -70,7 +70,7 @@
 .top-secondary{display:grid;gap:8px;margin:-8px 0 24px}
 .top-secondary .module-switch-row,.top-secondary .module-action-row,.top-secondary .admin-management-tools{min-width:0}
 .top-secondary .module-switch-row{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface);scrollbar-width:thin}
-.top-secondary .module-switch-row button{flex:0 0 auto;white-space:nowrap;padding:8px 10px;font-size:12px}
+.top-secondary .module-switch-row button{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;min-height:36px;line-height:1.2;white-space:nowrap;padding:8px 10px;font-size:12px}
 .top-secondary .module-action-row{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;min-height:46px;padding:7px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 #diary-new-entry{display:none}
 body.diary-mode #diary-new-entry{display:inline-flex}
