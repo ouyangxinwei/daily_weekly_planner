@@ -28,6 +28,8 @@
 - [Git 分支与日常开发规则](git-branching-workflow.md)：main 唯一日常开发分支、按需验证和正式部署确认规则。
 - [夜间 E2E 测试说明](nightly-e2e-testing.md)：现有自动化测试运行说明。
 
+- [版本管理与技术文档整理暂停记录](project-management/version-and-technical-docs-review.md)：记录阶段 1 核对结论、已确认决定、暂停范围及恢复顺序。
+
 ## 数据库脚本
 
 - [Supabase 初始化 SQL](supabase-setup.sql)
