@@ -105,7 +105,7 @@
         chain.append(line);
       });
     } else chain.append(node('p', 'runtime-log-empty', '此记录没有 Execution ID。'));
-    $('runtime-log-detail-dialog').showModal();
+    $('runtime-log-detail-dialog').hidden = false;
   }
   function exportJson() {
     download('慢慢计划_运行日志_' + new Date().toISOString().slice(0,10) + '.json',
@@ -137,12 +137,11 @@
     $('runtime-log-clear').addEventListener('click', async () => {
       if (!confirm('确定清空当前设备保存的全部运行日志？此操作不可撤销。')) return;
       const ok = await window.AppLogger.clear();
-      if (ok) { $('runtime-log-detail-dialog').close(); await refresh(); }
+      if (ok) { $('runtime-log-detail-dialog').hidden = true; await refresh(); }
       else alert('日志存储不可用，无法清空。');
     });
-    $('runtime-log-detail-close').addEventListener('click', () => $('runtime-log-detail-dialog').close());
+    $('runtime-log-detail-close').addEventListener('click', () => { $('runtime-log-detail-dialog').hidden = true; });
     $('runtime-log-close').addEventListener('click', () => $('runtime-log-dialog').close());
-    $('runtime-log-dialog').addEventListener('click', event => { if (event.target === $('runtime-log-dialog')) $('runtime-log-dialog').close(); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();
