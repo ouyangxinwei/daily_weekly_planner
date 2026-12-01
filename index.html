@@ -969,6 +969,10 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
     page.showModal = () => openPage(page, module);
     page.close = () => closePage(page);
   });
+  const runtimeLogPage = document.getElementById('runtime-log-dialog');
+  const runtimeLogDetail = document.getElementById('runtime-log-detail-dialog');
+  if (runtimeLogPage && runtimeLogDetail) runtimeLogPage.append(runtimeLogDetail);
+
   back.addEventListener('click', () => closePage(activePage));
   const nav = document.getElementById('admin-module-nav');
   if (nav) nav.addEventListener('click', event => {
