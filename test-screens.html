@@ -23,7 +23,7 @@
     <h1>测试画面</h1>
     <p>选择要打开的测试项目。</p>
     <ul id="test-screen-list"></ul>
-    <a class="back" href="./index.html?entry=admin">← 返回管理页面</a>
+    <a class="back" id="test-screens-back" href="./index.html?entry=admin">← 返回系统维护</a>
   </main>
   <script>
     // Test screen list. To add a new test screen, append one entry here.
@@ -45,6 +45,19 @@
       li.append(a);
       list.append(li);
     }
+    // When opened from the admin workspace, restore that exact page and module.
+    // Keep the admin-entry URL as a safe fallback for direct visits.
+    const backLink = document.getElementById('test-screens-back');
+    backLink.addEventListener('click', event => {
+      let sameOriginReferrer = false;
+      try {
+        sameOriginReferrer = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin;
+      } catch {}
+      if (sameOriginReferrer && history.length > 1) {
+        event.preventDefault();
+        history.back();
+      }
+    });
   </script>
 </body>
 </html>
