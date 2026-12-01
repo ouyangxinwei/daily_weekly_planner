@@ -112,6 +112,8 @@
 
 当前已设计并试运行的基础模式是：由本地 PowerShell 脚本读取 GitHub 上的 `PLAN.md`，选择一个待执行步骤，调用 Claude Code 完成限定范围内的修改，再由脚本检查差异并逐步 Commit / Push 到工作分支 `feat/agent-plan-steps`（不直接推送 `main`，不自动合并或部署；进入 `main` 需人工审阅 PR）。Claude Code 负责实现，脚本负责流程控制、范围校验和 Git 交付。
 
+**与云端定时任务的区别（2026-12-01 状态）**：上述本地 PowerShell + Claude Code Worker 工作流，与 Claude Code 云端 Scheduled Task / Routine 是两套不同机制，不能互相视为已实现。云端「修改注释」定时任务试点目前**尚未实现，已暂停调查**：旧 Routine 的授权仓库集合未包含 `ouyangxinwei/daily_weekly_planner`，导致 Git proxy 拒绝 Push（403）；创建替代 Routine 时又遇到 `github_token_missing`（401），无法保存任务。具体证据、排查边界和恢复条件见 [Claude Code 云端定时任务试点记录](project-management/claude-code-scheduled-task-trial.md)。在 GitHub token 与 Routine 仓库授权问题解决、并完成真实运行验证前，不得描述为已具备云端定时修改/提交能力。
+
 需要明确区分当前能力与目标架构：
 
 - 当前基础模式是单个 Claude Code Worker 按步骤串行执行；循环处理多个步骤不等于已经实现多个独立 Agent。
