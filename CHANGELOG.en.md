@@ -1,3 +1,11 @@
+# V10.73.22 Modular Admin Workspace — 2026-12-01
+
+- Replace the flat admin toolbar with five switchable modules: Data Management, Accounts & Sync, Agent Management, System Maintenance, and Version Information. The module navigation remains visible while switching panels.
+- Standardize the size of feature buttons and use coordinated colors by module. Move “Test Screens” into a subdued Developer Tools area under System Maintenance.
+- Move “Log out / Return to entry” to the shared header while reusing the existing logout flow.
+- Preserve all existing feature control IDs, event handlers, dialogs, JSON import/export, account sync, and business logic. The personal workspace is unchanged.
+- Add Playwright regression coverage and update VERSION, package.json, and the Service Worker cache identifier.
+
 # 2026-12-01 AI Work Management temporarily switches to JSON-only maintenance
 
 - Remove the “Upload to cloud” and “Download from cloud” buttons from the AI Work Management UI. If local data cannot be read, recovery is offered through JSON only.
