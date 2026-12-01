@@ -70,3 +70,49 @@ https://claude.ai/connect-github
 
 本试点尚未完成。已验证的是普通 Claude 会话可以在其临时环境读取目标文档；尚未验证的是云端 Scheduled Task 能否附加 GitHub 仓库并成功读取。用户决定暂时停止继续研究，保留本记录，待以后明确要求恢复时从第 5 节继续。
 
+
+
+## 7. 2026-12-01 后续调查：代码修改型 Routine 未能实现
+
+本节记录后来将任务从只读审计调整为“修改注释”的调查结果。若本节与前文的旧计划步骤或旧错误摘要不一致，以本节的最新调查结果为准；前文保留作为历史记录。
+
+### 7.1 试点目标与实际结果
+
+- 目标任务：Claude Code Scheduled Task / Routine「修改注释」，每天 15:15（日本时间）运行。
+- 目标仓库：仅 `ouyangxinwei/daily_weekly_planner`。
+- 预期行为：读取 main 最新代码，只选择一个源代码文件增加注释，不改业务逻辑；检查 Diff 后提交并推送到 main，失败时如实报告。
+- 旧任务 ID：`trig_016wrL4etn4KTu8fEWLs79XZ`，由 Cowork 创建。
+- 调查确认：旧任务的 authorized repository set（本次运行允许访问的仓库集合）为空，没有包含目标仓库。
+- 某次运行中，公开仓库 Clone 成功，云端修改及本地 Commit 也曾成功，生成 Commit `2a0512b`；但推送到 `claude/update-plan` 时被 Git proxy 拒绝。该 Commit 没有成功推送到 GitHub，更没有进入 main。
+- 运行日志给出的直接原因是：`ouyangxinwei/daily_weekly_planner` 不在该 Scheduled Task session 的 authorized repository set 中；定时任务运行期间不能自行追加仓库授权。
+- 因此，公开仓库可以 Clone 不代表 Scheduled Task 获得了可用于 Push 的凭据或仓库授权。
+
+### 7.2 创建替代任务时遇到的第二个阻塞
+
+尝试在新对话中创建替代 Routine，并把目标仓库加入授权范围时，创建请求失败：
+
+```text
+HTTP 401 github_token_missing:
+Connect your GitHub account before saving a scheduled task that uses a GitHub repository.
+```
+
+这说明创建该替代任务的环境没有取得创建任务所需的 GitHub credential/token。它与旧任务运行时 authorized repository set 缺少仓库，是两个不同阶段的阻塞：
+
+1. **旧任务运行阶段**：仓库不在该任务 session 的授权集合内，Git proxy 不注入凭据，Push 返回 403。
+2. **新任务创建阶段**：创建请求缺少 GitHub token，返回 401，替代任务无法保存。
+
+### 7.3 已调查但尚未确认的事项
+
+- 已检查 Claude 的 Customize 页面：搜索到的 `github` 项目明确属于 Anthropic Directory 的 GitHub MCP 插件；详情页显示其连接器 `github` 为“未追加”。
+- 已检查 Claude 的 Code 设置：其中的 Claude Code 登录会话、PR 自动创建等选项，不是 Scheduled Task 的 GitHub 仓库授权入口。
+- 目前没有找到或确认一个可用于解决上述 Routine 创建错误的独立 GitHub 账号授权入口。
+- 尚未确认 Team 组织设置、账号连接状态或其他服务端条件是否影响 GitHub token 的提供。
+- GitHub MCP 插件与 Scheduled Task Git proxy / authorized repository set 属于不同机制；没有证据表明安装该 MCP 插件可以修复本次 401 或 403，因此本次没有安装或追加它。
+- 不能据此断言 Team 计划本身不支持 Scheduled Tasks，也不能把问题归结为 Team 版本限制。
+
+### 7.4 当前结论与恢复条件
+
+**结论：截至 2026-12-01，Claude Code 云端定时任务尚未实现，试点暂停。** 目前没有一个已创建并成功运行、且能按预期修改代码并推送到 main 的 Scheduled Task。旧任务未获得目标仓库授权；替代任务因 `github_token_missing` 未能创建。旧任务是否仍启用/是否已手动暂停，需在恢复时重新确认。
+
+如果以后恢复，建议先通过 Anthropic 官方支持或可确认的账号连接界面，查明 Team 账号如何为 Scheduled Task 提供 GitHub token；确认后再在新对话创建任务，并在创建时明确加入所有必需仓库。新任务必须先完成一次受控测试，确认仓库授权、Diff 范围和 Push 目标均正确，再决定是否停用旧任务。不要把创建成功、Clone 成功或云端 Commit 成功误报为 Push 成功。
+
