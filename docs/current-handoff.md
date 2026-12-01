@@ -1,3 +1,32 @@
+# V10.73.22 管理员模块化工作台 — 2026-12-01
+
+## 本次修改
+- 管理员工具由平铺按钮改为五个可切换模块：数据管理、账号与同步、Agent 管理、系统维护、版本信息。
+- 一级模块导航始终保留；模块内功能按钮统一尺寸并按模块使用不同颜色。
+- 测试画面移入系统维护下方的「开发辅助工具」区域。
+- 「退出登录 / 返回入口」移动到公共顶部操作区；继续使用 entry-flow.js 原有处理。
+
+## 兼容与保护
+- 原有管理员功能按钮 DOM ID 全部保留，未重写原有点击事件、弹窗、数据、API、认证、JSON 导入/导出或同步逻辑。
+- 个人页面继续通过既有 data-admin-only 规则隐藏管理员导航和退出入口。
+- 未修改 Supabase 表、字段、RLS、RPC 或 Edge Function。
+- VERSION、package.json 与内置 APP_VERSION 更新为 10.73.22；Service Worker 缓存标识同步更新。
+
+## 修改文件
+- index.html：管理员模块导航、五个内容面板、按钮样式和模块切换逻辑。
+- sw.js：更新缓存标识。
+- VERSION、package.json：版本号更新。
+- tests/e2e/admin-workspace-navigation.spec.js：新增管理员模块切换、原有弹窗入口和个人/管理员隔离回归用例。
+- docs/user-role-mode.md、docs/feature_and_system_guide.md、docs/development-history.md、三语 CHANGELOG：同步更新说明。
+
+## 验证状态
+- 静态核对：五个一级模块和五个内容面板存在；16 个既有控件 ID 均保持唯一。
+- Playwright：尚待本次 main 提交触发的 Actions 实际结果。
+- Pages：以最新 main 对应的 Pages build/deploy 结果为准；未确认前不视为已部署。
+- 真实浏览器手动点击验收：待完成。
+
+---
+
 # V10.73.21 AI 工作管理默认评分排序 — 2026-11-30
 
 ## 本次修改
