@@ -123,50 +123,12 @@ test('AI workspace exports account-free JSON and imports legacy JSON while ignor
   expect(afterInvalidImport).toBe(beforeInvalidImport);
 });
 
-test('AI workspace compares timestamps and uploads rating-only snapshots without changing the business timestamp', async ({ authenticatedPage: page }) => {
-  const remoteUpdatedAt = '2026-11-28T00:00:00.000Z';
-  const serverUpdatedAt = '2026-11-29T00:00:00.000Z';
-  let gets = 0;
-  let uploaded = null;
-  await page.route('**/functions/v1/ai-work-management-api/snapshot', async route => {
-    if (route.request().method() === 'GET') {
-      gets += 1;
-      await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:{payload:{schemaVersion:2,updatedAt:remoteUpdatedAt,categories:[],tools:[]},updated_at:remoteUpdatedAt}})});
-      return;
-    }
-    uploaded = route.request().postDataJSON();
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:{saved:true,updated_at:serverUpdatedAt}})});
-  });
+test('AI workspace uses JSON backup controls without cloud sync buttons', async ({ authenticatedPage: page }) => {
   await page.locator('#workspace-ai').click();
   await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
-  await expect(page.locator('#aiwm-app [data-ai="cloud-upload"]')).toBeEnabled();
-  page.once('dialog', dialog => dialog.accept());
-  await page.locator('#aiwm-app [data-ai="cloud-upload"]').click();
-  await expect.poll(() => uploaded).not.toBeNull();
-  expect(gets).toBe(2);
-  expect(uploaded.expected_updated_at).toBe(remoteUpdatedAt);
-  expect(uploaded.payload.schemaVersion).toBe(2);
-  expect(uploaded.payload.accounts).toBeUndefined();
-  expect(uploaded.payload.updatedAt).not.toBe(serverUpdatedAt);
-});
-
-test('AI workspace downloads legacy cloud snapshots, discards old account data, and preserves the original timestamp', async ({ authenticatedPage: page }) => {
-  const remoteUpdatedAt = '2026-11-28T12:34:56.000Z';
-  let gets = 0;
-  await page.route('**/functions/v1/ai-work-management-api/snapshot', async route => {
-    gets += 1;
-    await route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:{payload:{schemaVersion:1,updatedAt:remoteUpdatedAt,categories:['Cloud'],tools:[],accounts:[{id:'legacy',username:'old-cloud-account'}]},updated_at:'2026-11-29T00:00:00.000Z'}})});
-  });
-  await page.locator('#workspace-ai').click();
-  await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
-  page.once('dialog', dialog => dialog.accept());
-  await page.locator('#aiwm-app [data-ai="cloud-download"]').click();
-  await expect.poll(async () => page.evaluate(() => JSON.parse(localStorage.getItem('planner:ai-work-management:v1') || 'null')?.updatedAt)).toBe(remoteUpdatedAt);
-  expect(gets).toBe(2);
-  const restored = await page.evaluate(() => JSON.parse(localStorage.getItem('planner:ai-work-management:v1')));
-  expect(restored.schemaVersion).toBe(2);
-  expect(restored.accounts).toBeUndefined();
-  expect(restored.categories).toContain('Cloud');
+  await expect(page.locator('#aiwm-app [data-ai="export-json"]')).toBeVisible();
+  await expect(page.locator('#aiwm-app [data-ai="import-json"]')).toBeVisible();
+  await expect(page.locator('#aiwm-app [data-ai="cloud-upload"], #aiwm-app [data-ai="cloud-download"]')).toHaveCount(0);
 });
 
 test('AI workspace sorts by clicking the overall rating column header in both directions', async ({ authenticatedPage: page }) => {
