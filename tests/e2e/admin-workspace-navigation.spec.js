@@ -22,6 +22,9 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await expect(page.locator('#admin-panel-data')).toBeVisible();
   await expect(page.locator('#admin-return-entry')).toBeVisible();
   await expect(page.locator('#theme-toggle')).toBeVisible();
+  const initialTheme = await page.locator('html').getAttribute('data-theme');
+  await page.locator('#theme-toggle').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', initialTheme === 'dark' ? 'light' : 'dark');
 
   const modules = [
     { key: 'data', panel: '#admin-panel-data', controls: ['#open-repository-management', '#manage-categories', '#open-trash', '#open-archive'] },
@@ -40,6 +43,21 @@ test('admin workspace switches modules and preserves existing action entrypoints
 
   await expect(page.locator('#open-test-screens')).toHaveAttribute('href', './test-screens.html');
   await expect(page.locator('#backup-file')).toHaveCount(1);
+
+  await page.locator('[data-admin-module="account"]').click();
+  const [moduleBackup] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#export-backup').click()
+  ]);
+  expect(moduleBackup.suggestedFilename()).toMatch(/\\.json$/);
+  const [fullBackup] = await Promise.all([
+    page.waitForEvent('download'),
+    page.locator('#export-full-backup').click()
+  ]);
+  expect(fullBackup.suggestedFilename()).toMatch(/\\.json$/);
+  const fileChooserPromise = page.waitForEvent('filechooser');
+  await page.locator('#import-backup').click();
+  await fileChooserPromise;
 
   await page.locator('[data-admin-module="data"]').click();
   await page.locator('#manage-categories').click();
