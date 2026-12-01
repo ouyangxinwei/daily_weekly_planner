@@ -22,3 +22,46 @@ test('startup chooser opens public admin monitor and routes personal sign-in', a
   await page.locator('#access-form button[type="submit"]').click();
   await expect(page.locator('#app-shell')).toBeVisible();
 });
+
+
+test('runtime version is visible on the entry chooser and login page', async ({ page }) => {
+  await installCloudIsolation(page);
+  await page.goto('/');
+
+  const version = page.locator('#runtime-version');
+  await expect(version).toBeVisible();
+  await expect(version).toHaveText('V10.73.21');
+
+  await page.locator('#choose-personal').click();
+  await expect(page.locator('#access-form')).toBeVisible();
+  await expect(version).toBeVisible();
+  await expect(version).toHaveText('V10.73.21');
+});
+
+test('runtime version is visible in the personal workspace', async ({ page }) => {
+  await installCloudIsolation(page);
+  await page.goto('/');
+  await page.locator('#choose-personal').click();
+  await page.locator('#gate-key').fill('playwright-test-public-key');
+  await page.locator('#gate-password').fill('not-a-real-password');
+  await page.locator('#access-form button[type="submit"]').click();
+
+  await expect(page.locator('#app-shell')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-role', 'personal');
+  await expect(page.locator('#runtime-version')).toBeVisible();
+  await expect(page.locator('#runtime-version')).toHaveText('V10.73.21');
+});
+
+test('runtime version is visible in the admin workspace', async ({ page }) => {
+  await installCloudIsolation(page);
+  await page.goto('/?entry=admin');
+  await expect(page.locator('#access-form')).toBeVisible();
+  await page.locator('#gate-key').fill('playwright-test-public-key');
+  await page.locator('#gate-password').fill('not-a-real-password');
+  await page.locator('#access-form button[type="submit"]').click();
+
+  await expect(page.locator('#app-shell')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-role', 'admin');
+  await expect(page.locator('#runtime-version')).toBeVisible();
+  await expect(page.locator('#runtime-version')).toHaveText('V10.73.21');
+});

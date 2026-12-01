@@ -20,3 +20,6 @@
 .admin-tool-icon{font-size:24px}.admin-tool h3{margin:10px 0 6px;font-size:16px}.admin-tool p{flex:1;margin:0 0 16px;color:var(--muted);font-size:12px;line-height:1.7}.admin-tool button{width:auto;margin:0}
 .admin-disclaimer{margin:18px 0 0;color:var(--muted);font-size:11px;line-height:1.7}
 @media(max-width:620px){.entry-options{grid-template-columns:1fr}.entry-choice{min-height:0}.admin-dashboard{width:min(100% - 22px,980px);padding:25px 0 42px}.admin-header h1{font-size:20px}.admin-summary,.admin-tools{grid-template-columns:1fr}.admin-tool{min-height:0}.entry-login-actions{flex-direction:column-reverse}.entry-login-actions button{width:100%}}
+
+/* Shared runtime version label for entry, personal, and admin views. */
+.runtime-version{position:fixed;left:calc(14px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;color:var(--muted);font-size:11px;line-height:1.2;font-weight:600;letter-spacing:.02em;opacity:.85;pointer-events:none;user-select:none}
