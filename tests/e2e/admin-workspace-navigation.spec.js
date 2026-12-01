@@ -108,7 +108,7 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await page.locator('[data-admin-module="system"]').click();
   await page.locator('#open-runtime-logs').click();
   await expectInlineSubworkspace(page, '#runtime-log-dialog');
-  await expect(page.locator('#runtime-log-detail-dialog')).toBeHidden();
+  await expect(page.locator('#runtime-log-dialog #runtime-log-detail-dialog')).toBeHidden();
   await returnToAdminModule(page, '#admin-panel-system');
 
   await page.locator('#open-health-check').click();
