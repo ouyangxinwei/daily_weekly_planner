@@ -1,3 +1,10 @@
+# 2026-12-01 AI Work Management temporarily switches to JSON-only maintenance
+
+- Remove the “Upload to cloud” and “Download from cloud” buttons from the AI Work Management UI. If local data cannot be read, recovery is offered through JSON only.
+- Keep the existing JSON import/export workflow. AI tool data is temporarily backed up and restored manually with JSON files; this workspace no longer calls the Supabase snapshot API.
+- Keep the existing Supabase ai_work_management_data table, columns, RLS, RPCs and Edge Function unchanged. The cloud schema is retained but is not exposed through this UI for now.
+- Update the Playwright regression test to verify JSON controls remain visible and both cloud-sync buttons are absent.
+
 # V10.73.21 Default AI Work Management Sort by Overall Rating — 2026-11-30
 
 - AI Work Management now defaults to overall rating in descending order (5 to 1 stars); unrated tools remain last.
