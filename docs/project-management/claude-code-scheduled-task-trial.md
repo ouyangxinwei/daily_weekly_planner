@@ -5,6 +5,8 @@
 - **记录日期**：2026-11-29
 - **目标**：验证 Claude Code 云端 Scheduled Task / Routine 能否定时读取 GitHub 已推送代码和项目文档；首轮只读，不修改仓库内容。
 
+> **最新状态说明（2026-12-01）**：本文第 7 节记录了后续代码修改型 Routine 的实际调查结果，并优先于前文旧计划。此前关于直接打开 `claude.ai/connect-github`、OAuth 状态和创建只读 Routine 的建议尚未得到验证，不应当作当前可执行步骤。当前结论是云端定时任务尚未实现，试点暂停。
+
 ## 1. 已确认的目标与边界
 
 - 首轮只读取 `main` 分支的 `docs/project-management/pending-work.md`，整理未完成事项。
