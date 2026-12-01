@@ -131,7 +131,7 @@ test('test screens returns to the system maintenance module without reopening lo
   await expect(page.locator('#admin-panel-system')).toBeVisible();
 
   await page.locator('#open-test-screens').click();
-  await expect(page).toHaveURL(/\\/test-screens\\.html$/);
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/test-screens.html'));
   await page.locator('#test-screens-back').click();
 
   await expect(page).toHaveURL(url => url.pathname.endsWith('/index.html') || url.pathname === '/');
