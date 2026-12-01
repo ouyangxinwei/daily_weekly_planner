@@ -125,6 +125,22 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await returnToAdminModule(page, '#admin-panel-version');
 });
 
+test('test screens returns to the system maintenance module without reopening login', async ({ page }) => {
+  await login(page, 'admin');
+  await page.locator('[data-admin-module="system"]').click();
+  await expect(page.locator('#admin-panel-system')).toBeVisible();
+
+  await page.locator('#open-test-screens').click();
+  await expect(page).toHaveURL(/\\/test-screens\\.html$/);
+  await page.locator('#test-screens-back').click();
+
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/index.html') || url.pathname === '/');
+  await expect(page.locator('#app-shell')).toBeVisible();
+  await expect(page.locator('#access-form')).toBeHidden();
+  await expect(page.locator('#admin-panel-system')).toBeVisible();
+  await expect(page.locator('[data-admin-module="system"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('admin-only navigation and logout controls do not appear in the personal workspace', async ({ page }) => {
   await login(page, 'personal');
   await expect(page.locator('[data-admin-workspace]')).toBeHidden();
