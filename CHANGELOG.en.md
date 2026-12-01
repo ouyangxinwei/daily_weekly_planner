@@ -1,3 +1,10 @@
+# V10.73.25 Fix Test Screens Return Navigation — 2026-12-01
+
+- When Test Screens is opened from Admin > System Maintenance > Developer Tools, its Back link now restores the exact previous page instead of reloading the admin login entry.
+- Returning preserves the admin session and the System Maintenance module. Direct visits retain the admin-entry URL as a fallback.
+- Add a Playwright regression test covering entry from System Maintenance and return without showing the login form.
+- Update the version and Service Worker cache key to 10.73.25.
+
 # V10.73.24 Admin Subfeatures as In-Page Workspaces — 2026-12-01
 
 - Keep the five top-level admin module tabs visible. The 10 secondary features that previously opened modal dialogs now switch into the main workspace without opening a modal popup.
