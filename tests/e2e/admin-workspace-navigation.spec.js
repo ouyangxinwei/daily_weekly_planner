@@ -14,6 +14,21 @@ async function login(page, role = 'admin') {
   await expect(page.locator('html')).toHaveAttribute('data-role', role);
 }
 
+async function expectInlineSubworkspace(page, selector) {
+  const feature = page.locator(selector);
+  await expect(feature).toBeVisible();
+  await expect(feature).toHaveAttribute('open', '');
+  expect(await feature.evaluate(element => element.matches(':modal'))).toBe(false);
+  await expect(page.locator('#admin-subworkspace-view')).toBeVisible();
+  await expect(page.locator('#admin-subworkspace-back')).toBeVisible();
+}
+
+async function returnToAdminModule(page, panel) {
+  await page.locator('#admin-subworkspace-back').click();
+  await expect(page.locator('#admin-subworkspace-view')).toBeHidden();
+  await expect(page.locator(panel)).toBeVisible();
+}
+
 test('admin workspace switches modules and preserves existing action entrypoints', async ({ page }) => {
   await login(page, 'admin');
 
@@ -62,48 +77,52 @@ test('admin workspace switches modules and preserves existing action entrypoints
 
   await page.locator('[data-admin-module="data"]').click();
   await page.locator('#manage-categories').click();
-  await expect(page.locator('#category-dialog')).toBeVisible();
-  await page.locator('#category-close').click();
+  await expectInlineSubworkspace(page, '#category-dialog');
+  await page.locator('[data-admin-module="account"]').click();
+  await expect(page.locator('#admin-subworkspace-view')).toBeHidden();
+  await expect(page.locator('#admin-panel-account')).toBeVisible();
 
+  await page.locator('[data-admin-module="data"]').click();
   await page.locator('#open-trash').click();
-  await expect(page.locator('#trash-dialog')).toBeVisible();
-  await page.locator('#trash-done').click();
+  await expectInlineSubworkspace(page, '#trash-dialog');
+  await returnToAdminModule(page, '#admin-panel-data');
 
   await page.locator('#open-archive').click();
-  await expect(page.locator('#archive-dialog')).toBeVisible();
-  await page.locator('#archive-done').click();
+  await expectInlineSubworkspace(page, '#archive-dialog');
+  await returnToAdminModule(page, '#admin-panel-data');
 
   await page.locator('#open-repository-management').click();
-  await expect(page.locator('#repository-management-dialog')).toBeVisible();
-  await page.locator('#repository-close').click();
+  await expectInlineSubworkspace(page, '#repository-management-dialog');
+  await returnToAdminModule(page, '#admin-panel-data');
 
   await page.locator('[data-admin-module="account"]').click();
   await page.locator('#cloud-account').click();
-  await expect(page.locator('#sync-dialog')).toBeVisible();
-  await page.locator('#sync-done').click();
+  await expectInlineSubworkspace(page, '#sync-dialog');
+  await returnToAdminModule(page, '#admin-panel-account');
 
   await page.locator('[data-admin-module="agent"]').click();
   await page.locator('#open-agent-workspace').click();
-  await expect(page.locator('#agent-workspace-dialog')).toBeVisible();
-  await page.locator('#agent-close').click();
+  await expectInlineSubworkspace(page, '#agent-workspace-dialog');
+  await returnToAdminModule(page, '#admin-panel-agent');
 
   await page.locator('[data-admin-module="system"]').click();
   await page.locator('#open-runtime-logs').click();
-  await expect(page.locator('#runtime-log-dialog')).toBeVisible();
-  await page.locator('#runtime-log-close').click();
+  await expectInlineSubworkspace(page, '#runtime-log-dialog');
+  await expect(page.locator('#runtime-log-detail-dialog')).toBeHidden();
+  await returnToAdminModule(page, '#admin-panel-system');
 
   await page.locator('#open-health-check').click();
-  await expect(page.locator('#health-check-dialog')).toBeVisible();
-  await page.locator('#health-check-close').click();
+  await expectInlineSubworkspace(page, '#health-check-dialog');
+  await returnToAdminModule(page, '#admin-panel-system');
 
   await page.locator('#open-automation-tests').click();
-  await expect(page.locator('#automation-dialog')).toBeVisible();
-  await page.locator('#automation-done').click();
+  await expectInlineSubworkspace(page, '#automation-dialog');
+  await returnToAdminModule(page, '#admin-panel-system');
 
   await page.locator('[data-admin-module="version"]').click();
   await page.locator('#open-release').click();
-  await expect(page.locator('#release-dialog')).toBeVisible();
-  await page.locator('#release-done').click();
+  await expectInlineSubworkspace(page, '#release-dialog');
+  await returnToAdminModule(page, '#admin-panel-version');
 });
 
 test('admin-only navigation and logout controls do not appear in the personal workspace', async ({ page }) => {
