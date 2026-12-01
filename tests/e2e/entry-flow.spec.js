@@ -65,3 +65,17 @@ test('runtime version is visible in the admin workspace', async ({ page }) => {
   await expect(page.locator('#runtime-version')).toBeVisible();
   await expect(page.locator('#runtime-version')).toHaveText('V10.73.21');
 });
+
+
+test('runtime version is read dynamically from the deployed VERSION file', async ({ page }) => {
+  await installCloudIsolation(page);
+  await page.route(/\/VERSION\?runtime=/, route => route.fulfill({
+    status: 200,
+    contentType: 'text/plain',
+    body: '10.73.22'
+  }));
+  await page.goto('/');
+
+  await expect(page.locator('#runtime-version')).toHaveText('V10.73.22');
+  await expect(page.locator('#release-current-version')).toHaveText('V10.73.22');
+});
