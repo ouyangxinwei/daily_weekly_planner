@@ -131,6 +131,44 @@ html[data-theme="dark"] .field-hint,html[data-theme="dark"] .search-empty,html[d
     @media(max-width:560px){.role-options{grid-template-columns:1fr}}
   </style>
   <link rel="stylesheet" href="./workspace-header.css">
+<style id="admin-workspace-styles">
+.admin-management-tools[data-admin-workspace]{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;flex-basis:100%;min-width:0;padding:0;border:0;background:transparent}
+.admin-module-nav{display:flex;align-items:stretch;gap:7px;min-width:0;width:100%;overflow-x:auto;overscroll-behavior-x:contain;padding:8px;border:1px solid var(--line);border-radius:13px;background:var(--surface);scrollbar-width:thin}
+.admin-management-tools[data-admin-workspace] .admin-module-tab{display:inline-flex;align-items:center;justify-content:center;flex:1 0 118px;min-height:42px;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.25;white-space:nowrap}
+.admin-module-panel{display:grid;gap:14px;min-width:0;padding:17px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:0 8px 24px #28305708}
+.admin-module-panel[hidden]{display:none!important}
+.admin-module-heading h2{margin:0;font-size:18px;line-height:1.35}
+.admin-module-heading p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.6}
+.admin-action-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:9px;min-width:0}
+.admin-management-tools[data-admin-workspace] .admin-action-button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:48px;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:650;line-height:1.35;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.admin-tone-data{background:#e8f1ff;border-color:#c8dcff;color:#315f9b}
+.admin-tone-account{background:#e7f5ed;border-color:#c4e5d0;color:#286847}
+.admin-tone-agent{background:#f0eaff;border-color:#d9c9fa;color:#62449a}
+.admin-tone-system{background:#fff0e2;border-color:#f3d2b2;color:#9a5b24}
+.admin-tone-version{background:#f0f0f4;border-color:#d9dbe4;color:#555b70}
+.admin-module-tab[aria-pressed="true"].admin-tone-data{background:#dceaff;border-color:#a9c9fa;color:#234f89}
+.admin-module-tab[aria-pressed="true"].admin-tone-account{background:#d7efdf;border-color:#a6d8b8;color:#205b3d}
+.admin-module-tab[aria-pressed="true"].admin-tone-agent{background:#e5d9ff;border-color:#c5adf4;color:#503584}
+.admin-module-tab[aria-pressed="true"].admin-tone-system{background:#ffe4cc;border-color:#edbd91;color:#804719}
+.admin-module-tab[aria-pressed="true"].admin-tone-version{background:#e5e6ee;border-color:#c5c8d5;color:#3e4559}
+.admin-developer-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding-top:12px;border-top:1px dashed var(--line)}
+.admin-developer-label{font-size:11px;color:var(--muted);font-weight:650}
+.admin-management-tools[data-admin-workspace] .admin-developer-link{display:inline-flex;align-items:center;min-height:34px;padding:6px 10px;font-size:11px;color:var(--muted);background:transparent;border-style:dashed;text-decoration:none}
+.admin-return-entry{white-space:nowrap}
+html[data-role="admin"] #shared-workspace-header>.top-actions{max-width:100%}
+html[data-theme="dark"] .admin-tone-data{background:#20334b;border-color:#385575;color:#c9e0ff}
+html[data-theme="dark"] .admin-tone-account{background:#1d3b30;border-color:#35634d;color:#c7ecd7}
+html[data-theme="dark"] .admin-tone-agent{background:#342b4a;border-color:#574575;color:#e0d3ff}
+html[data-theme="dark"] .admin-tone-system{background:#493522;border-color:#755431;color:#f5d6b2}
+html[data-theme="dark"] .admin-tone-version{background:#303847;border-color:#596477;color:#d4dbe7}
+html[data-theme="dark"] .admin-module-tab[aria-pressed="true"].admin-tone-data{background:#29415e;border-color:#5279a4;color:#e0efff}
+html[data-theme="dark"] .admin-module-tab[aria-pressed="true"].admin-tone-account{background:#264b3a;border-color:#4a805f;color:#e0f8e9}
+html[data-theme="dark"] .admin-module-tab[aria-pressed="true"].admin-tone-agent{background:#44365f;border-color:#725b9c;color:#f0e8ff}
+html[data-theme="dark"] .admin-module-tab[aria-pressed="true"].admin-tone-system{background:#5b4028;border-color:#936b3e;color:#ffe6c8}
+html[data-theme="dark"] .admin-module-tab[aria-pressed="true"].admin-tone-version{background:#404b5c;border-color:#66758d;color:#edf1f7}
+@media(max-width:560px){.admin-module-nav{gap:5px;padding:7px}.admin-management-tools[data-admin-workspace] .admin-module-tab{flex:0 0 auto;min-height:40px;padding:8px 11px;font-size:12px}.admin-module-panel{padding:13px;gap:12px}.admin-action-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.admin-management-tools[data-admin-workspace] .admin-action-button{min-height:46px;padding:9px 8px;font-size:12px}.admin-return-entry{font-size:11px!important;padding:8px 9px!important}}
+@media(max-width:340px){.admin-action-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
 </head>
 <body>
   <section class="access-gate" id="access-gate" aria-label="入口选择">
@@ -152,7 +190,7 @@ html[data-theme="dark"] .field-hint,html[data-theme="dark"] .search-empty,html[d
       <p class="access-error" id="access-error" role="alert" aria-live="polite"></p><small class="field-hint">登录密码由 Supabase 校验。连续输错 5 次会暂停登录 10 分钟。</small>
     </form>
   </section>
-  <small id="runtime-version" class="runtime-version">V10.73.21</small>
+  <small id="runtime-version" class="runtime-version">V10.73.22</small>
   
   <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><symbol id="priority-star" viewBox="0 0 24 24"><path d="M12 2.6 14.9 8.5l6.5.95-4.7 4.58 1.11 6.47L12 17.45l-5.81 3.05 1.11-6.47L2.6 9.45l6.5-.95L12 2.6Z"/></symbol></svg>
   <main class="shell" id="app-shell" hidden>
@@ -160,7 +198,7 @@ html[data-theme="dark"] .field-hint,html[data-theme="dark"] .search-empty,html[d
       <div class="brand"><div class="brand-mark" aria-hidden="true">✓</div><div><h1 id="brand-title">慢慢计划</h1><p id="brand-tagline">把想做的事，一件件完成</p></div></div>
       <div class="top-actions" aria-label="显示设置">
         <div class="language-switch language-control-home"><select id="language-select-home" data-language-select aria-label="语言"><option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option></select></div>
-        <button class="secondary" id="theme-toggle" type="button" aria-label="切换到白色主题">切换到白色主题</button>
+        <button class="secondary" id="theme-toggle" type="button" aria-label="切换到白色主题">切换到白色主题</button><button class="secondary admin-return-entry" id="admin-return-entry" data-admin-only="management" type="button">退出登录 / 返回入口</button>
       </div>
       <nav class="workspace-navigation" id="shared-workspace-navigation" aria-label="工作区">
         <div class="workspace-switch" id="workspace-switch" data-personal-only role="group" aria-label="工作区">
@@ -176,11 +214,55 @@ html[data-theme="dark"] .field-hint,html[data-theme="dark"] .search-empty,html[d
       <div class="module-action-row" data-personal-only role="group" aria-label="当前模块操作">
         <button class="primary" id="new-plan" type="button">＋ 新建计划</button><button class="primary" id="diary-new-entry" type="button">＋ 记一笔</button>
       </div>
-      <div class="admin-management-tools" data-admin-only="management" role="group" aria-label="管理员管理工具">
-        <span class="admin-management-label">管理员管理</span><button class="secondary" id="open-agent-workspace" type="button" aria-haspopup="dialog">Agent 工作流</button><button class="secondary" id="admin-return-entry" type="button">退出登录 / 返回入口</button>
-        <a class="secondary" id="open-test-screens" href="./test-screens.html">测试画面</a><button class="secondary" id="open-repository-management" type="button" aria-haspopup="dialog">仓库管理</button><button class="secondary" id="cloud-account">账号与同步</button><button class="secondary" id="manage-categories" aria-haspopup="dialog">分类管理</button><button class="secondary" id="open-trash" aria-haspopup="dialog">回收站 <span id="trash-count" aria-label="回收站项目数量">0</span></button><button class="secondary" id="open-archive" aria-haspopup="dialog">已归档</button><button class="secondary" id="export-backup">导出计划 JSON</button><button class="secondary" id="export-full-backup">整体导出 JSON</button><button class="secondary" id="import-backup">导入计划 JSON</button><input id="backup-file" type="file" accept="application/json,.json" hidden>
-        <button class="secondary" id="open-release" data-admin-only="version" aria-haspopup="dialog">版本与更新记录</button><button class="secondary" id="open-runtime-logs" data-admin-only="logs" aria-haspopup="dialog">运行日志</button><button class="secondary" id="open-health-check" data-admin-only="health" aria-haspopup="dialog">系统健康检查</button><button class="secondary" id="open-automation-tests" data-admin-only="tests" aria-haspopup="dialog">自动化测试</button>
-      </div>
+      <div class="admin-management-tools" data-admin-only="management" data-admin-workspace role="group" aria-label="管理员工作台">
+<nav class="admin-module-nav" id="admin-module-nav" aria-label="管理员模块">
+<button class="secondary admin-module-tab admin-tone-data" id="admin-module-data" type="button" data-admin-module="data" aria-controls="admin-panel-data" aria-pressed="true">数据管理</button>
+<button class="secondary admin-module-tab admin-tone-account" id="admin-module-account" type="button" data-admin-module="account" aria-controls="admin-panel-account" aria-pressed="false">账号与同步</button>
+<button class="secondary admin-module-tab admin-tone-agent" id="admin-module-agent" type="button" data-admin-module="agent" aria-controls="admin-panel-agent" aria-pressed="false">Agent 管理</button>
+<button class="secondary admin-module-tab admin-tone-system" id="admin-module-system" type="button" data-admin-module="system" aria-controls="admin-panel-system" aria-pressed="false">系统维护</button>
+<button class="secondary admin-module-tab admin-tone-version" id="admin-module-version" type="button" data-admin-module="version" aria-controls="admin-panel-version" aria-pressed="false">版本信息</button>
+</nav>
+<section class="admin-module-panel" id="admin-panel-data" data-admin-panel="data" aria-labelledby="admin-panel-data-title">
+<header class="admin-module-heading"><h2 id="admin-panel-data-title">数据管理</h2><p>管理项目仓库、分类以及历史数据。</p></header>
+<div class="admin-action-grid">
+<button class="secondary admin-action-button admin-tone-data" id="open-repository-management" type="button" aria-haspopup="dialog">仓库管理</button>
+<button class="secondary admin-action-button admin-tone-data" id="manage-categories" type="button" aria-haspopup="dialog">分类管理</button>
+<button class="secondary admin-action-button admin-tone-data" id="open-trash" type="button" aria-haspopup="dialog">回收站 <span id="trash-count" aria-label="回收站项目数量">0</span></button>
+<button class="secondary admin-action-button admin-tone-data" id="open-archive" type="button" aria-haspopup="dialog">已归档</button>
+</div>
+</section>
+<section class="admin-module-panel" id="admin-panel-account" data-admin-panel="account" aria-labelledby="admin-panel-account-title" hidden>
+<header class="admin-module-heading"><h2 id="admin-panel-account-title">账号与同步</h2><p>管理账号连接，并按需备份或恢复当前模块及整体数据。</p></header>
+<div class="admin-action-grid">
+<button class="secondary admin-action-button admin-tone-account" id="cloud-account" type="button">账号与同步</button>
+<button class="secondary admin-action-button admin-tone-account" id="export-backup" type="button">导出计划 JSON</button>
+<button class="secondary admin-action-button admin-tone-account" id="export-full-backup" type="button">整体导出 JSON</button>
+<button class="secondary admin-action-button admin-tone-account" id="import-backup" type="button">导入计划 JSON</button>
+<input id="backup-file" type="file" accept="application/json,.json" hidden>
+</div>
+</section>
+<section class="admin-module-panel" id="admin-panel-agent" data-admin-panel="agent" aria-labelledby="admin-panel-agent-title" hidden>
+<header class="admin-module-heading"><h2 id="admin-panel-agent-title">Agent 管理</h2><p>管理 AI Agent 工作流及其执行入口。</p></header>
+<div class="admin-action-grid">
+<button class="secondary admin-action-button admin-tone-agent" id="open-agent-workspace" type="button" aria-haspopup="dialog">Agent 工作流</button>
+</div>
+</section>
+<section class="admin-module-panel" id="admin-panel-system" data-admin-panel="system" aria-labelledby="admin-panel-system-title" hidden>
+<header class="admin-module-heading"><h2 id="admin-panel-system-title">系统维护</h2><p>检查系统运行状态、日志和自动化测试结果。</p></header>
+<div class="admin-action-grid">
+<button class="secondary admin-action-button admin-tone-system" id="open-runtime-logs" type="button" aria-haspopup="dialog">运行日志</button>
+<button class="secondary admin-action-button admin-tone-system" id="open-health-check" type="button" aria-haspopup="dialog">系统健康检查</button>
+<button class="secondary admin-action-button admin-tone-system" id="open-automation-tests" type="button" aria-haspopup="dialog">自动化测试</button>
+</div>
+<div class="admin-developer-tools"><span class="admin-developer-label">开发辅助工具</span><a class="secondary admin-developer-link" id="open-test-screens" href="./test-screens.html">测试画面</a></div>
+</section>
+<section class="admin-module-panel" id="admin-panel-version" data-admin-panel="version" aria-labelledby="admin-panel-version-title" hidden>
+<header class="admin-module-heading"><h2 id="admin-panel-version-title">版本信息</h2><p>查看当前版本及历史更新记录。</p></header>
+<div class="admin-action-grid">
+<button class="secondary admin-action-button admin-tone-version" id="open-release" type="button" aria-haspopup="dialog">版本与更新记录</button>
+</div>
+</section>
+</div>
     </section>
     <section id="ai-management-workspace-root" class="ai-management-workspace-root" aria-label="AI 工作管理"><div id="aiwm-app"></div></section>
     <section id="learning-meetings-workspace" class="learning-meetings-workspace" aria-label="学习会议" hidden><div class="dialog-head lm-workspace-head"><h2 id="learning-meetings-title">学习会议</h2></div><p class="lm-subtitle" id="learning-meetings-subtitle"></p><div id="learning-meetings-root"></div></section>
@@ -288,7 +370,7 @@ html[data-theme="dark"] .field-hint,html[data-theme="dark"] .search-empty,html[d
   <script>
   (()=>{
     'use strict';
-    const KEY='personal-planner:v1',WORK_KEY='personal-work:v1',LANGUAGE_KEY='personal-language:v1',ORGANIZE_KEY='personal-organizer:v1',RESULTS_KEY='personal-results:v1',FUTURE_KEY='personal-future:v1',MEMO_KEY='personal-memo:v1',MEMO_MIGRATION_KEY='personal-planner:memo-migration:v1',ACTIVE_MODULE_KEY='personal-planner:active-module:v1',THEME_KEY='personal-planner:theme:v1',SYNC_META_KEY='personal-planner:sync-meta:v1',APP_VERSION='V10.73.21_ai_rating_default_sort',MAX_BACKUP_BYTES=2*1024*1024,SORT_KEY='personal-planner:sort-mode:v1',CONFIG_KEY='personal-planner:supabase-config:v1',SESSION_KEY='personal-planner:supabase-session:v1';
+    const KEY='personal-planner:v1',WORK_KEY='personal-work:v1',LANGUAGE_KEY='personal-language:v1',ORGANIZE_KEY='personal-organizer:v1',RESULTS_KEY='personal-results:v1',FUTURE_KEY='personal-future:v1',MEMO_KEY='personal-memo:v1',MEMO_MIGRATION_KEY='personal-planner:memo-migration:v1',ACTIVE_MODULE_KEY='personal-planner:active-module:v1',THEME_KEY='personal-planner:theme:v1',SYNC_META_KEY='personal-planner:sync-meta:v1',APP_VERSION='V10.73.22_admin_workspace',MAX_BACKUP_BYTES=2*1024*1024,SORT_KEY='personal-planner:sort-mode:v1',CONFIG_KEY='personal-planner:supabase-config:v1',SESSION_KEY='personal-planner:supabase-session:v1';
     const PERIODS={daily:{label:'每日',progress:'今日进度'},daily_random:{label:'每日随机',progress:'今日临时安排'},weekly:{label:'每周',progress:'本周进度'},weekly_random:{label:'每周随机',progress:'本周临时安排'},monthly:{label:'每月',progress:'本月进度'},monthly_random:{label:'每月随机',progress:'本月临时安排'},yearly:{label:'每年',progress:'今年进度'}};
     const RANDOM_BASE={daily_random:'daily',weekly_random:'weekly',monthly_random:'monthly'};
     const GLOBAL_SEARCH_PERIODS=['daily','daily_random','weekly','weekly_random','monthly','monthly_random','yearly'];
@@ -489,6 +571,22 @@ html[data-theme="dark"] .field-hint,html[data-theme="dark"] .search-empty,html[d
   </div>
 </dialog>
 
+<script data-admin-workspace-navigation>
+(() => {
+  const root = document.querySelector('.admin-management-tools[data-admin-workspace]');
+  if (!root) return;
+  const tabs = [...root.querySelectorAll('[data-admin-module]')];
+  const panels = [...root.querySelectorAll('[data-admin-panel]')];
+  const activate = name => {
+    if (!tabs.some(tab => tab.dataset.adminModule === name)) return;
+    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.adminModule === name)));
+    panels.forEach(panel => { panel.hidden = panel.dataset.adminPanel !== name; });
+    root.dataset.activeModule = name;
+  };
+  tabs.forEach(tab => tab.addEventListener('click', () => activate(tab.dataset.adminModule)));
+  activate('data');
+})();
+</script>
 </body></html>`;
       popup.document.open();popup.document.write(html);popup.document.close();
     }
