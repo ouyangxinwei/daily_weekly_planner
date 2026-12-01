@@ -49,12 +49,12 @@ test('admin workspace switches modules and preserves existing action entrypoints
     page.waitForEvent('download'),
     page.locator('#export-backup').click()
   ]);
-  expect(moduleBackup.suggestedFilename()).toMatch(/\\.json$/);
+  expect(moduleBackup.suggestedFilename().endsWith('.json')).toBe(true);
   const [fullBackup] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('#export-full-backup').click()
   ]);
-  expect(fullBackup.suggestedFilename()).toMatch(/\\.json$/);
+  expect(fullBackup.suggestedFilename().endsWith('.json')).toBe(true);
   const fileChooserPromise = page.waitForEvent('filechooser');
   await page.locator('#import-backup').click();
   await fileChooserPromise;
