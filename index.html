@@ -397,7 +397,7 @@ html[data-theme="dark"] .admin-module-tab[aria-pressed="true"].admin-tone-versio
         const url=$('gate-url').value.trim().replace(/\/$/,''),key=$('gate-key').value.trim();
         if(!username||!password)throw new Error('请填写数据库用户名和密码。');
         if(!/^https:\/\//i.test(url)||!key)throw new Error('请填写 Supabase 项目 URL 和公开客户端 key。');
-        cloudConfig={url,key};cloudSettingsSaved();$('access-error').textContent='正在验证…';
+        cloudConfig={url,key};$('sync-url').value=url;$('sync-key').value=key;cloudSettingsSaved();$('access-error').textContent='正在验证…';
         const ok=await supabaseRequest('/rest/v1/rpc/planner_login',{method:'POST',body:JSON.stringify({p_username:username,p_password:password})});
         if(ok!==true)throw new Error('用户名或密码不正确。');
         cloudSession={username,password};$('access-error').textContent='';$('gate-password').value='';
@@ -571,22 +571,6 @@ html[data-theme="dark"] .admin-module-tab[aria-pressed="true"].admin-tone-versio
   </div>
 </dialog>
 
-<script data-admin-workspace-navigation>
-(() => {
-  const root = document.querySelector('.admin-management-tools[data-admin-workspace]');
-  if (!root) return;
-  const tabs = [...root.querySelectorAll('[data-admin-module]')];
-  const panels = [...root.querySelectorAll('[data-admin-panel]')];
-  const activate = name => {
-    if (!tabs.some(tab => tab.dataset.adminModule === name)) return;
-    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.adminModule === name)));
-    panels.forEach(panel => { panel.hidden = panel.dataset.adminPanel !== name; });
-    root.dataset.activeModule = name;
-  };
-  tabs.forEach(tab => tab.addEventListener('click', () => activate(tab.dataset.adminModule)));
-  activate('data');
-})();
-</script>
 </body></html>`;
       popup.document.open();popup.document.write(html);popup.document.close();
     }
@@ -814,6 +798,22 @@ html[data-theme="dark"] .admin-module-tab[aria-pressed="true"].admin-tone-versio
     readCloudSettings();if(window.PlannerHealthCheck)window.PlannerHealthCheck.init({appVersion:APP_VERSION,moduleKeys:MODULE_KEYS,moduleLabels:MODULE_LABELS,hasCloudSession:()=>Boolean(cloudSession),checkSupabase:async()=>{if(!cloudSession)throw new Error('尚未登录 Supabase。');const data=await supabaseRequest('/rest/v1/rpc/planner_get_data',{method:'POST',body:JSON.stringify({p_username:cloudSession.username,p_password:cloudSession.password})});return{hasSnapshot:Boolean(data)}}});window.addEventListener('planner-language-change',()=>{updateModuleUI();updateDate();render();renderCategoryList();renderTrash();renderArchive();updateTrashCount();updateCloudUI()});try{const savedModule=localStorage.getItem(ACTIVE_MODULE_KEY);if(Object.prototype.hasOwnProperty.call(MODULE_KEYS,savedModule))activeModule=savedModule}catch(e){}DEFAULT_CATEGORIES=(MODULE_CATEGORIES[activeModule]||PLAN_DEFAULT_CATEGORIES).slice();load();if(activeModule==='plan')migrateLegacyPlanWorkCategory();else{const selectedModule=activeModule,selectedState=state,selectedDefaults=DEFAULT_CATEGORIES;activeModule='plan';DEFAULT_CATEGORIES=PLAN_DEFAULT_CATEGORIES.slice();state=loadModuleState('plan');migrateLegacyPlanWorkCategory();activeModule=selectedModule;DEFAULT_CATEGORIES=selectedDefaults;state=selectedState}// Automatic one-star migration is disabled; Memo remains independent.
     if(activeModule==='plan')expireRandomPlans();moduleCache[activeModule]=cloneState(state);renderCategoryOptions();renderCategoryList();cleanExpiredTrash();updateTrashCount();updateDate();render();updateCloudUI();notifyDuePlans();setInterval(()=>{expireRandomPlans();cleanExpiredTrash();updateDate();notifyDuePlans();render()},60000);updateModuleUI();if('serviceWorker'in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
   })();
+  </script>
+  <script data-admin-workspace-navigation>
+(() => {
+  const root = document.querySelector('.admin-management-tools[data-admin-workspace]');
+  if (!root) return;
+  const tabs = [...root.querySelectorAll('[data-admin-module]')];
+  const panels = [...root.querySelectorAll('[data-admin-panel]')];
+  const activate = name => {
+    if (!tabs.some(tab => tab.dataset.adminModule === name)) return;
+    tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.adminModule === name)));
+    panels.forEach(panel => { panel.hidden = panel.dataset.adminPanel !== name; });
+    root.dataset.activeModule = name;
+  };
+  tabs.forEach(tab => tab.addEventListener('click', () => activate(tab.dataset.adminModule)));
+  activate('data');
+})();
   </script>
   <script src="./diary.js"></script>
   <script src="./repository-management.js" defer></script>

@@ -7,6 +7,7 @@ async function login(page, role = 'admin') {
   if (role === 'personal') await page.locator('#choose-personal').click();
   await expect(page.locator('#access-form')).toBeVisible();
   await page.locator('#gate-key').fill('playwright-test-public-key');
+  await expect(page.locator('#sync-key')).toHaveValue('');
   await page.locator('#gate-password').fill('not-a-real-password');
   await page.locator('#access-form button[type="submit"]').click();
   await expect(page.locator('#app-shell')).toBeVisible();

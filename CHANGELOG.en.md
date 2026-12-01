@@ -1,3 +1,10 @@
+# V10.73.23 Login and Admin Navigation Fixes — 2026-12-01
+
+- Fix the mismatch where the entry form collected the gate URL/key but Supabase requests re-read the separate sync settings fields. On login submit, copy the entry URL/key into the sync settings before validating credentials.
+- Move the five-module admin navigation initializer out of the PDF export HTML template and into the main page document so the admin workspace tabs receive their click handlers.
+- Update the admin login E2E case to leave the sync key empty and provide only the entry-gate key, verifying that login no longer depends on hidden sync configuration.
+- No changes to Supabase RPCs, database schema, account validation rules, existing feature control IDs, or personal/admin role routing.
+
 # V10.73.22 Modular Admin Workspace — 2026-12-01
 
 - Replace the flat admin toolbar with five switchable modules: Data Management, Accounts & Sync, Agent Management, System Maintenance, and Version Information. The module navigation remains visible while switching panels.
