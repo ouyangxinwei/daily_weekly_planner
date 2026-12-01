@@ -12,11 +12,11 @@
 - 版本升级为 10.73.23，Service Worker 缓存标识同步更新。
 
 ## 修改文件
-- `index.html)：修复入口登录配置同步；将管理员模块导航脚本移出 PDF HTML 模板并放回主页面。
-- `tests/e2e/admin-workspace-navigation.spec.js)：增加同步 Key 为空的登录前置断言。
-- `VERSION`、`package.json)、`sw.js)：更新版本和缓存标识。
+- `index.html`：修复入口登录配置同步；将管理员模块导航脚本移出 PDF HTML 模板并放回主页面。
+- `tests/e2e/admin-workspace-navigation.spec.js`：增加同步 Key 为空的登录前置断言。
+- `VERSION`、`package.json`、`sw.js`：更新版本和缓存标识。
 - 三语 CHANGELOG：记录修复内容。
-- `docs/current-handoff.md)：更新交接记录。
+- `docs/current-handoff.md`：更新交接记录。
 
 ## 验证边界
 - 已进行源码目标位置和替换条件核对。
