@@ -128,6 +128,16 @@
 
 账号校验与同步机制的当前实现细节见[技术手册](technical_manual.md)和[数据库认证设计](database_auth_design_document.md)；跨语言安全与业务原则见[产品功能与业务规范](product-specification.md)。
 
+## AI 工作管理
+
+- 管理 AI 工具名称、官网链接、主要功能、分类、语音支持、备注、综合评分、显示状态和点击统计。
+- 数据保存在当前浏览器的独立 LocalStorage 分区；支持 JSON 导入与导出，导入前进行格式校验并要求确认。
+- **当前维护方式：JSON 手动备份与恢复。** 页面不显示云端上传/下载按钮，也不会从该工作区调用 Supabase AI 快照 API。
+- Supabase 现有 ai_work_management_data 表及相关字段、RLS、RPC、Edge Function 保留，不做数据库删除或结构调整；暂时不通过此界面读写云端数据。
+- AI 工作管理数据与计划模块 LocalStorage、JSON 快照及云端同步分区相互独立。
+
+**状态：本地与 JSON 维护已实现；AI 工作管理界面的云端同步入口暂时停用，后续是否恢复另行确认。**
+
 ## 9. 文档维护规则
 
 - 本文档只维护当前功能摘要及状态；功能发生变化时更新对应模块章节。
