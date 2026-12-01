@@ -14,12 +14,13 @@
 分支与交付的唯一权威文档是 `docs/git-branching-workflow.md`。
 
 - 日常产品开发、修复、文档更新和版本维护统一直接在 `main` 分支完成；开始前先确认工作区基于最新的 `main`。
+- **Claude 修改规则（优先于上一条）：**由 Claude 修改的代码和文档（包括 Claude Code 云端会话、定时任务等）一律只提交并推送到 `claude/update-plan` 分支，不得提交或推送到 `main`。是否以及何时合并到 `main` 由用户自己决定；Claude 不主动创建 PR、不合并任何分支（包括把 `main` 合并进 `claude/update-plan`），除非用户明确要求。
 - 日常开发不要求创建功能分支，也不要求创建或合并 Pull Request。
 - `development` 暂停维护、暂时保留；不作为日常开发、测试、合并或同步前置条件。
 - `main` 同时是 GitHub Pages 正式发布分支。只有确认目标提交对应的 Pages 构建和部署实际成功，才能报告已部署。
 - 发现暂时无法解决的问题，标记「未完成」，记录现象、原因（未知写原因待查）、影响和下一步；若不阻塞其他独立任务则继续开发。
 - 每阶段维护相关 README、产品/功能/技术文档、开发历史、三语 CHANGELOG、VERSION 和交接文档。
-- 远程长期分支只保留 \`main\`、\`development\` 和特别保护的 \`feat/agent-plan-steps\`。Agent 分支独立隔离，不纳入日常清理或自动合并。
+- 远程长期分支只保留 `main`、`development`、`claude/update-plan`（Claude 修改的提交分支）和特别保护的 `feat/agent-plan-steps`。Agent 分支独立隔离，不纳入日常清理或自动合并。
 
 ## Agent 自动化工作流（PLAN.md 五步）
 

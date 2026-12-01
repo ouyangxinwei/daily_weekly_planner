@@ -6,6 +6,7 @@
 - **在线入口：** https://ouyangxinwei.github.io/daily_weekly_planner/
 - **主要技术形态：** 静态 HTML / CSS / JavaScript，部署到 GitHub Pages，支持 PWA。
 - **日常开发分支：** `main`（唯一日常维护分支）。
+- **`claude/update-plan`：** 由 Claude 修改的代码和文档先提交到此分支；是否及何时合并到 `main` 由仓库所有者决定，合并后才会发布。
 - **`development`：** 暂停维护、暂时保留；不再用于日常开发、测试或同步流程。
 
 > 在线入口可用于访问应用；某个提交是否已部署，以 GitHub Actions 中 GitHub Pages 的实际部署结果为准。
@@ -23,7 +24,7 @@
 | AI 编码行为（编码前必读） | [AI 编码行为七项基本规定](docs/ai-coding-behavior-standard.md) |
 | AI 协作开发约定 | [AI 协作开发指南](docs/ai_collaboration_guide.md) |
 | 跨仓库统一代码审查标准 | [REVIEW.md](REVIEW.md) |
-| 日常开发规则（只使用 main） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
+| 日常开发规则（main；Claude 修改先提交 claude/update-plan） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
 | 仓库管理模块 | [仓库管理说明](docs/repository-management.md) |
 | 当前开发状态 | [当前开发交接](docs/current-handoff.md) |
 | 未完成事项总表 | [未完成事项与恢复入口](docs/project-management/pending-work.md) |
@@ -71,7 +72,7 @@
 
 ## 开发协作
 
-**日常开发统一直接在 `main` 分支进行。** 不要求为日常工作创建开发分支或 PR；`development` 暂停维护、暂时保留，不作为开发、测试、合并或同步前置条件。修改后优先在真实页面验证；本地测试按实际需要进行，GitHub Actions 不作为每次开发的前置条件。GitHub Pages 仍以 `main` 为正式发布来源；只有确认目标提交对应的实际部署成功后，才能报告已部署。版本号、VERSION、CHANGELOG、Release 和 Service Worker 缓存等继续遵守现有版本管理规范。具体约定见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
+**日常开发统一直接在 `main` 分支进行。** 不要求为日常工作创建开发分支或 PR；`development` 暂停维护、暂时保留，不作为开发、测试、合并或同步前置条件。由 Claude 修改的内容例外：先提交到 `claude/update-plan`，由仓库所有者决定何时合并到 `main`。修改后优先在真实页面验证；本地测试按实际需要进行，GitHub Actions 不作为每次开发的前置条件。GitHub Pages 仍以 `main` 为正式发布来源；只有确认目标提交对应的实际部署成功后，才能报告已部署。版本号、VERSION、CHANGELOG、Release 和 Service Worker 缓存等继续遵守现有版本管理规范。具体约定见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
 
 **开发验证原则：** 优先完成用户需要的功能，并在真实页面验证；根据风险和实际情况决定是否运行本地测试或 Actions。未执行的验证必须如实标记。部署状态仍须依据 GitHub Pages 的实际结果确认。
 
