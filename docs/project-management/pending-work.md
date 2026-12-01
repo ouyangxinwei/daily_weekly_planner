@@ -115,13 +115,13 @@
 ### P-005：Claude Code 云端定时任务与 GitHub 仓库访问试点
 
 - **状态**：暂停，待重新决策
-- **所属范围**：外部工具试点（Claude / GitHub）；试点仓库为 daily_weekly_planner
-- **当前进度**：普通 Claude 会话曾成功从临时克隆读取 `pending-work.md`；原云端 Routine 两次运行均遇到 HTTP 403；创建替代 Routine 时遇到 HTTP 401 `github_token_missing`。
-- **已完成内容**：明确首轮只读审计目标、目标仓库和文件；记录普通会话读取成功与云端 Routine 授权失败之间的区别；建立后续恢复步骤。
-- **未完成内容**：完成 claude.ai 与 GitHub OAuth 连接；确认 Chat 模式与 Code 模式中用户所说的 Task 分别指什么；创建并测试附加目标仓库的只读 Routine。
-- **下一步**：用户决定恢复时，先确认旧 Routine 是否仍启用，再完成 GitHub OAuth 和仓库范围授权；创建新 Routine 并立即测试读取 `docs/project-management/pending-work.md`，成功后才停用旧 Routine。
+- **所属范围**：外部工具试点（Claude / GitHub）；试点仓库为 `ouyangxinwei/daily_weekly_planner`
+- **当前进度**：截至 2026-12-01，尚未实现可成功运行并推送代码的 Claude Code 云端 Scheduled Task。旧「修改注释」Routine 的授权仓库集合为空；一次运行虽 Clone、修改和生成 Commit `2a0512b` 成功，但 Git proxy 因仓库不在授权集合内拒绝 Push（403），Commit 未到达 GitHub。创建替代 Routine 时又因 `github_token_missing` 返回 401，任务未能保存。
+- **已完成内容**：确认旧任务的直接 403 原因；确认创建替代任务时缺少 GitHub token；区分了 Routine 仓库授权、Git proxy 凭据与 GitHub MCP 插件三种不同机制；检查了 Claude Customize 与 Code 设置，尚未找到可确认的解决入口。
+- **未完成内容**：查明 Claude Team 账号如何为 Scheduled Task 提供 GitHub token；确认账号/组织连接条件；创建替代 Routine 并验证目标仓库授权、单文件注释修改、Diff 检查和推送 main 的完整流程。
+- **下一步**：保持暂停。用户明确要求恢复时，先通过 Anthropic 官方支持或可确认的账号连接界面查明 `github_token_missing` 的解决方法；确认后再创建新 Routine，并在创建时附加所有必需仓库。测试成功前，不宣称定时任务已实现，也不要删除旧 Routine。
 - **专题文档**：[Claude Code 云端定时任务试点记录](./claude-code-scheduled-task-trial.md)
-- **最后核对日期**：2026-11-29
+- **最后核对日期**：2026-12-01
 
 
 ### P-006：家庭协作与 AI 实践计划
