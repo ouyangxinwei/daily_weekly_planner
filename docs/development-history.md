@@ -4,7 +4,7 @@
 - 实现：新增「数据管理、账号与同步、Agent 管理、系统维护、版本信息」五个一级模块；「测试画面」降级放入系统维护的开发辅助工具区域；退出登录/返回入口移动到公共顶部操作区。
 - 兼容：原有功能按钮 ID 全部保留，只调整 DOM 分组和 CSS；原有点击事件、弹窗、JSON 导入/导出、账号同步、Agent、日志、健康检查和版本履历逻辑不重写。个人页面仍通过既有 data-admin-only 规则隐藏管理员入口。
 - 版本：更新 VERSION 与 package.json 为 10.73.22；更新内置 APP_VERSION 和 Service Worker 缓存标识。
-- 测试：新增 tests/e2e/admin-workspace-navigation.spec.js，覆盖五个模块切换、原有按钮可见性、主要弹窗入口及个人/管理员界面隔离。代码静态 ID 检查通过；Playwright 和 Pages 部署状态需以本次提交后的实际结果为准。
+- 测试：新增 tests/e2e/admin-workspace-navigation.spec.js，覆盖五个模块切换、原有按钮可见性、主要弹窗入口、主题切换、JSON 下载/导入文件选择及个人/管理员界面隔离。代码静态 ID 检查通过；Playwright 和 Pages 部署状态需以本次提交后的实际结果为准。
 
 ---
 
