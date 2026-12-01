@@ -1,3 +1,13 @@
+# V10.73.24 Admin Subfeatures as In-Page Workspaces — 2026-12-01
+
+- Keep the five top-level admin module tabs visible. The 10 secondary features that previously opened modal dialogs now switch into the main workspace without opening a modal popup.
+- Add a “Return to [module]” control above each feature page. Switching to another top-level module exits the current feature page automatically.
+- Convert Repository Management, Category Management, Trash, Archived, Account & Sync, Agent Workflow, Runtime Logs, System Health Check, Automation Tests, and Release History to in-page views.
+- Render runtime-log details inside the log page. Keep the category-delete confirmation dialog for the destructive confirmation step.
+- Preserve the existing JSON download/file-picker flows and the Test Screens page link.
+- Preserve existing feature control IDs, handlers, business data, APIs, authentication, and the personal workspace. Update admin navigation regression coverage, version metadata, and the Service Worker cache key.
+- Source and test assertions are updated; actual Playwright execution, real-browser acceptance, and Pages deployment must be confirmed from the results for this commit.
+
 # V10.73.23 Login and Admin Navigation Fixes — 2026-12-01
 
 - Fix the mismatch where the entry form collected the gate URL/key but Supabase requests re-read the separate sync settings fields. On login submit, copy the entry URL/key into the sync settings before validating credentials.
