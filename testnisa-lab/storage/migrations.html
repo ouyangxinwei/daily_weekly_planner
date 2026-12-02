@@ -16,5 +16,5 @@
 <section class="panel"><h2>当前 schema v2 变化</h2>
 <ul><li>保留 v1 的 <code>records</code>、<code>settings</code> 对象仓库和既有索引。</li><li>为 <code>records</code> 新增非唯一 <code>by_name</code> 索引。</li><li>新增 <code>schema_meta</code>，记录当前 schema 版本与已执行迁移。</li><li>升级在 IndexedDB versionchange 事务内执行；失败时中止事务，由浏览器回滚本次 schema 变更。</li></ul></section>
 <section class="panel"><h2>升级保护说明</h2><p>迁移按版本逐步执行（v0 → v1 → v2），不跳过中间步骤。遇到未知迁移路径、缺少旧对象仓库或升级请求被其他标签页阻塞时，打开数据库会失败并显示错误，不会主动删除或重建旧数据。</p><p class="small muted">自动化测试验证迁移步骤与元数据契约；真实浏览器的升级事务回滚行为仍需浏览器验收。</p></section>
-<footer class="footer"><a href="./indexeddb.html">返回 EXP-005 IndexedDB</a> · <a href="../index.html">返回实验室</a></footer>
-</main></body></html>
+<footer class="footer"><a href="./indexeddb.html">返回 EXP-005 IndexedDB</a> · <a href="../index.html" data-return-parent>返回实验室</a></footer>
+</main><script src="../../test-navigation.js"></script></body></html>

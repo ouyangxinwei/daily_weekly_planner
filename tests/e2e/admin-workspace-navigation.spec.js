@@ -125,16 +125,26 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await returnToAdminModule(page, '#admin-panel-version');
 });
 
-test('test screens returns to the system maintenance module without reopening login', async ({ page }) => {
+test('test screens and technical lab return through the original admin history without reopening login', async ({ page }) => {
   await login(page, 'admin');
   await page.locator('[data-admin-module="system"]').click();
   await expect(page.locator('#admin-panel-system')).toBeVisible();
 
   await page.locator('#open-test-screens').click();
   await expect(page).toHaveURL(url => url.pathname.endsWith('/test-screens.html'));
+  await page.locator('[data-test-screen="testNisa"]').click();
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/testnisa-lab/index.html'));
+
+  await page.locator('a[href="./api/currency.html"]').click();
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/testnisa-lab/api/currency.html'));
+  await page.locator('a[data-return-parent]').click();
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/testnisa-lab/index.html'));
+
+  await page.locator('footer a[data-return-parent]').click();
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/test-screens.html'));
   await page.locator('#test-screens-back').click();
 
-  await expect(page).toHaveURL(url => url.pathname.endsWith('/index.html') || url.pathname === '/');
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/index.html') || url.pathname.endsWith('/'));
   await expect(page.locator('#app-shell')).toBeVisible();
   await expect(page.locator('#access-form')).toBeHidden();
   await expect(page.locator('#admin-panel-system')).toBeVisible();

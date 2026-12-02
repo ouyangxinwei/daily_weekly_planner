@@ -51,7 +51,10 @@
     backLink.addEventListener('click', event => {
       let sameOriginReferrer = false;
       try {
-        sameOriginReferrer = Boolean(document.referrer) && new URL(document.referrer).origin === location.origin;
+        const referrer = new URL(document.referrer);
+        const appRoot = new URL('./', location.href).pathname;
+        const appIndex = new URL('./index.html', location.href).pathname;
+        sameOriginReferrer = referrer.origin === location.origin && (referrer.pathname === appRoot || referrer.pathname === appIndex);
       } catch {}
       if (sameOriginReferrer && history.length > 1) {
         event.preventDefault();

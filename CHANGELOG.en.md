@@ -1,3 +1,12 @@
+# V10.73.26 Preserve Test Screen and Technical Lab Return History — 2026-12-02
+
+- Fix parent-return links that reloaded parent pages and discarded the original admin page history while navigating from Test Screens through the Technical Research Lab and its experiment pages.
+- Add `test-navigation.js` to use browser history only for explicitly marked parent links whose referrer matches the target page, restoring the original parent document.
+- Test Screens now uses history return only when its referrer is the project app; direct visits retain the admin-entry fallback.
+- Add an end-to-end Playwright path: Admin System Maintenance → Test Screens → Technical Research Lab → Currency Experiment → Lab → Test Screens → original Admin System Maintenance, asserting that login is not shown again.
+- No changes to authentication, password validation, experiment business logic, or the personal workspace.
+- Update version to 10.73.26 and refresh the Service Worker cache key.
+
 # V10.73.25 Fix Test Screens Return Navigation — 2026-12-01
 
 - When Test Screens is opened from Admin > System Maintenance > Developer Tools, its Back link now restores the exact previous page instead of reloading the admin login entry.
