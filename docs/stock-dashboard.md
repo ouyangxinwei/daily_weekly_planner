@@ -28,8 +28,8 @@
 
 ## 文件
 
-- `stock-dashboard.js`：前端请求、缓存和卡片渲染。
-- `stock-dashboard.css`：组件样式。
+- `src/dashboard/stock/stock-dashboard.js`：前端请求、缓存和卡片渲染。
+- `src/dashboard/stock/stock-dashboard.css`：组件样式。
 - `supabase/functions/stock-market-api/index.ts`：行情代理。
 - `supabase/config.toml`：仅新增 stock-market-api 的 JWT 配置。
 

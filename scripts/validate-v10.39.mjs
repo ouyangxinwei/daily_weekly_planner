@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const html=fs.readFileSync('index.html','utf8');
-const js=fs.readFileSync('weather-dashboard.js','utf8');
-const css=fs.readFileSync('weather-dashboard.css','utf8');
+const js=fs.readFileSync('src/dashboard/weather/weather-dashboard.js','utf8');
+const css=fs.readFileSync('src/dashboard/weather/weather-dashboard.css','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 const currentVersion=fs.readFileSync('VERSION','utf8').trim().split('.').map(Number);assert.ok(currentVersion[0]>10||(currentVersion[0]===10&&currentVersion[1]>=40),'current app version must remain at or above V10.40');
 assert.match(html,/id="weather-dashboard"/);

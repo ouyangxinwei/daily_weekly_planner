@@ -38,7 +38,7 @@ jobs:
           node --check scripts/validate-v10.65.mjs
           node --check scripts/validate-v10.64.mjs
           node --check scripts/validate-v10.63.mjs
-          node --check stock-dashboard.js
+          node --check src/dashboard/stock/stock-dashboard.js
           node --check diary.js
           node --check role-control.js
           node --check entry-flow.js

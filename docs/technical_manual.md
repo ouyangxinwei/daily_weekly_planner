@@ -9,7 +9,7 @@
 - 模块脚本与样式：按功能拆分为独立 JS/CSS 文件。
 - `diary.js`、`learning-meetings.js`：开发日记与学习会议模块。
 - `entry-flow.js`、`role-control.js`：最外层入口分流与个人/管理员界面模式。
-- `stock-dashboard.js`：美股七巨头行情看板。
+- `src/dashboard/stock/stock-dashboard.js`：美股七巨头行情看板。
 - `agent-workspace.js`：管理员工作台中的 Agent 管理工作区。
 - `workspace-header.css`：个人/管理员工作区通用页头样式。
 - AI 工作管理与 GitHub 仓库管理的脚本分别见本手册第 10、11 节。
