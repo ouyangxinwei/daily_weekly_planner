@@ -44,10 +44,10 @@ jobs:
           node --check src/modules/repository-management/repository-management.js
           node --check scripts/validate-v10.67.mjs
           node --check scripts/validate-v10.68.mjs
-          node --check diary.js
+          node --check src/modules/diary/diary.js
           node --check role-control.js
           node --check entry-flow.js
-          node --check learning-meetings.js
+          node --check src/modules/learning-meetings/learning-meetings.js
           node --check company-records-rules.js
           node --check company-records-workspace.js
           node --check company-record-loader.js

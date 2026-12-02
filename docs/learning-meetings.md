@@ -2,7 +2,11 @@
 >
 > Playwright 最小冒烟测试：`npm run test:e2e:learning-meetings-smoke`。该测试只检查页面加载、学习会议工作区入口与显示状态，并生成关键截图和 HTML 报告；不代表 CRUD、云端同步或生产验收通过。详见 [当前开发交接](current-handoff.md) 的 Playwright 试点记录。
 
-# 学习会议 — V10.71
+# 学习会议
+
+## 实现文件
+- `src/modules/learning-meetings/learning-meetings.js`
+- `src/modules/learning-meetings/learning-meetings.css` — V10.71
 
 记录想参加的学习会议、讲座、研讨会和展会，支持手动录入、AI 解析助手批量导入，以及导出 `.ics` 加入 Google 日历等。独立模块，不与计划模块、备份或云端快照打通。
 
