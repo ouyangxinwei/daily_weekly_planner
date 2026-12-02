@@ -3,7 +3,7 @@ import fs from 'node:fs';
 const html = fs.readFileSync('index.html', 'utf8');
 const core = fs.readFileSync('src/planner/planner-core.js', 'utf8');
 const app = html + '\n' + core;
-if (!html.includes('src="./src/planner/planner-core.js"') || !/APP_VERSION='V\\d+\\.\\d+\\.\\d+_/.test(core)) throw new Error('Planner core extraction or runtime version is missing.');
+if (!html.includes('src="./src/planner/planner-core.js"') || !/APP_VERSION='V\d+\.\d+\.\d+_/.test(core)) throw new Error('Planner core extraction or runtime version is missing.');
 const i18n = fs.readFileSync('i18n.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
