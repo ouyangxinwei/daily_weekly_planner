@@ -42,6 +42,17 @@
 
 以上仅同步文档与规则，没有删除历史云端资源，没有修改业务代码、数据库、Supabase 或部署配置。
 
+## V10.73.34 剩余结构项复核（2026-12-02）
+
+本次按原始清单第 1 批第 6 项的范围，对当前 main 重新检查章节结构、脚本清单和文档索引。以下为本轮发现并修正的残余，不改写上方原始 28 项历史审计基线：
+
+- **C2（技术手册文件清单）：** §1 补充当前已存在的 `diary.js`、`learning-meetings.js`、`entry-flow.js`、`role-control.js`、`stock-dashboard.js`、`agent-workspace.js` 和 `workspace-header.css`；AI 工作管理与仓库管理脚本已分别在 §10、§11 列明。
+- **C3（Service Worker 缓存说明）：** 将仍指向 V10.68 的当前态描述改为版本化缓存规则，并记录当前 main 的 `sw.js` 缓存名 `daily-weekly-planner-v10-73-34-docs-alignment`。
+- **C9（功能说明章节编号）：** 将 AI 工作管理、文档维护规则、GitHub 仓库管理依次编号为 §9、§10、§11，消除未编号标题及后续编号冲突。
+- **C14（文档中心索引）：** 补充 `project-management/pending-work.md` 的入口链接；其余五个原清单要求的链接已存在。
+
+本轮仅修改 Markdown 文档，不改业务代码、版本号、数据库、Supabase、Edge Function 或部署配置。
+
 ## A. 版本号不一致
 
 | 位置 | 文件 | 实际值（10.73.26 提交） | 说明 |
