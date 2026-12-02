@@ -31,7 +31,7 @@ assert.ok(js.includes("URL"));
 assert.ok(css.includes('#repository-management-dialog'));
 assert.ok(sw.includes('./src/modules/repository-management/repository-management.js'));
 assert.ok(sw.includes('./src/modules/repository-management/repository-management.css'));
-assert.ok(sw.includes('data/repositories.seed.json'));
+assert.ok(!sw.includes('data/repositories.seed.json'));
 assert.match(version,/^\d+\.\d+\.\d+$/);
 assert.equal(pkg.version,version);
 assert.match(html,/APP_VERSION='V\d+\.\d+\.\d+_/);
