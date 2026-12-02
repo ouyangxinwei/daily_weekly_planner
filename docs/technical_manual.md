@@ -10,7 +10,7 @@
 - `diary.js`、`learning-meetings.js`：开发日记与学习会议模块。
 - `entry-flow.js`、`role-control.js`：最外层入口分流与个人/管理员界面模式。
 - `src/dashboard/stock/stock-dashboard.js`：美股七巨头行情看板。
-- `agent-workspace.js`：管理员工作台中的 Agent 管理工作区。
+- `src/ai/agent/agent-workspace.js`：管理员工作台中的 Agent 管理工作区。
 - `workspace-header.css`：个人/管理员工作区通用页头样式。
 - AI 工作管理与 GitHub 仓库管理的脚本分别见本手册第 10、11 节。
 - `sw.js`：Service Worker 与静态资源缓存策略。
@@ -106,7 +106,7 @@
 
 ## 10. AI 工作管理模块
 
-- 前端入口与实现：`ai-management-workspace.js` 及对应样式资源。
+- 前端入口与实现：`src/ai/management/ai-management-workspace.js` 及 `src/ai/management/ai-management-workspace.css`。
 - 数据键：`planner:ai-work-management:v1`；当前 `schemaVersion: 2`，顶层为 `schemaVersion`、`updatedAt`、`categories`、`tools`，不再包含 `accounts`。
 - 工具记录包括名称缩写、完整名称、官网 URL、主要功能、分类、语音支持、备注、综合评分、显示状态、点击次数和最近点击时间。
 - 综合评分为 1～5 星，未评价为 `null`；支持评分筛选、排序和统计。

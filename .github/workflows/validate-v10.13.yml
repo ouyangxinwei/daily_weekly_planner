@@ -39,6 +39,8 @@ jobs:
           node --check scripts/validate-v10.64.mjs
           node --check scripts/validate-v10.63.mjs
           node --check src/dashboard/stock/stock-dashboard.js
+          node --check src/ai/agent/agent-workspace.js
+          node --check src/ai/management/ai-management-workspace.js
           node --check diary.js
           node --check role-control.js
           node --check entry-flow.js

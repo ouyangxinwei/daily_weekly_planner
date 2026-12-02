@@ -390,7 +390,7 @@ Master 创建 Run 时在服务端读取两个仓库的 Commit SHA，生成有序
 - 支持创建仓库检查 Task、查看任务列表、创建 Run、读取 Run/Step 状态。
 - 支持手动执行 Worker，每次点击最多连续执行 5 个 Step，避免单次浏览器操作无限运行；可再次点击继续。
 - 支持暂停与恢复 Run，并展示 Step 状态和最终 Markdown 报告。
-- 新增文件：`agent-workspace.js`、`agent-workspace.css`；`index.html` 增加入口、样式、脚本和对话框。
+- 初始新增文件：`agent-workspace.js`、`agent-workspace.css`；`index.html` 增加入口、样式、脚本和对话框。当前文件位置：`src/ai/agent/agent-workspace.js`、`src/ai/agent/agent-workspace.css`。
 - CORS 已核对允许当前 GitHub Pages Origin；API 仍由服务端 Basic Auth、IP 限流和资源所有权检查保护。
 
 **当前限制：** 该界面尚未进行浏览器实测；不能将静态核对视为可用性验收。暂时仅提供中文界面；未加入 AI Provider/账号管理、预算、自动调度或并行 Worker。用户要求稍后再做端到端测试，因此本阶段不主动创建测试 Task / Run，不产生测试业务记录。

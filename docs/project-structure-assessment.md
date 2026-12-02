@@ -56,10 +56,10 @@
 | 类别 | 代表性文件 | 初步归属建议 |
 |---|---|---|
 | 工作区/业务模块 | `language-workspace.js/css`、`diary.js/css`、`learning-meetings.js/css` | `src/modules/<module>/` |
-| AI 与 Agent | `ai-management-workspace.js/css`、`agent-workspace.js/css` | `src/modules/ai-management/`、`src/modules/agent/` |
+| AI 与 Agent | `src/ai/management/ai-management-workspace.js/css`、`src/ai/agent/agent-workspace.js/css` | 已迁移至 `src/ai/management/`、`src/ai/agent/` |
 | 公司业务 | `company-business.js/css`、`company-records-workspace.js`、`company-website.js/css` 及相关分析脚本 | `src/modules/company/` 下再按业务子域划分 |
 | 仓库管理 | `repository-management.js/css` | `src/modules/repository-management/` |
-| 股票与天气 | `stock-dashboard.js/css`、`weather-dashboard.js/css` | `src/modules/stock/`、`src/modules/weather/` |
+| 股票与天气 | `src/dashboard/stock/stock-dashboard.js/css`、`src/dashboard/weather/weather-dashboard.js/css` | 已迁移至 `src/dashboard/stock/`、`src/dashboard/weather/` |
 | 共通能力 | `i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js` | `src/common/` 下按能力分类 |
 | 工作区公共 UI | `workspace-header.css` | `src/common/styles/` 或公共组件目录 |
 | 入口与模式控制 | `entry-flow.js`、`role-control.js` | `src/app/` 或明确的应用级目录 |
