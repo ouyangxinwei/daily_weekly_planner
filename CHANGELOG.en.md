@@ -1,3 +1,12 @@
+# V10.73.31 Make the Sixth Admin Entry Open the Standalone Test Page Directly — 2026-12-02
+
+- Refine Test Screens as a direct page link in the sixth position of the admin top navigation, at the same level as the existing five module entries. Clicking it opens `test-screens.html` immediately, without an extra content panel or a second button.
+- Keep the first five admin modules and their panel-switching behavior unchanged. Test Screens is not registered as a regular content panel and does not depend on their internal state.
+- Continue using `test-navigation.js` to restore the original same-origin admin page from browser history, including its previous module state, without re-authentication or logout events.
+- Do not change login authentication, role control, Supabase, the database, the personal workspace, or the business logic of the original five admin modules.
+- Update admin navigation E2E coverage for six top-level entries, the original five panels, and direct entry to and return from the standalone test page.
+- Update the version to 10.73.31 and refresh the Service Worker cache identifier.
+
 # V10.73.30 Make Test Screens the Sixth Independent Admin Module — 2026-12-02
 
 - Promote Test Screens from a developer link inside System Maintenance to the sixth top-level admin module, alongside Data Management, Account & Sync, Agent Management, System Maintenance, and Version Information.
