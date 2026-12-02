@@ -1,3 +1,10 @@
+# V10.73.29 Fix Embedded Script Template Termination — 2026-12-02
+
+- Fix the embedded test-screen HTML template: its literal `</script>` was incorrectly interpreted by the browser's HTML parser as the end of the outer script.
+- Escape the closing tag in the JavaScript template source so the generated document still receives the intended closing tag while the parent inline script remains intact.
+- No login authentication, Supabase, database, or business behavior is changed.
+- Update the version to 10.73.29 and refresh the Service Worker cache key.
+
 # V10.73.28 Login Entry-Flow Diagnostics — 2026-12-02
 
 - Add temporary diagnostic logs to the shared personal/admin login flow, covering entry selection, form submission, the Supabase login RPC result, authentication events, workspace entry, logout handling, and UI transitions.
