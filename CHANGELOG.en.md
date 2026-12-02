@@ -1,3 +1,11 @@
+# V10.73.34 Documentation and Version Metadata Alignment — 2026-12-02
+
+- Align feature documentation with the current main implementation for Development Diary, Learning Meetings, the Magnificent Seven stock dashboard, the Admin workspace, Agent workflow, and standalone Test Screens, including their data boundaries.
+- Summarize Phase 3-B-B through Phase 3-D-A: monthly cashflow, status history, activity timeline, business decision center, customer/project contributions, customer relationship health, and project delivery analysis. Deployment and browser acceptance remain separate evidence states.
+- Replace stale “four-module” overall-backup references with the current seven-module scope and refresh the project overview, company-workspace roadmap, and README.
+- Align VERSION, package.json, initial/runtime page version labels, release-dialog default, and Service Worker cache identifier to 10.73.34.
+- This is primarily a documentation and version-metadata consistency update; no business data schema, Supabase database, Edge Function, or production business data is changed.
+
 # V10.73.33 Move Test Screens to the Public Outer Entry — 2026-12-02
 
 - Move Test Screens out of the admin navigation and place it alongside Personal and Admin on the outer entry-selection screen.
