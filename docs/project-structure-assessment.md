@@ -53,22 +53,22 @@
 
 调查中看到的根目录文件包括以下类型（此处列出代表性文件，不作为完整逐文件清单）：
 
-| 类别 | 代表性文件 | 初步归属建议 |
+| 模块/类别 | 当前路径或建议路径 | 状态 |
 |---|---|---|
-| 外语学习、日记、学习会议 | `src/language-learning/`、`src/diary/`、`src/learning-meetings/` | 每个完整模块各自位于 `src/` 下一级目录，不再套 `modules/` 子目录 |
-| AI 工作管理与 Agent | `src/ai-management/`、`src/agent/` | 两个独立模块各自完整归档，不按类别再嵌套目录 |
-| 公司业务 | 16 个客户、项目、任务、收支、附件及分析相关 JS/CSS | 已整体迁移至 `src/company/`，内部相对依赖保持不变 |
-| 仓库管理 | `src/repository-management/` | 完整模块单独归档 |
-| 股票与天气 | `src/stock/`、`src/weather/` | 两个独立看板模块各自归档 |
-| 共通能力 | `i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js` | `src/common/` 下按能力分类 |
-| 工作区公共 UI | `workspace-header.css` | `src/common/styles/` 或公共组件目录 |
-| 入口与模式控制 | `entry-flow.js`、`role-control.js` | `src/app/` 或明确的应用级目录 |
+| 外语学习、日记、学习会议 | `src/language-learning/`、`src/diary/`、`src/learning-meetings/` | 已完成；每个模块独立位于 `src/` 下一级目录 |
+| AI 工作管理与 Agent | `src/ai-management/`、`src/agent/` | 已完成；两个独立模块分别归档 |
+| 公司业务 | `src/company/` | 已完成；客户、项目、任务、收支、附件和分析文件整体归档 |
+| 仓库管理 | `src/repository-management/` | 已完成；完整模块单独归档 |
+| 股票与天气 | `src/stock/`、`src/weather/` | 已完成；两个独立看板模块分别归档 |
+| 共通基础设施 | `i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js` | 待整理；计划整体归入 `src/core/`，保持公共能力边界 |
+| 工作区公共 UI | `workspace-header.css` | 待整理；建议归入 `src/shared/`，不额外创建 styles 子目录 |
+| 入口与模式控制 | `entry-flow.js`、`entry-flow.css`、`role-control.js` | 待整理；建议整体归入 `src/entry/` |
 | 应用/PWA 入口 | `index.html`、`sw.js`、`manifest.webmanifest` | 入口和 PWA 文件的位置需结合 GitHub Pages、Service Worker 作用域确定 |
 | 项目配置 | `package.json`、`playwright.config.js`、`VERSION`、`CHANGELOG*` | 通常保留根目录 |
 | 测试或诊断页面 | `test-screens.html` 等 | 需要判断是测试资源还是应用页面，再归入 tests 或专门目录 |
 | 项目协作说明 | `README.md`、`CLAUDE.md`、`REVIEW.md`、`PLAN.md` | 根目录保留入口性说明；细节可链接到 docs |
 
-注意：上述目标位置仅为初步建议。必须在后续逐文件核对其引用关系、运行方式、是否被外部链接引用后，才能确定迁移目标。
+注意：已完成模块的路径为当前实际目录。仍位于根目录的共通基础设施、公共 UI 和入口控制文件，其目标目录只是建议；迁移前仍需逐文件核对引用关系、运行方式及外部引用。
 
 ## 3. 当前结构的主要问题
 
