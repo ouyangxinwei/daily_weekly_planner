@@ -33,6 +33,8 @@
 | 未来 | `personal-future:v1` |
 | 备忘 | `personal-memo:v1` |
 
+`personal-planner:memo-migration:v1` 是备忘迁移完成标记，不是独立业务数据分区；迁移程序用它避免重复迁移。备忘本体仍保存在 `personal-memo:v1`。
+
 计划、工作、外语任务、整理、成绩、未来和备忘共七个模块复用部分列表和编辑引擎，但数据、分类、归档、回收站、JSON 备份和云端分区按模块隔离。整体 JSON 备份遍历七个模块；不要因模块共用 UI 而合并存储键。
 
 ## 3. Supabase 账号与云端快照
