@@ -45,21 +45,13 @@
       li.append(a);
       list.append(li);
     }
-    // When opened from the admin workspace, restore that exact page and module.
-    // Keep the admin-entry URL as a safe fallback for direct visits.
+    // Embedded mode returns control to the still-open admin workspace without reloading it.
     const backLink = document.getElementById('test-screens-back');
+    const embedded = new URLSearchParams(location.search).get('embedded') === '1';
     backLink.addEventListener('click', event => {
-      let sameOriginReferrer = false;
-      try {
-        const referrer = new URL(document.referrer);
-        const appRoot = new URL('./', location.href).pathname;
-        const appIndex = new URL('./index.html', location.href).pathname;
-        sameOriginReferrer = referrer.origin === location.origin && (referrer.pathname === appRoot || referrer.pathname === appIndex);
-      } catch {}
-      if (sameOriginReferrer && history.length > 1) {
-        event.preventDefault();
-        history.back();
-      }
+      if (!embedded || window.parent === window) return;
+      event.preventDefault();
+      window.parent.postMessage({ type: 'planner-close-test-screens' }, location.origin);
     });
   </script>
 </body>

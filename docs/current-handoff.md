@@ -1,3 +1,24 @@
+# V10.73.27 管理员测试画面内嵌工作区修复 — 2026-12-02
+
+## 修复内容
+- 管理员点击「系统维护 → 开发辅助工具 → 测试画面」时，测试画面改在原管理员页面内的 iframe 工作区打开，主页面不再导航离开或重新加载。
+- testNisa 技术预研实验室及实验子页面在同一个 iframe 内继续导航；实验返回链接恢复 iframe 内的上一级页面。
+- 返回测试列表后，点击「返回系统维护」向父页面发送同源消息，关闭 iframe 工作区并恢复原系统维护模块。
+- 直接访问 `test-screens.html` 时，保留「管理员入口」后备链接。
+- 更新 Playwright 回归测试，验证整个流程中管理员主页面 URL 不变、登录表单不显示、系统维护模块仍处于选中状态。
+
+## 修改范围
+- 源码：`index.html`、`test-screens.html`、`sw.js`。
+- 测试：`tests/e2e/admin-workspace-navigation.spec.js`。
+- 版本：`VERSION`、`package.json`、三语 `CHANGELOG`。
+- 文档：`docs/user-role-mode.md`、`docs/current-handoff.md`、`docs/development-history.md`。
+- 不修改认证、密码校验、Supabase、数据库、个人工作区、实验业务逻辑及既有管理员业务按钮处理。
+
+## 验证边界
+- 已更新自动化回归用例和源码静态检查；Playwright 实际执行、Pages 部署及真实浏览器验收以本次提交后的结果为准。
+
+---
+
 # V10.73.26 测试画面与技术预研实验室逐级返回修复 — 2026-12-02
 
 ## 修复内容

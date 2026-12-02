@@ -400,7 +400,7 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
   <script>
   (()=>{
     'use strict';
-    const KEY='personal-planner:v1',WORK_KEY='personal-work:v1',LANGUAGE_KEY='personal-language:v1',ORGANIZE_KEY='personal-organizer:v1',RESULTS_KEY='personal-results:v1',FUTURE_KEY='personal-future:v1',MEMO_KEY='personal-memo:v1',MEMO_MIGRATION_KEY='personal-planner:memo-migration:v1',ACTIVE_MODULE_KEY='personal-planner:active-module:v1',THEME_KEY='personal-planner:theme:v1',SYNC_META_KEY='personal-planner:sync-meta:v1',APP_VERSION='V10.73.24_admin_inline_subworkspaces',MAX_BACKUP_BYTES=2*1024*1024,SORT_KEY='personal-planner:sort-mode:v1',CONFIG_KEY='personal-planner:supabase-config:v1',SESSION_KEY='personal-planner:supabase-session:v1';
+    const KEY='personal-planner:v1',WORK_KEY='personal-work:v1',LANGUAGE_KEY='personal-language:v1',ORGANIZE_KEY='personal-organizer:v1',RESULTS_KEY='personal-results:v1',FUTURE_KEY='personal-future:v1',MEMO_KEY='personal-memo:v1',MEMO_MIGRATION_KEY='personal-planner:memo-migration:v1',ACTIVE_MODULE_KEY='personal-planner:active-module:v1',THEME_KEY='personal-planner:theme:v1',SYNC_META_KEY='personal-planner:sync-meta:v1',APP_VERSION='V10.73.27_admin_test_screens_iframe',MAX_BACKUP_BYTES=2*1024*1024,SORT_KEY='personal-planner:sort-mode:v1',CONFIG_KEY='personal-planner:supabase-config:v1',SESSION_KEY='personal-planner:supabase-session:v1';
     const PERIODS={daily:{label:'每日',progress:'今日进度'},daily_random:{label:'每日随机',progress:'今日临时安排'},weekly:{label:'每周',progress:'本周进度'},weekly_random:{label:'每周随机',progress:'本周临时安排'},monthly:{label:'每月',progress:'本月进度'},monthly_random:{label:'每月随机',progress:'本月临时安排'},yearly:{label:'每年',progress:'今年进度'}};
     const RANDOM_BASE={daily_random:'daily',weekly_random:'weekly',monthly_random:'monthly'};
     const GLOBAL_SEARCH_PERIODS=['daily','daily_random','weekly','weekly_random','monthly','monthly_random','yearly'];
@@ -601,6 +601,44 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
   </div>
 </dialog>
 
+<style id='test-screens-overlay-styles'>
+#test-screens-overlay[hidden]{display:none!important}
+#test-screens-overlay{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:clamp(10px,3vw,28px);background:rgba(20,24,42,.62);backdrop-filter:blur(4px)}
+#test-screens-overlay .test-screens-dialog{display:flex;flex-direction:column;width:min(100%,980px);height:min(92vh,900px);min-height:320px;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:0 24px 80px #14182a55}
+#test-screens-overlay .test-screens-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+#test-screens-overlay .test-screens-toolbar strong{font-size:13px}
+#test-screens-overlay iframe{display:block;flex:1;width:100%;min-height:0;border:0;background:Canvas}
+@media(max-width:560px){#test-screens-overlay{padding:0}#test-screens-overlay .test-screens-dialog{width:100%;height:100%;max-height:100%;border:0;border-radius:0}}
+</style>
+<section id='test-screens-overlay' hidden aria-label='测试画面' aria-modal='true' role='dialog'>
+  <div class='test-screens-dialog'>
+    <div class='test-screens-toolbar'><strong>开发辅助工具 · 测试画面</strong><button class='secondary' id='test-screens-overlay-close' type='button'>返回系统维护</button></div>
+    <iframe id='test-screens-frame' title='测试画面与技术预研实验室'></iframe>
+  </div>
+</section>
+<script>
+(() => {
+  'use strict';
+  const trigger = document.getElementById('open-test-screens');
+  const overlay = document.getElementById('test-screens-overlay');
+  const frame = document.getElementById('test-screens-frame');
+  const closeButton = document.getElementById('test-screens-overlay-close');
+  if (!trigger || !overlay || !frame || !closeButton) return;
+  let previousOverflow = '';
+  function closeTestScreens() { overlay.hidden = true; document.body.style.overflow = previousOverflow; trigger.focus(); }
+  trigger.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); previousOverflow = document.body.style.overflow;
+    frame.src = './test-screens.html?embedded=1'; overlay.hidden = false; document.body.style.overflow = 'hidden'; closeButton.focus();
+  });
+  closeButton.addEventListener('click', closeTestScreens);
+  window.addEventListener('message', event => {
+    if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+    if (event.data && event.data.type === 'planner-close-test-screens') closeTestScreens();
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !overlay.hidden) closeTestScreens(); });
+})();
+</script>
 </body></html>`;
       popup.document.open();popup.document.write(html);popup.document.close();
     }

@@ -125,32 +125,32 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await returnToAdminModule(page, '#admin-panel-version');
 });
 
-test('test screens and technical lab return through the original admin history without reopening login', async ({ page }) => {
+test('test screens and technical lab stay inside the logged-in admin workspace', async ({ page }) => {
   await login(page, 'admin');
   await page.locator('[data-admin-module="system"]').click();
   await expect(page.locator('#admin-panel-system')).toBeVisible();
-
+  const adminUrl = page.url();
   await page.locator('#open-test-screens').click();
-  await expect(page).toHaveURL(url => url.pathname.endsWith('/test-screens.html'));
-  await page.locator('[data-test-screen="testNisa"]').click();
-  await expect(page).toHaveURL(url => url.pathname.endsWith('/testnisa-lab/index.html'));
-
-  await page.locator('a[href="./api/currency.html"]').click();
-  await expect(page).toHaveURL(url => url.pathname.endsWith('/testnisa-lab/api/currency.html'));
-  await page.locator('a[data-return-parent]').click();
-  await expect(page).toHaveURL(url => url.pathname.endsWith('/testnisa-lab/index.html'));
-
-  await page.locator('footer a[data-return-parent]').click();
-  await expect(page).toHaveURL(url => url.pathname.endsWith('/test-screens.html'));
-  await page.locator('#test-screens-back').click();
-
-  await expect(page).toHaveURL(url => url.pathname.endsWith('/index.html') || url.pathname.endsWith('/'));
+  await expect(page.locator('#test-screens-overlay')).toBeVisible();
+  await expect(page).toHaveURL(adminUrl);
+  const testFrame = page.frameLocator('#test-screens-frame');
+  await expect(testFrame.locator('#test-screen-list')).toBeVisible();
+  await testFrame.locator('[data-test-screen="testNisa"]').click();
+  await expect(testFrame.locator('h1')).toHaveText('技术预研实验室');
+  await testFrame.locator('a[href="./api/currency.html"]').click();
+  await expect(testFrame.locator('h1')).toContainText('汇率');
+  await testFrame.locator('a[data-return-parent]').click();
+  await expect(testFrame.locator('h1')).toHaveText('技术预研实验室');
+  await testFrame.locator('footer a[data-return-parent]').click();
+  await expect(testFrame.locator('#test-screen-list')).toBeVisible();
+  await testFrame.locator('#test-screens-back').click();
+  await expect(page.locator('#test-screens-overlay')).toBeHidden();
+  await expect(page).toHaveURL(adminUrl);
   await expect(page.locator('#app-shell')).toBeVisible();
   await expect(page.locator('#access-form')).toBeHidden();
   await expect(page.locator('#admin-panel-system')).toBeVisible();
   await expect(page.locator('[data-admin-module="system"]')).toHaveAttribute('aria-pressed', 'true');
 });
-
 test('admin-only navigation and logout controls do not appear in the personal workspace', async ({ page }) => {
   await login(page, 'personal');
   await expect(page.locator('[data-admin-workspace]')).toBeHidden();

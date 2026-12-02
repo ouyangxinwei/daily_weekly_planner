@@ -1,5 +1,11 @@
-# V10.73.26 Preserve Test Screen and Technical Lab Return History — 2026-12-02
+# V10.73.27 Keep Admin Test Screens Inside the Workspace — 2026-12-02
 
+- Open Test Screens in an iframe workspace inside the existing admin page instead of navigating away or reloading the logged-in admin document.
+- Keep the Technical Research Lab and its experiment pages inside that same iframe. Returning to the test list and choosing “Return to System Maintenance” sends a same-origin message that closes the iframe workspace and reveals the original admin page.
+- Preserve the existing admin-entry fallback for direct visits to `test-screens.html`.
+- Update the Playwright regression test to assert that the admin URL and logged-in System Maintenance module remain unchanged throughout the navigation path.
+- No changes to authentication, password validation, Supabase, database, personal workspace, or experiment business logic.
+- Update version to 10.73.27 and refresh the Service Worker cache key.
 - Fix parent-return links that reloaded parent pages and discarded the original admin page history while navigating from Test Screens through the Technical Research Lab and its experiment pages.
 - Add `test-navigation.js` to use browser history only for explicitly marked parent links whose referrer matches the target page, restoring the original parent document.
 - Test Screens now uses history return only when its referrer is the project app; direct visits retain the admin-entry fallback.
