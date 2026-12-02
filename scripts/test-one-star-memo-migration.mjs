@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';import fs from 'node:fs';import vm from 'node:vm';
-const html=fs.readFileSync('index.html','utf8'),match=html.match(/function migrateOneStarAcrossModuleStates\(modules,sourceModules,completionKeyForSource\)\{[\s\S]*?\n    \}/);
+const core=fs.readFileSync('src/planner/planner-core.js','utf8'),match=core.match(/function migrateOneStarAcrossModuleStates\(modules,sourceModules,completionKeyForSource\)\{[\s\S]*?\n    \}/);
 assert.ok(match,'Production migration transformer must exist');const migrate=vm.runInNewContext(`(${match[0].trim()})`);
 const rec=(id,priority,extra={})=>({id,title:id,note:'note '+id,referenceUrl:'https://example.com/'+id,period:'daily',category:'学习',status:'进行中',priority,...extra});
 const sources=['plan','work','language','organize','results','future'],mods={memo:{categories:['待整理'],plans:[],completions:{},trash:[]}};

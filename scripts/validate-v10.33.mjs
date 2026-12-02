@@ -1,5 +1,5 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';
-const h=fs.readFileSync('index.html','utf8'),sw=fs.readFileSync('sw.js','utf8');
+const h=fs.readFileSync('index.html','utf8')+'\n'+fs.readFileSync('src/planner/planner-core.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
 const zh=fs.readFileSync('CHANGELOG.md','utf8'),en=fs.readFileSync('CHANGELOG.en.md','utf8'),ja=fs.readFileSync('CHANGELOG.ja.md','utf8');
 assert.match(h, /APP_VERSION='V10\.\d+_[a-z0-9_]+'/);
 assert.ok(h.includes("const allowed=['work','organize','language','results','future']"));

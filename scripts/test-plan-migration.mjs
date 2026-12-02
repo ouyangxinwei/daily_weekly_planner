@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-const html = fs.readFileSync('index.html', 'utf8');
-const match = html.match(/    function buildPlanCategoryMigration\(source\)\{[\s\S]*?\n    \}/);
-assert.ok(match, 'Production migration transformer must exist in index.html');
+const core = fs.readFileSync('src/planner/planner-core.js', 'utf8');
+const match = core.match(/    function buildPlanCategoryMigration\(source\)\{[\s\S]*?\n    \}/);
+assert.ok(match, 'Production migration transformer must exist in src/planner/planner-core.js');
 const buildPlanCategoryMigration = vm.runInNewContext(`(${match[0].trim()})`);
 
 const record = (id, category, extra = {}) => ({

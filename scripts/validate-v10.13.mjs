@@ -1,6 +1,9 @@
 import fs from 'node:fs';
 
 const html = fs.readFileSync('index.html', 'utf8');
+const core = fs.readFileSync('src/planner/planner-core.js', 'utf8');
+const app = html + '\n' + core;
+if (!html.includes('src="./src/planner/planner-core.js"') || !/APP_VERSION='V\\d+\\.\\d+\\.\\d+_/.test(core)) throw new Error('Planner core extraction or runtime version is missing.');
 const i18n = fs.readFileSync('i18n.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
@@ -21,7 +24,7 @@ const required = [
 ];
 
 for (const [label, needle] of required) {
-  const source = label === "V10.13 changelog" ? changelog : label === "five organizer defaults" ? html : html;
+  const source = label === "V10.13 changelog" ? changelog : app;
   if (!source.includes(needle)) throw new Error("Missing V10.13 requirement: " + label);
 }
 if (!i18n.includes('"整理":"Organize"') || !i18n.includes('"整理":"整理"')) {
