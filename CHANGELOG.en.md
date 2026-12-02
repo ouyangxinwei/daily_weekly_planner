@@ -3,6 +3,7 @@
 - Fix an unintended truncation of `index.html` introduced in V10.73.31. Restore the complete workspace scripts, admin module navigation, subworkspace code, and the script references for `role-control.js` and `entry-flow.js`.
 - Keep Test Screens as the direct sixth admin navigation link; remove the legacy test-screen iframe overlay and the old System Maintenance link.
 - Restore the original Personal/Admin entry → login → matching workspace flow.
+- Remove the obsolete iframe embedded-mode and postMessage return bridge from the test page; retain only standalone browser-history return.
 - Do not change authentication requests, Supabase RPC, account permissions, data-access rules, or the database.
 - Update the version to 10.73.32 and refresh the Service Worker cache identifier.
 
