@@ -4,7 +4,7 @@
 - 核对对象：仓库 `ouyangxinwei/daily_weekly_planner`（main）
 - **历史审计基准**：commit `ae6fe5e`（`VERSION` 10.73.25）。当时 main 随后升至 V10.73.26（commit `9c3c3db`，仅改测试画面导航和版本值）；原审计差异曾在该提交上复核，确认未受影响。第 A 节版本对照表保留的是这一历史核对截面，不代表当前版本。
 - **当前代码状态（2026-12-02 补记）**：main 已更新至 V10.73.34，VERSION 与 package.json 均为 10.73.34。原始 28 项差异仍以 V10.73.26 为历史审计基准，V10.73.27～V10.73.34 尚未完成全量逐项复核；不能据此断言所有差异在 V10.73.34 上仍然成立。
-- 核对方法：逐条把文档说法与 `index.html`、各模块 `.js`、`supabase/functions/*`、`supabase/migrations/*`、`docs/*.sql` 对照。只读核对，没有运行 Playwright 或 `scripts/validate-*.mjs`，也无法确认线上部署和远程数据库的实际状态。
+- 核对方法：逐条对照 `index.html`、各模块 `.js`、`supabase/functions/*`、`supabase/migrations/*`、`docs/*.sql`；第 3 批另通过 Supabase 管理接口只读检查生产 Edge Function、迁移历史、数据库目录。未执行写入 SQL、迁移或部署；未运行 Playwright 或 `scripts/validate-*.mjs`。
 - 事项登记：[P-010](./pending-work.md)（最高优先级）。
 - 状态：**第 1、2 批文档与版本一致性修正已提交；本轮未修改业务功能代码、数据库或 Supabase。原始 28 项仍未完成 V10.73.34 全量复核。**
 
@@ -21,8 +21,17 @@
 - **第 2 批模块与阶段说明：** commit d55fabf（6 个文件），补充开发日记、学习会议、美股看板、Agent 工作流、管理员工作台、独立测试画面，以及 Phase 3-B-B 至 3-D-A 的业务阶段内容。
 - **版本统一：** commit de832bee，将 VERSION、package.json、index.html 版本回退值/静态初始文字、sw.js 缓存标识和三语 CHANGELOG 对齐到 V10.73.34。
 - **提交后残余校正：** commit c8698897，修正功能说明中的旧版本示例，并更新公司业务路线图中仍保留的旧阶段接续说明、旧 company-api 版本描述。
-- **未处理边界：** 第 3 批涉及的 AI 云端同步方向、分支/测试规范、README V10.69 身份选择历史、company-api 实际部署版本及 planner_* RPC 迁移状态，仍需用户决定或线上核实。不得据此把 D3/D4 等待处理矛盾标记为解决。
+- **第 3 批只读核查（2026-12-02）：** 已确认生产 `company-api` 为 ACTIVE、部署版本 10，更新时间 2026-11-26；但生产代码没有 main 中的 `/learning-meetings` 路由。生产数据库存在 `learning_meetings_data` 表及对应 GET/PUT RPC，但生产迁移历史未见 `20261127090000_learning_meetings_cloud.sql`。生产 `planner_credentials`、`planner_cloud_data` 表及 `planner_check_password`、`planner_login`、`planner_get_data`、`planner_put_data` 函数均存在；迁移目录未包含初始 planner RPC 创建迁移，初始化定义保存在 `docs/supabase-setup.sql`，覆盖保护更新保存在 `docs/migration_V10.25_sync_overwrite_protection.sql`。这些证据不代表迁移历史完整，也不能推断学习会议路由已部署。AI 同步、分支/测试规范、README V10.69 历史说明仍待用户决定。
 
+## 第 3 批只读核查记录（2026-12-02）
+
+本轮已按原边界完成线上只读核查，并经用户同意先记录结论。没有修改业务代码、数据库、Edge Function 或部署配置。
+
+- **company-api：** 生产 Supabase 中函数状态为 ACTIVE、部署版本为 10，最后更新时间 2026-11-26。对生产函数代码与 main 的 `supabase/functions/company-api/index.ts` 对照后，生产代码不包含 main 已有的 `/learning-meetings` 路由。因此“V10 已部署”只能证明部署版本元数据，不能证明 main 当前路由均已部署。
+- **学习会议：** 生产数据库存在 `learning_meetings_data`、`learning_meetings_get_data`、`learning_meetings_put_data`；但生产迁移历史中未见 `20261127090000_learning_meetings_cloud.sql`。表和 RPC 存在不等于该迁移已登记或 Edge Function 路由已部署；对象来源尚不能由现有证据确定。
+- **planner 认证与同步：** 生产数据库存在 `planner_credentials`、`planner_cloud_data`，以及 `planner_check_password`、`planner_login`、`planner_get_data`、`planner_put_data`。`supabase/migrations/` 缺少这些 planner RPC 的初始创建迁移；初始化 SQL 在 `docs/supabase-setup.sql`，V10.25 覆盖保护更新在 `docs/migration_V10.25_sync_overwrite_protection.sql`。生产对象存在已得到确认，但新环境重建步骤仍需按初始化 SQL 与后续更新脚本执行，不能只依赖 migrations 目录。
+- **未处理决策：** D3/C12/C16（AI 工作管理云端同步方向）、D1/D2（分支与测试规则）、C13（README V10.69 身份选择历史说明）继续保持待决定，不因线上核查而改变。
+- **执行边界：** 仅读取 Supabase 项目元数据、Edge Function 已部署文件、迁移历史及 PostgreSQL 系统目录；没有执行数据读取/导出、写入 SQL、Migration、Edge Function 部署或 GitHub Actions。
 ## A. 版本号不一致
 
 | 位置 | 文件 | 实际值（10.73.26 提交） | 说明 |
@@ -49,7 +58,7 @@
 | B3 | 全文 | 未出现 | 代码中已有但规格书完全没有的功能：开发日记（`diary.js`、6 个 `planner_diary_*` RPC）、学习会议（`learning-meetings.js`）、启动入口分流和管理员工作台（`entry-flow.js`、`role-control.js`）、美股行情看板（`stock-dashboard.js`、`stock-market-api`）、Agent 管理（`agent-workspace.js`、`agent-api`）、测试画面（`test-screens.html`、`testnisa-lab/`）。“备忘”只在 3.6 节的一句里出现 | 高 |
 | B4 | §3.1、§5.1、§5.2、§5.3 | 计划、工作、外语任务、整理“四模块”整体备份和云端快照 | `index.html`：`ALL_MODULES` 为 6 个来源模块加 `memo`，整体备份和上传提示文字都是“七个模块”（计划、工作、外语任务、整理、成绩、未来、备忘） | 高 |
 | B5 | §3.7 个人公司业务；§11 | 内容到交易、文档、附件（V10.56）；称“阶段 1-H（V10.45.0）已交付，后续按反馈” | 代码和 `docs/company-website/` 已有状态历史、业务活动审计、月度收支、经营决策中心、客户/项目收支贡献、客户关系健康、项目交付分析（Phase 3-B-C 到 3-D-A，V10.66） | 中 |
-| B6 | §2 状态表第 50、51 行 | company-api v6 已部署 | `docs/technical_manual.md` 写 v10；`company-api/index.ts` 已含 V10.71 的 `/learning-meetings` 路由。仓库里没有可验证部署版本的依据 | 中 |
+| B6 | §2 状态表第 50、51 行 | company-api v6 已部署 | 生产 Supabase 查询确认 `company-api` 为 ACTIVE、部署版本 10（更新时间 2026-11-26）；但生产已部署代码不含 main 中的 `/learning-meetings` 路由。版本号 10 不等于 main 最新代码已部署 | 中 |
 | B7 | 文档结构 | 第 3 节按 3.1–3.9 排列 | “3.6 GitHub 仓库管理”和“3.10 AI 工作管理”被追加在第 12 节之后；3.6 编号与“成绩与未来”重复 | 低 |
 
 ## C. 其他文档与代码
@@ -60,7 +69,7 @@
 | C2 | `docs/technical_manual.md` §1 | 应用结构与脚本清单 | 未提及 `diary.js`、`agent-workspace.js`、`ai-management-workspace.js`、`learning-meetings.js`、`entry-flow.js`、`role-control.js`、`stock-dashboard.js`、`workspace-header.css`（`repository-management.js` 只在后面的 §7 出现） | 低 |
 | C3 | `docs/technical_manual.md` 目录 | 有两个“## 7”（运行日志、GitHub 仓库管理）；仓库管理一节写“Service Worker 缓存名升级至 V10.68” | `sw.js` 现为 `v10-73-26-…`；该句是历史描述 | 低 |
 | C4 | `docs/technical_manual.md` §5 | company-api 接口说明 | `supabase/functions/company-api/index.ts` 另有 `/auth/verify`、`/files/abort`、`/learning-meetings`（V10.71），文档未列 | 中 |
-| C5 | `docs/technical_manual.md` §3 | 初始化 SQL 为 `supabase-setup.sql` | 实际在 `docs/supabase-setup.sql`，且是 V10.2 旧版 `planner_put_data`；V10.25 覆盖保护版在 `docs/migration_V10.25_sync_overwrite_protection.sql`。`supabase/migrations/` 里没有任何 `planner_login`、`planner_get_data`、`planner_put_data` 迁移，只按该目录重建数据库会缺少账号和同步 RPC | 中 |
+| C5 | `docs/technical_manual.md` §3 | 初始化 SQL 为 `supabase-setup.sql` | 生产只读核查确认 `planner_credentials`、`planner_cloud_data` 两张表及 `planner_check_password`、`planner_login`、`planner_get_data`、`planner_put_data` 四个函数均存在。`supabase/migrations/` 未包含这些 planner RPC 的初始创建迁移；初始定义位于 `docs/supabase-setup.sql`，`planner_get_data` 覆盖保护更新位于 `docs/migration_V10.25_sync_overwrite_protection.sql`。因此生产对象存在，但仅靠 migrations 目录重建仍缺初始定义；不能把“缺迁移文件”误写成“生产 RPC 不存在” | 中 |
 | C6 | `docs/feature_and_system_guide.md` §1.1、§8 | “四模块整体 JSON 导出”；数据边界表只列计划、工作、外语任务、整理 | 代码是七个模块；表中没有成绩、未来、备忘（`exportFullBackup`、`uploadAllCloudState`） | 中 |
 | C7 | `docs/feature_and_system_guide.md` 第二个“## 5” | 仓库管理代码在 development，迁移和 company-api 未部署；从顶部“仓库管理”入口打开窗口 | README、`docs/repository-management.md`、`docs/technical_manual.md` 都写迁移和 company-api 已部署；同文档的管理员工作台表把它放在“数据管理”下，页面内显示 | 高 |
 | C8 | `docs/feature_and_system_guide.md` | 按模块列功能 | 开发日记、学习会议、美股看板、入口分流、测试画面没有独立章节（导航里只出现名字）；公司业务只写到 V10.58，缺 Phase 3-B-C 之后的功能 | 中 |
@@ -81,7 +90,7 @@
 | D1 | 开发分支 | `docs/project-overview.md`：日常开发在 `development`，`main` 是稳定与部署分支；`docs/deployment_and_troubleshooting.md`：分支 → PR → `main`；`docs/repository-management.md`：开发分支 development | `CLAUDE.md`、`README.md`、`docs/git-branching-workflow.md`、`docs/ai_collaboration_guide.md`：`main` 是唯一日常开发分支，不要求 PR。另外 `CLAUDE.md` 称远程长期分支只有 main、development、feat/agent-plan-steps，但远程还有 `claude/update-plan` | 高 |
 | D2 | 测试要求 | `CLAUDE.md`：所有功能必须附带自动测试脚本，修改后必须运行并给出真实输出 | `docs/git-branching-workflow.md` §3、`README.md`：测试按风险和需要进行，不是前置条件，未执行的标“未执行” | 中 |
 | D3 | AI 工作管理云端同步 | `README.md`、`docs/ai-work-management.md`、`product-specification.md` §3.10、`pending-work.md` P-007（称前端已加入手动上传/下载）：支持 Supabase 手动同步 | `docs/feature_and_system_guide.md`、`product-specification.md` §2 状态表、`ai-management-workspace.js`：界面无云端同步，仅 JSON | 高 |
-| D4 | company-api 版本 | `docs/feature_and_system_guide.md`、`product-specification.md`：v6 已部署 | `docs/technical_manual.md`、`docs/repository-management.md`：v10；`docs/learning-meetings.md`：部署后 `/learning-meetings` 返回 NOT_FOUND，原因待查。代码里已有 V10.71 路由，部署版本无法从仓库确认 | 中 |
+| D4 | company-api 版本 | `docs/feature_and_system_guide.md`、`product-specification.md`：v6 已部署 | 生产 Supabase 部署记录确认版本 10、状态 ACTIVE（2026-11-26 更新）；只读检查生产已部署源码发现没有 `/learning-meetings` 路由，而 main 源码已有该路由。故部署版本号已核实，但路由代码与 main 不一致；不得把版本号 10 等同于 V10.71 路由已上线 | 中 |
 
 ## E. 已核对且一致的部分，及未核对范围
 
@@ -101,7 +110,7 @@
 - `docs/company-website/` 各阶段文档的字段级细节，只核对了表名、RPC 名和接口路径。
 - `docs/language-learning-workspace*.md` 与 `language-workspace.js`、`docs/runtime-logging.md` 与 `logger.js`、`docs/ai-agent-system.md` 与 `agent-api`、`docs/agent-workflow.md` 与 `run-plan.ps1`。
 - 三语文案（`i18n.js`）的覆盖范围。
-- 迁移是否已应用到远程数据库、Pages 是否已部署：仓库里没有证据，需要在 Supabase 和 GitHub Actions 上确认。
+- 其他迁移是否已应用到远程数据库、Pages 是否已部署：本轮只核对了学习会议迁移及相关 planner/company-api 对象；其余迁移和 Pages 部署仍需分别确认。
 - Playwright 和 `scripts/validate-*.mjs` 的实际运行结果。
 
 ## G. 修改顺序（按优先级、难度、确定性）
