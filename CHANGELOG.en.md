@@ -1,3 +1,12 @@
+# V10.73.28 Login Entry-Flow Diagnostics — 2026-12-02
+
+- Add temporary diagnostic logs to the shared personal/admin login flow, covering entry selection, form submission, the Supabase login RPC result, authentication events, workspace entry, logout handling, and UI transitions.
+- Record timestamps, trusted-event flags, target control IDs, page visibility, and hidden states for the entry, login, and workspace views to identify why login may return to the entry chooser.
+- Do not log usernames, passwords, Supabase URLs, client keys, or other authentication material. Authentication rules, RPCs, database behavior, and personal/admin business logic remain unchanged.
+- Add Playwright regression coverage for both personal and admin login paths and a diagnostic guide.
+- This is a temporary investigation release. After reproducing the issue, provide the browser-console `[Planner Entry Diagnostic]` entries before selecting a root-cause fix. No speculative login behavior change is included.
+- Update the version to 10.73.28 and refresh the Service Worker cache key.
+
 # V10.73.27 Keep Admin Test Screens Inside the Workspace — 2026-12-02
 
 - Open Test Screens in an iframe workspace inside the existing admin page instead of navigating away or reloading the logged-in admin document.
