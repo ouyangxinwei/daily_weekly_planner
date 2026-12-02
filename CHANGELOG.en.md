@@ -1,3 +1,13 @@
+# V10.73.30 Make Test Screens the Sixth Independent Admin Module — 2026-12-02
+
+- Promote Test Screens from a developer link inside System Maintenance to the sixth top-level admin module, alongside Data Management, Account & Sync, Agent Management, System Maintenance, and Version Information.
+- Keep the existing standalone `test-screens.html` page and test projects; the new module provides a consistently styled navigation link.
+- Remove the dedicated test-screen iframe overlay, parent-page open/close messaging, and related event coupling. Open the test page through normal same-tab navigation.
+- Use the existing `test-navigation.js` parent-history restoration for the return link, restoring the original logged-in admin page and selected sixth module without re-authentication or logout events.
+- Do not change login authentication, role control, Supabase, the database, the personal workspace, or the business logic of the other five admin modules.
+- Update admin navigation regression coverage for all six modules, standalone test-screen navigation, nested lab returns, and restoration of the logged-in admin workspace.
+- Update the version to 10.73.30 and refresh the Service Worker cache identifier.
+
 # V10.73.29 Fix Embedded Script Template Termination — 2026-12-02
 
 - Fix the embedded test-screen HTML template: its literal `</script>` was incorrectly interpreted by the browser's HTML parser as the end of the outer script.
