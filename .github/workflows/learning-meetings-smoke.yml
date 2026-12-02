@@ -5,8 +5,8 @@ on:
     branches: [main]
     paths:
       - 'index.html'
-      - 'src/modules/learning-meetings/learning-meetings.js'
-      - 'src/modules/learning-meetings/learning-meetings.css'
+      - 'src/learning-meetings/learning-meetings.js'
+      - 'src/learning-meetings/learning-meetings.css'
       - 'tests/e2e/learning-meetings-smoke.spec.js'
       - 'tests/e2e/learning-meetings.spec.js'
       - 'tests/e2e/helpers.js'

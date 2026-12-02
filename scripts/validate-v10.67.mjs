@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const html=fs.readFileSync('index.html','utf8');
-const js=fs.readFileSync('src/modules/repository-management/repository-management.js','utf8');
-const css=fs.readFileSync('src/modules/repository-management/repository-management.css','utf8');
+const js=fs.readFileSync('src/repository-management/repository-management.js','utf8');
+const css=fs.readFileSync('src/repository-management/repository-management.css','utf8');
 const seed=JSON.parse(fs.readFileSync('data/repositories.seed.json','utf8'));
 const sw=fs.readFileSync('sw.js','utf8');
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
@@ -21,16 +21,16 @@ for(const item of seed.repositories){
 }
 assert.ok(html.includes('id="open-repository-management"'));
 assert.ok(html.includes('id="repository-management-dialog"'));
-assert.ok(html.includes('./src/modules/repository-management/repository-management.css'));
-assert.ok(html.includes('./src/modules/repository-management/repository-management.js'));
+assert.ok(html.includes('./src/repository-management/repository-management.css'));
+assert.ok(html.includes('./src/repository-management/repository-management.js'));
 assert.ok(js.includes("PlannerCompanyContext"));
 assert.ok(js.includes("oooo.repository-management"));
 assert.ok(js.includes("pendingImport"));
 assert.ok(js.includes("confirmImport"));
 assert.ok(js.includes("URL"));
 assert.ok(css.includes('#repository-management-dialog'));
-assert.ok(sw.includes('./src/modules/repository-management/repository-management.js'));
-assert.ok(sw.includes('./src/modules/repository-management/repository-management.css'));
+assert.ok(sw.includes('./src/repository-management/repository-management.js'));
+assert.ok(sw.includes('./src/repository-management/repository-management.css'));
 assert.ok(!sw.includes('data/repositories.seed.json'));
 assert.match(version,/^\d+\.\d+\.\d+$/);
 assert.equal(pkg.version,version);

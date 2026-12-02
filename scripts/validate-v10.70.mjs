@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const js = read('../src/modules/repository-management/repository-management.js');
+const js = read('../src/repository-management/repository-management.js');
 const html = read('../index.html');
-const css = read('../src/modules/repository-management/repository-management.css');
+const css = read('../src/repository-management/repository-management.css');
 const prompt = read('../docs/github-repository-export-prompt.md');
 const pkg = JSON.parse(read('../package.json'));
 const version = read('../VERSION').trim();

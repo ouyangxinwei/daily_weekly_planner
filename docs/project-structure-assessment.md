@@ -55,11 +55,11 @@
 
 | 类别 | 代表性文件 | 初步归属建议 |
 |---|---|---|
-| 工作区/业务模块 | `src/modules/language-learning/`、`src/modules/diary/`、`src/modules/learning-meetings/` | 外语学习、日记、学习会议均已迁移 |
-| AI 与 Agent | `src/ai/management/ai-management-workspace.js/css`、`src/ai/agent/agent-workspace.js/css` | 已迁移至 `src/ai/management/`、`src/ai/agent/` |
+| 外语学习、日记、学习会议 | `src/language-learning/`、`src/diary/`、`src/learning-meetings/` | 每个完整模块各自位于 `src/` 下一级目录，不再套 `modules/` 子目录 |
+| AI 工作管理与 Agent | `src/ai-management/`、`src/agent/` | 两个独立模块各自完整归档，不按类别再嵌套目录 |
 | 公司业务 | 16 个客户、项目、任务、收支、附件及分析相关 JS/CSS | 已整体迁移至 `src/company/`，内部相对依赖保持不变 |
-| 仓库管理 | `src/modules/repository-management/repository-management.js/css` | 已迁移至 `src/modules/repository-management/` |
-| 股票与天气 | `src/dashboard/stock/stock-dashboard.js/css`、`src/dashboard/weather/weather-dashboard.js/css` | 已迁移至 `src/dashboard/stock/`、`src/dashboard/weather/` |
+| 仓库管理 | `src/repository-management/` | 完整模块单独归档 |
+| 股票与天气 | `src/stock/`、`src/weather/` | 两个独立看板模块各自归档 |
 | 共通能力 | `i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js` | `src/common/` 下按能力分类 |
 | 工作区公共 UI | `workspace-header.css` | `src/common/styles/` 或公共组件目录 |
 | 入口与模式控制 | `entry-flow.js`、`role-control.js` | `src/app/` 或明确的应用级目录 |
@@ -195,20 +195,11 @@ daily_weekly_planner/
 └── .github/                   # GitHub Actions 和仓库配置
 ```
 
-### 5.1 模块内部结构建议
+### 5.1 模块内部结构原则
 
-可根据模块复杂度采用轻量结构，不要求每个模块一开始就创建所有子目录：
+一个完整功能模块统一放在 `src/<module-name>/` 下。模块入口、JS、CSS、规则、数据加载和分析文件默认平铺在同一目录，不按子功能或技术类型继续拆分。
 
-```text
-src/modules/<module-name>/
-├── index.js                   # 模块入口（如确有必要）
-├── styles/
-├── components/
-├── services/
-└── README.md                  # 模块复杂时提供职责和依赖说明
-```
-
-简单模块可以只包含一个 JS 和一个 CSS 文件，不应为了形式强制创建空目录。
+只有当模块规模确实增长、某个子目录具备独立复用或维护边界时，才考虑进一步细分；不为形式创建空目录。
 
 ### 5.2 需要继续讨论的结构问题
 

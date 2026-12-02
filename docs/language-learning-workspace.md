@@ -4,8 +4,8 @@
 在慢慢计划内部提供独立的外语学习工作区。参考 TOEIC Study System 的学习内容组织与练习交互，但不复用其源代码、数据库或数据结构。需求、影响分析与验收见 `requirements_V10.35_language_workspace_v2.md`、`impact_analysis_V10.35_language_workspace_v2.md`、`acceptance_V10.35_language_workspace_v2.md`。
 
 ## 实现文件
-- `src/modules/language-learning/language-workspace.js`
-- `src/modules/language-learning/language-workspace.css`
+- `src/language-learning/language-workspace.js`
+- `src/language-learning/language-workspace.css`
 
 ## 入口与导航
 - 顶部「计划工作区 / 外语学习工作区」切换。外语学习工作区隐藏模块切换栏与计划区域；主题、界面语言、账号与系统工具保持可用。

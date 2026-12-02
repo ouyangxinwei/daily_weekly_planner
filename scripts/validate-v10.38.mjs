@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
 const html = fs.readFileSync('index.html', 'utf8');
-const js = fs.readFileSync('src/modules/language-learning/language-workspace.js', 'utf8');
-const css = fs.readFileSync('src/modules/language-learning/language-workspace.css', 'utf8');
+const js = fs.readFileSync('src/language-learning/language-workspace.js', 'utf8');
+const css = fs.readFileSync('src/language-learning/language-workspace.css', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const gitignore = fs.readFileSync('.gitignore', 'utf8');
 const zh = fs.readFileSync('CHANGELOG.md', 'utf8');
@@ -17,7 +17,7 @@ assert.match(sw, /const CACHE_NAME = 'daily-weekly-planner-v10-[0-9]+-[a-z0-9-]+
 const currentVersion = fs.readFileSync('VERSION', 'utf8').trim().split('.').map(Number);
 assert.ok(currentVersion[0] > 10 || (currentVersion[0] === 10 && currentVersion[1] >= 40), 'current app version must remain at or above V10.40');
 assert.ok(zh.includes('# V10.38') && en.includes('# V10.38') && ja.includes('# V10.38'));
-assert.ok(html.includes('src="./src/modules/language-learning/language-workspace.js?v=2.1.0"'));
+assert.ok(html.includes('src="./src/language-learning/language-workspace.js?v=2.1.0"'));
 assert.ok(js.includes("const WORKSPACE_VERSION = '2.1.0'"));
 
 // 托业题库页

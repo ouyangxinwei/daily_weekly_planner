@@ -21,7 +21,7 @@ jobs:
           node --check logger.js
           node --check runtime-logs.js
           node --check health-check.js
-          node --check src/modules/language-learning/language-workspace.js
+          node --check src/language-learning/language-workspace.js
           node --check src/company/company-website.js
           node --check src/company/company-business.js
           node --check src/company/company-task-date-filter.js
@@ -38,16 +38,16 @@ jobs:
           node --check scripts/validate-v10.65.mjs
           node --check scripts/validate-v10.64.mjs
           node --check scripts/validate-v10.63.mjs
-          node --check src/dashboard/stock/stock-dashboard.js
-          node --check src/ai/agent/agent-workspace.js
-          node --check src/ai/management/ai-management-workspace.js
-          node --check src/modules/repository-management/repository-management.js
+          node --check src/stock/stock-dashboard.js
+          node --check src/agent/agent-workspace.js
+          node --check src/ai-management/ai-management-workspace.js
+          node --check src/repository-management/repository-management.js
           node --check scripts/validate-v10.67.mjs
           node --check scripts/validate-v10.68.mjs
-          node --check src/modules/diary/diary.js
+          node --check src/diary/diary.js
           node --check role-control.js
           node --check entry-flow.js
-          node --check src/modules/learning-meetings/learning-meetings.js
+          node --check src/learning-meetings/learning-meetings.js
           node --check src/company/company-records-rules.js
           node --check src/company/company-records-workspace.js
           node --check src/company/company-record-loader.js

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const js = readFileSync(new URL('../src/modules/repository-management/repository-management.js', import.meta.url), 'utf8');
+const js = readFileSync(new URL('../src/repository-management/repository-management.js', import.meta.url), 'utf8');
 const api = readFileSync(new URL('../supabase/functions/company-api/index.ts', import.meta.url), 'utf8');
 const sql = readFileSync(new URL('../supabase/migrations/20261126100000_repository_management_cloud.sql', import.meta.url), 'utf8');
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));

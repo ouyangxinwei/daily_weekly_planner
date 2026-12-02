@@ -1,8 +1,8 @@
 # 开发日记
 
 ## 实现文件
-- `src/modules/diary/diary.js`
-- `src/modules/diary/diary.css` V1
+- `src/diary/diary.js`
+- `src/diary/diary.css` V1
 
 日记记录已经发生的活动；计划和任务用于未来安排。每件事独立成条，不设置完成状态或截止日期。
 

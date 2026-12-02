@@ -7,12 +7,12 @@
 - `index.html`：应用入口、主要页面结构及模块脚本加载。
 - `i18n.js`：主应用中英日界面文案。
 - 模块脚本与样式：按功能拆分为独立 JS/CSS 文件。
-- `src/modules/language-learning/language-workspace.js`、`src/modules/language-learning/language-workspace.css`：独立外语学习工作区。
-- `src/modules/diary/diary.js`、`src/modules/diary/diary.css`：开发日记模块。
-- `src/modules/learning-meetings/learning-meetings.js`、`src/modules/learning-meetings/learning-meetings.css`：学习会议模块。
+- `src/language-learning/language-workspace.js`、`src/language-learning/language-workspace.css`：独立外语学习工作区。
+- `src/diary/diary.js`、`src/diary/diary.css`：开发日记模块。
+- `src/learning-meetings/learning-meetings.js`、`src/learning-meetings/learning-meetings.css`：学习会议模块。
 - `entry-flow.js`、`role-control.js`：最外层入口分流与个人/管理员界面模式。
-- `src/dashboard/stock/stock-dashboard.js`：美股七巨头行情看板。
-- `src/ai/agent/agent-workspace.js`：管理员工作台中的 Agent 管理工作区。
+- `src/stock/stock-dashboard.js`：美股七巨头行情看板。
+- `src/agent/agent-workspace.js`：管理员工作台中的 Agent 管理工作区。
 - `workspace-header.css`：个人/管理员工作区通用页头样式。
 - AI 工作管理与 GitHub 仓库管理的脚本分别见本手册第 10、11 节。
 - `sw.js`：Service Worker 与静态资源缓存策略。
@@ -108,7 +108,7 @@
 
 ## 10. AI 工作管理模块
 
-- 前端入口与实现：`src/ai/management/ai-management-workspace.js` 及 `src/ai/management/ai-management-workspace.css`。
+- 前端入口与实现：`src/ai-management/ai-management-workspace.js` 及 `src/ai-management/ai-management-workspace.css`。
 - 数据键：`planner:ai-work-management:v1`；当前 `schemaVersion: 2`，顶层为 `schemaVersion`、`updatedAt`、`categories`、`tools`，不再包含 `accounts`。
 - 工具记录包括名称缩写、完整名称、官网 URL、主要功能、分类、语音支持、备注、综合评分、显示状态、点击次数和最近点击时间。
 - 综合评分为 1～5 星，未评价为 `null`；支持评分筛选、排序和统计。
@@ -118,7 +118,7 @@
 ## 11. GitHub 仓库管理模块
 
 - 页面入口：`index.html` 中的 `#open-repository-management`；管理界面由 `#repository-management-dialog` 承载。
-- 实现文件：`src/modules/repository-management/repository-management.js`、`src/modules/repository-management/repository-management.css`；初始 16 条数据由用户本地 JSON 文件导入；私有仓库清单不得提交到公开应用仓库。
+- 实现文件：`src/repository-management/repository-management.js`、`src/repository-management/repository-management.css`；初始 16 条数据由用户本地 JSON 文件导入；私有仓库清单不得提交到公开应用仓库。
 - 云端持久化：`public.repository_cloud_data`，由 `company-api` 的 `/repositories` GET/PUT 路由读写；前端通过 `PlannerCompanyContext` 复用现有 `oooo` 登录。schema 为 `{ type: 'oooo.repository-management', version: 1, repositories: [...] }`；每条记录包含 `id`、`name`、`url`、`defaultBranch`、`category`、`techStack[]`、`status`、`priority`、`tags[]`、`notes`、`createdAt`、`updatedAt`。
 - 此模块不复用计划模块 `MODULE_KEYS`、`CLOUD_PARTITIONS`，不参与计划备份、七模块整体备份或 `planner_cloud_data` 快照。独立表启用 RLS，撤销 `public`/`anon`/`authenticated` 直接访问；RPC 仅授予 `service_role`，且在数据库函数内再次验证现有账号密码。
 - JSON 导入严格校验类型、版本、数组和 GitHub URL，检查导入文件内部重复 ID/URL；先计算新增/更新/跳过预览，只有用户确认后才写入。导入采用合并而非全量替换，文件未包含的云端条目保留。

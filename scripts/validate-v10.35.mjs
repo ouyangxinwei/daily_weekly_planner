@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
 const html = fs.readFileSync('index.html', 'utf8');
-const js = fs.readFileSync('src/modules/language-learning/language-workspace.js', 'utf8');
-const css = fs.readFileSync('src/modules/language-learning/language-workspace.css', 'utf8');
+const js = fs.readFileSync('src/language-learning/language-workspace.js', 'utf8');
+const css = fs.readFileSync('src/language-learning/language-workspace.css', 'utf8');
 const i18n = fs.readFileSync('i18n.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const zh = fs.readFileSync('CHANGELOG.md', 'utf8');

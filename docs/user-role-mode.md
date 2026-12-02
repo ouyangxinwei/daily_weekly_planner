@@ -60,7 +60,7 @@
 - test-screens.html：独立测试画面列表页；`test-navigation.js` 处理符合条件的来源页历史返回。
 - entry-flow.js：保留个人/管理员入口选择及退出后返回入口流程。
 - role-control.js：继续保存并应用本地界面模式。
-- `src/ai/agent/agent-workspace.js`、`src/modules/repository-management/repository-management.js`、`runtime-logs.js`、`health-check.js`：继续使用原有功能入口和事件绑定。
+- `src/agent/agent-workspace.js`、`src/repository-management/repository-management.js`、`runtime-logs.js`、`health-check.js`：继续使用原有功能入口和事件绑定。
 - 原有功能按钮的 DOM ID 保持不变；主要子功能容器从模态弹窗改为非模态页面内显示，原有业务事件、数据、API、认证及保存逻辑继续复用。
 - Service Worker 缓存标识随版本更新；测试画面页面及其依赖资源按当前缓存策略纳入资源管理。
 

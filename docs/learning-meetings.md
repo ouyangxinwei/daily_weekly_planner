@@ -5,8 +5,8 @@
 # 学习会议
 
 ## 实现文件
-- `src/modules/learning-meetings/learning-meetings.js`
-- `src/modules/learning-meetings/learning-meetings.css` — V10.71
+- `src/learning-meetings/learning-meetings.js`
+- `src/learning-meetings/learning-meetings.css` — V10.71
 
 记录想参加的学习会议、讲座、研讨会和展会，支持手动录入、AI 解析助手批量导入，以及导出 `.ics` 加入 Google 日历等。独立模块，不与计划模块、备份或云端快照打通。
 

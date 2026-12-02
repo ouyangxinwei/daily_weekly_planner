@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const html=fs.readFileSync('index.html','utf8');
-const js=fs.readFileSync('src/modules/language-learning/language-workspace.js','utf8');
-const css=fs.readFileSync('src/modules/language-learning/language-workspace.css','utf8');
+const js=fs.readFileSync('src/language-learning/language-workspace.js','utf8');
+const css=fs.readFileSync('src/language-learning/language-workspace.css','utf8');
 const sw=fs.readFileSync('sw.js','utf8');
 const zh=fs.readFileSync('CHANGELOG.md','utf8');
 const en=fs.readFileSync('CHANGELOG.en.md','utf8');
@@ -18,7 +18,7 @@ assert.ok(js.includes('function importBackup')&&js.includes('function exportBack
 assert.ok(js.includes("data.settings.activeTab = 'content'"));
 assert.ok(html.includes('html[data-workspace="language"] #app-shell>.top~*:not(#language-workspace-root):not(dialog)')&&css.includes('.lw-nav'));
 assert.ok(sw.includes('daily-weekly-planner-v10-'));
-assert.ok(sw.includes('./src/modules/language-learning/language-workspace.js')&&sw.includes('./src/modules/language-learning/language-workspace.css'));
+assert.ok(sw.includes('./src/language-learning/language-workspace.js')&&sw.includes('./src/language-learning/language-workspace.css'));
 for(const file of docs)assert.ok(fs.existsSync(file),file+' must exist');
 assert.ok(zh.includes('# V10.34')&&en.includes('# V10.34')&&ja.includes('# V10.34'));
 console.log('V10.34 language workspace contract validation passed.');
