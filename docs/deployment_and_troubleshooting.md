@@ -2,15 +2,15 @@
 
 ## 1. GitHub Pages 发布
 
-项目通过 GitHub Pages 发布静态应用。正式代码变更遵循独立分支 → PR → `main` 的工作流。
+项目通过 GitHub Pages 发布静态应用。日常开发、修复和文档维护统一直接在 `main` 分支完成，不要求创建功能分支或 PR；`development` 暂停维护。特殊 Agent 测试工作流使用独立的受保护工作分支，不改变日常开发规则。
 
-1. 将功能分支通过 PR 合并到 `main`。
+1. 确认目标修改已提交到 `main`。
 2. 检查 GitHub Actions 中对应的 Pages build/deployment workflow。
 3. 只有当对应部署 workflow 成功且部署目标与预期提交一致时，才报告已部署。
 4. 打开 [在线应用](https://ouyangxinwei.github.io/daily_weekly_planner/) 验证页面。
 5. 若应用显示旧版本，先刷新页面；已安装 PWA 可完全关闭后重新打开，等待 Service Worker 更新。
 
-仓库提交成功、PR 合并成功和 GitHub Pages 部署成功是三个不同状态，不可互相替代。
+仓库提交成功、Actions 验证通过和 GitHub Pages 部署成功是不同状态，不可互相替代。日常 main 直提交不以 PR 合并为前置条件。
 
 ## 2. Service Worker 与缓存
 
