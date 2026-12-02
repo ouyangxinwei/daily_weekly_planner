@@ -1,3 +1,11 @@
+# V10.73.32 Restore Personal and Admin Entry Navigation — 2026-12-02
+
+- Fix an unintended truncation of `index.html` introduced in V10.73.31. Restore the complete workspace scripts, admin module navigation, subworkspace code, and the script references for `role-control.js` and `entry-flow.js`.
+- Keep Test Screens as the direct sixth admin navigation link; remove the legacy test-screen iframe overlay and the old System Maintenance link.
+- Restore the original Personal/Admin entry → login → matching workspace flow.
+- Do not change authentication requests, Supabase RPC, account permissions, data-access rules, or the database.
+- Update the version to 10.73.32 and refresh the Service Worker cache identifier.
+
 # V10.73.31 Make the Sixth Admin Entry Open the Standalone Test Page Directly — 2026-12-02
 
 - Refine Test Screens as a direct page link in the sixth position of the admin top navigation, at the same level as the existing five module entries. Clicking it opens `test-screens.html` immediately, without an extra content panel or a second button.
