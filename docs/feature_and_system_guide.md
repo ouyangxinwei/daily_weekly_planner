@@ -176,9 +176,9 @@
 - 历史需求、影响分析、验收结果和交付事实追加到 [development-history.md](development-history.md)。
 - 只有复杂新功能、独立子系统或专项技术设计确实需要时，才新增单独文档。
 
-## 5. GitHub 仓库管理
+## 10. GitHub 仓库管理
 
-**状态：V10.68 云端化代码已在 `development`，数据库迁移和 company-api 尚未部署。**
+**状态：云端化实现代码已进入当前 `main`；生产数据库迁移、Edge Function 和 Pages 部署状态需以对应部署记录核实，真实浏览器验收仍待确认。**
 
 - 通过顶部「仓库管理」入口打开独立管理窗口，初始导入 16 个 GitHub 仓库。
 - 支持仓库新增、编辑、删除（仅删除本应用中的管理记录，不删除 GitHub 仓库）。
@@ -187,6 +187,6 @@
 - 卡住或暂时无法解决的事项可使用「未完成」状态/标记，并在备注中写明现象、原因、影响和下一步处理；不因此阻塞其他独立开发。
 - JSON 导入会先验证 schema 并显示新增、更新、跳过数量；确认后按 ID 或 GitHub URL 合并。文件中没有的现有仓库不会被删除。支持完整 JSON 导出。
 - 初始数据的用途分类仅为便于整理的暂定值；技术栈为空，状态为「待整理」，并带「待核实」标记，后续由用户手动维护。
-- 数据保存在 Supabase 独立私有表 `repository_cloud_data`，复用现有 oooo 登录和 company-api；RLS 禁止普通客户端直接访问，不进入计划模块备份或 planner_cloud_data 快照。前端不再使用仓库专用 LocalStorage；首次云端空数据由用户导入 JSON。迁移和 Edge Function 尚未部署。
+- 数据保存在 Supabase 独立私有表 `repository_cloud_data`，通过 `company-api` 的 `GET/PUT /repositories` 路由并复用现有账号认证；RLS 禁止普通客户端直接访问，不进入计划工作区七模块整体备份或 `planner_cloud_data` 快照。前端不使用仓库专用 LocalStorage；首次云端为空时由用户导入 JSON。代码在 main 不代表生产部署已由本次复核。
 
 详细字段、JSON schema、导入规则和已知限制见 [仓库管理说明](repository-management.md)。

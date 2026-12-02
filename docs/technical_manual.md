@@ -25,8 +25,9 @@
 | 整理 | `personal-organizer:v1` |
 | 成绩 | `personal-results:v1` |
 | 未来 | `personal-future:v1` |
+| 备忘 | `personal-memo:v1` |
 
-各模块复用部分列表和编辑引擎，但数据、分类、归档、回收站、JSON 备份和云端分区按模块隔离。不要因模块共用 UI 而合并存储键。
+计划、工作、外语任务、整理、成绩、未来和备忘共七个模块复用部分列表和编辑引擎，但数据、分类、归档、回收站、JSON 备份和云端分区按模块隔离。整体 JSON 备份遍历七个模块；不要因模块共用 UI 而合并存储键。
 
 ## 3. Supabase 账号与云端快照
 
@@ -44,14 +45,14 @@
 - 独立于计划工作区内的外语任务列表。
 - 使用独立 LocalStorage 数据键及独立 schemaVersion。
 - 支持独立 JSON 导入/导出及兼容迁移。
-- 不参与计划模块的 Supabase 云端快照与四模块整体备份。
+- 不参与计划模块的 Supabase 云端快照与七模块整体备份。
 
 三语说明：[中文](language-learning-workspace.md) · [English](language-learning-workspace.en.md) · [日本語](language-learning-workspace.ja.md)。
 
 ## 5. 个人公司网站
 
 - 前端入口和资源：`company-website.js`、`company-website.css`、`company-business.js`、`company-business.css`，以及 V10.56.0 的 `company-records-rules.js`（纯规则）和 `company-records-workspace.js`（交易/文档/附件界面）、V10.63.0 的 `company-decision-center.js`（经营分析纯规则）、V10.64.0 的 `company-contribution-analysis.js`（客户/项目收支归属分析纯规则）、V10.65.0 的 `company-customer-health.js`（客户关系健康度规则）；V10.66.0 的 `company-project-delivery-analysis.js`（计划进度与实际进度偏差分析规则）；`company-business.js` 增加统一经营决策台入口，整合客户、项目、任务、跟进、交易和近期活动。V10.58.0 新增 `company-record-loader.js`：公司业务记录的完整分页读取（total 一致、无空页/短页、最终数量等于 total，否则报错）和短时缓存（进入页面 15 秒、页面内筛选/翻页 60 秒、刷新重读、写入后清空），所有需要全量数据的地方都经由它读取。
-- 后端：Supabase Edge Function `company-api` v10（ACTIVE）；V10.61.0 新增 `GET /status-history`，通过现有 Basic 账号认证调用 `company_list_status_history` RPC，前端仅获取当前账号记录。
+- 后端：Supabase Edge Function `company-api`；当前源码路由包括：`POST /auth/verify`（验证当前登录凭据）、`GET/PUT /repositories`（GitHub 仓库清单）、`GET/PUT /learning-meetings`（学习会议快照）、`POST /files/abort`（中止未完成的附件上传），以及既有公司业务记录、附件和历史查询路由。源码包含路由不等于生产 Edge Function 已部署到相同版本；部署状态以实际部署记录为准。
 - 业务表：`company_records`，通过 `record_type` 区分 customer、project、task、follow_up 等对象；任务通过 `parent_record_id` 关联项目，`due_date` 保存截止日期。V10.45.0 使用 `data.progress_mode`（manual/auto）、`data.manual_progress_percent`、`data.progress_percent` 及自动统计字段；数据库触发器在任务变化时更新自动进度。
 - 前端复用当前登录会话，通过 HTTPS Basic Authorization 请求 API；不得把密码持久化到 LocalStorage，也不得暴露 service-role/secret key。
 - V10.59.0：客户卡片及项目、任务、跟进列表通过 `window.CompanyRecords.openAttachments(record)` 复用统一附件管理窗口；上传/下载仍由 company-api v10 签发短时 URL，前端不得持久化签名 URL。
@@ -93,7 +94,16 @@
 文档整合不属于应用版本发布，不应为了修改 Markdown 而变更应用版本号。
 
 
-## 7. GitHub 仓库管理模块（V10.68.0）
+## 10. AI 工作管理模块
+
+- 前端入口与实现：`ai-management-workspace.js` 及对应样式资源。
+- 数据键：`planner:ai-work-management:v1`；当前 `schemaVersion: 2`，顶层为 `schemaVersion`、`updatedAt`、`categories`、`tools`，不再包含 `accounts`。
+- 工具记录包括名称缩写、完整名称、官网 URL、主要功能、分类、语音支持、备注、综合评分、显示状态、点击次数和最近点击时间。
+- 综合评分为 1～5 星，未评价为 `null`；支持评分筛选、排序和统计。
+- 支持 JSON 导入/导出；旧 schema v1 本地数据可迁移至 v2，旧账号资料在迁移和导入时不保留。
+- 账号管理、账号类型、模型账号关联、限流状态和恢复时间不属于当前前端实现。云端同步设计与当前代码的差异不在本节裁定，参见既有 AI 工作管理专项文档和 P-010 待处理记录。
+
+## 11. GitHub 仓库管理模块
 
 - 页面入口：`index.html` 中的 `#open-repository-management`；管理界面由 `#repository-management-dialog` 承载。
 - 实现文件：`repository-management.js`、`repository-management.css`；初始 16 条数据由用户本地 JSON 文件导入；私有仓库清单不得提交到公开应用仓库。
@@ -103,7 +113,7 @@
 - 页面输出用户文本使用 DOM `textContent`，不把仓库备注或标签作为 HTML 注入。删除按钮仅删除云端仓库资料条目，不调用 GitHub 删除 API。
 - Service Worker 缓存名升级至 V10.68，并预缓存模块 JS/CSS；私有仓库清单不作为公开静态资源缓存。
 - 云端首次为空时由用户导入 JSON；写入成功后才更新前端内存。旧版浏览器 LocalStorage 记录不自动迁移。
-- 迁移文件 `supabase/migrations/20261126100000_repository_management_cloud.sql` 创建独立表和认证 RPC。migration 已应用，company-api v10 已部署；V10.68 Pages 已成功部署，GitHub Actions 验证通过。真实浏览器登录与 16 条 JSON 导入/刷新验收仍待完成。
+- 迁移文件 `supabase/migrations/20261126100000_repository_management_cloud.sql` 创建独立表和认证 RPC。当前 main 包含该 migration 和对应 API 源码；生产 migration、Edge Function 与 Pages 的当前部署状态需以部署记录分别核实。真实浏览器登录与 JSON 导入/刷新验收仍待完成。
 - 初始 16 条记录只确认仓库名称、GitHub URL 和默认分支；用途分类为暂定整理标签，技术栈不猜测，状态统一为「待整理」，并标记「待核实」。
 
 详细 schema 和操作边界见 [仓库管理说明](repository-management.md)。
