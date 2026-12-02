@@ -34,7 +34,8 @@ test('admin workspace switches modules and preserves existing action entrypoints
 
   const root = page.locator('[data-admin-workspace]');
   await expect(root).toBeVisible();
-  await expect(page.locator('#admin-module-nav [data-admin-module]')).toHaveCount(6);
+  await expect(page.locator('#admin-module-nav .admin-module-tab')).toHaveCount(6);
+  await expect(page.locator('#admin-module-nav [data-admin-module]')).toHaveCount(5);
   await expect(page.locator('#admin-panel-data')).toBeVisible();
   await expect(page.locator('#admin-return-entry')).toBeVisible();
   await expect(page.locator('#theme-toggle')).toBeVisible();
@@ -47,8 +48,7 @@ test('admin workspace switches modules and preserves existing action entrypoints
     { key: 'account', panel: '#admin-panel-account', controls: ['#cloud-account', '#export-backup', '#export-full-backup', '#import-backup'] },
     { key: 'agent', panel: '#admin-panel-agent', controls: ['#open-agent-workspace'] },
     { key: 'system', panel: '#admin-panel-system', controls: ['#open-runtime-logs', '#open-health-check', '#open-automation-tests'] },
-    { key: 'version', panel: '#admin-panel-version', controls: ['#open-release'] },
-    { key: 'test-screens', panel: '#admin-panel-test-screens', controls: ['#open-test-screens'] }
+    { key: 'version', panel: '#admin-panel-version', controls: ['#open-release'] }
   ];
 
   for (const module of modules) {
@@ -126,13 +126,11 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await returnToAdminModule(page, '#admin-panel-version');
 });
 
-test('test screens are an independent sixth admin module and return to the same logged-in workspace', async ({ page }) => {
+test('the sixth admin navigation entry opens standalone test screens and returns to the same logged-in workspace', async ({ page }) => {
   await login(page, 'admin');
-  await page.locator('[data-admin-module="test-screens"]').click();
-  await expect(page.locator('#admin-panel-test-screens')).toBeVisible();
-  await expect(page.locator('#admin-panel-system')).toBeHidden();
+  await expect(page.locator('#admin-panel-data')).toBeVisible();
   const adminUrl = page.url();
-  await page.locator('#open-test-screens').click();
+  await page.locator('#admin-module-test-screens').click();
   await expect(page).toHaveURL(/\/test-screens\.html$/);
   await expect(page.locator('#test-screen-list')).toBeVisible();
   await expect(page.locator('#test-screens-back')).toHaveAttribute('data-return-parent', '');
@@ -148,8 +146,8 @@ test('test screens are an independent sixth admin module and return to the same 
   await expect(page).toHaveURL(adminUrl);
   await expect(page.locator('#app-shell')).toBeVisible();
   await expect(page.locator('#access-form')).toBeHidden();
-  await expect(page.locator('#admin-panel-test-screens')).toBeVisible();
-  await expect(page.locator('[data-admin-module="test-screens"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#admin-panel-data')).toBeVisible();
+  await expect(page.locator('#admin-module-nav .admin-module-tab')).toHaveCount(6);
 });
 test('admin-only navigation and logout controls do not appear in the personal workspace', async ({ page }) => {
   await login(page, 'personal');
