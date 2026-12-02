@@ -45,21 +45,14 @@
 ## 3. 当前进度怎么理解
 
 ### 已经具备的主要能力
-
-- 客户资料的新增、查看、编辑和删除。
-- 项目管理及项目详情。
-- 任务与项目关联、任务状态和截止日期管理。
-- 业务跟进及客户/项目关联。
-- 项目手动进度，以及按已完成任务比例自动计算的进度模式。
-- 客户、项目、任务、跟进之间的跨模块导航。
-- 客户卡片和项目详情中的关联记录预览。
-- 关联筛选上下文提示、快捷清除。
-- 从关联预览直接打开相应记录编辑窗口。
-- 任务截止日期快捷筛选：逾期、今日到期、未来 7 天、无截止日期；支持与搜索、状态和项目筛选组合，并按筛选后的完整结果分页。
+- 客户、项目、项目任务、业务跟进及其关联管理。
+- 交易收支、业务文档和私有附件。
+- 按币种月度收支、状态变更历史、业务活动时间线。
+- 统一经营决策台、客户/项目收支贡献分析、客户关系健康提示。
+- 项目计划进度与实际进度偏差分析。
 
 ### 当前阶段结论
-
-Phase 1 已具备客户、项目、任务、跟进、进度联动、跨模块关联导航及任务期限管理等核心工作区能力。1-I-E 于 2026-11-20 通过用户真实浏览器验收。Phase 1 当前定义的核心交付目标已经达成；Phase 2 的 2-A、2-B、2-C、2-D 均已完成生产部署并通过用户真实浏览器验收，Phase 2 正式关闭。
+Phase 1 与 Phase 2 已完成并通过用户验收；Phase 3-A 已完成并验收。Phase 3-B-B 至 3-C-C 已完成代码合并和各自专项验证，但各自 Pages 部署与真实浏览器验收须按阶段文档核实，不能一概标记为已验收。Phase 3-D-A 的 Pages build/deploy 曾有成功记录，但必须核对是否对应当前 main 提交；真实浏览器验收待用户确认。后续 3-D-B/C/D 仍未实施。
 
 ## 4. Phase 2：业务总览与工作台
 
@@ -108,17 +101,14 @@ Phase 1 已具备客户、项目、任务、跟进、进度联动、跨模块关
 
 ## 5. 每次重新开始时的接续规则
 
-重新打开项目时，先读本文，再读对应阶段文档。按以下顺序继续：
-
-1. 确认 GitHub 仓库 `ouyangxinwei/daily_weekly_planner` 的 `main` 最新提交和当前 Actions 状态。
-2. 查看本文的“当前完成位置”和“下一步”。
-3. Phase 2 的 2-A 至 2-D 均已完成；Phase 3-C-A/B/C 已合并；当前接续 Phase 3-D-A。
-4. 功能开发从最新 `main` 创建独立 `feat/*` 分支；不直接在 `main` 开发。当前 Phase 3-D-A 使用 `feat/phase-3d-a`，完成后通过 PR 合并并清理该临时分支。
-5. 沿用现有数据库和生产 `company-api` v9，除非用户明确批准架构变更。
-6. 按必要范围做静态检查和针对性验证；不把 Playwright 浏览器安装或完整 E2E 作为默认合并前提。
-7. PR squash merge 后检查 GitHub Actions 的 build 和 deploy。只有两者成功，才能报告 Pages 已部署。
-8. 部署后由用户进行真实浏览器验收；收到“验收 OK”后更新阶段文档和本文状态。
-9. 不把“代码已合并”“Pages 已部署”“用户已验收”混为同一个状态。
+重新进入公司网站项目时：
+1. 先读取本路线文档、docs/company-website/README.md 和当前目标阶段专项文档。
+2. 核对 GitHub main 最新提交及相关 Actions/Pages 记录；不要依赖本文件历史记录推断最新部署状态。
+3. 当前已完成代码范围至 Phase 3-D-A；如继续开发，应先由用户确认具体后续阶段与范围。
+4. 当前日常仓库规则为直接在 main 工作；不把旧阶段记录中的 feature 分支/PR 流程当作当前全仓库强制规则。
+5. 未经明确授权，不修改数据库结构、RLS、Edge Function、认证、company-api 或生产业务数据。
+6. 只运行与本次改动相关的静态检查/专项验证；不默认运行完整 Nightly Playwright。
+7. 代码合并、专项验证成功、Pages 部署成功和用户真实浏览器验收分别记录。
 
 ## 6. 重要技术基线
 
@@ -126,7 +116,7 @@ Phase 1 已具备客户、项目、任务、跟进、进度联动、跨模块关
 - Pages：https://ouyangxinwei.github.io/daily_weekly_planner/
 - Supabase 项目：`kopvznygsqsheibsjjvv`（不要误用 TOEIC 项目）。
 - 业务表：`public.company_records`。
-- Edge Function：生产 `company-api` v9（ACTIVE），包含 `/activity-history`。
+- Edge Function：公司网站 README 与技术手册记录生产 company-api v10（ACTIVE），包含认证、状态/活动历史、附件和仓库管理相关路由；实际部署版本仍以 Supabase 部署记录为准。
 - 业务记录差异字段沿用 JSONB `data`。
 - 公司业务数据与 planner 快照分离。
 - 现有自定义账号认证继续沿用。
@@ -238,25 +228,18 @@ Phase 1 已具备客户、项目、任务、跟进、进度联动、跨模块关
 - 状态：PR #66 已于 2026-11-22 合并至 main；对应 JavaScript/业务规则验证和 GitHub Pages build/deploy 均成功。company-api v6 已部署，V10.58 服务端分页完整性、文件内容检查、孤儿文件清理及金额精度校验随该版本生效。
 
 
-## 16. 当前主分支核对（2026-11-25）
+## 16. 当前主分支核对（2026-12-02）
 
-- 当前 `main`：以 GitHub 仓库 `main` 分支 HEAD 为准；本路线文档不固定记录自身提交 SHA，避免文档提交后立即过期。
-- 应用版本：`10.65.0`（PR #85 已合并；`VERSION` 与 `package.json` 一致）。
-- PR #66（V10.58 公司业务完整读取修复）：已合并；其 main 验证与 Pages build/deploy 均成功。
-- PR #68（testNisa 完整演练区迁移）：已合并；迁移 38 个文件、11 个页面。
-- PR #69（testNisa 部署状态文档）：已合并；Pages Run #333 成功。
-- PR #70（当前版本与项目路线文档校准）：已于 2026-11-24 合并；仅修改文档，不改变应用代码或版本。
-- PR #72（Phase 3-B-A 客户/项目/任务/跟进附件入口）：已合并；验证 run #423 success；用户暂缓实际浏览器验收。
-- PR #74（Phase 3-B-B 按币种的月度收支趋势）：已合并，merge commit `6b29839b0dbf7975597ac44ede571d068e89a941`；验证 run #427 success；Pages build/deploy 状态待确认，用户真实浏览器验收暂缓。
-- PR #76（Phase 3-B-C 业务状态变更历史）：已合并，merge commit `c14c1cbadd93bf8cb62ce092732f60e69116730d`；数据库 migration 已应用，company-api v8 ACTIVE；Pages 部署状态待确认。
-- PR #78（Phase 3-B-D 业务活动时间线）：已合并，merge commit `5441c765f02c1547a2bb247506b67690955c265e`；PR 验证 run #460 success；五个 migration 已应用，company-api v9 ACTIVE；Pages 部署成功证据尚未取得。
-- PR #81（Phase 3-C-A 统一经营决策台）：已合并，merge commit `a147f23cb8c339cd8783f626e5964698d4bdcebf`；PR 验证 run #467 success；无数据库/API 变更；Pages 部署成功证据尚未取得，真实浏览器验收暂缓。
-- PR #83（Phase 3-C-B 客户与项目收支贡献分析）：已合并，merge commit `6e6326ca40960b3ec9c99155373535c67752851c`；PR 验证 run #474 success；无数据库/API 变更；Pages 部署成功证据尚未取得，真实浏览器验收暂缓。
-- PR #85（Phase 3-C-C 客户关系健康度与跟进机会）：已合并，merge commit `8e3bc14957fae6a83f6ea9f2ffbd15180d1b8363`；PR 验证 run #478 success；无数据库/API 变更；Pages 部署成功证据尚未取得，真实浏览器验收暂缓。
-- 当前开放 PR 状态以 GitHub 实时列表为准。testNisa 11 个页面的真实浏览器验收仍待用户方便时完成；未执行 Nightly Playwright。
-- Phase 1、Phase 2、Phase 3-A、Phase 3-B（A 至 D）及 Phase 3-C（A 至 C）代码均已合并。Phase 3-C-A、3-C-B、3-C-C 的 Pages 部署和真实浏览器验收状态仍待确认。下一候选为 Phase 3-D：项目交付与资源规划，尚未启动。
-
+- 当前主分支：main；当前应用版本为 V10.73.34（以根目录 VERSION 为准）。
+- Phase 3-B-B（V10.60.0 / PR #74）：已合并，专项验证 Run #427 成功；Pages 部署和用户浏览器验收待确认。
+- Phase 3-B-C（V10.61.0 / PR #76）：已合并；数据库 migration 已应用，company-api v8 ACTIVE；Pages 部署和用户浏览器验收待确认。
+- Phase 3-B-D（V10.62.0 / PR #78）：已合并；五个 migration 已应用，company-api v9 ACTIVE；Pages 部署和用户浏览器验收待确认。
+- Phase 3-C-A/B/C（V10.63.0–V10.65.0）：均已合并，专项验证 Run #467/#474/#478 成功；Pages 部署与用户真实浏览器验收待确认。
+- Phase 3-D-A（V10.66.0 / PR #92）：已合并；专项验证 Run #505 成功、main 验证 Run #511 成功；Pages 部署记录需与当前 main 对应提交核对，真实浏览器验收待用户确认。
+- 生产 company-api v10 ACTIVE 为当前公司网站 README/技术手册所记录的版本；不要把旧阶段文档中的 v8/v9 当作当前生产版本。
+- testNisa 仍是独立演练副本；其 11 个页面的用户浏览器验收另行处理，不与公司业务阶段验收混淆。
+- 本节记录当前主分支状态；第 8 至第 15 节为历史交付记录，保留其原始证据，不代表当前分支版本或部署状态。
 
 ## Phase 3-D 下一步
 
-当前正在规划项目交付与资源管理。详细边界、字段缺口和分阶段建议见 [Phase 3-D 规划](./phase-3d-delivery-planning.md)。下一步从 3-D-A/B 首个功能切片开始，复用现有数据进行项目期限风险与进度数据完整性分析，优先避免生产数据库/API 变更。
+Phase 3-D-A 项目计划进度与实际进度偏差分析已完成代码合并和专项验证；Pages 部署记录需核对是否对应当前 main，真实浏览器验收待用户确认。后续可在用户明确选择后继续 3-D-B（任务依赖与延期风险）、3-D-C（客户承诺交付日期）或 3-D-D（工作量和人员资源分配），详细边界见 [Phase 3-D 规划](./phase-3d-delivery-planning.md)。
