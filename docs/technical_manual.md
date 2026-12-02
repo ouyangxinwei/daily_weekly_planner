@@ -7,7 +7,8 @@
 - `index.html`：应用入口、主要页面结构及模块脚本加载。
 - `i18n.js`：主应用中英日界面文案。
 - 模块脚本与样式：按功能拆分为独立 JS/CSS 文件。
-- `diary.js`、`learning-meetings.js`：开发日记与学习会议模块。
+- `src/modules/language-learning/language-workspace.js`、`src/modules/language-learning/language-workspace.css`：独立外语学习工作区。
+- `diary.js`、`learning-meetings.js`：开发日记与学习会议模块（待迁移）。
 - `entry-flow.js`、`role-control.js`：最外层入口分流与个人/管理员界面模式。
 - `src/dashboard/stock/stock-dashboard.js`：美股七巨头行情看板。
 - `src/ai/agent/agent-workspace.js`：管理员工作台中的 Agent 管理工作区。

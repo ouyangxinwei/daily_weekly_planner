@@ -55,7 +55,7 @@
 
 | 类别 | 代表性文件 | 初步归属建议 |
 |---|---|---|
-| 工作区/业务模块 | `language-workspace.js/css`、`diary.js/css`、`learning-meetings.js/css` | `src/modules/<module>/` |
+| 工作区/业务模块 | `src/modules/language-learning/language-workspace.js/css`；`diary.js/css`、`learning-meetings.js/css` | 外语学习已迁移；日记、学习会议后续归入 `src/modules/<module>/` |
 | AI 与 Agent | `src/ai/management/ai-management-workspace.js/css`、`src/ai/agent/agent-workspace.js/css` | 已迁移至 `src/ai/management/`、`src/ai/agent/` |
 | 公司业务 | `company-business.js/css`、`company-records-workspace.js`、`company-website.js/css` 及相关分析脚本 | `src/modules/company/` 下再按业务子域划分 |
 | 仓库管理 | `src/modules/repository-management/repository-management.js/css` | 已迁移至 `src/modules/repository-management/` |

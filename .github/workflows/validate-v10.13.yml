@@ -21,7 +21,7 @@ jobs:
           node --check logger.js
           node --check runtime-logs.js
           node --check health-check.js
-          node --check language-workspace.js
+          node --check src/modules/language-learning/language-workspace.js
           node --check company-website.js
           node --check company-business.js
           node --check company-task-date-filter.js
