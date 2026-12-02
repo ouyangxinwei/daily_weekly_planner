@@ -34,7 +34,7 @@ test('admin workspace switches modules and preserves existing action entrypoints
 
   const root = page.locator('[data-admin-workspace]');
   await expect(root).toBeVisible();
-  await expect(page.locator('#admin-module-nav .admin-module-tab')).toHaveCount(6);
+  await expect(page.locator('#admin-module-nav .admin-module-tab')).toHaveCount(5);
   await expect(page.locator('#admin-module-nav [data-admin-module]')).toHaveCount(5);
   await expect(page.locator('#admin-panel-data')).toBeVisible();
   await expect(page.locator('#admin-return-entry')).toBeVisible();
@@ -58,7 +58,7 @@ test('admin workspace switches modules and preserves existing action entrypoints
     for (const selector of module.controls) await expect(page.locator(selector)).toBeVisible();
   }
 
-  await expect(page.locator('#open-test-screens')).toHaveAttribute('href', './test-screens.html');
+  await expect(page.locator('#admin-module-test-screens')).toHaveCount(0);
   await expect(page.locator('#backup-file')).toHaveCount(1);
 
   await page.locator('[data-admin-module="account"]').click();
@@ -126,29 +126,20 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await returnToAdminModule(page, '#admin-panel-version');
 });
 
-test('the sixth admin navigation entry opens standalone test screens and returns to the same logged-in workspace', async ({ page }) => {
-  await login(page, 'admin');
-  await expect(page.locator('#admin-panel-data')).toBeVisible();
-  const adminUrl = page.url();
-  await page.locator('#admin-module-test-screens').click();
-  await expect(page).toHaveURL(/\/test-screens\.html$/);
+test('test screens are publicly accessible from the outer entry without authentication', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#entry-screen')).toBeVisible();
+  await expect(page.locator('#choose-test-screens')).toHaveAttribute('href', './test-screens.html');
+  await page.locator('#choose-test-screens').click();
+  await expect(page).toHaveURL(/\\/test-screens\\.html$/);
   await expect(page.locator('#test-screen-list')).toBeVisible();
-  await expect(page.locator('#test-screens-back')).toHaveAttribute('data-return-parent', '');
-  await page.locator('[data-test-screen="testNisa"]').click();
-  await expect(page.locator('h1')).toHaveText('技术预研实验室');
-  await page.locator('a[href="./api/currency.html"]').click();
-  await expect(page.locator('h1')).toContainText('汇率');
-  await page.locator('a[data-return-parent]').click();
-  await expect(page.locator('h1')).toHaveText('技术预研实验室');
-  await page.locator('footer a[data-return-parent]').click();
-  await expect(page.locator('#test-screen-list')).toBeVisible();
+  await expect(page.locator('#test-screens-back')).toContainText('返回入口选择画面');
   await page.locator('#test-screens-back').click();
-  await expect(page).toHaveURL(adminUrl);
-  await expect(page.locator('#app-shell')).toBeVisible();
+  await expect(page.locator('#entry-screen')).toBeVisible();
   await expect(page.locator('#access-form')).toBeHidden();
-  await expect(page.locator('#admin-panel-data')).toBeVisible();
-  await expect(page.locator('#admin-module-nav .admin-module-tab')).toHaveCount(6);
+  await expect(page.locator('#app-shell')).toBeHidden();
 });
+
 test('admin-only navigation and logout controls do not appear in the personal workspace', async ({ page }) => {
   await login(page, 'personal');
   await expect(page.locator('[data-admin-workspace]')).toBeHidden();

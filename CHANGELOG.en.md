@@ -1,3 +1,12 @@
+# V10.73.33 Move Test Screens to the Public Outer Entry — 2026-12-02
+
+- Move Test Screens out of the admin navigation and place it alongside Personal and Admin on the outer entry-selection screen.
+- Test Screens opens directly without login or admin-role verification; its return link goes back to the outer entry-selection screen.
+- Preserve the existing authentication, role control, and workspace flows for Personal and Admin.
+- Inspect the technical lab storage boundary: it uses a dedicated IndexedDB database. No code was found that reads the planner's personal plans, account profile, or company business data.
+- Restore the admin top navigation to its original five modules and add E2E coverage for unauthenticated test-screen access.
+- Update the version to 10.73.33 and refresh the Service Worker cache identifier.
+
 # V10.73.32 Restore Personal and Admin Entry Navigation — 2026-12-02
 
 - Fix an unintended truncation of `index.html` introduced in V10.73.31. Restore the complete workspace scripts, admin module navigation, subworkspace code, and the script references for `role-control.js` and `entry-flow.js`.
