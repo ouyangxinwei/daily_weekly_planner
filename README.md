@@ -26,6 +26,7 @@
 | 日常开发规则（只使用 main） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
 | 仓库管理模块 | [仓库管理说明](docs/repository-management.md) |
 | 当前开发状态 | [当前开发交接](docs/current-handoff.md) |
+| 项目目录结构调查、模块归位和当前暂停点 | [项目结构评估与整理状态](docs/project-structure-assessment.md) · [当前交接](docs/current-handoff.md) |
 | 未完成事项总表 | [未完成事项与恢复入口](docs/project-management/pending-work.md) |
 | 共同规范库关联机制（L0 核心规范已记录；普通映射待实施） | [试点方案](docs/engineering/standards-integration-pilot.md) · [核心规范同步台账](docs/engineering/core-coding-standard-sync.md) |
 | Agent 自动化工作流（PLAN.md + run-plan.ps1） | [Agent 工作流实施指南](docs/agent-workflow.md) |
