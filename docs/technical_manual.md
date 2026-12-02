@@ -116,7 +116,7 @@
 ## 11. GitHub 仓库管理模块
 
 - 页面入口：`index.html` 中的 `#open-repository-management`；管理界面由 `#repository-management-dialog` 承载。
-- 实现文件：`repository-management.js`、`repository-management.css`；初始 16 条数据由用户本地 JSON 文件导入；私有仓库清单不得提交到公开应用仓库。
+- 实现文件：`src/modules/repository-management/repository-management.js`、`src/modules/repository-management/repository-management.css`；初始 16 条数据由用户本地 JSON 文件导入；私有仓库清单不得提交到公开应用仓库。
 - 云端持久化：`public.repository_cloud_data`，由 `company-api` 的 `/repositories` GET/PUT 路由读写；前端通过 `PlannerCompanyContext` 复用现有 `oooo` 登录。schema 为 `{ type: 'oooo.repository-management', version: 1, repositories: [...] }`；每条记录包含 `id`、`name`、`url`、`defaultBranch`、`category`、`techStack[]`、`status`、`priority`、`tags[]`、`notes`、`createdAt`、`updatedAt`。
 - 此模块不复用计划模块 `MODULE_KEYS`、`CLOUD_PARTITIONS`，不参与计划备份、七模块整体备份或 `planner_cloud_data` 快照。独立表启用 RLS，撤销 `public`/`anon`/`authenticated` 直接访问；RPC 仅授予 `service_role`，且在数据库函数内再次验证现有账号密码。
 - JSON 导入严格校验类型、版本、数组和 GitHub URL，检查导入文件内部重复 ID/URL；先计算新增/更新/跳过预览，只有用户确认后才写入。导入采用合并而非全量替换，文件未包含的云端条目保留。

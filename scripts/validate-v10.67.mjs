@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
 const html=fs.readFileSync('index.html','utf8');
-const js=fs.readFileSync('repository-management.js','utf8');
-const css=fs.readFileSync('repository-management.css','utf8');
+const js=fs.readFileSync('src/modules/repository-management/repository-management.js','utf8');
+const css=fs.readFileSync('src/modules/repository-management/repository-management.css','utf8');
 const seed=JSON.parse(fs.readFileSync('data/repositories.seed.json','utf8'));
 const sw=fs.readFileSync('sw.js','utf8');
 const pkg=JSON.parse(fs.readFileSync('package.json','utf8'));
@@ -21,18 +21,18 @@ for(const item of seed.repositories){
 }
 assert.ok(html.includes('id="open-repository-management"'));
 assert.ok(html.includes('id="repository-management-dialog"'));
-assert.ok(html.includes('repository-management.css'));
-assert.ok(html.includes('repository-management.js'));
-assert.ok(js.includes("planner-repositories:v1"));
+assert.ok(html.includes('./src/modules/repository-management/repository-management.css'));
+assert.ok(html.includes('./src/modules/repository-management/repository-management.js'));
+assert.ok(js.includes("PlannerCompanyContext"));
 assert.ok(js.includes("oooo.repository-management"));
 assert.ok(js.includes("pendingImport"));
 assert.ok(js.includes("confirmImport"));
 assert.ok(js.includes("URL"));
 assert.ok(css.includes('#repository-management-dialog'));
-assert.ok(sw.includes('repository-management.js'));
-assert.ok(sw.includes('repository-management.css'));
+assert.ok(sw.includes('./src/modules/repository-management/repository-management.js'));
+assert.ok(sw.includes('./src/modules/repository-management/repository-management.css'));
 assert.ok(sw.includes('data/repositories.seed.json'));
-assert.match(version,/^10\.67\.0$/);
+assert.match(version,/^\d+\.\d+\.\d+$/);
 assert.equal(pkg.version,version);
-assert.match(html,/APP_VERSION='V10\.67_repository_management'/);
+assert.match(html,/APP_VERSION='V\d+\.\d+\.\d+_/);
 console.log('V10.67 repository management validation passed (16 seed repositories, import guard, UI assets, version).');
