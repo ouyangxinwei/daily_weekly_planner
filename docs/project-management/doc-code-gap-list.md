@@ -30,8 +30,18 @@
 - **company-api：** 生产 Supabase 中函数状态为 ACTIVE、部署版本为 10，最后更新时间 2026-11-26。对生产函数代码与 main 的 `supabase/functions/company-api/index.ts` 对照后，生产代码不包含 main 已有的 `/learning-meetings` 路由。因此“V10 已部署”只能证明部署版本元数据，不能证明 main 当前路由均已部署。
 - **学习会议：** 生产数据库存在 `learning_meetings_data`、`learning_meetings_get_data`、`learning_meetings_put_data`；但生产迁移历史中未见 `20261127090000_learning_meetings_cloud.sql`。表和 RPC 存在不等于该迁移已登记或 Edge Function 路由已部署；对象来源尚不能由现有证据确定。
 - **planner 认证与同步：** 生产数据库存在 `planner_credentials`、`planner_cloud_data`，以及 `planner_check_password`、`planner_login`、`planner_get_data`、`planner_put_data`。`supabase/migrations/` 缺少这些 planner RPC 的初始创建迁移；初始化 SQL 在 `docs/supabase-setup.sql`，V10.25 覆盖保护更新在 `docs/migration_V10.25_sync_overwrite_protection.sql`。生产对象存在已得到确认，但新环境重建步骤仍需按初始化 SQL 与后续更新脚本执行，不能只依赖 migrations 目录。
-- **未处理决策：** D3/C12/C16（AI 工作管理云端同步方向）、D1/D2（分支与测试规则）、C13（README V10.69 身份选择历史说明）继续保持待决定，不因线上核查而改变。
+- **第 3 批决策状态（2026-12-02）：** 用户已裁定 AI 工作管理仅保留 LocalStorage + JSON 文件备份/恢复，不实施云端同步；日常分支统一为 `main`，测试按风险选择并如实报告；README 的 V10.69 登录后身份选择说明由 V10.73.33 最外层入口分流流程取代。对应 D3/C12/C16、D1/D2、C13 的现状文档同步按本次决定处理；原始差异表仍保留为审计基线。
 - **执行边界：** 仅读取 Supabase 项目元数据、Edge Function 已部署文件、迁移历史及 PostgreSQL 系统目录；没有执行数据读取/导出、写入 SQL、Migration、Edge Function 部署或 GitHub Actions。
+## 第 3 批决策落实记录（2026-12-02）
+
+用户已确认以下裁定，后续文档以此为准：
+
+1. **AI 工作管理：** 仅保留独立 LocalStorage 与 JSON 导入/导出；不实施 Supabase 云端同步。历史 `ai_work_management_data` 表、`ai-work-management-api` Edge Function 和迁移文件继续作为历史资源记录，不因此删除或部署。
+2. **分支与测试：** `main` 是唯一日常开发分支；`development` 暂停维护并保留；测试按变更风险和实际需要选择，不要求每次运行完整测试或 Actions，未执行项目必须明确说明。`CLAUDE.md` 与权威分支规则文档已按此对齐。
+3. **README 身份说明：** V10.69 登录后选择身份的旧说明由 V10.73.33 启动入口页的个人/管理员/测试画面三入口流程取代；README 保留现行流程，不再重复旧流程。
+
+以上仅同步文档与规则，没有删除历史云端资源，没有修改业务代码、数据库、Supabase 或部署配置。
+
 ## A. 版本号不一致
 
 | 位置 | 文件 | 实际值（10.73.26 提交） | 说明 |

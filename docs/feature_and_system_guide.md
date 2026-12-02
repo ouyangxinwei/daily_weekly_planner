@@ -203,7 +203,7 @@
 - Supabase 现有 ai_work_management_data 表及相关字段、RLS、RPC、Edge Function 保留，不做数据库删除或结构调整；暂时不通过此界面读写云端数据。
 - AI 工作管理数据与计划模块 LocalStorage、JSON 快照及云端同步分区相互独立。
 
-**状态：本地与 JSON 维护已实现；AI 工作管理界面的云端同步入口暂时停用，后续是否恢复另行确认。**
+**状态：当前按用户决定仅使用本地 LocalStorage 与 JSON 文件备份/恢复；不实施 Supabase 云端同步。仓库保留的历史云端表/API 不属于当前功能路径。**
 
 ## 9. 文档维护规则
 

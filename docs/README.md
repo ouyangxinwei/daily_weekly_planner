@@ -24,7 +24,7 @@
 - [AI 协作开发指南](ai_collaboration_guide.md)：与 AI 协作开发的约定。
 - [Agent 工作流实施指南](agent-workflow.md)：PowerShell 与 Claude Code 的当前单 Agent 自动化实践，以及 Master Agent / Worker Agent 多 Agent 架构规划。
 - [AI Agent 系统设计](ai-agent-system.md)：慢慢计划独立 Agent 执行器、02:00 JST 调度、无 AI 文档审查、断点续查、报告、AI 账号与预算管理的架构基线。
-- [AI 工作管理模块设计](ai-work-management.md)：AI 工具资料库、schema v2、JSON 备份恢复及云端同步设计记录。
+- [AI 工作管理模块设计](ai-work-management.md)：AI 工具资料库、schema v2、本地数据与 JSON 备份/恢复规则；当前不实施云端同步。
 - [Git 分支与日常开发规则](git-branching-workflow.md)：main 唯一日常开发分支、按需验证和正式部署确认规则。
 - [夜间 E2E 测试说明](nightly-e2e-testing.md)：现有自动化测试运行说明。
 - [入口分流与界面模式](user-role-mode.md)：个人、管理员和测试画面的入口关系及权限边界。

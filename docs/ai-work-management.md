@@ -1,6 +1,6 @@
 # AI 工作管理模块设计
 
-- 文档状态：**V10.73.21：AI 工具综合评分与默认评分降序排列已进入 main；真实浏览器验收和 Pages 部署需按本次提交单独确认。**
+- 文档状态：**当前方案已裁定为本地 LocalStorage + JSON 文件备份/恢复；不实施 Supabase 云端同步。真实浏览器验收与 Pages 部署仍须按各自提交单独确认。**
 - 产品定位：个人 AI 工具资料库，不管理 AI 服务账号。
 - 当前数据 schema：`schemaVersion: 2`。
 
@@ -18,7 +18,7 @@
 - 1～5 星综合评分；未评价状态；星级筛选和按评分排序。 默认列表按 5 星到 1 星降序排列，未评价工具在最后；评分列头仍可切换方向。
 - 工具数量、已评价数量、平均评分、未评价数量统计。
 - JSON 完整导入/导出。
-- Supabase 手动上传/下载；比较本地与云端数据最后修改时间；覆盖前确认；确认后重新读取云端；上传并发条件更新；下载前检查本地快照；失败时保留原数据。
+- JSON 完整导入/导出，用于文件备份、恢复和设备间手动迁移；导入前校验格式，并按既定 ID 合并规则处理数据。
 
 **已整体移除：** AI 工具资料库内部的用户名/账号、多个账号、套餐/账号类型、模型账号关联、账号状态、限流/恢复时间、账号优先级、账号列表/弹窗/CRUD、账号统计与账号状态筛选。删除工具不再受关联账号限制。
 
@@ -39,16 +39,12 @@
 
 ## 4. 本地数据与云端同步
 
-**AI 工作管理以浏览器 LocalStorage 为日常数据源，通过手动操作备份到 Supabase 快照；不会自动实时同步。**
+**当前数据策略：浏览器 LocalStorage 是唯一日常数据源；通过 JSON 文件导入/导出进行备份、恢复和设备间迁移。当前不提供 Supabase 云端上传/下载，也不进行自动同步。**
 
-- 表：`public.ai_work_management_data`；每个 planner 用户一行，业务内容保存在单个 `payload jsonb` 字段。
-- Edge Function：`ai-work-management-api`，API：`GET/POST /functions/v1/ai-work-management-api/snapshot`。
-- Edge Function 每次请求重新验证现有 planner 凭据；表启用 RLS，anon/authenticated 无直接访问权限。
-- 新云端快照必须是 schema v2，且不允许出现 `accounts`；每个工具的 `rating` 必须为 null 或 1～5 的整数。
-- 本地 `updatedAt` 与云端 `payload.updatedAt` 是业务数据最后修改时间；数据库行 `updated_at` 只作为并发保护令牌。
-- 上传/下载前显示双方修改时间及新旧判断；覆盖前要求用户确认。确认后重新读取云端；上传使用 `expected_updated_at` 条件更新；下载前检查本地快照未变化。
-- 同步不会把业务 `updatedAt` 改成同步时间；下载保留云端原始时间。网络、验证、并发或本地保存失败时保留原数据。
-- 不拆分业务明细表，不改用 Supabase Auth 身份映射。
+- 本地数据键：`planner:ai-work-management:v1`；数据结构为 schema v2。
+- JSON 导出包含当前工具资料与分类；导入支持 schema v1 兼容转换，并按工具 ID 合并，保留本地独有工具。
+- 仓库中仍保留历史 Supabase 表 `ai_work_management_data`、Edge Function `ai-work-management-api` 及相关迁移文件，但当前前端不调用该 API；这些后端资源不代表云端同步功能已启用。
+- 按用户决定，后续不恢复该模块的云端同步入口；如未来需要改变数据策略，须另行明确决策并单独评估后端遗留资源。
 
 ## 5. 完成标准与验证边界
 
@@ -57,9 +53,11 @@
 - [x] 旧 LocalStorage schema v1 迁移到 v2。
 - [x] 旧 JSON schema v1 导入兼容。
 - [x] 旧云端 schema v1 下载兼容；新上传 schema v2。
-- [x] Supabase Edge Function 与数据库写入校验更新。
+- [x] 历史 Supabase Edge Function 与数据库写入校验曾完成更新（不代表当前界面启用云端同步）。
 - [ ] Playwright 自动化回归执行。
-- [ ] 真实用户浏览器验收（评分维护、JSON、云端上传/下载、覆盖取消、并发与失败保护）。
+- [ ] 真实用户浏览器验收（评分维护、JSON 导入/导出、刷新持久化与异常 JSON 处理）。
 - [ ] 当前 main 对应 GitHub Pages build/deploy 确认。
+
+云端同步相关的历史实现记录不再作为当前验收目标；不要求验证云端上传/下载、覆盖确认或并发同步。
 
 静态代码检查、自动化测试、真实浏览器验收和 Pages 部署必须分别记录，不能互相替代。
