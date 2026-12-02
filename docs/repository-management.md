@@ -6,8 +6,8 @@
 
 ## 2. 当前状态
 
-- 版本：V10.70.0（PR #103/#104 已合并 development/main；Actions run `45741431942` 与 Pages deployment run `45741431344` 均成功；本地手动验收待用户确认）。
-- 开发分支：development。
+- 历史交付记录：V10.70.0（当时 PR #103/#104 合并至 development/main；Actions run `45741431942` 与 Pages deployment run `45741431344` 均成功；本地手动验收待用户确认）。以上是该版本的历史交付事实，不代表当前分支策略。
+- 当前维护规则：日常开发统一直接在 `main`；`development` 已暂停维护并暂时保留，不再作为开发分支。
 - V10.67 本地管理 UI 已有；V10.68 已增加私有云端数据层、认证 API 和前端接入代码。
 - **Supabase migration、company-api v10 和 GitHub Pages V10.68 均已部署；GitHub Actions 验证通过，真实浏览器验收尚未完成。**
 - 初始导入数据为 16 个仓库；名称、URL 和默认分支来自仓库清单。分类为暂定建议，技术栈留空，状态为「待整理」，均标记「待核实」。
