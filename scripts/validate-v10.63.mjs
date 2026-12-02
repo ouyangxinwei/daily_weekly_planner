@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getBusinessDecisionReport } from '../company-decision-center.js';
+import { getBusinessDecisionReport } from '../src/company/company-decision-center.js';
 
 const report = getBusinessDecisionReport({
   customers: [{ id: 'c1' }, { id: 'c2' }],
@@ -51,8 +51,8 @@ assert.equal(report.recentActivity[0].event_id, 'a2');
 assert.throws(() => getBusinessDecisionReport({}, '2026-02-30'), TypeError);
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const ui = read('../company-business.js');
-const css = read('../company-business.css');
+const ui = read('../src/company/company-business.js');
+const css = read('../src/company/company-business.css');
 const sw = read('../sw.js');
 const html = read('../index.html');
 const pkg = JSON.parse(read('../package.json'));

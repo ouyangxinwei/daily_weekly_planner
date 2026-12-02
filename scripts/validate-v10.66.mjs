@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getProjectDeliveryAnalysis } from '../company-project-delivery-analysis.js';
+import { getProjectDeliveryAnalysis } from '../src/company/company-project-delivery-analysis.js';
 
 const project = (id, overrides = {}) => ({
   id, title: id, status: 'active', start_date: '2026-11-01', due_date: '2026-11-11',
@@ -49,8 +49,8 @@ assert.equal(report.metrics.incomplete, 3);
 assert.equal(report.metrics.completed, 1);
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const ui = read('../company-business.js');
-const css = read('../company-business.css');
+const ui = read('../src/company/company-business.js');
+const css = read('../src/company/company-business.css');
 const sw = read('../sw.js');
 const html = read('../index.html');
 const pkg = JSON.parse(read('../package.json'));

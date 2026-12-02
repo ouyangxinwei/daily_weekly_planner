@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getBusinessContributionReport } from '../company-contribution-analysis.js';
+import { getBusinessContributionReport } from '../src/company/company-contribution-analysis.js';
 
 const report = getBusinessContributionReport({
   customers: [{ id: 'c1', title: 'Customer One' }, { id: 'c2', title: 'Customer Two' }],
@@ -35,8 +35,8 @@ assert.equal(report.customers.reduce((sum, row) => sum + row.incomeShareBps, 0n)
 assert.throws(() => getBusinessContributionReport({}, 'EUR', new Date('2026-11-25T12:00:00')), TypeError);
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const ui = read('../company-business.js');
-const css = read('../company-business.css');
+const ui = read('../src/company/company-business.js');
+const css = read('../src/company/company-business.css');
 const sw = read('../sw.js');
 const html = read('../index.html');
 const pkg = JSON.parse(read('../package.json'));
