@@ -45,14 +45,6 @@
       li.append(a);
       list.append(li);
     }
-    // Embedded mode returns control to the still-open admin workspace without reloading it.
-    const backLink = document.getElementById('test-screens-back');
-    const embedded = new URLSearchParams(location.search).get('embedded') === '1';
-    backLink.addEventListener('click', event => {
-      if (!embedded || window.parent === window) return;
-      event.preventDefault();
-      window.parent.postMessage({ type: 'planner-close-test-screens' }, location.origin);
-    });
   </script>
   <script src="./test-navigation.js"></script>
 </body>
