@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const website = read('company-website.js');
-const business = read('company-business.js');
-const records = read('company-records-workspace.js');
+const website = read('src/company/company-website.js');
+const business = read('src/company/company-business.js');
+const records = read('src/company/company-records-workspace.js');
 const api = read('supabase/functions/company-api/index.ts');
 const version = read('VERSION').trim();
 const pkg = JSON.parse(read('package.json'));

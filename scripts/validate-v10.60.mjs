@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getMonthlyCashflow } from '../company-records-rules.js';
+import { getMonthlyCashflow } from '../src/company/company-records-rules.js';
 
 const now = new Date(2026, 10, 24, 12, 0, 0);
 const records = [
@@ -52,8 +52,8 @@ assert.throws(() => getMonthlyCashflow([], 'JPY', new Date('invalid')), /valid l
 assert.throws(() => getMonthlyCashflow([], 'JPY', now, 0), /between 1 and 36/);
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const ui = read('company-records-workspace.js');
-const css = read('company-business.css');
+const ui = read('src/company/company-records-workspace.js');
+const css = read('src/company/company-business.css');
 const version = read('VERSION').trim();
 const pkg = JSON.parse(read('package.json'));
 const html = read('index.html');

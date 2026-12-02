@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getBusinessOverviewMetrics, getRecentBusinessRecords } from '../company-overview-metrics.js';
+import { getBusinessOverviewMetrics, getRecentBusinessRecords } from '../src/company/company-overview-metrics.js';
 
 const today = '2026-11-20';
 const data = {
@@ -36,7 +36,7 @@ const recent = getRecentBusinessRecords([
   { id:'no-date' }
 ], 2);
 assert.deepEqual(recent.map(record => record.id), ['new','middle']);
-const source = readFileSync(new URL('../company-business.js', import.meta.url), 'utf8');
+const source = readFileSync(new URL('../src/company/company-business.js', import.meta.url), 'utf8');
 for (const marker of [
   "loadBusinessRecords(['customer','project','task','follow_up'],maxAgeMs)",
   "loadBusinessRecords(['customer','project','task','follow_up'],maxAgeMs)",

@@ -2,6 +2,10 @@
 
 本目录维护「慢慢计划」内个人公司网站模块的需求、架构决定、实施记录、整体路线和验收结果。跨语言的客户、项目和跟进业务语义以[产品功能与业务规范](../product-specification.md)为总基线；本目录保留公司子系统的技术设计和阶段证据。
 
+## 当前前端文件结构
+
+公司业务前端的客户、项目、任务、跟进、收支、附件及分析模块整体位于 `src/company/`。入口为 `company-website.js`、`company-business.js`、`company-records-workspace.js`；规则、完整分页加载器和分析模块与入口同目录，原有相对导入关系保持不变。样式文件为 `company-website.css`、`company-business.css`。
+
 ## 当前状态
 
 - **当前 main 应用版本：V10.73.34。** 当前 main 已包含 Phase 3-B-B 至 Phase 3-D-A 的前端功能代码；本文件中的阶段状态与各专项文档分别维护。

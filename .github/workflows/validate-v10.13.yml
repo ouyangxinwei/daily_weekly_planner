@@ -22,17 +22,17 @@ jobs:
           node --check runtime-logs.js
           node --check health-check.js
           node --check src/modules/language-learning/language-workspace.js
-          node --check company-website.js
-          node --check company-business.js
-          node --check company-task-date-filter.js
-          node --check company-overview-metrics.js
-          node --check company-todo-center.js
-          node --check company-project-customer-overview.js
-          node --check company-business-trends.js
-          node --check company-decision-center.js
-          node --check company-contribution-analysis.js
-          node --check company-customer-health.js
-          node --check company-project-delivery-analysis.js
+          node --check src/company/company-website.js
+          node --check src/company/company-business.js
+          node --check src/company/company-task-date-filter.js
+          node --check src/company/company-overview-metrics.js
+          node --check src/company/company-todo-center.js
+          node --check src/company/company-project-customer-overview.js
+          node --check src/company/company-business-trends.js
+          node --check src/company/company-decision-center.js
+          node --check src/company/company-contribution-analysis.js
+          node --check src/company/company-customer-health.js
+          node --check src/company/company-project-delivery-analysis.js
           node --check scripts/validate-v10.66.mjs
           node --check scripts/validate-v10.68.mjs
           node --check scripts/validate-v10.65.mjs
@@ -48,9 +48,9 @@ jobs:
           node --check role-control.js
           node --check entry-flow.js
           node --check src/modules/learning-meetings/learning-meetings.js
-          node --check company-records-rules.js
-          node --check company-records-workspace.js
-          node --check company-record-loader.js
+          node --check src/company/company-records-rules.js
+          node --check src/company/company-records-workspace.js
+          node --check src/company/company-record-loader.js
           node --check scripts/validate-v10.60.mjs
           node --check scripts/validate-v10.61.mjs
           node --check scripts/validate-v10.62.mjs

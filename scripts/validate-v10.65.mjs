@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { getCustomerRelationshipHealth } from '../company-customer-health.js';
+import { getCustomerRelationshipHealth } from '../src/company/company-customer-health.js';
 
 const report = getCustomerRelationshipHealth({
   customers: [
@@ -38,8 +38,8 @@ assert.throws(() => getCustomerRelationshipHealth({}, '2026-02-30'), TypeError);
 assert.throws(() => getCustomerRelationshipHealth({}, '2026-11-25', 0), RangeError);
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-const ui = read('../company-business.js');
-const css = read('../company-business.css');
+const ui = read('../src/company/company-business.js');
+const css = read('../src/company/company-business.css');
 const sw = read('../sw.js');
 const html = read('../index.html');
 const pkg = JSON.parse(read('../package.json'));

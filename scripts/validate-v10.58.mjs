@@ -1,8 +1,8 @@
 // V10.58: complete company record reads, shared cache and rate-limit handling.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { fetchCompleteList, createRecordCache, IncompleteDataError } from '../company-record-loader.js';
-import { isOverdueProject, getProjectCustomerOverview } from '../company-project-customer-overview.js';
+import { fetchCompleteList, createRecordCache, IncompleteDataError } from '../src/company/company-record-loader.js';
+import { isOverdueProject, getProjectCustomerOverview } from '../src/company/company-project-customer-overview.js';
 import { collectAllPages, IncompleteListError } from '../supabase/functions/company-api/list-all.ts';
 import { isValidTransactionAmount, matchesFileSignature } from '../supabase/functions/company-api/validation.ts';
 
@@ -113,7 +113,7 @@ await rejectsIncomplete(fetchCompleteList(fakeApi(makeRecords(250)).request, '/r
 }
 
 // --- front-end wiring (static contract) --------------------------------------------
-const business = fs.readFileSync('company-business.js', 'utf8');
+const business = fs.readFileSync('src/company/company-business.js', 'utf8');
 assert.match(business, /import \{ createRecordCache \} from '\.\/company-record-loader\.js';/);
 assert.doesNotMatch(business, /fetchAllRecords/, 'the unchecked reader is removed');
 assert.doesNotMatch(business, /\.map\(fetch/, 'no Array.map with a reader whose second parameter is a limit');
@@ -134,11 +134,11 @@ for (const refresh of ['loadOverview(0)', 'loadTodoCenter(0)', 'loadProjectCusto
 assert.match(business, /summary\.failed=true/);
 assert.match(business, /loadRecords:\(type, maxAgeMs\) => loadRecords\(type, maxAgeMs\)/);
 
-const website = fs.readFileSync('company-website.js', 'utf8');
+const website = fs.readFileSync('src/company/company-website.js', 'utf8');
 assert.match(website, /relations\.failed\?'—':String\(relations\[key\]\?\.length\|\|0\)/);
 assert.match(website, /relationLoadFailed:\{zh:/);
 
-const workspace = fs.readFileSync('company-records-workspace.js', 'utf8');
+const workspace = fs.readFileSync('src/company/company-records-workspace.js', 'utf8');
 assert.match(workspace, /if \(all\.length !== expected\) throw new Error\(t\('failed'\)\);/);
 assert.match(workspace, /if \(page\.length < 100\) throw new Error\(t\('failed'\)\);/);
 assert.match(workspace, /const customers = await fetchShared\('customer'\);/);
@@ -213,7 +213,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 assert.match(html, /APP_VERSION='V10.(?:58_company_complete_reads|59_company_entity_attachments|60_company_monthly_cashflow|61_company_status_history|62_business_activity_history|63_business_decision_center|64_customer_project_contributions|65_customer_relationship_health|66_project_delivery_analysis|68_repository_cloud|69_ui_role_mode|70_repository_bulk_clear|71_learning_meetings|72_entry_and_learning_meetings)'/);
 const sw = fs.readFileSync('sw.js', 'utf8');
 assert.match(sw, /daily-weekly-planner-v10-(?:58-company-complete-reads|59-company-entity-attachments|60-monthly-cashflow|61-company-status-history|62-business-activity-history|63-business-decision-center|64-customer-project-contributions|65-customer-relationship-health|66-project-delivery-analysis|68-repository-cloud|69-ui-role-mode|70-repository-bulk-clear|71-learning-meetings|72-entry-learning-meetings)/);
-assert.ok(sw.includes("'./company-record-loader.js'"), 'service worker caches the loader module');
+assert.ok(sw.includes("'./src/company/company-record-loader.js'"), 'service worker caches the loader module');
 assert.ok(['10.58.0', '10.59.0', '10.60.0', '10.61.0', '10.62.0', '10.63.0', '10.64.0', '10.65.0', '10.66.0', '10.68.0', '10.69.0', '10.70.0', '10.71.0', '10.72.0', '10.72.1'].includes(fs.readFileSync('VERSION', 'utf8').trim()));
 assert.ok(['10.58.0', '10.59.0', '10.60.0', '10.61.0', '10.62.0', '10.63.0', '10.64.0', '10.65.0', '10.66.0', '10.68.0', '10.69.0', '10.70.0', '10.71.0', '10.72.0', '10.72.1'].includes(JSON.parse(fs.readFileSync('package.json', 'utf8')).version));
 

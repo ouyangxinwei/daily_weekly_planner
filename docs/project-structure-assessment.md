@@ -57,7 +57,7 @@
 |---|---|---|
 | 工作区/业务模块 | `src/modules/language-learning/`、`src/modules/diary/`、`src/modules/learning-meetings/` | 外语学习、日记、学习会议均已迁移 |
 | AI 与 Agent | `src/ai/management/ai-management-workspace.js/css`、`src/ai/agent/agent-workspace.js/css` | 已迁移至 `src/ai/management/`、`src/ai/agent/` |
-| 公司业务 | `company-business.js/css`、`company-records-workspace.js`、`company-website.js/css` 及相关分析脚本 | `src/modules/company/` 下再按业务子域划分 |
+| 公司业务 | 16 个客户、项目、任务、收支、附件及分析相关 JS/CSS | 已整体迁移至 `src/company/`，内部相对依赖保持不变 |
 | 仓库管理 | `src/modules/repository-management/repository-management.js/css` | 已迁移至 `src/modules/repository-management/` |
 | 股票与天气 | `src/dashboard/stock/stock-dashboard.js/css`、`src/dashboard/weather/weather-dashboard.js/css` | 已迁移至 `src/dashboard/stock/`、`src/dashboard/weather/` |
 | 共通能力 | `i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js` | `src/common/` 下按能力分类 |
