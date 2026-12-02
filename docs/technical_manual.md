@@ -42,7 +42,9 @@
 - 浏览器端只使用公开客户端配置，不得使用 `service_role`。
 - 云端快照按模块分区；单模块同步必须保留其他模块分区。
 - 上传/下载属于覆盖型同步，不是实时双向合并；执行前应阅读界面确认提示并保留 JSON 备份。
-- 初始化 SQL：`supabase-setup.sql`；历史数据库迁移 SQL 保持为独立脚本，不要把可执行 SQL 并入 Markdown 档案。
+- planner 认证与同步对象的初始定义位于 `docs/supabase-setup.sql`；`planner_get_data` 的 V10.25 覆盖保护更新见 `docs/migration_V10.25_sync_overwrite_protection.sql`。
+- 当前 `supabase/migrations/` 未包含上述 planner RPC 的初始创建迁移。2026-12-02 生产只读核查确认 `planner_credentials`、`planner_cloud_data` 及相关 RPC 对象存在；这不表示新环境仅执行 migrations 目录即可完整重建。新环境初始化前应核对并按目标环境适用版本评估上述 SQL，执行前确认目标项目；本记录不授权对生产执行 SQL。
+- 其他历史数据库迁移 SQL 保持为独立脚本，不要把可执行 SQL 并入 Markdown 档案。
 
 认证设计细节见 [数据库认证设计](database_auth_design_document.md)。
 

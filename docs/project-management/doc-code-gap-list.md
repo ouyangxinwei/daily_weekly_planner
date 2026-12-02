@@ -53,6 +53,13 @@
 
 本轮仅修改 Markdown 文档，不改业务代码、版本号、数据库、Supabase、Edge Function 或部署配置。
 
+## V10.73.34 生产部署文档补充核对（2026-12-02）
+
+- **C5（planner RPC 初始化与迁移缺口）：** 技术手册 §3 已明确初始 SQL 位于 `docs/supabase-setup.sql`，V10.25 覆盖保护更新位于 `docs/migration_V10.25_sync_overwrite_protection.sql`，并说明 `supabase/migrations/` 缺少 planner RPC 初始创建迁移。生产表和 RPC 存在已由只读核查确认；不执行 SQL。
+- **B6、D4（company-api 部署版本与路由差异）：** 产品规格 §2 增加当前生产 v10 ACTIVE 的核对信息，并明确 V10.56 阶段 v6 是历史验收记录；生产部署源码缺少 main 当前已有的 `/learning-meetings` 路由。该差异仅记录，不部署 Edge Function。
+
+本轮仍只修改文档；不执行数据库迁移、Edge Function 部署或 Pages 发布。
+
 ## A. 版本号不一致
 
 | 位置 | 文件 | 实际值（10.73.26 提交） | 说明 |

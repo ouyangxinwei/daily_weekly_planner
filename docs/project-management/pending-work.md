@@ -77,6 +77,7 @@
   3. 第 3 批只读核查：确认生产 company-api ACTIVE / 部署版本 10；对比生产 Edge Function 与 main 源码，确认生产缺少 main 已有的 `/learning-meetings` 路由；确认生产学习会议表/RPC 存在但迁移历史未见 `20261127090000_learning_meetings_cloud.sql`；确认 planner 认证/同步表和 RPC 均存在，并定位初始化 SQL 与 V10.25 更新脚本。
   4. 第 3 批决策：AI 工作管理仅本地 LocalStorage + JSON；日常分支 main、测试按风险选择；README 使用 V10.73.33 启动入口分流说明取代 V10.69 旧流程。
   5. V10.73.34 残余结构复核：补齐技术手册脚本清单与当前缓存说明、功能说明章节编号、文档中心未完成事项索引入口（C2/C3/C9/C14）。
+  6. 生产部署文档补充核对：补充 planner RPC 初始 SQL / V10.25 覆盖保护脚本与 migrations 缺口（C5）；区分 company-api v6 历史验收和生产 v10 部署元数据，并记录 `/learning-meetings` 路由差异（B6/D4）。
 - **未完成内容**：
   1. 原始 28 项清单尚未按 V10.73.34 对全部代码与文档逐条重新审计；本次分批处理不表示所有原差异在当前版本仍成立或已解决。
   2. 尚未核实 V10.73.34 对应 Pages 部署及真实浏览器验收；未运行完整 Playwright 或公司业务集成测试。
