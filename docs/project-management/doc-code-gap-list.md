@@ -1,0 +1,134 @@
+# 设计文档与代码差异清单
+
+- 整理日期：2026-12-02
+- 核对对象：仓库 `ouyangxinwei/daily_weekly_planner`（main）
+- 核对基准：commit `ae6fe5e`（`VERSION` 10.73.25）。其后 main 升至 10.73.26（commit `9c3c3db`，仅改测试画面导航和版本值）；本文第 A 节的版本数据已按 10.73.26 更新，其余差异在新提交上复核后未受影响。
+- 核对方法：逐条把文档说法与 `index.html`、各模块 `.js`、`supabase/functions/*`、`supabase/migrations/*`、`docs/*.sql` 对照。只读核对，没有运行 Playwright 或 `scripts/validate-*.mjs`，也无法确认线上部署和远程数据库的实际状态。
+- 事项登记：[P-010](./pending-work.md)（最高优先级）。
+- 状态：**尚未修改任何设计文档或代码。**
+
+严重程度：高 = 文档说有而代码没有（或相反），会误导判断；中 = 版本、状态已过期；低 = 编号、遗漏、历史描述。
+
+共 28 项差异（B 7 项、C 17 项、D 4 项），另有一组版本号不一致（A）。
+
+## A. 版本号不一致
+
+| 位置 | 文件 | 实际值（10.73.26 提交） | 说明 |
+| --- | --- | --- | --- |
+| 发布版本 | `VERSION`、`package.json` | 10.73.26 | 与最新 CHANGELOG 一致 |
+| Service Worker 缓存名 | `sw.js` | `v10-73-26-preserve-test-navigation` | 一致 |
+| 应用内版本常量 | `index.html` 的 `APP_VERSION` | `V10.73.24_admin_inline_subworkspaces` | 落后两版；写入 JSON 备份的 `appVersion`、运行日志、健康检查都用它 |
+| 左下角初始显示 | `index.html` 的 `#runtime-version` | V10.73.26 | 已更新；运行时还会读 `VERSION` 覆盖 |
+| 版本窗口初始显示 | `index.html` 的 `#release-current-version` | V10.73.24 | 未更新 |
+| 当前仓库版本 | `README.md` | 10.73.21 | 落后五版 |
+| 页面通用元素示例 | `docs/feature_and_system_guide.md` | V10.73.21 | 示例文字 |
+| 当前仓库版本 | `docs/project-overview.md` | 10.67.0 | 落后最多 |
+| 数据表清单版本 | `docs/supabase-data-table-management-inventory.md` | 10.73.17 | 历史快照，不应改 |
+| 决策记录 | `docs/project-management/pending-work.md` P-009 | 保留 10.73.21 | 决策记录，不应改 |
+
+## B. product-specification.md 与代码
+
+这份文档自称是“未来用其他语言重建产品的业务基线”，偏差影响最大。
+
+| # | 规格书位置 | 规格书说法 | 实际情况 | 级别 |
+| --- | --- | --- | --- | --- |
+| B1 | §2 状态表“GitHub 仓库管理”；追加的 3.6 节 | 部分实现（development），迁移和 company-api 未部署，未合并 main；数据只在浏览器 LocalStorage | 已在 main（README：V10.70.0）；`repository-management.js` 通过 company-api `/repositories` 读写云端表 `repository_cloud_data`；迁移 `20261126100000_repository_management_cloud.sql` 已在仓库中 | 高 |
+| B2 | 追加的 3.10“AI 工作管理” | 一个工具多个账号，含限流状态、恢复时间、账号筛选；状态写 V10.73.0/V10.73.10 | `docs/ai-work-management.md` 记录账号数据已整体移除，改为 schema v2 加 1～5 星综合评分；`ai-management-workspace.js` 表头只有名称、功能、语音、评分、备注、点击、操作。§2 状态表同一模块的行（只有 JSON 备份、无云端按钮）反而与代码一致，规格书自身前后矛盾 | 高 |
+| B3 | 全文 | 未出现 | 代码中已有但规格书完全没有的功能：开发日记（`diary.js`、6 个 `planner_diary_*` RPC）、学习会议（`learning-meetings.js`）、启动入口分流和管理员工作台（`entry-flow.js`、`role-control.js`）、美股行情看板（`stock-dashboard.js`、`stock-market-api`）、Agent 管理（`agent-workspace.js`、`agent-api`）、测试画面（`test-screens.html`、`testnisa-lab/`）。“备忘”只在 3.6 节的一句里出现 | 高 |
+| B4 | §3.1、§5.1、§5.2、§5.3 | 计划、工作、外语任务、整理“四模块”整体备份和云端快照 | `index.html`：`ALL_MODULES` 为 6 个来源模块加 `memo`，整体备份和上传提示文字都是“七个模块”（计划、工作、外语任务、整理、成绩、未来、备忘） | 高 |
+| B5 | §3.7 个人公司业务；§11 | 内容到交易、文档、附件（V10.56）；称“阶段 1-H（V10.45.0）已交付，后续按反馈” | 代码和 `docs/company-website/` 已有状态历史、业务活动审计、月度收支、经营决策中心、客户/项目收支贡献、客户关系健康、项目交付分析（Phase 3-B-C 到 3-D-A，V10.66） | 中 |
+| B6 | §2 状态表第 50、51 行 | company-api v6 已部署 | `docs/technical_manual.md` 写 v10；`company-api/index.ts` 已含 V10.71 的 `/learning-meetings` 路由。仓库里没有可验证部署版本的依据 | 中 |
+| B7 | 文档结构 | 第 3 节按 3.1–3.9 排列 | “3.6 GitHub 仓库管理”和“3.10 AI 工作管理”被追加在第 12 节之后；3.6 编号与“成绩与未来”重复 | 低 |
+
+## C. 其他文档与代码
+
+| # | 文档与位置 | 文档说法 | 实际情况（代码依据） | 级别 |
+| --- | --- | --- | --- | --- |
+| C1 | `docs/technical_manual.md` §2 | 列出 6 个模块的 LocalStorage 键 | `index.html` 另有第 7 个 `personal-memo:v1`（`MEMO_KEY`）和迁移标记 `personal-planner:memo-migration:v1`，文档未列 | 中 |
+| C2 | `docs/technical_manual.md` §1 | 应用结构与脚本清单 | 未提及 `diary.js`、`agent-workspace.js`、`ai-management-workspace.js`、`learning-meetings.js`、`entry-flow.js`、`role-control.js`、`stock-dashboard.js`、`workspace-header.css`（`repository-management.js` 只在后面的 §7 出现） | 低 |
+| C3 | `docs/technical_manual.md` 目录 | 有两个“## 7”（运行日志、GitHub 仓库管理）；仓库管理一节写“Service Worker 缓存名升级至 V10.68” | `sw.js` 现为 `v10-73-26-…`；该句是历史描述 | 低 |
+| C4 | `docs/technical_manual.md` §5 | company-api 接口说明 | `supabase/functions/company-api/index.ts` 另有 `/auth/verify`、`/files/abort`、`/learning-meetings`（V10.71），文档未列 | 中 |
+| C5 | `docs/technical_manual.md` §3 | 初始化 SQL 为 `supabase-setup.sql` | 实际在 `docs/supabase-setup.sql`，且是 V10.2 旧版 `planner_put_data`；V10.25 覆盖保护版在 `docs/migration_V10.25_sync_overwrite_protection.sql`。`supabase/migrations/` 里没有任何 `planner_login`、`planner_get_data`、`planner_put_data` 迁移，只按该目录重建数据库会缺少账号和同步 RPC | 中 |
+| C6 | `docs/feature_and_system_guide.md` §1.1、§8 | “四模块整体 JSON 导出”；数据边界表只列计划、工作、外语任务、整理 | 代码是七个模块；表中没有成绩、未来、备忘（`exportFullBackup`、`uploadAllCloudState`） | 中 |
+| C7 | `docs/feature_and_system_guide.md` 第二个“## 5” | 仓库管理代码在 development，迁移和 company-api 未部署；从顶部“仓库管理”入口打开窗口 | README、`docs/repository-management.md`、`docs/technical_manual.md` 都写迁移和 company-api 已部署；同文档的管理员工作台表把它放在“数据管理”下，页面内显示 | 高 |
+| C8 | `docs/feature_and_system_guide.md` | 按模块列功能 | 开发日记、学习会议、美股看板、入口分流、测试画面没有独立章节（导航里只出现名字）；公司业务只写到 V10.58，缺 Phase 3-B-C 之后的功能 | 中 |
+| C9 | `docs/feature_and_system_guide.md` 结构 | 章节编号 | 有两个“## 5”；“AI 工作管理”无编号，夹在 §8 与 §9 之间 | 低 |
+| C10 | `docs/project-overview.md` “仓库管理” | 数据用 LocalStorage `planner-repositories:v1`，不参与云端 | 已改为云端表 `repository_cloud_data` 加 company-api `/repositories`，前端不再使用该本地键 | 高 |
+| C11 | `docs/project-overview.md` “产品工作区”“核心数据边界” | 6 类工作区；计划工作区为“四模块” | 缺备忘、开发日记、学习会议、AI 工作管理、仓库管理、美股看板、入口分流；计划类模块实际是七个 | 中 |
+| C12 | `README.md` “AI 工作管理” | “支持……Supabase 手动同步” | `ai-management-workspace.js` 界面提示“暂不提供云端同步”，没有上传/下载按钮，也不调用 `ai-work-management-api`；只有 Edge Function 和表保留 | 高 |
+| C13 | `README.md` | 同时有“启动入口与界面模式（V10.73.0）”和“界面模式 / 使用身份（V10.69.0，登录后选择身份）”两段 | 在 `index.html`、`role-control.js`、`entry-flow.js` 中未找到“登录后选择使用身份”的文案；当前行为是 V10.73 的启动入口分流（`docs/user-role-mode.md`）。V10.69 段落是否已被取代需确认 | 中 |
+| C14 | `docs/README.md`（文档中心） | 文档索引 | 没有链接 `development-diary.md`、`learning-meetings.md`、`user-role-mode.md`、`supabase-data-table-management-inventory.md`、`project-management/pending-work.md`、`testnisa-lab-preview.md` | 低 |
+| C15 | `docs/README.md` | 描述 `ai-work-management.md` 为“AI 工具/账号资料库……后续单 JSONB 快照云端手动同步方案” | 该文档已记录账号数据整体移除，且云端同步入口尚未启用 | 低 |
+| C16 | `docs/ai-work-management.md` §2、§4 | “Supabase 手动上传/下载；比较最后修改时间；上传并发条件更新” | 同 C12：前端未接入。接口 `supabase/functions/ai-work-management-api/index.ts` 的 `/snapshot` GET/POST 和三个迁移文件存在 | 高 |
+| C17 | `docs/database_auth_design_document.md` | 标题“V9”；开头写“无需账号与服务器……不包含云同步、登录”；优先级“1、2、3 星”；V8 访问码、V7 的 `planner_sync` 表 | 同一文档后半又写 Supabase 登录和 RPC，自相矛盾；代码是 1–5 星；代码中没有访问码页，也不再使用 `planner_sync` 表。仓库里没有该表的建表脚本，但 `supabase-data-table-management-inventory.md` 记录生产库中它有 1 行。其余“用户名固定 oooo、V10.2 起不锁定”与 SQL 一致 | 中 |
+
+## D. 文档之间互相矛盾
+
+| # | 主题 | 说法一 | 说法二 | 级别 |
+| --- | --- | --- | --- | --- |
+| D1 | 开发分支 | `docs/project-overview.md`：日常开发在 `development`，`main` 是稳定与部署分支；`docs/deployment_and_troubleshooting.md`：分支 → PR → `main`；`docs/repository-management.md`：开发分支 development | `CLAUDE.md`、`README.md`、`docs/git-branching-workflow.md`、`docs/ai_collaboration_guide.md`：`main` 是唯一日常开发分支，不要求 PR。另外 `CLAUDE.md` 称远程长期分支只有 main、development、feat/agent-plan-steps，但远程还有 `claude/update-plan` | 高 |
+| D2 | 测试要求 | `CLAUDE.md`：所有功能必须附带自动测试脚本，修改后必须运行并给出真实输出 | `docs/git-branching-workflow.md` §3、`README.md`：测试按风险和需要进行，不是前置条件，未执行的标“未执行” | 中 |
+| D3 | AI 工作管理云端同步 | `README.md`、`docs/ai-work-management.md`、`product-specification.md` §3.10、`pending-work.md` P-007（称前端已加入手动上传/下载）：支持 Supabase 手动同步 | `docs/feature_and_system_guide.md`、`product-specification.md` §2 状态表、`ai-management-workspace.js`：界面无云端同步，仅 JSON | 高 |
+| D4 | company-api 版本 | `docs/feature_and_system_guide.md`、`product-specification.md`：v6 已部署 | `docs/technical_manual.md`、`docs/repository-management.md`：v10；`docs/learning-meetings.md`：部署后 `/learning-meetings` 返回 NOT_FOUND，原因待查。代码里已有 V10.71 路由，部署版本无法从仓库确认 | 中 |
+
+## E. 已核对且一致的部分，及未核对范围
+
+**已核对且一致：**
+
+- 数据表：`supabase/migrations/*` 和 `docs/*.sql` 建的、至今仍存在的 13 张表，与 `docs/supabase-data-table-management-inventory.md` 的清单一致。清单另有旧表 `planner_sync`（生产库 1 行），仓库里没有它的建表脚本，代码也不再使用（见 C17）。
+- 账号：用户名固定 `oooo`、不限制失败次数，与 `docs/supabase-setup.sql` 一致。
+- 备份：单文件 2 MB、最多 5000 条计划，与 `index.html` 一致。
+- 开发日记：5 个分类、最多 5 个标签、标题 1–200 字、搜索最多 50 条、6 个 RPC，与 `diary.js` 和迁移文件一致。
+- 天气和股票：东京/横滨坐标、7 天预报、7 只股票，与代码一致。
+- 公司业务：记录类型、币种 JPY/CNY/USD、附件 10 MB、签名链接 300 秒，与 `company-api/index.ts` 一致。
+- 学习会议：本地保存键 `planner:learning_meetings`，与 `docs/learning-meetings.md` 一致。
+- 版本号：`VERSION`、`package.json`、`sw.js` 缓存名、三语 CHANGELOG 首条、`docs/current-handoff.md` 首条一致。
+
+**没有核对（需要时再做）：**
+
+- `docs/company-website/` 各阶段文档的字段级细节，只核对了表名、RPC 名和接口路径。
+- `docs/language-learning-workspace*.md` 与 `language-workspace.js`、`docs/runtime-logging.md` 与 `logger.js`、`docs/ai-agent-system.md` 与 `agent-api`、`docs/agent-workflow.md` 与 `run-plan.ps1`。
+- 三语文案（`i18n.js`）的覆盖范围。
+- 迁移是否已应用到远程数据库、Pages 是否已部署：仓库里没有证据，需要在 Supabase 和 GitHub Actions 上确认。
+- Playwright 和 `scripts/validate-*.mjs` 的实际运行结果。
+
+## G. 修改顺序（按优先级、难度、确定性）
+
+28 项分成三批：15 项现在就能改，4 项确定但要先定一个小问题或工作量大，9 项在用户决定或线上核实之前不要动。
+
+### 第 1 批：现在可改（只改文档，事实已被代码确认，难度低）
+
+| 顺序 | 项目 | 改什么 | 难度 | 依据 |
+| --- | --- | --- | --- | --- |
+| 1 | B1、C7、C10 | 仓库管理：改为已进 main、数据在云端表 `repository_cloud_data`、入口在管理员“数据管理”；删除“未部署”和本地存储键 `planner-repositories:v1`。“真实浏览器验收待完成”保留 | 低 | `repository-management.js`、company-api `/repositories`、迁移文件都在代码里 |
+| 2 | B4、C6、C1 | “四模块”改“七个模块”；补备忘和 `personal-memo:v1` | 低 | `index.html` 的 `ALL_MODULES`、整体备份文字 |
+| 3 | B2、C15 | AI 工作管理：删除多账号和限流描述，改为 schema v2 加 1～5 星评分；索引里的“账号资料库”同步。关于云端同步的句子先不动（见第 3 批） | 低 | `docs/ai-work-management.md` 自己的记录、`ai-management-workspace.js` |
+| 4 | C4 | 技术手册补 `/auth/verify`、`/files/abort`、`/learning-meetings` | 低 | `company-api/index.ts` |
+| 5 | C17 | `database_auth_design_document.md` 顶部注明“含历史版本”，优先级改为 1–5 星，注明 `planner_sync` 只是旧表 | 低到中 | 代码是 1–5 星；该文档只是历史描述混在一起 |
+| 6 | B7、C3、C9、C2、C14 | 章节编号和重复编号；技术手册补文件清单；文档中心补 6 个缺失链接 | 低 | 纯结构，不涉及事实判断 |
+
+### 第 2 批：确定要改，但要先定一个小问题，或工作量大
+
+| 顺序 | 项目 | 改什么 | 难度 | 卡点 |
+| --- | --- | --- | --- | --- |
+| 7 | A | 版本号统一：先把 `index.html` 的 `APP_VERSION` 和 `#release-current-version` 改到最新，再改 README、功能说明、项目总览 | 中 | 这是唯一的代码改动，算一次应用修改：要用户确认是否再升一个版本，并同步三语 CHANGELOG、`sw.js` 缓存名；不升版本则只能改成当前的 10.73.26 |
+| 8 | B3、C8、C11 | 在规格书、功能说明、项目总览补写开发日记、学习会议、入口分流/管理员工作台、美股看板、Agent 管理、测试画面、备忘 | 高（篇幅大） | 事实都有专项文档可摘，不需要决策，只是工作量最大；建议规格书先补，其余两份跟进 |
+| 9 | B5 | 规格书和功能说明补公司业务 Phase 3-B-C 到 3-D-A（状态历史、业务活动、月度收支、决策中心、贡献分析、客户健康、交付分析） | 中 | 来源是 `docs/company-website/` 各阶段文档，需逐阶段摘要 |
+
+### 第 3 批：暂时不改（不确定，改错代价高）
+
+| 项目 | 为什么先不动 | 解除条件 |
+| --- | --- | --- |
+| D3、C12、C16 | AI 工作管理云端同步：文档说有，界面没有。现在改文档可能改错方向（也许要恢复入口） | 用户决定恢复入口，还是改文档为“仅 JSON” |
+| D1、D2 | 分支和测试规则：`CLAUDE.md` 是项目规则文件，也要求“修改前先确认”；远程多出的 `claude/update-plan` 分支不能由 AI 处理 | 用户明确以哪份文档为准，并同意改 `CLAUDE.md` |
+| C13 | README 里 V10.69 的“登录后选择使用身份”：代码里没找到，但不能确认是否仍有意保留 | 用户确认 V10.69 已被 V10.73 取代 |
+| C5、D4、B6 | company-api 实际部署版本、`planner_*` RPC 的迁移缺口：仓库里无法证明线上状态 | 先在 Supabase 做只读核对（P-009 也要求先只读核查，不执行迁移） |
+
+**不应该改的内容（历史记录）：** `docs/development-history.md`、三语 CHANGELOG 的旧条目、`supabase-data-table-management-inventory.md` 里 10.73.17 的观察快照、`pending-work.md` 的 P-009 决策记录、`learning-meetings.md` 里的历史注记。这些记录的是“当时的事实”，和现状不同是正常的。
+
+## 需要用户决定的事项
+
+1. AI 工作管理的云端同步：恢复界面入口，还是把文档改成“仅 JSON”。
+2. 分支和测试规则：以 `CLAUDE.md` 还是 `docs/git-branching-workflow.md` 为准，以及是否同意修改 `CLAUDE.md`。
+3. README 里 V10.69 的“登录后选择使用身份”是否已被 V10.73 取代。
+4. 版本号统一时，是否再升一个版本。
