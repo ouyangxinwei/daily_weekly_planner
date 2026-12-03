@@ -7,6 +7,8 @@ test('startup chooser opens public admin monitor and routes personal sign-in', a
 
   await expect(page.locator('#entry-screen')).toBeVisible();
   await expect(page.locator('#access-form')).toBeHidden();
+  await expect(page.locator('#gate-password')).toHaveCount(0);
+  await expect(page.locator('#sync-password')).toHaveCount(0);
   await expect(page.locator('.entry-options .entry-choice')).toHaveCount(2);
   const testShortcut = page.locator('.test-screen-shortcut');
   await expect(testShortcut).toHaveText('测试画面');
@@ -20,6 +22,7 @@ test('startup chooser opens public admin monitor and routes personal sign-in', a
   await expect(page.locator('#entry-screen')).toBeVisible();
   await page.locator('#choose-personal').click();
   await expect(page.locator('#access-form')).toBeVisible();
+  await expect(page.locator('#gate-password')).toHaveCount(1);
 
   await page.locator('#gate-key').fill('playwright-test-public-key');
   await page.locator('#gate-password').fill('not-a-real-password');

@@ -22,11 +22,13 @@
     gate.hidden = false;
     chooser.hidden = false;
     if (login) login.hidden = true;
+    window.PlannerCredentialFields?.clearLoginForm();
     app.hidden = true;
     diagnose('show-entry-after', { reason });
   }
 
   function showLogin(role, event) {
+    window.PlannerCredentialFields?.ensureLoginForm();
     selectedRole = role;
     window.PlannerRole?.setRole(role);
     gate.hidden = false;
@@ -58,6 +60,7 @@
     }
     gate.hidden = true;
     if (login) login.hidden = true;
+    window.PlannerCredentialFields?.clearLoginForm();
     app.hidden = false;
     diagnose('workspace-entry-complete');
     window.dispatchEvent(new CustomEvent('planner-workspace-entry', { detail: { role: selectedRole } }));
