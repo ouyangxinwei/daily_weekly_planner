@@ -140,6 +140,23 @@ test('test screens are publicly accessible from the outer entry without authenti
   await expect(page.locator('#app-shell')).toBeHidden();
 });
 
+
+for (const role of ['personal', 'admin']) {
+  test(`${role} workspace returns to the outer entry after logout`, async ({ page }) => {
+    await login(page, role);
+
+    const returnButton = page.locator(role === 'admin' ? '#admin-return-entry' : '#workspace-logout');
+    await expect(returnButton).toBeVisible();
+    await returnButton.click();
+
+    await expect(page.locator('#entry-screen')).toBeVisible();
+    await expect(page.locator('#app-shell')).toBeHidden();
+    await expect(page.locator('#access-form')).toBeHidden();
+    await expect(page.locator('#gate-password')).toHaveCount(0);
+    await expect(page.locator('#sync-password')).toHaveCount(0);
+  });
+}
+
 test('admin-only navigation and logout controls do not appear in the personal workspace', async ({ page }) => {
   await login(page, 'personal');
   await expect(page.locator('[data-admin-workspace]')).toBeHidden();
