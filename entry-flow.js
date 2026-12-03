@@ -76,7 +76,9 @@
 
   $('choose-personal')?.addEventListener('click', event => showLogin('personal', event));
   $('choose-admin')?.addEventListener('click', event => showLogin('admin', event));
-  $('personal-back')?.addEventListener('click', event => {
+  document.addEventListener('click', event => {
+    const backButton = event.target instanceof Element ? event.target.closest('#personal-back') : null;
+    if (!backButton) return;
     diagnose('personal-back-click', { isTrusted: event.isTrusted });
     showEntry('personal-back');
   });
