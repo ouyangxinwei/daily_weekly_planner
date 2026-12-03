@@ -18,10 +18,13 @@
 - `development` 暂停维护、暂时保留；不作为日常开发、测试、合并或同步前置条件。
 - `main` 同时是 GitHub Pages 正式发布分支。只有确认目标提交对应的 Pages 构建和部署实际成功，才能报告已部署。
 - 发现暂时无法解决的问题，标记「未完成」，记录现象、原因（未知写原因待查）、影响和下一步；若不阻塞其他独立任务则继续开发。
-- 每阶段维护相关 README、产品/功能/技术文档、开发历史、三语 CHANGELOG、VERSION 和交接文档。
+- 只维护本次变更实际影响的文档；局部代码或文档修改不自动触发三语 CHANGELOG、VERSION、Release 或完整交接文档更新。
+- 只有正式应用版本发布时，才按版本规范同步 VERSION、三语 CHANGELOG、Release 及必要的缓存版本声明。
 - 日常开发与文档维护只在 `main` 进行。`development` 暂停维护并暂时保留；`feat/agent-plan-steps` 是需特别保护的 Agent 测试留档分支，不纳入日常清理。不得以本条推断或限定仓库中其他远程分支的存在情况。
 
 ## Agent 自动化工作流（PLAN.md 五步）
+
+**触发条件：只有用户明确要求执行 Agent PLAN 实验任务时，才使用本节工作流。普通代码生成、Bug 修复、重构和文档维护不得自动启动该脚本或套用其多步骤校验流程。** 普通任务遵循 main-only 日常开发规则和按风险选择验证的原则。
 
 详细说明：`docs/agent-workflow.md`（唯一权威文档，修改流程时同步更新）。
 
@@ -42,7 +45,7 @@ powershell -ExecutionPolicy Bypass -File .\run-plan.ps1                         
 ### 交互式会话中的规则
 - 不得自行运行 `run-plan.ps1`（不带 `-CheckOnly`），不得自动执行 Step 1～5，除非用户明确要求。
 - 不得修改 PLAN.md 中五个 Step 的任务内容。
-- 不得自动合并 PR、推送到 `main` 或部署。本工作流中此规则优先于 `docs/ai_collaboration_guide.md` 第 5 节的默认自主模式。
+- 不得自动合并、将实验分支整合到 `main` 或部署。实验结果是否整合由用户另行决定；普通日常开发仍按 main-only 规则直接在 `main` 修改，不需要 PR。本条只约束 Agent 实验工作流。
 - 不得删除 Agent 测试分支 `feat/agent-plan-steps`（本地和远程），即使已合并也不做常规清理；确需删除时必须先得到用户明确确认。
 - 该分支已全部完成，执行新的 PLAN 时用 `-WorkBranch <新分支名>` 指定新的工作分支，不要复用它。
 - 不得删除根目录本地辅助文件（`check.py`、`test_check.py`、`interactive_agent.py`、`agent_test/`、`tools/weather-cli/`、`__pycache__/` 等）。

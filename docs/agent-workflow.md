@@ -90,7 +90,7 @@ Preconditions for execution mode: `origin` points to `https://github.com/ouyangx
    6. `git add -- PLAN.md index.html`, commit `chore(plan): complete step N`, `git push -u origin feat/agent-plan-steps`.
 8. Print a reminder that nothing was merged or deployed.
 
-The orchestrator never pushes to `main` or `development`, never opens or merges a pull request, and never deploys. `feat/agent-plan-steps` remains an isolated protected experiment. Normal product work takes place on `development`; it reaches `main` only after explicit owner approval.
+The orchestrator never pushes to `main` or `development`, never opens or merges a pull request, and never deploys. `feat/agent-plan-steps` remains an isolated protected experiment. Normal product work takes place directly on `main` under the current repository policy. The Agent experiment is separate and runs only when the owner explicitly requests it.
 
 ## 5. Validation Rules (Machine-Checked)
 
@@ -150,7 +150,7 @@ Every failed command or validation throws, prints `STOPPED: <reason>` plus recov
 
 The recovery command for a failed step only touches the two allowed files. Do not use `git clean` or `git reset --hard` as a shortcut; they would destroy local helper files.
 
-The original experiment notes below describe the workflow as it existed when those runs were performed. Under the current repository policy, `feat/agent-plan-steps` remains isolated and is not routinely proposed for merge. Normal product changes are made on `development`, and the owner must explicitly approve any integration into `main`.
+The original experiment notes below describe the workflow as it existed when those runs were performed. Under the current repository policy, `feat/agent-plan-steps` remains isolated and is not routinely proposed for merge. Normal product changes are made directly on `main`. The protected Agent experiment branch is not part of the normal development flow.
 
 ## 8. Implementation Lessons
 
@@ -275,7 +275,7 @@ Suggested extension path: (1) add a `-PatchOnly` mode where each worker runs in 
 - Do not delete or overwrite local helper files as a cleanup shortcut.
 - Do not run destructive Git commands automatically to recover from a failed run.
 - Inspect local and remote state before retrying a failed push or commit.
-- The orchestrator pushes only to its work branch; merge and deploy require a human-reviewed PR.
+- The orchestrator pushes only to its designated Agent work branch; it never merges or deploys automatically. Any later integration is a separate owner-controlled decision and does not require a routine PR workflow.
 - Report commit, push, PR, merge, and deployment as separate states.
 - Record failed, skipped, and unexecuted checks honestly.
 - Never delete the protected test branch `feat/agent-plan-steps` without explicit owner confirmation (section 17).

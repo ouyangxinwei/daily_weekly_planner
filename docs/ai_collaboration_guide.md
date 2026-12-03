@@ -49,7 +49,7 @@
 先说明涉及文件和数据影响，再修改。
 保留每日、每周、每月、每年视图、计划编辑与完成状态、本地存储。
 避免引入服务端或第三方依赖，除非需求明确要求。
-完成后列出改动、验证结果、已知限制，并同步相关文档和版本记录。
+完成后列出改动、验证结果和已知限制；仅更新本次变更实际影响的文档。只有正式应用版本发布时才执行版本号、三语 CHANGELOG、Release 和缓存版本等发布步骤。
 ```
 ## V10.3 参考网站约定
 新增计划字段时需兼容旧数据，并确认 JSON 导入导出与 Supabase JSONB 快照可保留该字段。参考网址只允许 HTTP/HTTPS，并通过安全的新标签页打开。
@@ -110,7 +110,7 @@
 
 本仓库的 Agent 工作流实践和后续架构规划统一维护在 [Agent 工作流实施指南](agent-workflow.md)。
 
-当前已设计并试运行的基础模式是：由本地 PowerShell 脚本读取 GitHub 上的 `PLAN.md`，选择一个待执行步骤，调用 Claude Code 完成限定范围内的修改，再由脚本检查差异并逐步 Commit / Push 到工作分支 `feat/agent-plan-steps`（不直接推送 `main`，不自动合并或部署；进入 `main` 需人工审阅 PR）。Claude Code 负责实现，脚本负责流程控制、范围校验和 Git 交付。
+该模式是独立的 Agent 实验工作流，不是普通代码任务的默认流程。只有用户明确要求执行 Agent PLAN 任务时，才启动本地 PowerShell 脚本读取 GitHub 上的 `PLAN.md`、调用 Claude Code Worker，并将经校验的步骤提交到受保护的 `feat/agent-plan-steps`。它不直接修改 `main`，不自动合并或部署；是否将实验结果整合到 `main` 由用户另行决定。普通开发、修复和文档任务直接在 `main` 完成，不需要运行 Agent 脚本、创建 PR 或经过 Master/Worker 流程。Claude Code 负责实验步骤实现，脚本负责该实验的流程控制、范围校验和 Git 交付。
 
 **与云端定时任务的区别（2026-12-01 状态）**：上述本地 PowerShell + Claude Code Worker 工作流，与 Claude Code 云端 Scheduled Task / Routine 是两套不同机制，不能互相视为已实现。云端「修改注释」定时任务试点目前**尚未实现，已暂停调查**：旧 Routine 的授权仓库集合未包含 `ouyangxinwei/daily_weekly_planner`，导致 Git proxy 拒绝 Push（403）；创建替代 Routine 时又遇到 `github_token_missing`（401），无法保存任务。具体证据、排查边界和恢复条件见 [Claude Code 云端定时任务试点记录](project-management/claude-code-scheduled-task-trial.md)。在 GitHub token 与 Routine 仓库授权问题解决、并完成真实运行验证前，不得描述为已具备云端定时修改/提交能力。
 
