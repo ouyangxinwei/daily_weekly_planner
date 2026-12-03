@@ -1,3 +1,9 @@
+# V10.73.35 Workspace Return Flow Regression Fix — 2026-12-03
+
+- Fix the shared logout handler so it safely clears password inputs only when the dynamically managed fields exist. This preserves the Firefox password-prompt fix while restoring return-to-entry behavior for both Personal and Admin workspaces.
+- Add Playwright regression tests that log into each role, click its actual return control, and verify that the outer entry is restored and dynamic password fields are removed.
+- No authentication request, role policy, local planner data, cloud data schema, or sync API is changed.
+
 # V10.73.34 Documentation and Version Metadata Alignment — 2026-12-02
 
 - Align feature documentation with the current main implementation for Development Diary, Learning Meetings, the Magnificent Seven stock dashboard, the Admin workspace, Agent workflow, and standalone Test Screens, including their data boundaries.
