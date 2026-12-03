@@ -7,6 +7,10 @@ test('startup chooser opens public admin monitor and routes personal sign-in', a
 
   await expect(page.locator('#entry-screen')).toBeVisible();
   await expect(page.locator('#access-form')).toBeHidden();
+  await expect(page.locator('.entry-options .entry-choice')).toHaveCount(2);
+  const testShortcut = page.locator('.test-screen-shortcut');
+  await expect(testShortcut).toHaveText('测试画面');
+  await expect(testShortcut).toHaveAttribute('href', './test-screens.html');
 
   await page.locator('#choose-admin').click();
   await expect(page.locator('#admin-dashboard')).toBeVisible();
@@ -30,12 +34,12 @@ test('runtime version is visible on the entry chooser and login page', async ({ 
 
   const version = page.locator('#runtime-version');
   await expect(version).toBeVisible();
-  await expect(version).toHaveText('V10.73.21');
+  await expect(version).toHaveText('V10.73.35');
 
   await page.locator('#choose-personal').click();
   await expect(page.locator('#access-form')).toBeVisible();
   await expect(version).toBeVisible();
-  await expect(version).toHaveText('V10.73.21');
+  await expect(version).toHaveText('V10.73.35');
 });
 
 test('runtime version is visible in the personal workspace', async ({ page }) => {
@@ -49,7 +53,7 @@ test('runtime version is visible in the personal workspace', async ({ page }) =>
   await expect(page.locator('#app-shell')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-role', 'personal');
   await expect(page.locator('#runtime-version')).toBeVisible();
-  await expect(page.locator('#runtime-version')).toHaveText('V10.73.21');
+  await expect(page.locator('#runtime-version')).toHaveText('V10.73.35');
 });
 
 test('runtime version is visible in the admin workspace', async ({ page }) => {
@@ -63,7 +67,7 @@ test('runtime version is visible in the admin workspace', async ({ page }) => {
   await expect(page.locator('#app-shell')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-role', 'admin');
   await expect(page.locator('#runtime-version')).toBeVisible();
-  await expect(page.locator('#runtime-version')).toHaveText('V10.73.21');
+  await expect(page.locator('#runtime-version')).toHaveText('V10.73.35');
 });
 
 
