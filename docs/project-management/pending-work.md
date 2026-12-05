@@ -189,7 +189,7 @@
   1. JSON 导出、按 ID 合并导入、格式校验与本地损坏恢复入口已实现。
   2. 当前前端不显示云端上传/下载入口，也不调用 `ai-work-management-api`。
   3. 历史 Supabase 表 `ai_work_management_data` 与 Edge Function `ai-work-management-api` 保留为历史资源；本次不删除、不修改、不部署。
-  4. 对应 Playwright 回归用例已存在；仅确认测试源码覆盖范围，不能视为测试已通过。
+  4. 对应 Playwright 回归用例已存在；本轮补充导入后刷新持久化断言。当前只完成源码检查与用例编写，尚未运行，不能视为测试已通过。
 - **未完成内容**：运行 `tests/e2e/ai-management-workspace.spec.js`；真实浏览器验收 JSON 导出、导入、刷新后数据仍存在、异常 JSON 拒绝及本地数据保护。现有 E2E 用例尚不能替代用户实际浏览器验收。
 - **明确不做**：Supabase 云端同步、自动实时同步、AI 工作任务/能力匹配、自动推荐、使用统计及 Work 模块深度整合。
 - **下一步**：本轮已补充自动化用例的刷新持久化断言；下一步为运行 `tests/e2e/ai-management-workspace.spec.js` 并检查结果。真实页面验收仍按用户此前要求暂缓，等用户方便时再使用测试数据完成 JSON 导出、导入、刷新持久化和异常 JSON 验收。通过所需验证后再将 P-007 标记完成。不得为此恢复云端同步入口或执行后端变更。
