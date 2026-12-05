@@ -182,6 +182,7 @@
 - **状态**：实施中，未完成（JSON 功能及对应 Playwright 用例已存在；自动化用例尚未运行；真实浏览器验收待执行）
 - **优先级**：高；当前仅剩自动化回归执行与真实浏览器 JSON 导入/导出、刷新持久化验收
 - **所属范围**：慢慢计划 AI 工作管理模块
+- **共同规范关联**：[0370 数据可移植性与 JSON](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0300-ARCHITECTURE/0370-DATA-PORTABILITY-JSON-AND-CLOUD-STORAGE.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)。
 - **当前进度**：V10.73.11 JSON 导入/导出已进入 main。用户于 2026-12-02 明确决定不实施 Supabase 云端同步，当前数据源为浏览器 LocalStorage，跨设备迁移通过 JSON 文件完成。2026-12-05 核对确认 main 已包含 `tests/e2e/ai-management-workspace.spec.js`，覆盖工具维护/评分、schema v1 迁移、JSON 导出、旧 JSON 导入、非法评分拒绝及导入失败时保持原 LocalStorage；但本轮没有执行该 Playwright 测试。
 - **已完成内容**：
   1. JSON 导出、按 ID 合并导入、格式校验与本地损坏恢复入口已实现。
