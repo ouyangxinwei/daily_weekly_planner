@@ -73,7 +73,7 @@
 - **优先级**：最高；排在所有未完成事项之前
 - **所属范围**：慢慢计划 Web（daily_weekly_planner）
 - **共同规范关联**：[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[1010 文档治理](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1000-DOCUMENTATION/1010-DOCUMENTATION-GOVERNANCE.md)；涉及数据库/数据边界时再查 0360/0370。
-- **当前进度**：原始审计基准保持为 commit ae6fe5e（V10.73.25）；历史复核基准为 V10.73.26（commit 9c3c3db），不因后续文档修订而改写。第 1 批文档同步已提交至 main（commit d889e695）；第 2 批模块与公司业务阶段说明已完成；版本差异按用户选择统一到 V10.73.34，随后完成残余文档校正。当前 main 已更新至 V10.73.35（VERSION 与 package.json 一致）。第 3 批于 2026-12-02 完成 Supabase 生产只读核查，确认 company-api 部署元数据为 V10、生产学习会议路由落后于 main、学习会议数据库对象存在但迁移历史未见对应迁移，以及 planner 认证/同步对象存在但初始创建迁移不在 supabase/migrations。用户已确认 AI 工作管理仅 JSON、日常开发只使用 main、README V10.69 身份选择说明由 V10.73.33 入口分流取代。追加核查确认当前 learning-meetings.js 使用 LocalStorage + JSON，不调用生产缺失的 /learning-meetings 路由；用户决定 C5 与 B6/D4 暂时保留，不创建测试环境、不执行 SQL/迁移、不部署 Edge Function。2026-12-03 最新 main 提交 840859b8a2d093f9cb6e756a40dfabb065b1a41e 的 GitHub Pages 部署 run 47058333006 已成功；该结果只证明部署，不代替真实浏览器验收。
+- **当前进度**：原始审计基准保持为 commit ae6fe5e（V10.73.25）；历史复核基准为 V10.73.26（commit 9c3c3db），不因后续文档修订而改写。第 1 批文档同步已提交至 main（commit d889e695）；第 2 批模块与公司业务阶段说明已完成；版本差异按用户选择统一到 V10.73.34，随后完成残余文档校正。当前 main 已更新至 V10.73.35（VERSION 与 package.json 一致）。第 3 批于 2026-12-02 完成 Supabase 生产只读核查，确认 company-api 部署元数据为 V10、生产学习会议路由落后于 main、学习会议数据库对象存在但迁移历史未见对应迁移，以及 planner 认证/同步对象存在但初始创建迁移不在 supabase/migrations。用户已确认 AI 工作管理仅 JSON、日常开发只使用 main、README V10.69 身份选择说明由 V10.73.33 入口分流取代。追加核查确认当前 learning-meetings.js 使用 LocalStorage + JSON，不调用生产缺失的 /learning-meetings 路由；用户决定 C5 与 B6/D4 暂时保留，不创建测试环境、不执行 SQL/迁移、不部署 Edge Function。2026-12-03 最新 main 提交 840859b8a2d093f9cb6e756a40dfabb065b1a41e 的 GitHub Pages 部署 run 47058333006 已成功；该结果只证明部署，不代替真实浏览器验收。2026-12-05 已按 V10.73.35 完成原始 28 项静态复核：25 项在文档/代码层面对齐，B6/D4 暂缓，C5 保留待验证；页面、自动化测试及生产环境验证均未执行。
 - **已完成内容**：
   1. 第 1 批：更新产品规格、功能说明、项目总览、技术手册、历史数据库认证文档说明及文档索引。
   2. 第 2 批：补充开发日记、学习会议、美股行情看板、Agent 工作流、管理员工作台、独立测试画面及 Phase 3-B-B 至 3-D-A 业务阶段说明；版本信息统一至 V10.73.34。
@@ -83,7 +83,7 @@
   6. 生产部署文档补充核对：补充 planner RPC 初始 SQL / V10.25 覆盖保护脚本与 migrations 缺口（C5）；区分 company-api v6 历史验收和生产 v10 部署元数据，并记录 `/learning-meetings` 路由差异（B6/D4）。
   7. 后续影响评估：确认当前学习会议前端仅使用 LocalStorage + JSON，未调用 `/learning-meetings`；因此 B6/D4 暂按历史/未启用接口差异保留，不作为当前功能故障，不安排生产部署。C5 暂保留干净环境迁移重建验证，不创建测试项目、不执行 SQL。
   8. 当前版本与部署核对（2026-12-05）：main 的 VERSION 与 package.json 均为 10.73.35；最新提交 840859b8a2d093f9cb6e756a40dfabb065b1a41e 对应 Pages run 47058333006 已成功。尚未据此宣称真实浏览器验收或全量差异审计完成。
-  9. V10.73.35 静态复核（2026-12-05）：原始 28 项 B/C/D 已逐项复核，25 项在文档/代码层面已对齐；B6/D4 仍按决定暂缓，C5 保留干净环境迁移验证。额外修正公司业务文档版本号、AI 工作管理云端历史描述、仓库管理历史部署状态表述及 CLAUDE 中过时测试规则引用。未修改业务代码。2026-12-05 已完成原始 28 项按 V10.73.35 的静态复核，并新增专题文档 I 节；静态复核中确认 25 项在文档/代码层面已对齐，B6/D4 仍暂缓，C5 仍待干净环境验证。页面交互、Playwright、validate 脚本、构建、Supabase 和部署操作均未执行。
+  9. V10.73.35 静态复核（2026-12-05）：原始 28 项 B/C/D 已逐项复核，25 项在文档/代码层面已对齐；B6/D4 仍按决定暂缓，C5 保留干净环境迁移验证。额外修正公司业务文档版本号、AI 工作管理云端历史描述、仓库管理历史部署状态表述及 CLAUDE 中过时测试规则引用。未修改业务代码。页面交互、Playwright、validate 脚本、构建、Supabase 和部署操作均未执行；详细结论见专题文档 I 节。
 - **未完成内容**：
   1. C5：未来如恢复验证，需在经确认的干净 Supabase 环境中验证初始 SQL、V10.25 覆盖保护脚本及后续 migrations 的完整执行顺序，并核验表、函数、RLS、权限和 RPC；当前尚未创建环境或执行任何 SQL。
   2. B6/D4：当前学习会议前端不使用 `/learning-meetings` 云端接口，暂不部署；只有未来决定恢复学习会议云端同步时，才重新评估生产路由补齐。
