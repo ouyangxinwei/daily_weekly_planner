@@ -56,7 +56,7 @@ powershell -ExecutionPolicy Bypass -File .\run-plan.ps1                         
 ### Headless Worker 规则（由 run-plan.ps1 启动时适用）
 - 当提示词声明 "You are a headless worker agent ... started by run-plan.ps1" 时，提示词中的 STRICT REQUIREMENTS 优先于本文件其他条款：
   - 直接执行，不等待确认（无人应答）。
-  - 不创建测试文件（上方"所有功能必须附带测试脚本"不适用于该微任务）。
+  - 不创建测试文件；本微任务按 Agent Worker 的最小改动约束执行。
   - 只修改 `index.html`（新增一行英文 HTML 注释）和 `PLAN.md`（仅当前 Step 的目标复选框）。
   - 不运行 Git 或 Shell 命令。
 
