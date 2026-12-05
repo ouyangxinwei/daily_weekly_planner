@@ -15,6 +15,7 @@
 
 | 想了解 | 文档 |
 |---|---|
+| 全部项目文档、专题资料与文档职责 | [文档中心](docs/README.md) |
 | 当前项目定位、组成模块和数据边界 | [项目总览](docs/project-overview.md) |
 | 当前各模块功能和使用行为 | [功能与系统说明](docs/feature_and_system_guide.md) |
 | 版本需求、设计、验收和交付历史 | [开发历史与历史交付档案](docs/development-history.md) |
