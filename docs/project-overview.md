@@ -5,7 +5,7 @@
 慢慢计划是一个以个人计划和工作管理为核心的综合 Web/PWA 工作区。项目由多个职责和数据边界清晰的工作区组成，并扩展了个人公司业务管理、AI 工具资料库和 GitHub 仓库管理能力。
 
 - 仓库：`ouyangxinwei/daily_weekly_planner`
-- 当前仓库版本：`10.73.34`（以根目录 `VERSION` 为准）
+- 当前仓库版本：`10.73.35`（以根目录 `VERSION` 为准）
 - GitHub Pages 入口：https://ouyangxinwei.github.io/daily_weekly_planner/
 - 日常开发分支：`main`（唯一日常开发分支）
 - `development`：历史分支，暂停维护，不作为日常开发或合并前置条件
@@ -78,11 +78,6 @@
 - 不要把运行日志、天气缓存或独立外语学习工作区数据误认为七模块云端快照的一部分。
 - GitHub 提交或构建成功不等于已部署；部署结论必须以对应 Actions / Pages deployment 成功记录为准。
 
-## 主要文档
+## 文档导航
 
-- [产品功能与业务规范](product-specification.md)
-- [功能与系统说明](feature_and_system_guide.md)
-- [技术手册](technical_manual.md)
-- [部署与故障排查](deployment_and_troubleshooting.md)
-- [公司网站阶段文档](company-website/README.md)
-- [Git 分支工作流](git-branching-workflow.md)
+完整文档目录、各文档职责和专项资料入口统一维护在[文档中心](README.md)。本文只保留项目定位、工作区组成和核心数据边界，不重复维护文档清单。
