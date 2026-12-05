@@ -1,6 +1,6 @@
 # AI 工作管理模块设计
 
-- 文档状态：**当前方案已裁定为本地 LocalStorage + JSON 文件备份/恢复；不实施 Supabase 云端同步。真实浏览器验收与 Pages 部署仍须按各自提交单独确认。**
+- 文档状态：**当前方案已裁定为本地 LocalStorage + JSON 文件备份/恢复；不实施 Supabase 云端同步。V10.73.35 对应 Pages 部署已确认成功；Playwright 用例已存在但尚未执行，真实浏览器验收仍待完成（2026-12-05）。**
 - 产品定位：个人 AI 工具资料库，不管理 AI 服务账号。
 - 当前数据 schema：`schemaVersion: 2`。
 
@@ -54,9 +54,10 @@
 - [x] 旧 JSON schema v1 导入兼容。
 - [x] 旧云端 schema v1 下载兼容；新上传 schema v2。
 - [x] 历史 Supabase Edge Function 与数据库写入校验曾完成更新（不代表当前界面启用云端同步）。
-- [ ] Playwright 自动化回归执行。
-- [ ] 真实用户浏览器验收（评分维护、JSON 导入/导出、刷新持久化与异常 JSON 处理）。
-- [ ] 当前 main 对应 GitHub Pages build/deploy 确认。
+- [x] 已建立 Playwright 自动化回归用例：`tests/e2e/ai-management-workspace.spec.js`，覆盖工具/评分维护、旧 schema v1 本地迁移、JSON 导出、旧 JSON 导入、非法评分拒绝及导入失败时不覆盖原 LocalStorage；**用例尚未实际运行，不代表测试通过**。
+- [ ] 执行上述 Playwright 自动化回归。
+- [ ] 真实用户浏览器验收（评分维护、JSON 导入/导出、导入后刷新持久化、异常 JSON 处理与本地数据保护）。
+- [x] 当前 main 的 V10.73.35 Pages build/deploy 已成功：提交 `840859b8a2d093f9cb6e756a40dfabb065b1a41e`，Actions run `47058333006`（2026-12-03）。该项只证明部署成功，不代替真实浏览器验收。
 
 云端同步相关的历史实现记录不再作为当前验收目标；不要求验证云端上传/下载、覆盖确认或并发同步。
 
