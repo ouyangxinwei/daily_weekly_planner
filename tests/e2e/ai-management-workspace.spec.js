@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures.js';
+import { loginToLocalTestApp } from './helpers.js';
 
 test('AI workspace creates and edits tools and maintains a single 1-5 star rating per tool', async ({ authenticatedPage: page }) => {
   const toolName = `e2e-ai-tool-${Date.now()}`;
@@ -121,6 +122,15 @@ test('AI workspace exports account-free JSON and imports legacy JSON while ignor
   await expect(page.locator('#aiwm-toast')).toBeVisible();
   const afterInvalidImport = await page.evaluate(() => localStorage.getItem('planner:ai-work-management:v1'));
   expect(afterInvalidImport).toBe(beforeInvalidImport);
+
+  // Reload to verify imported data persists and rejected data did not replace it.
+  await page.reload();
+  await loginToLocalTestApp(page);
+  await page.locator('#workspace-ai').click();
+  await expect(page.locator('#ai-management-workspace-root')).toBeVisible();
+  await expect(page.locator('#aiwm-app tbody tr').filter({hasText:'Imported AI'})).toBeVisible();
+  const persisted = await page.evaluate(() => localStorage.getItem('planner:ai-work-management:v1'));
+  expect(persisted).toBe(beforeInvalidImport);
 });
 
 test('AI workspace uses JSON backup controls without cloud sync buttons', async ({ authenticatedPage: page }) => {
