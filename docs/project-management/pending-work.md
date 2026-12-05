@@ -45,6 +45,7 @@
 - **未完成内容**：还需要做什么。
 - **下一步**：恢复后最先执行的动作。
 - **专题文档**：指向详细方案、技术说明或交接文档。
+- **共同规范关联**：填写对应规范入口；暂未确认时标记“恢复时按任务主题核对”；项目专属或当前不适用时明确标记。
 - **最后核对日期**：最近一次确认状态的日期。
 
 本索引不重复专题文档的全部内容。若某事项跨多个仓库，应列明涉及的仓库及各仓库对应文档入口；需要更新时维护所有受影响的记录。
@@ -60,6 +61,7 @@
 7. 普通临时 Bug、已完成工作或无需后续跟踪的讨论，不自动登记为长期未完成事项。
 8. 每次暂停、完成阶段或改变下一步时，必须同步更新专题文档和本索引中的状态、阶段、进度摘要、下一步及文档路径。
 9. 定期盘点时可以提醒信息过期或缺少下一步，但不得擅自删除、合并或关闭事项。
+10. **所有未完成事项均须有“共同规范关联”记录**：有明确规范时给出链接；暂时不明确时写明恢复任务时按主题查阅 `standards-map.md`，未命中再定向查找共同规范库；纯项目专属或当前不适用时注明原因。只做最低限度关联，不要求为每项任务提前进行全面规范审查。
 
 ## 5. 当前已登记事项
 
@@ -70,6 +72,7 @@
 - **状态**：实施中，未完成（原始 28 项差异尚未按当前版本全量复核；当前 main 的 Pages 部署已确认成功；真实浏览器业务验收仍待完成。B6/D4 按用户决定暂缓，C5 保留待未来干净环境验证）
 - **优先级**：最高；排在所有未完成事项之前
 - **所属范围**：慢慢计划 Web（daily_weekly_planner）
+- **共同规范关联**：[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[1010 文档治理](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1000-DOCUMENTATION/1010-DOCUMENTATION-GOVERNANCE.md)；涉及数据库/数据边界时再查 0360/0370。
 - **当前进度**：原始审计基准保持为 commit ae6fe5e（V10.73.25）；历史复核基准为 V10.73.26（commit 9c3c3db），不因后续文档修订而改写。第 1 批文档同步已提交至 main（commit d889e695）；第 2 批模块与公司业务阶段说明已完成；版本差异按用户选择统一到 V10.73.34，随后完成残余文档校正。当前 main 已更新至 V10.73.35（VERSION 与 package.json 一致）。第 3 批于 2026-12-02 完成 Supabase 生产只读核查，确认 company-api 部署元数据为 V10、生产学习会议路由落后于 main、学习会议数据库对象存在但迁移历史未见对应迁移，以及 planner 认证/同步对象存在但初始创建迁移不在 supabase/migrations。用户已确认 AI 工作管理仅 JSON、日常开发只使用 main、README V10.69 身份选择说明由 V10.73.33 入口分流取代。追加核查确认当前 learning-meetings.js 使用 LocalStorage + JSON，不调用生产缺失的 /learning-meetings 路由；用户决定 C5 与 B6/D4 暂时保留，不创建测试环境、不执行 SQL/迁移、不部署 Edge Function。2026-12-03 最新 main 提交 840859b8a2d093f9cb6e756a40dfabb065b1a41e 的 GitHub Pages 部署 run 47058333006 已成功；该结果只证明部署，不代替真实浏览器验收。
 - **已完成内容**：
   1. 第 1 批：更新产品规格、功能说明、项目总览、技术手册、历史数据库认证文档说明及文档索引。
@@ -98,23 +101,25 @@
 
 ### P-001：慢慢计划与共同规范库关联机制试点
 
-- **状态**：实施中，未完成
+- **状态**：已完成（最低限度映射已覆盖本索引全部未完成事项；后续按实际任务维护）
 - **所属范围**：跨仓库（daily_weekly_planner + oooo_Dev_Standard）
-- **当前进度**：已创建 `standards-map.md` 和 `standards-feedback.md`；已核对共同规范库 main 的 0920、0930、0940、1650，并建立首批任务映射。
-- **已完成内容**：映射入口、反馈分类/状态/模板及未核实领域标记已建立。
-- **未完成内容**：选择一个真实开发任务，验证“查映射—阅读权威规范—按规范执行—记录实践反馈”的闭环；根据实际验证补充映射或反馈。
-- **下一步**：选择下一项实际开发任务，先按 `standards-map.md` 命中相关规范原文，再在任务结束后判断是否需要登记反馈。
+- **共同规范关联**：[1650 跨仓库实践反馈试点](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1600-STANDARD-MAINTENANCE/1650-CROSS-REPOSITORY-PRACTICE-PILOT.md)、[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。
+- **当前进度**：已创建 `standards-map.md` 和 `standards-feedback.md`；已核对共同规范库 main 的 0920、0930、0940、1650，并为本索引全部未完成事项补充最低限度的规范关联或“不适用/恢复时核对”说明。
+- **已完成内容**：映射入口、反馈分类/状态/模板及未核实领域标记已建立；本索引中 P-010、P-002、P-003、P-005、P-007、P-008、P-009 均已关联现有规范入口，P-006 标记为当前项目专属规划事项。
+- **未完成内容**：暂无本项必须继续完成的工作。后续真实开发中如发现映射遗漏或规范缺口，按反馈记录流程增量维护；不要求为现有每项未完成任务开展深度审查。
+- **下一步**：本项已完成；后续维护所有未完成事项时，按其“共同规范关联”字段查阅对应规范，未命中再定向核对。
 - **专题文档**：
   - [慢慢计划：共同规范库关联试点](../engineering/standards-integration-pilot.md)
   - [规范映射表](../engineering/standards-map.md)
   - [规范反馈记录](../engineering/standards-feedback.md)
   - [共同规范库：跨仓库实践反馈试点](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1600-STANDARD-MAINTENANCE/1650-CROSS-REPOSITORY-PRACTICE-PILOT.md)
-- **最后核对日期**：2026-11-29
+- **完成确认日期**：2026-12-05
 
 ### P-002：跨仓库未完成事项管理与 AI 任务快速恢复机制
 
 - **状态**：实施中，未完成
 - **所属范围**：通用规范适用于所有仓库；首个试点为 daily_weekly_planner
+- **共同规范关联**：[0940 跨仓库未完成事项管理与任务恢复](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0940-CROSS-REPOSITORY-PENDING-WORK-AND-RESUMPTION.md)。
 - **当前进度**：固定索引读取和按路径直接打开 P-001 专题文档的验证已完成；盘点时发现旧代码审查事项此前未登记，已补为 P-003，索引覆盖问题已修正。
 - **已完成**：固定索引入口可用；专题文档路径可直接定位；本次按索引读取并核对专题内容，没有进行全仓库搜索。
 - **未完成内容**：完整验证一次“暂停时同步更新专题文档与索引—下一次按索引恢复”的往返流程；根据试点结果修正共同规范并逐步推广。
@@ -127,6 +132,7 @@
 
 - **状态**：暂时暂停，待用户决定恢复
 - **所属范围**：慢慢计划（固定历史 Commit 基线）
+- **共同规范关联**：[0930 既有代码 AI 基线审查](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0930-LEGACY-CODE-BASELINE-AUDIT.md)、[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。
 - **当前进度**：已完成全仓库结构盘点；第一批主应用/共享基础模块的两个关联单元已完成静态审查；公司业务模块前两个关联单元已完成静态审查。固定基准 Commit 为 `0275fb361857c6d67ac0a271e657b7ef3dcfde1a`，基准版本 `10.73.9`。
 - **本轮阶段性完成内容**：已将“先梳理依赖关系、按关联文件组联合审查”的方法补充到公共规范库 0930；完成 `company-task-date-filter.js`、`role-control.js` 单文件审查示例；未修改业务代码。详细过程见进度台账第 14 节及各关联单元记录。
 - **未完成内容**：公司业务模块第三个关联单元（分析计算模块及输入数据完整性）及后续模块审查；既有潜在风险仍待决策/验证；E2E 与真实 Supabase 集成验证未完成。
@@ -140,6 +146,7 @@
 
 - **状态**：已完成
 - **所属范围**：慢慢计划 AI 工作管理模块
+- **共同规范关联**：[0370 数据可移植性与 JSON](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0300-ARCHITECTURE/0370-DATA-PORTABILITY-JSON-AND-CLOUD-STORAGE.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)。
 - **完成情况**：用户已确认真实浏览器验收结束且结果 OK；工具/账号管理、刷新持久化、官网跳转、限流提示、搜索筛选及桌面/移动端基本使用均已验收。
 - **后续处理**：不再作为未完成事项；后续如发现具体问题，按普通缺陷单独处理。
 - **专题文档**：[AI 工作管理模块设计](../ai-work-management.md)
@@ -149,6 +156,7 @@
 
 - **状态**：暂停，待重新决策
 - **所属范围**：外部工具试点（Claude / GitHub）；试点仓库为 `ouyangxinwei/daily_weekly_planner`
+- **共同规范关联**：[0910 AI Agent 协作](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0910-AGENT-COLLABORATION.md)、[0620 Git 工作流](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0600-DEVELOPMENT-PROCESS/0620-GIT-WORKFLOW.md)；账号授权问题按外部服务实际规则处理。
 - **当前进度**：截至 2026-12-01，尚未实现可成功运行并推送代码的 Claude Code 云端 Scheduled Task。旧「修改注释」Routine 的授权仓库集合为空；一次运行虽 Clone、修改和生成 Commit `2a0512b` 成功，但 Git proxy 因仓库不在授权集合内拒绝 Push（403），Commit 未到达 GitHub。创建替代 Routine 时又因 `github_token_missing` 返回 401，任务未能保存。
 - **已完成内容**：确认旧任务的直接 403 原因；确认创建替代任务时缺少 GitHub token；区分了 Routine 仓库授权、Git proxy 凭据与 GitHub MCP 插件三种不同机制；检查了 Claude Customize 与 Code 设置，尚未找到可确认的解决入口。
 - **未完成内容**：查明 Claude Team 账号如何为 Scheduled Task 提供 GitHub token；确认账号/组织连接条件；创建替代 Routine 并验证目标仓库授权、单文件注释修改、Diff 检查和推送 main 的完整流程。
@@ -162,6 +170,7 @@
 - **状态**：方案已确认，待实施
 - **优先级**：低；非当前开发重点
 - **所属范围**：慢慢计划 / 家庭协作与 AI 学习
+- **共同规范关联**：当前为家庭规划与项目专属事项，不要求提前套用编码规范；若恢复为应用开发，再按任务主题查阅 `standards-map.md` 及适用的安全规范。
 - **当前进度**：已确认四人家庭协作方向：项目定位为家庭管理与 AI 教育实践相结合；妻子兼顾家庭运营和 AI 应用；女儿（14岁）与儿子（11岁）按年龄和兴趣逐步参与创作、体验、测试及适龄编程学习。已整理家庭角色、业务领域、协作流程、AI 能力培养路线、未来 90 天试行构想、个人/家庭空间边界和安全原则。
 - **未完成内容**：尚未启动家庭试行；家庭协作中心及相关应用功能均未开发。
 - **下一步**：保持低优先级，不主动启动开发或安排家庭成员任务。仅在用户明确要求恢复时，重新确认家庭成员意愿、时间安排和现有功能适配情况，再确定最小实施范围。
@@ -189,6 +198,7 @@
 
 - **状态**：暂停，待重新决策
 - **所属范围**：慢慢计划（daily_weekly_planner）
+- **共同规范关联**：[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[0720 CI/CD 基线](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0720-CI-CD-BASELINE.md)。
 - **当前进度**：已完成学习会议单场景 Playwright 冒烟测试试点；GitHub Actions 中真实运行 Chromium，1 passed / 0 failed / 0 skipped；生成 HTML 报告、JSON 结果和两张真实浏览器截图，并上传为 Actions Artifact。
 - **已完成内容**：建立独立 smoke spec 和工作流；修正 Mock 登录辅助函数的同步配置；修正旧学习会议测试中的 Popup 选择器；README、当前交接及学习会议说明已记录执行命令、测试范围、报告获取方式和验证边界。
 - **未完成内容**：尚未将快速测试模式推广到其他模块；尚未评估是否需要统一通用测试框架；尚未补充会议 CRUD、真实账号认证、云端同步及生产 Pages 验收。
@@ -210,6 +220,7 @@
 4. 还差什么。
 5. 恢复后下一步。
 6. 专题文档入口。
+7. 共同规范关联（有链接、待恢复时核对或明确不适用）。
 
 如果事项较多，先给出各状态数量，再列出全部事项；不要只展示部分事项而称为完整盘点。
 
@@ -224,6 +235,7 @@
 
 - **状态**：暂停，待重新决策
 - **所属范围**：慢慢计划 Web；部分事项涉及独立 iOS 仓库
+- **共同规范关联**：[0810 版本与变更记录](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0800-RELEASE-AND-VERSION/0810-VERSIONING-AND-CHANGELOG.md)、[1010 文档治理](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1000-DOCUMENTATION/1010-DOCUMENTATION-GOVERNANCE.md)；如恢复 Migration 核查，再查 0360。
 - **当前进度**：已完成阶段 1 只读现状核对，并记录用户决定：保留当前版本 10.73.21；同意从下一次正式发布开始采用 SemVer；将 `index.html` 中遗留的 `APP_VERSION` 不一致列为最高优先级问题；Supabase Migration 选择先核实（verify）；iOS 认证体系暂缓（defer）。文档拆分方向已有初步建议，但具体方案尚待确认。
 - **已完成内容**：阶段 1 现状报告；版本差异、技术架构、数据边界、Supabase Migration 差异、旧文档状态及 iOS 项目边界的初步盘点；已建立专题暂停记录。
 - **未完成内容**：
