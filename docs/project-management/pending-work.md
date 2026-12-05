@@ -234,18 +234,18 @@
 
 ### P-009：版本管理、技术文档整理与跨项目核查
 
-- **状态**：暂停，待重新决策
+- **状态**：实施中，未完成（文档导航与职责收敛第一批已完成；C5 环境验证保留，B6/D4 与 iOS 认证继续暂缓）
 - **所属范围**：慢慢计划 Web；部分事项涉及独立 iOS 仓库
 - **共同规范关联**：[0810 版本与变更记录](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0800-RELEASE-AND-VERSION/0810-VERSIONING-AND-CHANGELOG.md)、[1010 文档治理](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1000-DOCUMENTATION/1010-DOCUMENTATION-GOVERNANCE.md)；如恢复 Migration 核查，再查 0360。
-- **当前进度**：已完成阶段 1 只读现状核对，并记录用户决定：保留当前版本 10.73.21；同意从下一次正式发布开始采用 SemVer；将 `index.html` 中遗留的 `APP_VERSION` 不一致列为最高优先级问题；Supabase Migration 选择先核实（verify）；iOS 认证体系暂缓（defer）。文档拆分方向已有初步建议，但具体方案尚待确认。
-- **已完成内容**：阶段 1 现状报告；版本差异、技术架构、数据边界、Supabase Migration 差异、旧文档状态及 iOS 项目边界的初步盘点；已建立专题暂停记录。
+- **当前进度**：阶段 1 的 10.73.21 是 2026-12-01 历史快照；当前 main 为 10.73.35。已同意从下一次正式应用版本发布开始采用 SemVer。2026-12-05 核对发现并修正运行时 `APP_VERSION` 落后于 10.73.35 的问题；完成 docs/README.md 总导航与核心文档职责收敛。P-010 已完成生产 Supabase 只读核查，C5 干净环境重建验证仍保留；B6/D4 与 iOS 认证按用户决定暂缓。
+- **已完成内容**：阶段 1 现状报告；版本/技术/数据边界及跨项目问题初步盘点；文档总导航和核心文档职责收敛；当前版本元数据与缓存标识静态核对；运行时 APP_VERSION 对齐修正。
 - **未完成内容**：
-  1. `APP_VERSION` 与 10.73.21 的版本标识统一。
-  2. SemVer 规则从下一次正式发布开始落地；`VERSION` 唯一人工维护来源及版本一致性检查尚未实施。
-  3. 文档拆分方案尚待用户确认，现有文档尚未迁移或整理。
-  4. Supabase Git Migration / 远程 Ledger / 生产对象三方只读核查尚未开始。
-  5. iOS 与 Web 认证体系差异暂缓处理。
-- **下一步**：保持暂停。用户明确要求恢复时，先确认恢复范围；如恢复 Migration，先进行只读三方核查并提交报告审核，不执行 Migration 或数据库修改。
-- **专题文档**：[版本管理、技术文档整理与跨项目核查暂停记录](./version-and-technical-docs-review.md)
-- **最后核对日期**：2026-12-01
+  1. SemVer 已写入 Git 工作流规则，需从下一次正式应用版本发布开始按 MAJOR.MINOR.PATCH 执行。
+  2. C5：干净 Supabase 环境的 planner RPC 初始化与迁移顺序验证仍未执行；不得擅自创建环境或执行 SQL/Migration。
+  3. B6/D4：生产 company-api 路由差异已记录，当前学习会议不调用该接口，继续暂缓部署。
+  4. iOS 与 Web 认证体系差异继续 defer，不修改认证体系。
+  5. 后续文档重复/过时内容按发现情况小批次处理，不做大规模搬迁或删除。
+- **下一步**：P-009 文档整理第一批已完成。后续若继续，先按总导航逐份核对是否存在明确重复或过时信息；C5 只有在用户另行确认目标环境、成本和授权后才能进行干净环境验证；B6/D4 与 iOS 认证保持暂缓。
+- **专题文档**：[版本管理与技术文档整理记录](./version-and-technical-docs-review.md)
+- **最后核对日期**：2026-12-05
 
