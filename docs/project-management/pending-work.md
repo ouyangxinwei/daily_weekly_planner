@@ -184,7 +184,7 @@
 - **优先级**：高；当前仅剩自动化回归执行与真实浏览器 JSON 导入/导出、刷新持久化验收
 - **所属范围**：慢慢计划 AI 工作管理模块
 - **共同规范关联**：[0370 数据可移植性与 JSON](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0300-ARCHITECTURE/0370-DATA-PORTABILITY-JSON-AND-CLOUD-STORAGE.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)。
-- **当前进度**：V10.73.11 JSON 导入/导出已进入 main。用户于 2026-12-02 明确决定不实施 Supabase 云端同步，当前数据源为浏览器 LocalStorage，跨设备迁移通过 JSON 文件完成。2026-12-05 核对确认 main 已包含 `tests/e2e/ai-management-workspace.spec.js`，覆盖工具维护/评分、schema v1 迁移、JSON 导出、旧 JSON 导入、非法评分拒绝及导入失败时保持原 LocalStorage；但本轮没有执行该 Playwright 测试。
+- **当前进度**：V10.73.11 JSON 导入/导出已进入 main。用户于 2026-12-02 明确决定不实施 Supabase 云端同步，当前数据源为浏览器 LocalStorage，跨设备迁移通过 JSON 文件完成。2026-12-05 核对确认 main 已包含 `tests/e2e/ai-management-workspace.spec.js`，覆盖工具维护/评分、schema v1 迁移、JSON 导出、旧 JSON 导入、非法评分拒绝及导入失败时保持原 LocalStorage。本轮进一步补充“导入后刷新仍保留数据”的自动化断言，已提交至 main（`0bb4597`）；测试尚未运行。
 - **已完成内容**：
   1. JSON 导出、按 ID 合并导入、格式校验与本地损坏恢复入口已实现。
   2. 当前前端不显示云端上传/下载入口，也不调用 `ai-work-management-api`。
@@ -192,7 +192,7 @@
   4. 对应 Playwright 回归用例已存在；仅确认测试源码覆盖范围，不能视为测试已通过。
 - **未完成内容**：运行 `tests/e2e/ai-management-workspace.spec.js`；真实浏览器验收 JSON 导出、导入、刷新后数据仍存在、异常 JSON 拒绝及本地数据保护。现有 E2E 用例尚不能替代用户实际浏览器验收。
 - **明确不做**：Supabase 云端同步、自动实时同步、AI 工作任务/能力匹配、自动推荐、使用统计及 Work 模块深度整合。
-- **下一步**：在 V10.73.35 Pages 已部署的页面中，使用测试数据完成 JSON 导出、导入、刷新持久化和异常 JSON 验收；同时在有 Actions 执行权限时运行对应 Playwright 用例。通过后再将 P-007 标记完成。不得为此恢复云端同步入口或执行后端变更。
+- **下一步**：本轮已补充自动化用例的刷新持久化断言；下一步为运行 `tests/e2e/ai-management-workspace.spec.js` 并检查结果。真实页面验收仍按用户此前要求暂缓，等用户方便时再使用测试数据完成 JSON 导出、导入、刷新持久化和异常 JSON 验收。通过所需验证后再将 P-007 标记完成。不得为此恢复云端同步入口或执行后端变更。
 - **专题文档**：[AI 工作管理模块设计](../ai-work-management.md)
 - **最后核对日期**：2026-12-05
 
