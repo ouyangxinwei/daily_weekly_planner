@@ -1,6 +1,6 @@
 # 共同规范映射表（慢慢计划）
 
-- 状态：**首批映射已建立；真实开发任务闭环待验证**
+- 状态：**首批映射已建立；未完成事项最低限度关联已覆盖**
 - 更新日期：2026-11-29（UTC+09:00）
 - 实践项目：`ouyangxinwei/daily_weekly_planner`
 - 规范权威仓库：`ouyangxinwei/oooo_Dev_Standard`
@@ -13,6 +13,7 @@
 3. 如果没有命中映射，不得直接认定规范不存在；应在共同规范库中按主题定向查找。
 4. 发现映射缺失、规范不足或规范缺口时，记录到 `standards-feedback.md`。
 5. 本表只维护已核实的映射；尚未核对的领域明确标为待补充。
+6. `pending-work.md` 中每项未完成任务都应填写“共同规范关联”；不要求提前穷尽所有规范，恢复任务时按主题补查即可。
 
 ## 2. 已核实的首批映射
 
@@ -22,6 +23,10 @@
 | 对已有代码进行基线审查、分批审查、暂停后恢复 | [0930 — 既有代码 AI 基线审查与分批执行规范](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0930-LEGACY-CODE-BASELINE-AUDIT.md) | 按固定 Commit、分批记录；审查与业务代码修改分离 |
 | 跨仓库未完成事项盘点、暂停记录、任务恢复与交接 | [0940 — 跨仓库未完成事项管理与 AI 任务恢复规范](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0940-CROSS-REPOSITORY-PENDING-WORK-AND-RESUMPTION.md) | 采用固定索引 + 专题文档；暂停/阶段完成时同步更新 |
 | 慢慢计划与共同规范库之间的映射、反馈、权威规范同步 | [1650 — 跨仓库实践反馈试点](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1600-STANDARD-MAINTENANCE/1650-CROSS-REPOSITORY-PRACTICE-PILOT.md) | 本项目与规范库之间的试点协作规则；不代表自动同步 |
+| 版本、文档维护与发布记录 | [0810 — 版本与变更记录](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0800-RELEASE-AND-VERSION/0810-VERSIONING-AND-CHANGELOG.md)、[1010 — 文档治理](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1000-DOCUMENTATION/1010-DOCUMENTATION-GOVERNANCE.md) | 版本整理、文档同步和文档治理任务 |
+| 数据备份、JSON 导入导出与数据库迁移 | [0360 — 数据库与迁移](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0300-ARCHITECTURE/0360-DATABASE-AND-MIGRATION.md)、[0370 — 数据可移植性与 JSON](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0300-ARCHITECTURE/0370-DATA-PORTABILITY-JSON-AND-CLOUD-STORAGE.md) | 涉及数据持久化、备份、迁移或导入导出时按实际范围选读 |
+| 自动化测试、E2E 与 CI/CD | [0710 — 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[0720 — CI/CD 基线](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0720-CI-CD-BASELINE.md) | 测试范围、风险等级、工作流和发布验证 |
+| AI Agent 与 Git 协作 | [0910 — AI Agent 协作](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0910-AGENT-COLLABORATION.md)、[0620 — Git 工作流](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0600-DEVELOPMENT-PROCESS/0620-GIT-WORKFLOW.md) | Agent 执行、仓库授权和 Git 操作任务 |
 
 ## 3. 项目侧配套入口
 
@@ -42,4 +47,5 @@
 
 ## 5. 维护记录
 
-- 2026-11-29：建立首批映射。已核对 0920、0930、0940、1650 的当前 main 文档；专项领域映射留待实际任务触发时补充。
+- 2026-11-29：建立首批映射。已核对 0920、0930、0940、1650 的当前 main 文档。
+- 2026-12-05：补充版本/文档、数据/迁移、测试/CI、Agent/Git 四类常用入口；明确所有未完成事项均在 `pending-work.md` 标注关联状态。未深入核查的领域仍按实际任务触发时补充。
