@@ -69,13 +69,17 @@
 - `README.md`
 - `docs/company-website/README.md`
 
-## 4. Supabase Migration 三方核查 — 尚未执行
+## 4. Supabase Migration 核查 — 生产只读检查已完成，干净环境验证保留
 
 阶段 1 发现以下需要解释的差异；2026-12-02 的 P-010 只读核查已补充生产侧证据，当前状态见下文：
 
 1. 仓库中存在 `supabase/migrations/20261126100000_repository_management_cloud.sql`，而远程 Migration Ledger 对应记录为 `20261126004847 — repository_management_cloud`。
 2. 仓库中存在 `supabase/migrations/20261127090000_learning_meetings_cloud.sql`，但 Ledger 未找到对应的 `20261127090000` 记录。
 3. 生产数据库中确实存在 `learning_meetings_data` 表及相关数据库函数。
+
+**后续只读核查已在 P-010 中完成部分验证（2026-12-02）：** 生产 `company-api` 为 ACTIVE、部署版本元数据 v10；生产源码缺少 main 已有的 `/learning-meetings` 路由；生产存在 planner 认证/快照表及相关 RPC，但 `supabase/migrations/` 缺少 planner RPC 初始创建迁移，初始定义位于 `docs/supabase-setup.sql`，覆盖保护更新位于独立 SQL 文件。详细证据及 B6/D4/C5 终态见[设计文档与代码差异清单](./doc-code-gap-list.md)。
+
+**仍未完成的部分：** C5 干净 Supabase 环境的完整重建验证尚未执行。尚未创建测试项目、执行 SQL/Migration 或修改数据库对象。
 
 用户选择的方向是 **verify**，即先核实，不自动修复。
 
