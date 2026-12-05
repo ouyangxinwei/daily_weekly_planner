@@ -34,7 +34,7 @@
 - 迁移写入失败或原数据无法解析时，不覆盖原始 LocalStorage 数据，进入只读恢复流程。
 - 新 JSON 导出仅包含 schema v2 工具数据，不包含账号字段。
 - 旧 JSON schema v1 仍可导入：工具与分类保留，评分默认为未评价，旧账号数据忽略；按工具 ID 合并，保留本地独有工具。
-- 云端旧 schema v1 快照仍可下载并转换为 schema v2；新上传只接受 schema v2。
+- **历史后端兼容说明：** 早期云端实现曾包含 schema v1 快照转换逻辑；该路径不属于当前前端功能或验收范围。保留历史兼容代码不代表当前界面可以下载或上传云端快照。
 - `formatVersion: 1` 的 JSON 外层格式保持不变，降低文件层面兼容成本。
 
 ## 4. 本地数据与云端同步
@@ -52,7 +52,7 @@
 - [x] 工具综合评分、未评价状态、星级筛选、评分排序和统计。
 - [x] 旧 LocalStorage schema v1 迁移到 v2。
 - [x] 旧 JSON schema v1 导入兼容。
-- [x] 旧云端 schema v1 下载兼容；新上传 schema v2。
+- 历史后端兼容记录：旧云端 schema v1 的转换逻辑曾存在；当前不作为用户可用功能或验收目标。
 - [x] 历史 Supabase Edge Function 与数据库写入校验曾完成更新（不代表当前界面启用云端同步）。
 - [x] 已建立 Playwright 自动化回归用例：`tests/e2e/ai-management-workspace.spec.js`，覆盖工具/评分维护、旧 schema v1 本地迁移、JSON 导出、旧 JSON 导入、非法评分拒绝及导入失败时不覆盖原 LocalStorage；**用例尚未实际运行，不代表测试通过**。
 - [ ] 执行上述 Playwright 自动化回归。
