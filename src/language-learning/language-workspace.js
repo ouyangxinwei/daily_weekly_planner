@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 
-// 外语学习工作区 V2.1.0（应用 V10.38，新增托业题库页）
+// 外语学习区 V2.1.0（应用 V10.38，新增托业题库页）
 // 独立存储，不读写计划工作区七个模块的数据，不访问 Supabase。
 const KEY = 'personal-language-study-workspace:v1';
 const BACKUP_KEY = KEY + ':pre-v2-backup';
@@ -609,7 +609,7 @@ function renderTab() {
     '<div class="lw-setting-row"><div><strong>导入学习数据</strong><p>支持 V1 与 V2 备份；校验后确认导入，替换当前工作区数据。</p></div><button type="button" class="lw-secondary" data-act="import">选择文件</button><input hidden id="lw-import-file" type="file" accept="application/json,.json"></div>' +
     '<div class="lw-setting-row"><div><strong>数据存储</strong><p>' + KEY + '</p></div><span class="lw-pill">本地独立存储</span></div>' +
     '<div class="lw-setting-row"><div><strong>升级前备份</strong><p>' + BACKUP_KEY + '</p></div><span class="lw-pill">' + (hasBackup ? '已保存 V1 原始数据' : '无') + '</span></div>' +
-    '<div class="lw-setting-row"><div><strong>版本</strong><p>学习工作区 V' + WORKSPACE_VERSION + ' · 数据结构 schemaVersion ' + SCHEMA + '</p></div><span class="lw-pill">V2</span></div></div>';
+    '<div class="lw-setting-row"><div><strong>版本</strong><p>外语学习区 V' + WORKSPACE_VERSION + ' · 数据结构 schemaVersion ' + SCHEMA + '</p></div><span class="lw-pill">V2</span></div></div>';
 }
 
 function render() {
@@ -759,7 +759,7 @@ async function importBackup(file) {
     if (file.size > IMPORT_MAX) throw Error('文件超过 5 MB，原数据未改变。');
     let d;
     try { d = JSON.parse(await file.text()); } catch (e) { throw Error('文件不是有效的 JSON，原数据未改变。'); }
-    if (d && d.moduleType && d.moduleType !== 'language-workspace') throw Error('这不是外语学习工作区的备份，原数据未改变。');
+    if (d && d.moduleType && d.moduleType !== 'language-workspace') throw Error('这不是外语学习区的备份，原数据未改变。');
     const next = upgrade(d);
     if (!next) throw Error('文件格式不正确，原数据未改变。');
     if (!confirm('将导入 ' + next.items.length + ' 条学习内容、' + next.records.length + ' 条记录和 ' + next.notes.length + ' 条笔记，并替换当前工作区数据。继续吗？')) return;
@@ -894,14 +894,14 @@ function init() {
   if (!app || !header) return;
   if (!document.querySelector('link[data-lw-style]')) {
     const link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = './language-workspace.css'; link.dataset.lwStyle = '';
+    link.rel = 'stylesheet'; link.href = './src/language-learning/language-workspace.css'; link.dataset.lwStyle = '';
     document.head.append(link);
   }
   let root = $(ROOT);
   if (!root) {
     root = document.createElement('section');
     root.id = ROOT;
-    root.setAttribute('aria-label', '外语学习工作区');
+    root.setAttribute('aria-label', '外语学习区');
     header.insertAdjacentElement('afterend', root);
   }
   root.innerHTML = '<div id="lw-view"></div><div class="lw-toast" id="lw-toast" role="status" aria-live="polite"></div>' + editorHtml();
