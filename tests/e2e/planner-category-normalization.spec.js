@@ -566,3 +566,42 @@ test('Planner Domain preserves stable ordering for every supported plan-list sor
   expect(result.createdDesc).toEqual(['b', 'a', 'c']);
   expect(result.createdAsc).toEqual(['a', 'c', 'b']);
 });
+
+test('Planner Domain computes progress statistics and clear-button availability', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const done = new Set(['a', 'c']);
+    const isDone = plan => done.has(plan.id);
+    const allPeriodPlans = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+    return {
+      filtered: domain.getProgressStats({ allPeriodPlans, plans: [{ id: 'a' }, { id: 'b' }], isDone }),
+      noneDone: domain.getProgressStats({ allPeriodPlans: [{ id: 'b' }], plans: [{ id: 'b' }], isDone }),
+      empty: domain.getProgressStats({ allPeriodPlans: [], plans: [], isDone }),
+      thirds: domain.getProgressStats({ allPeriodPlans, plans: allPeriodPlans, isDone })
+    };
+  });
+  expect(result.filtered).toEqual({ total: 2, done: 1, percent: 50, periodTotal: 3, periodDone: 2, canClearPeriod: true, canClearCompleted: true });
+  expect(result.noneDone).toMatchObject({ done: 0, percent: 0, canClearPeriod: true, canClearCompleted: false });
+  expect(result.empty).toMatchObject({ total: 0, done: 0, percent: 0, canClearPeriod: false, canClearCompleted: false });
+  expect(result.thirds.percent).toBe(67);
+});
+
+test('Planner Domain clamps pagination and keeps the five-button page window', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const { getPagination } = window.PlannerDomain;
+    return {
+      empty: getPagination({ total: 0, page: 3, pageSize: 10 }),
+      tooHigh: getPagination({ total: 23, page: 9, pageSize: 10 }),
+      missing: getPagination({ total: 23, page: undefined, pageSize: 10 }),
+      middle: getPagination({ total: 95, page: 5, pageSize: 10 }),
+      nearEnd: getPagination({ total: 95, page: 10, pageSize: 10 })
+    };
+  });
+  expect(result.empty).toMatchObject({ pageCount: 0, page: 1, startIndex: 0, endIndex: 10, lastItem: 0 });
+  expect(result.tooHigh).toMatchObject({ pageCount: 3, page: 3, startIndex: 20, firstItem: 21, lastItem: 23, firstPageButton: 1, lastPageButton: 3 });
+  expect(result.missing).toMatchObject({ page: 1, firstItem: 1, lastItem: 10 });
+  expect(result.middle).toMatchObject({ firstPageButton: 3, lastPageButton: 7 });
+  expect(result.nearEnd).toMatchObject({ firstPageButton: 6, lastPageButton: 10, lastItem: 95 });
+});

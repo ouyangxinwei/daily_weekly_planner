@@ -278,6 +278,43 @@
     return { schemaVersion: 1, categories, plans, completions, trash };
   }
 
+  // Progress and clear-button state for the current list. `isDone(plan)` is supplied by the caller
+  // so this rule stays independent of the active module and the completion-key strategy.
+  function getProgressStats({ allPeriodPlans = [], plans = [], isDone = () => false } = {}) {
+    const total = plans.length;
+    const done = plans.filter(plan => isDone(plan)).length;
+    const periodTotal = allPeriodPlans.length;
+    const periodDone = allPeriodPlans.filter(plan => isDone(plan)).length;
+    return {
+      total,
+      done,
+      percent: total ? Math.round(done / total * 100) : 0,
+      periodTotal,
+      periodDone,
+      canClearPeriod: periodTotal > 0,
+      canClearCompleted: periodDone > 0
+    };
+  }
+
+  // Page clamping, slice bounds and the five-button page window used by the list pagination.
+  function getPagination({ total = 0, page = 1, pageSize = 10 } = {}) {
+    const pageCount = Math.ceil(total / pageSize);
+    const current = Math.max(1, Math.min(page || 1, pageCount || 1));
+    const startIndex = (current - 1) * pageSize;
+    const endIndex = current * pageSize;
+    const firstPageButton = Math.max(1, Math.min(current - 2, pageCount - 4));
+    return {
+      pageCount,
+      page: current,
+      startIndex,
+      endIndex,
+      firstItem: startIndex + 1,
+      lastItem: Math.min(endIndex, total),
+      firstPageButton,
+      lastPageButton: Math.min(pageCount, firstPageButton + 4)
+    };
+  }
+
   global.PlannerDomain = Object.freeze({
     PLAN_DEFAULT_CATEGORIES,
     PLAN_STATUSES,
@@ -306,8 +343,10 @@
     restoreTrashEntries,
     removeTrashItems,
     cleanExpiredTrash,
-    completionKey,    completionKey,
+    completionKey,
     isCompleted,
+    getProgressStats,
+    getPagination,
     updateCompletion,
     getPlanCompletions,
     removePlanCompletions,
