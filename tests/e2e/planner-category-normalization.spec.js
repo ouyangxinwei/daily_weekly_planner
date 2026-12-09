@@ -220,3 +220,109 @@ test('Planner Domain keeps Monday as the first day of a weekly period across yea
     monday: '2027-01-04'
   });
 });
+
+test('Planner Domain validates priority values and falls back to priority 1', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => [-1, 0, 1, 2, 5, 6, 1.5, '3', null].map(window.PlannerDomain.validPriority));
+  expect(result).toEqual([1, 1, 1, 2, 5, 1, 1, 1, 1]);
+});
+
+test('Planner Domain validates due dates using the existing date parsing contract', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const valid = window.PlannerDomain.validDueAt;
+    return [
+      valid('2026-12-10T09:30'),
+      valid('2026-02-30T09:30'),
+      valid('2026-12-10 09:30'),
+      valid('2026-13-40T99:99'),
+      valid(null)
+    ];
+  });
+  expect(result).toEqual([
+    '2026-12-10T09:30',
+    '2026-02-30T09:30',
+    '',
+    '',
+    ''
+  ]);
+});
+
+test('Planner Domain normalizes plan fields, status, category, and random cycle metadata', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const normalized = domain.normalizePlan({
+      id: 'plan-domain-1',
+      title: '标题'.repeat(60),
+      note: '备注'.repeat(260),
+      referenceUrl: 'https://example.com',
+      period: 'weekly_random',
+      category: '不存在的分类',
+      status: '未知状态',
+      priority: 6,
+      dueAt: 'invalid-date',
+      notifiedFor: 123,
+      createdAt: 123,
+      updatedAt: '2026-12-10T00:00:00.000Z',
+      archivedAt: null,
+      memoSourceModule: 'unknown',
+      memoSourcePeriod: 'unknown'
+    }, ['学习', '工作']);
+    return {
+      id: normalized.id,
+      titleLength: normalized.title.length,
+      noteLength: normalized.note.length,
+      referenceUrl: normalized.referenceUrl,
+      period: normalized.period,
+      category: normalized.category,
+      status: normalized.status,
+      priority: normalized.priority,
+      dueAt: normalized.dueAt,
+      notifiedFor: normalized.notifiedFor,
+      createdAtIsString: typeof normalized.createdAt === 'string',
+      updatedAt: normalized.updatedAt,
+      archivedAt: normalized.archivedAt,
+      memoSourceModule: normalized.memoSourceModule,
+      memoSourcePeriod: normalized.memoSourcePeriod,
+      cycleIdIsString: typeof normalized.cycleId === 'string'
+    };
+  });
+  expect(result).toMatchObject({
+    id: 'plan-domain-1',
+    titleLength: 100,
+    noteLength: 500,
+    referenceUrl: 'https://example.com',
+    period: 'weekly_random',
+    category: '学习',
+    status: '待处理',
+    priority: 1,
+    dueAt: '',
+    notifiedFor: '',
+    createdAtIsString: true,
+    updatedAt: '2026-12-10T00:00:00.000Z',
+    archivedAt: '',
+    memoSourceModule: '',
+    memoSourcePeriod: '',
+    cycleIdIsString: true
+  });
+});
+
+test('Planner Domain normalizes reference URLs using the existing HTTP and HTTPS rules', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const normalize = window.PlannerDomain.normalizeReferenceUrl;
+    return [
+      normalize('example.com/path'),
+      normalize(' https://example.com '),
+      normalize('javascript:alert(1)'),
+      normalize('not a url'),
+      normalize('')
+    ];
+  });
+  expect(result[0]).toBe('https://example.com/path');
+  expect(result[1]).toBe('https://example.com/');
+  expect(result[2]).toBe('');
+  expect(result[3]).toBe('');
+  expect(result[4]).toBe('');
+});

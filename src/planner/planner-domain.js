@@ -28,6 +28,56 @@
     return `${start.getFullYear()}-${String(start.getMonth() + 1).padStart(2, '0')}-${String(start.getDate()).padStart(2, '0')}`;
   }
 
+  const PLAN_STATUSES = Object.freeze(['待处理', '进行中', '已完成']);
+
+  function validPriority(value) {
+    return Number.isInteger(value) && value >= 1 && value <= 5 ? value : 1;
+  }
+
+  function validDueAt(value) {
+    return typeof value === 'string'
+      && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)
+      && !Number.isNaN(new Date(value).getTime())
+      ? value
+      : '';
+  }
+
+  function normalizeReferenceUrl(value) {
+    if (typeof value !== 'string') return '';
+    let raw = value.trim();
+    if (!raw || raw.length > 2048) return '';
+    if (!/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(raw)) raw = 'https://' + raw;
+    try {
+      const url = new URL(raw);
+      if (!['http:', 'https:'].includes(url.protocol) || !url.hostname || !url.hostname.includes('.') || /\s/.test(url.hostname)) return '';
+      return url.href;
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function normalizePlan(plan, categories) {
+    const fallback = categories[0] || '未分类';
+    return {
+      id: plan.id,
+      title: plan.title.slice(0, 100),
+      note: typeof plan.note === 'string' ? plan.note.slice(0, 500) : '',
+      referenceUrl: typeof plan.referenceUrl === 'string' ? plan.referenceUrl.slice(0, 2048) : '',
+      period: plan.period,
+      category: categories.includes(plan.category) ? plan.category : fallback,
+      status: PLAN_STATUSES.includes(plan.status) ? plan.status : '待处理',
+      priority: validPriority(plan.priority),
+      dueAt: validDueAt(plan.dueAt),
+      notifiedFor: typeof plan.notifiedFor === 'string' ? plan.notifiedFor : '',
+      cycleId: RANDOM_BASE[plan.period] ? (typeof plan.cycleId === 'string' ? plan.cycleId : periodKey(plan.period)) : undefined,
+      createdAt: typeof plan.createdAt === 'string' ? plan.createdAt : new Date().toISOString(),
+      updatedAt: typeof plan.updatedAt === 'string' ? plan.updatedAt : new Date().toISOString(),
+      archivedAt: typeof plan.archivedAt === 'string' ? plan.archivedAt : '',
+      memoSourceModule: ['plan', 'work', 'language', 'organize', 'results', 'future'].includes(plan.memoSourceModule) ? plan.memoSourceModule : '',
+      memoSourcePeriod: VALID_PERIODS.includes(plan.memoSourcePeriod) ? plan.memoSourcePeriod : ''
+    };
+  }
+
   const PLAN_DEFAULT_CATEGORIES = Object.freeze(['学习', '生活', '健康', '财务', '兴趣', '未分类']);
   const WORK_DEFAULT_CATEGORIES = Object.freeze(['待处理', '进行中', '已完成', '工作记录', '会议', '其他']);
   const LANGUAGE_DEFAULT_CATEGORIES = Object.freeze(['英语', '德语', '俄语', '日语', '其他']);
@@ -63,9 +113,9 @@
     return result.length ? result : [...fallback];
   }
 
-  function normalizeState(raw, { defaults = PLAN_DEFAULT_CATEGORIES, validPeriods, normalizePlan } = {}) {
-    if (!Array.isArray(validPeriods) || typeof normalizePlan !== 'function') {
-      throw new TypeError('PlannerDomain.normalizeState requires validPeriods and normalizePlan dependencies.');
+  function normalizeState(raw, { defaults = PLAN_DEFAULT_CATEGORIES, validPeriods = VALID_PERIODS } = {}) {
+    if (!Array.isArray(validPeriods)) {
+      throw new TypeError('PlannerDomain.normalizeState requires validPeriods.');
     }
     if (!raw || raw.schemaVersion !== 1 || !Array.isArray(raw.plans) || !raw.completions || typeof raw.completions !== 'object' || Array.isArray(raw.completions)) return null;
     if (raw.trash !== undefined && !Array.isArray(raw.trash)) return null;
@@ -100,6 +150,11 @@
 
   global.PlannerDomain = Object.freeze({
     PLAN_DEFAULT_CATEGORIES,
+    PLAN_STATUSES,
+    validPriority,
+    validDueAt,
+    normalizeReferenceUrl,
+    normalizePlan,
     WORK_DEFAULT_CATEGORIES,
     LANGUAGE_DEFAULT_CATEGORIES,
     ORGANIZE_DEFAULT_CATEGORIES,
