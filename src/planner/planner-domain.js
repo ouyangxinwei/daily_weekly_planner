@@ -64,6 +64,51 @@
   }
 
 
+
+  const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
+
+  function movePlansToTrash(plans, completions, trash, plansToMove, deletedAt) {
+    if (!Array.isArray(plans) || !Array.isArray(trash) || !Array.isArray(plansToMove) || typeof deletedAt !== 'string') {
+      throw new TypeError('PlannerDomain.movePlansToTrash requires valid arrays and a deletion timestamp.');
+    }
+    const ids = new Set(plansToMove.map(plan => plan.id));
+    const items = plansToMove.map(plan => ({
+      plan: { ...plan },
+      deletedAt,
+      completions: getPlanCompletions(completions, plan.id)
+    }));
+    let remainingCompletions = { ...(completions || {}) };
+    for (const id of ids) remainingCompletions = removePlanCompletions(remainingCompletions, id);
+    return {
+      plans: plans.filter(plan => !ids.has(plan.id)),
+      completions: remainingCompletions,
+      trash: [...trash, ...items]
+    };
+  }
+
+  function restoreTrashEntry(plans, completions, trash, index) {
+    const item = trash[index];
+    if (!item || plans.some(plan => plan.id === item.plan.id)) return null;
+    return {
+      plans: [...plans, { ...item.plan, archivedAt: item.plan.archivedAt || '' }],
+      completions: { ...(completions || {}), ...(item.completions || {}) },
+      trash: trash.filter((entry, entryIndex) => entryIndex !== index)
+    };
+  }
+
+  function removeTrashItems(trash, indexes) {
+    const removed = new Set(indexes.filter(index => Number.isInteger(index) && index >= 0 && index < trash.length));
+    return trash.filter((item, index) => !removed.has(index));
+  }
+
+  function cleanExpiredTrash(trash, now = Date.now(), retentionMs = TRASH_RETENTION_MS) {
+    const cutoff = now - retentionMs;
+    return trash.filter(item => {
+      const time = Date.parse(item.deletedAt);
+      return !Number.isFinite(time) || time > cutoff;
+    });
+  }
+
   function validPriority(value) {
     return Number.isInteger(value) && value >= 1 && value <= 5 ? value : 1;
   }
@@ -201,7 +246,12 @@
     GLOBAL_SEARCH_PERIODS,
     VALID_PERIODS,
     periodKey,
-    completionKey,
+    TRASH_RETENTION_MS,
+    movePlansToTrash,
+    restoreTrashEntry,
+    removeTrashItems,
+    cleanExpiredTrash,
+    completionKey,    completionKey,
     isCompleted,
     updateCompletion,
     getPlanCompletions,
