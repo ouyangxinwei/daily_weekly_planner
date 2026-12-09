@@ -96,6 +96,16 @@
     };
   }
 
+  function restoreTrashEntries(plans, completions, trash, indexes) {
+    let result = { plans: [...plans], completions: { ...(completions || {}) }, trash: [...trash] };
+    const orderedIndexes = [...new Set(indexes)].filter(Number.isInteger).sort((a, b) => b - a);
+    for (const index of orderedIndexes) {
+      const restored = restoreTrashEntry(result.plans, result.completions, result.trash, index);
+      if (restored) result = restored;
+    }
+    return result;
+  }
+
   function removeTrashItems(trash, indexes) {
     const removed = new Set(indexes.filter(index => Number.isInteger(index) && index >= 0 && index < trash.length));
     return trash.filter((item, index) => !removed.has(index));
@@ -249,6 +259,7 @@
     TRASH_RETENTION_MS,
     movePlansToTrash,
     restoreTrashEntry,
+    restoreTrashEntries,
     removeTrashItems,
     cleanExpiredTrash,
     completionKey,    completionKey,
