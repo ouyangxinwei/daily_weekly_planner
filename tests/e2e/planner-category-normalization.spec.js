@@ -694,9 +694,9 @@ test('Planner Domain global search filters archived and expired random plans and
     };
     const work = {
       plans: [
-        { id: 'w-done', title: 'w', priority: 5 },
-        { id: 'w-open', title: 'w', priority: 2 },
-        { id: 'w-nocreated', title: 'w', priority: 2 }
+        { id: 'w-done', title: 'w', period: 'daily', priority: 5, createdAt: '2026-12-03' },
+        { id: 'w-open', title: 'w', period: 'daily', priority: 2, createdAt: '2026-12-02' },
+        { id: 'w-nocreated', title: 'w', period: 'daily', priority: 2 }
       ],
       completions: { 'w-done|work': true }
     };
@@ -719,7 +719,7 @@ test('Planner Domain global search checks plan periods first, then the other mod
     const snapshots = {
       plan: { plans: [{ id: 'p-week', title: 'Report', note: '', period: 'weekly', priority: 1 }, { id: 'p-year', title: '', note: 'annual report', period: 'yearly', priority: 1 }], completions: {} },
       work: empty, language: empty, organize: empty, results: empty, future: empty,
-      memo: { plans: [{ id: 'm1', title: 'memo', referenceUrl: 'https://example.com/report' }], completions: {} }
+      memo: { plans: [{ id: 'm1', title: 'memo', period: 'daily', referenceUrl: 'https://example.com/report' }], completions: {} }
     };
     const find = query => domain.findGlobalSearchMatch({ snapshots, query, sort: 'priority-desc' });
     const memoOnly = domain.findGlobalSearchMatch({ snapshots: { ...snapshots, plan: empty }, query: 'example.com', sort: 'priority-desc' });
