@@ -6,7 +6,7 @@
     const RANDOM_BASE={daily_random:'daily',weekly_random:'weekly',monthly_random:'monthly'};
     const GLOBAL_SEARCH_PERIODS=['daily','daily_random','weekly','weekly_random','monthly','monthly_random','yearly'];
     const VALID_PERIODS=Object.keys(PERIODS);
-    const {PLAN_DEFAULT_CATEGORIES,WORK_DEFAULT_CATEGORIES,LANGUAGE_DEFAULT_CATEGORIES,ORGANIZE_DEFAULT_CATEGORIES,RESULTS_DEFAULT_CATEGORIES,FUTURE_DEFAULT_CATEGORIES,MEMO_DEFAULT_CATEGORIES,MODULE_CATEGORIES,getDefaultCategories}=window.PlannerDomain;const MODULE_KEYS={plan:KEY,work:WORK_KEY,language:LANGUAGE_KEY,organize:ORGANIZE_KEY,results:RESULTS_KEY,future:FUTURE_KEY,memo:MEMO_KEY},CLOUD_PARTITIONS={plan:null,work:'work',language:'language',organize:'organizer',results:'results',future:'future',memo:'memo'};let activeModule='plan',moduleCache={plan:null,work:null,language:null,organize:null,results:null,future:null,memo:null};
+    const {MODULE_CATEGORIES,getDefaultCategories}=window.PlannerDomain;const MODULE_KEYS={plan:KEY,work:WORK_KEY,language:LANGUAGE_KEY,organize:ORGANIZE_KEY,results:RESULTS_KEY,future:FUTURE_KEY,memo:MEMO_KEY},CLOUD_PARTITIONS={plan:null,work:'work',language:'language',organize:'organizer',results:'results',future:'future',memo:'memo'};let activeModule='plan',moduleCache={plan:null,work:null,language:null,organize:null,results:null,future:null,memo:null};
     const $=id=>document.getElementById(id);
     // Temporary, privacy-safe login-flow diagnostics. Never include credentials or Supabase configuration.
     const entryDiagnostic=(stage,details={})=>{
