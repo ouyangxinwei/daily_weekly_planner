@@ -676,3 +676,64 @@ test('Planner Domain sortPlans keeps strict and tolerant createdAt handling sepa
   expect(result.tolerant).toEqual(['b', 'c', 'a']);
   expect(result.inputUnchanged).toEqual(['a', 'b', 'c']);
 });
+
+test('Planner Domain global search filters archived and expired random plans and keeps search ordering', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const date = new Date(2026, 11, 10, 12, 0, 0);
+    const today = domain.periodKey('daily_random', date);
+    const state = {
+      plans: [
+        { id: 'r-old', title: 'x', period: 'daily_random', cycleId: '2000-01-01', priority: 5 },
+        { id: 'r-now', title: 'x', period: 'daily_random', cycleId: today, priority: 1 },
+        { id: 'arch', title: 'x', period: 'daily_random', cycleId: today, priority: 5, archivedAt: '2026-12-01' },
+        { id: 'daily', title: 'x', period: 'daily', priority: 5 }
+      ],
+      completions: {}
+    };
+    const work = {
+      plans: [
+        { id: 'w-done', title: 'w', priority: 5 },
+        { id: 'w-open', title: 'w', priority: 2 },
+        { id: 'w-nocreated', title: 'w', priority: 2 }
+      ],
+      completions: { 'w-done|work': true }
+    };
+    return {
+      random: domain.getGlobalSearchCandidates('plan', state, 'daily_random', 'priority-desc', date).map(plan => plan.id),
+      workPriority: domain.getGlobalSearchCandidates('work', work, undefined, 'priority-desc', date).map(plan => plan.id),
+      workCreated: domain.getGlobalSearchCandidates('work', work, undefined, 'created-desc', date).map(plan => plan.id)
+    };
+  });
+  expect(result.random).toEqual(['r-now']);
+  expect(result.workPriority).toEqual(['w-open', 'w-nocreated', 'w-done']);
+  expect(result.workCreated).toEqual(['w-done', 'w-open', 'w-nocreated']);
+});
+
+test('Planner Domain global search checks plan periods first, then the other modules in order', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const empty = { plans: [], completions: {} };
+    const snapshots = {
+      plan: { plans: [{ id: 'p-week', title: 'Report', note: '', period: 'weekly', priority: 1 }, { id: 'p-year', title: '', note: 'annual report', period: 'yearly', priority: 1 }], completions: {} },
+      work: empty, language: empty, organize: empty, results: empty, future: empty,
+      memo: { plans: [{ id: 'm1', title: 'memo', referenceUrl: 'https://example.com/report' }], completions: {} }
+    };
+    const find = query => domain.findGlobalSearchMatch({ snapshots, query, sort: 'priority-desc' });
+    const memoOnly = domain.findGlobalSearchMatch({ snapshots: { ...snapshots, plan: empty }, query: 'example.com', sort: 'priority-desc' });
+    return {
+      report: find('report'),
+      annual: find('annual'),
+      memo: memoOnly,
+      none: find('nothing-here'),
+      matchesMissingFields: domain.planMatchesGlobalQuery({ title: 'A' }, 'undefined')
+    };
+  });
+  expect(result.report).toMatchObject({ module: 'plan', period: 'weekly', plan: { id: 'p-week' } });
+  expect(result.annual).toMatchObject({ module: 'plan', period: 'yearly', plan: { id: 'p-year' } });
+  expect(result.memo).toMatchObject({ module: 'memo', period: 'daily', plan: { id: 'm1' } });
+  expect(result.none).toBeNull();
+  expect(result.matchesMissingFields).toBe(false);
+});

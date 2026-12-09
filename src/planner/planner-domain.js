@@ -167,6 +167,37 @@
     return sorted;
   }
 
+  const GLOBAL_SEARCH_MODULES = Object.freeze(['work', 'language', 'organize', 'results', 'future', 'memo']);
+
+  // Global search matches title, note and reference URL; missing fields count as empty strings.
+  function planMatchesGlobalQuery(plan, query) {
+    return `${plan.title || ''} ${plan.note || ''} ${plan.referenceUrl || ''}`.toLocaleLowerCase().includes(query);
+  }
+
+  // Searchable plans of one module in display order. For the Plan module only the given period is
+  // used and random-cycle plans from an expired cycle are skipped.
+  function getGlobalSearchCandidates(module, moduleState, period, sort, date = new Date()) {
+    let plans = moduleState.plans.filter(plan => !plan.archivedAt && (module !== 'plan' || plan.period === period));
+    if (module === 'plan') plans = plans.filter(plan => !RANDOM_BASE[plan.period] || plan.cycleId === periodKey(plan.period, date));
+    const isDone = plan => isCompleted(moduleState.completions, completionKey(module, plan, date));
+    return sortPlans(plans, sort, isDone, { tolerateMissingCreatedAt: true });
+  }
+
+  // First match across Plan periods (GLOBAL_SEARCH_PERIODS order), then the other modules.
+  // `snapshots` maps module id to its state; `query` must already be lower-cased.
+  function findGlobalSearchMatch({ snapshots, query, sort, date = new Date() }) {
+    const matches = plan => planMatchesGlobalQuery(plan, query);
+    for (const period of GLOBAL_SEARCH_PERIODS) {
+      const plan = getGlobalSearchCandidates('plan', snapshots.plan, period, sort, date).find(matches);
+      if (plan) return { module: 'plan', period, plan };
+    }
+    for (const module of GLOBAL_SEARCH_MODULES) {
+      const plan = getGlobalSearchCandidates(module, snapshots[module], undefined, sort, date).find(matches);
+      if (plan) return { module, period: 'daily', plan };
+    }
+    return null;
+  }
+
   // Unfinished, unarchived plans grouped by priority 1-5.
   function buildPrioritySummary(plans, completions, keyForPlan) {
     const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
@@ -403,6 +434,10 @@
     getPriorityDistribution,
     findFirstPriorityTarget,
     findFirstPriorityPeriod,
+    GLOBAL_SEARCH_MODULES,
+    planMatchesGlobalQuery,
+    getGlobalSearchCandidates,
+    findGlobalSearchMatch,
     updateCompletion,
     getPlanCompletions,
     removePlanCompletions,
