@@ -472,3 +472,97 @@ test('Planner Domain restores multiple selected trash entries in descending inde
   expect(result.completions).toEqual({ 'third|work': true, 'first|work': true });
   expect(result.trash.map(item => item.plan.id)).toEqual(['second']);
 });
+
+
+test('Planner Domain archives and unarchives plans immutably while preserving other plan fields', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const original = [
+      { id: 'p-1', title: '待归档', archivedAt: '' },
+      { id: 'p-2', title: '保持不变', archivedAt: '' }
+    ];
+    const archived = domain.updatePlanArchive(original, 'p-1', '2026-12-10T09:00:00.000Z');
+    const restored = domain.updatePlanArchive(archived, 'p-1', '');
+    return {
+      archived: archived.map(plan => ({ id: plan.id, archivedAt: plan.archivedAt })),
+      restored: restored.map(plan => ({ id: plan.id, archivedAt: plan.archivedAt })),
+      original: original.map(plan => ({ id: plan.id, archivedAt: plan.archivedAt })),
+      archivedList: domain.getArchivedPlans(archived).map(plan => plan.id)
+    };
+  });
+  expect(result.archived).toEqual([
+    { id: 'p-1', archivedAt: '2026-12-10T09:00:00.000Z' },
+    { id: 'p-2', archivedAt: '' }
+  ]);
+  expect(result.restored).toEqual([
+    { id: 'p-1', archivedAt: '' },
+    { id: 'p-2', archivedAt: '' }
+  ]);
+  expect(result.original).toEqual([
+    { id: 'p-1', archivedAt: '' },
+    { id: 'p-2', archivedAt: '' }
+  ]);
+  expect(result.archivedList).toEqual(['p-1']);
+});
+
+test('Planner Domain rejects archive updates for missing plans', async ({ page }) => {
+  await openLocalTestApp(page);
+  const message = await page.evaluate(() => {
+    try {
+      window.PlannerDomain.updatePlanArchive([], 'missing', '2026-12-10T09:00:00.000Z');
+      return '';
+    } catch (error) {
+      return error.message;
+    }
+  });
+  expect(message).toBe('计划不存在');
+});
+
+test('Planner Domain filters plan lists by module period, archive status, category, and search query', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const plans = [
+      { id: 'daily-a', title: '英语阅读', note: '早晨', referenceUrl: '', period: 'daily', category: '学习', archivedAt: '', priority: 2, createdAt: '2026-12-01' },
+      { id: 'daily-b', title: '英语听力', note: '晚上', referenceUrl: '', period: 'daily', category: '工作', archivedAt: '', priority: 3, createdAt: '2026-12-02' },
+      { id: 'weekly', title: '英语周计划', note: '', referenceUrl: '', period: 'weekly', category: '学习', archivedAt: '', priority: 5, createdAt: '2026-12-03' },
+      { id: 'archived', title: '英语归档', note: '', referenceUrl: '', period: 'daily', category: '学习', archivedAt: '2026-12-04', priority: 5, createdAt: '2026-12-04' }
+    ];
+    const list = domain.getPlanList({ plans, module: 'plan', period: 'daily', category: '学习', query: '英语', sort: 'default' });
+    const work = domain.getPlanList({ plans, module: 'work', period: 'daily', category: 'all', query: '', sort: 'default' });
+    return {
+      allPeriodIds: list.allPeriodPlans.map(plan => plan.id),
+      filteredIds: list.plans.map(plan => plan.id),
+      workIds: work.plans.map(plan => plan.id)
+    };
+  });
+  expect(result.allPeriodIds).toEqual(['daily-a', 'daily-b']);
+  expect(result.filteredIds).toEqual(['daily-a']);
+  expect(result.workIds).toEqual(['daily-a', 'daily-b', 'weekly']);
+});
+
+test('Planner Domain preserves stable ordering for every supported plan-list sort mode', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const plans = [
+      { id: 'b', title: '乙', note: '', referenceUrl: '', period: 'daily', category: '学习', archivedAt: '', priority: 2, createdAt: '2026-12-02' },
+      { id: 'a', title: '甲', note: '', referenceUrl: '', period: 'daily', category: '学习', archivedAt: '', priority: 2, createdAt: '2026-12-01' },
+      { id: 'c', title: '丙', note: '', referenceUrl: '', period: 'daily', category: '学习', archivedAt: '', priority: 5, createdAt: '2026-12-01' }
+    ];
+    const run = sort => domain.getPlanList({ plans, module: 'plan', period: 'daily', sort }).plans.map(plan => plan.id);
+    return {
+      priority: run('priority-desc'),
+      default: run('default'),
+      title: run('title'),
+      createdDesc: run('created-desc'),
+      createdAsc: run('created-asc')
+    };
+  });
+  expect(result.priority).toEqual(['c', 'b', 'a']);
+  expect(result.default).toEqual(['b', 'a', 'c']);
+  expect(result.title).toEqual(['a', 'b', 'c']);
+  expect(result.createdDesc).toEqual(['b', 'a', 'c']);
+  expect(result.createdAsc).toEqual(['a', 'c', 'b']);
+});
