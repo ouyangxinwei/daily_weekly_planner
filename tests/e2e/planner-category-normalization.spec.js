@@ -605,3 +605,74 @@ test('Planner Domain clamps pagination and keeps the five-button page window', a
   expect(result.middle).toMatchObject({ firstPageButton: 3, lastPageButton: 7 });
   expect(result.nearEnd).toMatchObject({ firstPageButton: 6, lastPageButton: 10, lastItem: 95 });
 });
+
+test('Planner Domain builds the star distribution from unfinished, unarchived plans', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const plans = [
+      { id: 'a', priority: 5, period: 'daily' },
+      { id: 'b', priority: 3, period: 'daily' },
+      { id: 'c', priority: 3, period: 'weekly' },
+      { id: 'd', priority: 1, period: 'daily', archivedAt: '2026-11-01' },
+      { id: 'e', priority: 2, period: 'other' },
+      { id: 'f', priority: 9, period: 'daily' }
+    ];
+    const completions = { 'b|x': true };
+    const key = plan => plan.id + '|x';
+    return {
+      summary: domain.buildPrioritySummary(plans, completions, key),
+      all: domain.getPriorityDistribution(plans, completions, key, null),
+      planPeriods: domain.getPriorityDistribution(plans, completions, key, ['daily', 'weekly'])
+    };
+  });
+  expect(result.summary.counts).toEqual({ 1: 1, 2: 1, 3: 1, 4: 0, 5: 1 });
+  expect(result.summary.eligible.map(plan => plan.id)).toEqual(['a', 'c', 'e', 'f']);
+  expect(result.all.map(row => row.priority)).toEqual([5, 4, 3, 2, 1]);
+  expect(result.all.map(row => row.count)).toEqual([1, 0, 1, 1, 1]);
+  expect(result.all[0].percent).toBe(25);
+  expect(result.planPeriods.map(row => row.count)).toEqual([1, 0, 1, 0, 1]);
+  expect(result.planPeriods[0].percent).toBe(33);
+});
+
+test('Planner Domain locates the first unfinished plan of a priority across ordered periods', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const plans = [
+      { id: 'd1', title: '乙', priority: 4, period: 'daily', createdAt: '2026-12-02' },
+      { id: 'w1', title: '甲', priority: 4, period: 'weekly', createdAt: '2026-12-01' },
+      { id: 'w2', title: '丙', priority: 5, period: 'weekly', createdAt: '2026-12-03' },
+      { id: 'w3', title: '丁', priority: 4, period: 'weekly', createdAt: '2026-12-04', archivedAt: '2026-12-05' }
+    ];
+    const completions = { 'd1|done': true };
+    const key = plan => plan.id + '|done';
+    const order = ['daily', 'weekly'];
+    return {
+      fourStar: domain.findFirstPriorityPeriod(plans, 4, completions, key, 'priority-desc', order),
+      fiveStar: domain.findFirstPriorityPeriod(plans, 5, completions, key, 'priority-desc', order),
+      missing: domain.findFirstPriorityPeriod(plans, 1, completions, key, 'priority-desc', order),
+      target: domain.findFirstPriorityTarget(plans.filter(plan => plan.period === 'weekly'), 4, completions, key, 'title')
+    };
+  });
+  expect(result.fourStar).toMatchObject({ period: 'weekly', index: 1, plan: { id: 'w1' } });
+  expect(result.fiveStar).toMatchObject({ period: 'weekly', index: 0, plan: { id: 'w2' } });
+  expect(result.missing).toBeNull();
+  expect(result.target).toMatchObject({ index: 1, plan: { id: 'w1' } });
+});
+
+test('Planner Domain sortPlans keeps strict and tolerant createdAt handling separate', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const { sortPlans } = window.PlannerDomain;
+    const plans = [{ id: 'a', title: 'a', createdAt: '2026-12-02' }, { id: 'b', title: 'b' }, { id: 'c', title: 'c', createdAt: '2026-12-01' }];
+    let strictError = '';
+    try { sortPlans(plans, 'created-desc'); } catch (error) { strictError = error.name; }
+    const input = plans.slice();
+    const tolerant = sortPlans(input, 'created-asc', undefined, { tolerateMissingCreatedAt: true }).map(plan => plan.id);
+    return { strictError, tolerant, inputUnchanged: input.map(plan => plan.id) };
+  });
+  expect(result.strictError).toBe('TypeError');
+  expect(result.tolerant).toEqual(['b', 'c', 'a']);
+  expect(result.inputUnchanged).toEqual(['a', 'b', 'c']);
+});

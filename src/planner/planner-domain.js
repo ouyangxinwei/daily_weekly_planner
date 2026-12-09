@@ -140,24 +140,75 @@
   function getPlanList({ plans, module = 'plan', period = 'daily', category = 'all', query = '', sort = 'priority-desc', completions = {} } = {}) {
     const allPeriodPlans = (Array.isArray(plans) ? plans : [])
       .filter(plan => (module !== 'plan' || plan.period === period) && !plan.archivedAt);
-    let visible = allPeriodPlans.slice();
-    visible = visible.filter(plan =>
+    const filtered = allPeriodPlans.filter(plan =>
       (category === 'all' || plan.category === category)
       && (!query || `${plan.title} ${plan.note} ${plan.referenceUrl || ''}`.toLocaleLowerCase().includes(query))
     );
-    const originalOrder = new Map(visible.map((plan, index) => [plan.id, index]));
-    const stableTie = (a, b) => originalOrder.get(a.id) - originalOrder.get(b.id);
-    if (sort === 'priority-desc') {
-      visible.sort((a, b) => {
-        const aDone = isCompleted(completions, completionKey(module, a)) ? 1 : 0;
-        const bDone = isCompleted(completions, completionKey(module, b)) ? 1 : 0;
-        return aDone - bDone || validPriority(b.priority) - validPriority(a.priority) || stableTie(a, b);
-      });
-    }
-    if (sort === 'title') visible.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN') || stableTie(a, b));
-    if (sort === 'created-desc') visible.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || stableTie(a, b));
-    if (sort === 'created-asc') visible.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || stableTie(a, b));
+    const visible = sortPlans(filtered, sort, plan => isCompleted(completions, completionKey(module, plan)));
     return { allPeriodPlans, plans: visible };
+  }
+
+  // Shared list ordering. Ties keep the input order. `tolerateMissingCreatedAt` preserves the
+  // global-search behaviour, which treats a missing createdAt as an empty string; the list and
+  // priority locator keep their original strict comparison.
+  function sortPlans(plans, sort, isDone = () => false, { tolerateMissingCreatedAt = false } = {}) {
+    const sorted = (Array.isArray(plans) ? plans : []).slice();
+    const originalOrder = new Map(sorted.map((plan, index) => [plan.id, index]));
+    const stableTie = (a, b) => originalOrder.get(a.id) - originalOrder.get(b.id);
+    const created = plan => (tolerateMissingCreatedAt ? (plan.createdAt || '') : plan.createdAt);
+    if (sort === 'priority-desc') {
+      sorted.sort((a, b) => (isDone(a) ? 1 : 0) - (isDone(b) ? 1 : 0)
+        || validPriority(b.priority) - validPriority(a.priority)
+        || stableTie(a, b));
+    }
+    if (sort === 'title') sorted.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN') || stableTie(a, b));
+    if (sort === 'created-desc') sorted.sort((a, b) => created(b).localeCompare(created(a)) || stableTie(a, b));
+    if (sort === 'created-asc') sorted.sort((a, b) => created(a).localeCompare(created(b)) || stableTie(a, b));
+    return sorted;
+  }
+
+  // Unfinished, unarchived plans grouped by priority 1-5.
+  function buildPrioritySummary(plans, completions, keyForPlan) {
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    const eligible = [];
+    for (const plan of plans) {
+      if (plan.archivedAt || isCompleted(completions, keyForPlan(plan))) continue;
+      const priority = validPriority(plan.priority);
+      if (!Object.prototype.hasOwnProperty.call(counts, priority)) continue;
+      counts[priority]++;
+      eligible.push(plan);
+    }
+    return { counts, total: eligible.length, eligible };
+  }
+
+  // Star-summary rows from 5 stars down to 1. `allowedPeriods` limits the Plan module to its
+  // seven list periods; other modules pass null.
+  function getPriorityDistribution(plans, completions, keyForPlan, allowedPeriods = null) {
+    const summary = buildPrioritySummary(plans, completions, keyForPlan);
+    const eligible = allowedPeriods ? summary.eligible.filter(plan => allowedPeriods.includes(plan.period)) : summary.eligible;
+    const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    for (const plan of eligible) counts[validPriority(plan.priority)]++;
+    const rows = [];
+    for (let priority = 5; priority >= 1; priority--) {
+      const count = counts[priority];
+      rows.push({ priority, count, percent: eligible.length ? Math.round(count / eligible.length * 100) : 0 });
+    }
+    return rows;
+  }
+
+  function findFirstPriorityTarget(plans, priority, completions, keyForPlan, sortMode) {
+    const isDone = plan => isCompleted(completions, keyForPlan(plan));
+    const ordered = sortPlans(plans.filter(plan => !plan.archivedAt), sortMode, isDone);
+    const index = ordered.findIndex(plan => validPriority(plan.priority) === priority && !isDone(plan));
+    return { index, plan: index >= 0 ? ordered[index] : null };
+  }
+
+  function findFirstPriorityPeriod(plans, priority, completions, keyForPlan, sortMode, periodOrder) {
+    for (const period of periodOrder) {
+      const matches = findFirstPriorityTarget(plans.filter(plan => plan.period === period), priority, completions, keyForPlan, sortMode);
+      if (matches.index >= 0) return { period, index: matches.index, plan: matches.plan };
+    }
+    return null;
   }
 
   function validPriority(value) {
@@ -347,6 +398,11 @@
     isCompleted,
     getProgressStats,
     getPagination,
+    sortPlans,
+    buildPrioritySummary,
+    getPriorityDistribution,
+    findFirstPriorityTarget,
+    findFirstPriorityPeriod,
     updateCompletion,
     getPlanCompletions,
     removePlanCompletions,
