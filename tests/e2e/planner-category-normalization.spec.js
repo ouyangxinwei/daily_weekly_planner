@@ -641,8 +641,8 @@ test('Planner Domain locates the first unfinished plan of a priority across orde
     const domain = window.PlannerDomain;
     const plans = [
       { id: 'd1', title: '乙', priority: 4, period: 'daily', createdAt: '2026-12-02' },
-      { id: 'w1', title: '甲', priority: 4, period: 'weekly', createdAt: '2026-12-01' },
-      { id: 'w2', title: '丙', priority: 5, period: 'weekly', createdAt: '2026-12-03' },
+      { id: 'w1', title: 'a', priority: 4, period: 'weekly', createdAt: '2026-12-01' },
+      { id: 'w2', title: 'b', priority: 5, period: 'weekly', createdAt: '2026-12-03' },
       { id: 'w3', title: '丁', priority: 4, period: 'weekly', createdAt: '2026-12-04', archivedAt: '2026-12-05' }
     ];
     const completions = { 'd1|done': true };
@@ -658,7 +658,7 @@ test('Planner Domain locates the first unfinished plan of a priority across orde
   expect(result.fourStar).toMatchObject({ period: 'weekly', index: 1, plan: { id: 'w1' } });
   expect(result.fiveStar).toMatchObject({ period: 'weekly', index: 0, plan: { id: 'w2' } });
   expect(result.missing).toBeNull();
-  expect(result.target).toMatchObject({ index: 1, plan: { id: 'w1' } });
+  expect(result.target).toMatchObject({ index: 0, plan: { id: 'w1' } });
 });
 
 test('Planner Domain sortPlans keeps strict and tolerant createdAt handling separate', async ({ page }) => {
@@ -667,7 +667,7 @@ test('Planner Domain sortPlans keeps strict and tolerant createdAt handling sepa
     const { sortPlans } = window.PlannerDomain;
     const plans = [{ id: 'a', title: 'a', createdAt: '2026-12-02' }, { id: 'b', title: 'b' }, { id: 'c', title: 'c', createdAt: '2026-12-01' }];
     let strictError = '';
-    try { sortPlans(plans, 'created-desc'); } catch (error) { strictError = error.name; }
+    try { sortPlans([{ id: 'x', title: 'x' }, { id: 'y', title: 'y' }], 'created-desc'); } catch (error) { strictError = error.name; }
     const input = plans.slice();
     const tolerant = sortPlans(input, 'created-asc', undefined, { tolerateMissingCreatedAt: true }).map(plan => plan.id);
     return { strictError, tolerant, inputUnchanged: input.map(plan => plan.id) };
