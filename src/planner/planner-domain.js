@@ -30,6 +30,40 @@
 
   const PLAN_STATUSES = Object.freeze(['待处理', '进行中', '已完成']);
 
+  function completionKey(module, plan, date = new Date()) {
+    if (!plan || typeof plan.id !== 'string' || !VALID_PERIODS.includes(plan.period)) {
+      throw new TypeError('PlannerDomain.completionKey requires a valid plan.');
+    }
+    return module === 'plan' || module === 'organize'
+      ? `${plan.id}|${plan.period}|${periodKey(plan.period, date)}`
+      : `${plan.id}|${module}`;
+  }
+
+  function isCompleted(completions, key) {
+    return Boolean(completions && completions[key] === true);
+  }
+
+  function updateCompletion(completions, key, completed) {
+    if (typeof key !== 'string' || !key) throw new TypeError('PlannerDomain.updateCompletion requires a key.');
+    const next = { ...(completions || {}) };
+    if (completed === true) next[key] = true;
+    else delete next[key];
+    return next;
+  }
+
+  function getPlanCompletions(completions, planId) {
+    if (typeof planId !== 'string' || !planId) return {};
+    const prefix = `${planId}|`;
+    return Object.fromEntries(Object.entries(completions || {}).filter(([key]) => key.startsWith(prefix)));
+  }
+
+  function removePlanCompletions(completions, planId) {
+    if (typeof planId !== 'string' || !planId) return { ...(completions || {}) };
+    const prefix = `${planId}|`;
+    return Object.fromEntries(Object.entries(completions || {}).filter(([key]) => !key.startsWith(prefix)));
+  }
+
+
   function validPriority(value) {
     return Number.isInteger(value) && value >= 1 && value <= 5 ? value : 1;
   }
@@ -167,6 +201,11 @@
     GLOBAL_SEARCH_PERIODS,
     VALID_PERIODS,
     periodKey,
+    completionKey,
+    isCompleted,
+    updateCompletion,
+    getPlanCompletions,
+    removePlanCompletions,
     getDefaultCategories,
     normalizeCategories,
     normalizeState
