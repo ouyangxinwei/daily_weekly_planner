@@ -19,6 +19,7 @@
 - [未完成事项索引](project-management/pending-work.md)：长期事项状态、当前进度和恢复入口。
 - [深度重构评估报告（2026-12-09）](deep-refactoring-assessment-2026-12-09.md)：第一阶段仓库全面检查、架构风险、测试现状和后续重构建议。
 - [Planner Domain 重构专项交接（2026-12-10）](planner-domain-refactoring-handoff-2026-12-10.md)：Planner Domain 已完成批次、最新验收状态、兼容性约束及接手后的任务顺序。
+- [Planner Domain 重构过程记录：第 7～10 批（2026-12-10）](planner-domain-refactoring-log-2026-12-10.md)：从接手交接文档到第 7～10 批完成的完整流程、统一测试结果（Playwright 34 passed、静态校验与基线一致）和页面验收清单。
 - [设计文档与代码差异清单](project-management/doc-code-gap-list.md)：P-010 原始差异、批次处理及终态核对；历史审计基准与当前状态分开记录。
 - [版本管理与技术文档整理记录](project-management/version-and-technical-docs-review.md)：P-009 的版本决策、文档整理结果及仍保留的跨项目事项。
 - [Git 分支与日常开发规则](git-branching-workflow.md)：main-only 日常开发、按需验证和部署确认。
