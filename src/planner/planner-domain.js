@@ -1,0 +1,87 @@
+(function attachPlannerDomain(global) {
+  'use strict';
+
+  const PLAN_DEFAULT_CATEGORIES = Object.freeze(['学习', '生活', '健康', '财务', '兴趣', '未分类']);
+  const WORK_DEFAULT_CATEGORIES = Object.freeze(['待处理', '进行中', '已完成', '工作记录', '会议', '其他']);
+  const LANGUAGE_DEFAULT_CATEGORIES = Object.freeze(['英语', '德语', '俄语', '日语', '其他']);
+  const ORGANIZE_DEFAULT_CATEGORIES = Object.freeze(['书籍', '电子产品', '软件/APP', '网站', '其他']);
+  const RESULTS_DEFAULT_CATEGORIES = Object.freeze(['考试成绩', '资格证书', '学习成果', '其他']);
+  const FUTURE_DEFAULT_CATEGORIES = Object.freeze(['短期目标', '中期目标', '长期目标', '人生愿望', '其他']);
+  const MEMO_DEFAULT_CATEGORIES = Object.freeze(['待整理', '工作', '外语学习', '整理', '成绩', '未来', '计划', '其他']);
+
+  const MODULE_CATEGORIES = Object.freeze({
+    plan: PLAN_DEFAULT_CATEGORIES,
+    work: WORK_DEFAULT_CATEGORIES,
+    language: LANGUAGE_DEFAULT_CATEGORIES,
+    organize: ORGANIZE_DEFAULT_CATEGORIES,
+    results: RESULTS_DEFAULT_CATEGORIES,
+    future: FUTURE_DEFAULT_CATEGORIES,
+    memo: MEMO_DEFAULT_CATEGORIES
+  });
+
+  function getDefaultCategories(module) {
+    return [...(MODULE_CATEGORIES[module] || PLAN_DEFAULT_CATEGORIES)];
+  }
+
+  function normalizeCategories(values, planValues = [], trashValues = [], defaults = PLAN_DEFAULT_CATEGORIES) {
+    const fallback = Array.isArray(defaults) && defaults.length ? defaults : PLAN_DEFAULT_CATEGORIES;
+    const source = Array.isArray(values) ? values : fallback;
+    const result = [];
+    for (const value of [...source, ...planValues, ...trashValues]) {
+      if (typeof value !== 'string') continue;
+      const name = value.trim();
+      if (!name || name.length > 30 || result.some(item => item.toLocaleLowerCase() === name.toLocaleLowerCase())) continue;
+      result.push(name);
+    }
+    return result.length ? result : [...fallback];
+  }
+
+  function normalizeState(raw, { defaults = PLAN_DEFAULT_CATEGORIES, validPeriods, normalizePlan } = {}) {
+    if (!Array.isArray(validPeriods) || typeof normalizePlan !== 'function') {
+      throw new TypeError('PlannerDomain.normalizeState requires validPeriods and normalizePlan dependencies.');
+    }
+    if (!raw || raw.schemaVersion !== 1 || !Array.isArray(raw.plans) || !raw.completions || typeof raw.completions !== 'object' || Array.isArray(raw.completions)) return null;
+    if (raw.trash !== undefined && !Array.isArray(raw.trash)) return null;
+
+    const validPlan = plan => plan && typeof plan === 'object' && !Array.isArray(plan)
+      && typeof plan.id === 'string' && typeof plan.title === 'string' && validPeriods.includes(plan.period);
+    if (raw.plans.some(plan => !validPlan(plan))) return null;
+
+    const rawTrash = raw.trash || [];
+    if (rawTrash.some(item => !item || typeof item !== 'object' || !validPlan(item.plan) || typeof item.deletedAt !== 'string')) return null;
+    if (Object.entries(raw.completions).some(([key, value]) => typeof key !== 'string' || typeof value !== 'boolean')) return null;
+
+    const rawPlans = raw.plans;
+    const categories = normalizeCategories(
+      raw.categories,
+      rawPlans.map(plan => plan.category),
+      rawTrash.map(item => item.plan.category),
+      defaults
+    );
+    const plans = rawPlans.map(plan => normalizePlan(plan, categories));
+    const completions = { ...raw.completions };
+    const trash = rawTrash.map(item => ({
+      plan: normalizePlan(item.plan, categories),
+      deletedAt: item.deletedAt,
+      completions: item.completions && typeof item.completions === 'object' && !Array.isArray(item.completions)
+        ? item.completions
+        : {}
+    }));
+
+    return { schemaVersion: 1, categories, plans, completions, trash };
+  }
+
+  global.PlannerDomain = Object.freeze({
+    PLAN_DEFAULT_CATEGORIES,
+    WORK_DEFAULT_CATEGORIES,
+    LANGUAGE_DEFAULT_CATEGORIES,
+    ORGANIZE_DEFAULT_CATEGORIES,
+    RESULTS_DEFAULT_CATEGORIES,
+    FUTURE_DEFAULT_CATEGORIES,
+    MEMO_DEFAULT_CATEGORIES,
+    MODULE_CATEGORIES,
+    getDefaultCategories,
+    normalizeCategories,
+    normalizeState
+  });
+})(window);
