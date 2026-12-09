@@ -119,6 +119,47 @@
     });
   }
 
+  function getArchivedPlans(plans) {
+    return (Array.isArray(plans) ? plans : []).filter(plan => Boolean(plan && plan.archivedAt));
+  }
+
+  function updatePlanArchive(plans, planId, archivedAt) {
+    if (!Array.isArray(plans) || typeof planId !== 'string' || !planId || typeof archivedAt !== 'string') {
+      throw new TypeError('PlannerDomain.updatePlanArchive requires plans, a plan ID, and an archive timestamp.');
+    }
+    let found = false;
+    const updated = plans.map(plan => {
+      if (plan.id !== planId) return plan;
+      found = true;
+      return { ...plan, archivedAt };
+    });
+    if (!found) throw new Error('计划不存在');
+    return updated;
+  }
+
+  function getPlanList({ plans, module = 'plan', period = 'daily', category = 'all', query = '', sort = 'priority-desc', completions = {} } = {}) {
+    const allPeriodPlans = (Array.isArray(plans) ? plans : [])
+      .filter(plan => (module !== 'plan' || plan.period === period) && !plan.archivedAt);
+    let visible = allPeriodPlans.slice();
+    visible = visible.filter(plan =>
+      (category === 'all' || plan.category === category)
+      && (!query || `${plan.title} ${plan.note} ${plan.referenceUrl || ''}`.toLocaleLowerCase().includes(query))
+    );
+    const originalOrder = new Map(visible.map((plan, index) => [plan.id, index]));
+    const stableTie = (a, b) => originalOrder.get(a.id) - originalOrder.get(b.id);
+    if (sort === 'priority-desc') {
+      visible.sort((a, b) => {
+        const aDone = isCompleted(completions, completionKey(module, a)) ? 1 : 0;
+        const bDone = isCompleted(completions, completionKey(module, b)) ? 1 : 0;
+        return aDone - bDone || validPriority(b.priority) - validPriority(a.priority) || stableTie(a, b);
+      });
+    }
+    if (sort === 'title') visible.sort((a, b) => a.title.localeCompare(b.title, 'zh-CN') || stableTie(a, b));
+    if (sort === 'created-desc') visible.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || stableTie(a, b));
+    if (sort === 'created-asc') visible.sort((a, b) => a.createdAt.localeCompare(b.createdAt) || stableTie(a, b));
+    return { allPeriodPlans, plans: visible };
+  }
+
   function validPriority(value) {
     return Number.isInteger(value) && value >= 1 && value <= 5 ? value : 1;
   }
@@ -240,6 +281,9 @@
   global.PlannerDomain = Object.freeze({
     PLAN_DEFAULT_CATEGORIES,
     PLAN_STATUSES,
+    getArchivedPlans,
+    updatePlanArchive,
+    getPlanList,
     validPriority,
     validDueAt,
     normalizeReferenceUrl,
