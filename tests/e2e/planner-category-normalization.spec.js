@@ -148,3 +148,75 @@ test('invalid trash containers remain fail-closed and preserve the original loca
   const stored = await page.evaluate(key => localStorage.getItem(key), 'personal-planner:v1');
   expect(JSON.parse(stored)).toEqual(rawState);
 });
+
+test('Planner Domain exposes immutable period definitions and random-period mappings', async ({ page }) => {
+  await openLocalTestApp(page);
+
+  const result = await page.evaluate(() => ({
+    periods: window.PlannerDomain.VALID_PERIODS,
+    globalSearchPeriods: window.PlannerDomain.GLOBAL_SEARCH_PERIODS,
+    randomBase: window.PlannerDomain.RANDOM_BASE,
+    periodsFrozen: Object.isFrozen(window.PlannerDomain.PERIODS),
+    validPeriodsFrozen: Object.isFrozen(window.PlannerDomain.VALID_PERIODS),
+    randomBaseFrozen: Object.isFrozen(window.PlannerDomain.RANDOM_BASE)
+  }));
+
+  expect(result.periods).toEqual([
+    'daily', 'daily_random', 'weekly', 'weekly_random',
+    'monthly', 'monthly_random', 'yearly'
+  ]);
+  expect(result.globalSearchPeriods).toEqual(result.periods);
+  expect(result.randomBase).toEqual({
+    daily_random: 'daily',
+    weekly_random: 'weekly',
+    monthly_random: 'monthly'
+  });
+  expect(result.periodsFrozen).toBe(true);
+  expect(result.validPeriodsFrozen).toBe(true);
+  expect(result.randomBaseFrozen).toBe(true);
+});
+
+test('Planner Domain calculates daily, weekly, monthly, and yearly period keys', async ({ page }) => {
+  await openLocalTestApp(page);
+
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const date = new Date(2026, 11, 10);
+    return {
+      daily: domain.periodKey('daily', date),
+      dailyRandom: domain.periodKey('daily_random', date),
+      weekly: domain.periodKey('weekly', date),
+      weeklyRandom: domain.periodKey('weekly_random', date),
+      monthly: domain.periodKey('monthly', date),
+      monthlyRandom: domain.periodKey('monthly_random', date),
+      yearly: domain.periodKey('yearly', date)
+    };
+  });
+
+  expect(result).toEqual({
+    daily: '2026-12-10',
+    dailyRandom: '2026-12-10',
+    weekly: '2026-12-07',
+    weeklyRandom: '2026-12-07',
+    monthly: '2026-12',
+    monthlyRandom: '2026-12',
+    yearly: '2026'
+  });
+});
+
+test('Planner Domain keeps Monday as the first day of a weekly period across year boundaries', async ({ page }) => {
+  await openLocalTestApp(page);
+
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    return {
+      sunday: domain.periodKey('weekly', new Date(2027, 0, 3)),
+      monday: domain.periodKey('weekly', new Date(2027, 0, 4))
+    };
+  });
+
+  expect(result).toEqual({
+    sunday: '2026-12-28',
+    monday: '2027-01-04'
+  });
+});

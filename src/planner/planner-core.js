@@ -2,11 +2,7 @@
   (()=>{
     'use strict';
     const KEY='personal-planner:v1',WORK_KEY='personal-work:v1',LANGUAGE_KEY='personal-language:v1',ORGANIZE_KEY='personal-organizer:v1',RESULTS_KEY='personal-results:v1',FUTURE_KEY='personal-future:v1',MEMO_KEY='personal-memo:v1',MEMO_MIGRATION_KEY='personal-planner:memo-migration:v1',ACTIVE_MODULE_KEY='personal-planner:active-module:v1',THEME_KEY='personal-planner:theme:v1',SYNC_META_KEY='personal-planner:sync-meta:v1',APP_VERSION='V10.73.35_documentation_alignment',MAX_BACKUP_BYTES=2*1024*1024,SORT_KEY='personal-planner:sort-mode:v1',CONFIG_KEY='personal-planner:supabase-config:v1',SESSION_KEY='personal-planner:supabase-session:v1';
-    const PERIODS={daily:{label:'每日',progress:'今日进度'},daily_random:{label:'每日随机',progress:'今日临时安排'},weekly:{label:'每周',progress:'本周进度'},weekly_random:{label:'每周随机',progress:'本周临时安排'},monthly:{label:'每月',progress:'本月进度'},monthly_random:{label:'每月随机',progress:'本月临时安排'},yearly:{label:'每年',progress:'今年进度'}};
-    const RANDOM_BASE={daily_random:'daily',weekly_random:'weekly',monthly_random:'monthly'};
-    const GLOBAL_SEARCH_PERIODS=['daily','daily_random','weekly','weekly_random','monthly','monthly_random','yearly'];
-    const VALID_PERIODS=Object.keys(PERIODS);
-    const {MODULE_CATEGORIES,getDefaultCategories}=window.PlannerDomain;const MODULE_KEYS={plan:KEY,work:WORK_KEY,language:LANGUAGE_KEY,organize:ORGANIZE_KEY,results:RESULTS_KEY,future:FUTURE_KEY,memo:MEMO_KEY},CLOUD_PARTITIONS={plan:null,work:'work',language:'language',organize:'organizer',results:'results',future:'future',memo:'memo'};let activeModule='plan',moduleCache={plan:null,work:null,language:null,organize:null,results:null,future:null,memo:null};
+    const {MODULE_CATEGORIES,getDefaultCategories,PERIODS,RANDOM_BASE,GLOBAL_SEARCH_PERIODS,VALID_PERIODS,periodKey}=window.PlannerDomain;const MODULE_KEYS={plan:KEY,work:WORK_KEY,language:LANGUAGE_KEY,organize:ORGANIZE_KEY,results:RESULTS_KEY,future:FUTURE_KEY,memo:MEMO_KEY},CLOUD_PARTITIONS={plan:null,work:'work',language:'language',organize:'organizer',results:'results',future:'future',memo:'memo'};let activeModule='plan',moduleCache={plan:null,work:null,language:null,organize:null,results:null,future:null,memo:null};
     const $=id=>document.getElementById(id);
     // Temporary, privacy-safe login-flow diagnostics. Never include credentials or Supabase configuration.
     const entryDiagnostic=(stage,details={})=>{
@@ -64,7 +60,7 @@
     initTheme();
     const PAGE_SIZE=10,activePages=Object.create(null);const paginationKey=()=>`${activeModule}:${activeModule==='plan'?activePeriod:'list'}:${$('category-filter')?.value||'all'}`;const resetActivePage=()=>{activePages[paginationKey()]=1};
     const localDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-    const periodKey=(period,date=new Date())=>{const cyclePeriod=RANDOM_BASE[period]||period;const y=date.getFullYear(),m=String(date.getMonth()+1).padStart(2,'0'),day=String(date.getDate()).padStart(2,'0');if(cyclePeriod==='daily')return `${y}-${m}-${day}`;if(cyclePeriod==='monthly')return `${y}-${m}`;if(cyclePeriod==='yearly')return String(y);const start=new Date(y,date.getMonth(),date.getDate());const weekday=(start.getDay()+6)%7;start.setDate(start.getDate()-weekday);return `${start.getFullYear()}-${String(start.getMonth()+1).padStart(2,'0')}-${String(start.getDate()).padStart(2,'0')}`};
+
     const completionKey=plan=>activeModule==='plan'||activeModule==='organize'?`${plan.id}|${plan.period}|${periodKey(plan.period)}`:`${plan.id}|${activeModule}`;const sourceCompletionKey=(module,plan)=>module==='plan'||module==='organize'?`${plan.id}|${plan.period}|${periodKey(plan.period)}`:`${plan.id}|${module}`;
     function readCloudSettings(){try{const saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||'null');if(saved&&typeof saved.url==='string'&&typeof saved.key==='string')cloudConfig={url:saved.url.replace(/\/$/,''),key:saved.key}}catch(error){}if($('gate-url'))$('gate-url').value=cloudConfig.url;if($('gate-key'))$('gate-key').value=cloudConfig.key;$('sync-url').value=cloudConfig.url;$('sync-key').value=cloudConfig.key}
     function cloudSettingsSaved(){try{localStorage.setItem(CONFIG_KEY,JSON.stringify(cloudConfig));return true}catch(error){return false}}
