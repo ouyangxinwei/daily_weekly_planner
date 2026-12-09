@@ -456,3 +456,19 @@ test('Planner Domain removes selected trash entries and expires only records old
   expect(result.cleaned.map(item => item.plan.id)).toEqual(['recent', 'unknown']);
   expect(result.originalLength).toBe(3);
 });
+
+test('Planner Domain restores multiple selected trash entries in descending index order', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const trash = [
+      { plan: { id: 'first', title: '第一项' }, deletedAt: '2026-12-10T00:00:00.000Z', completions: { 'first|work': true } },
+      { plan: { id: 'second', title: '第二项' }, deletedAt: '2026-12-10T00:00:00.000Z', completions: { 'second|work': true } },
+      { plan: { id: 'third', title: '第三项' }, deletedAt: '2026-12-10T00:00:00.000Z', completions: { 'third|work': true } }
+    ];
+    return domain.restoreTrashEntries([], {}, trash, [0, 2]);
+  });
+  expect(result.plans.map(plan => plan.id)).toEqual(['third', 'first']);
+  expect(result.completions).toEqual({ 'third|work': true, 'first|work': true });
+  expect(result.trash.map(item => item.plan.id)).toEqual(['second']);
+});
