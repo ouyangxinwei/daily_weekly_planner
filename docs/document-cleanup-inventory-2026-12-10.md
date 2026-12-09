@@ -1,0 +1,346 @@
+# 仓库文档瘦身盘点与整理建议
+
+> 盘点日期：2026-12-10  
+> 仓库：`ouyangxinwei/daily_weekly_planner`  
+> 盘点分支：`main`  
+> 盘点基准提交：`a0de59f054ae12ff6b360a928cb08750a45da8b8`  
+> 当前范围：仓库内全部 Markdown 文档（不含代码、配置、图片及其他非 Markdown 文件）  
+> 状态：**只读盘点与建议；尚未执行任何文档删除、移动、合并或改写。**
+
+## 1. 盘点目的
+
+本次整理的目标不是单纯减少文件数量，而是降低文档维护成本，明确每份文档的唯一职责，减少重复说明和过期入口。
+
+重点关注：
+
+1. 项目说明、产品规范、功能说明和技术手册之间的重复。
+2. AI 协作、Agent、编码规范和 Git 工作流之间的重复或冲突。
+3. Company Website 多阶段文档的拆分过细问题。
+4. 工程规范审查文档之间的重复记录。
+5. 已完成项目、旧交接、临时评估和历史记录的归档。
+6. 三语版本记录的统一维护方式。
+7. 后续测试文件盘点（本文件只记录测试文档，不代表已经完成测试代码盘点）。
+
+## 2. 当前盘点统计
+
+本次读取到的 `main` 基准提交为 `a0de59f054ae12ff6b360a928cb08750a45da8b8`，共发现 **87 份 Markdown 文件**。
+
+| 位置 | 文件数 | 说明 |
+|---|---:|---|
+| 仓库根目录 | 7 | README、三语 CHANGELOG、Claude 指令、计划和审查规范 |
+| `docs/` 根目录 | 35 | 项目、产品、技术、AI、历史和专项说明 |
+| `docs/company-website/` | 31 | 公司业务各阶段文档 |
+| `docs/engineering/` | 6 | 工程规范审查与治理记录 |
+| `docs/project-management/` | 5 | 项目管理、待办和专项试点 |
+| `scripts/` | 1 | 脚本使用说明 |
+| `testnisa-lab/wiki/` | 1 | 实验区 Wiki 笔记 |
+| **合计** | **87** | 仅统计 Markdown 文件 |
+
+### 2.1 体积较大的文档
+
+| 文件 | 当前大小 | 初步判断 |
+|---|---:|---|
+| `docs/development-history.md` | 231,609 bytes | 历史信息丰富，应保留为历史档案，不作为日常入口 |
+| `CHANGELOG.md` | 101,677 bytes | 中文版本记录 |
+| `CHANGELOG.en.md` | 95,864 bytes | 英文版本记录 |
+| `CHANGELOG.ja.md` | 117,244 bytes | 日文版本记录 |
+| `docs/project-management/doc-code-gap-list.md` | 41,524 bytes | 大型差异审计记录，适合阶段完成后归档 |
+| `docs/product-specification.md` | 38,281 bytes | 产品业务规则主文档，需保留权威性 |
+| `docs/engineering/ai-coding-standard-baseline-audit.md` | 29,484 bytes | 与工程规范进度记录有合并空间 |
+| `docs/project-structure-assessment.md` | 28,887 bytes | 阶段性目录评估，可归档 |
+| `docs/ai-agent-system.md` | 27,898 bytes | 多 Agent 设计规划，需区分已实现与未实施 |
+| `docs/agent-workflow.md` | 27,747 bytes | 实际 Agent 工作流，需与设计规划区分 |
+
+文件大小只能说明维护成本线索，不能单独作为删除依据。
+
+## 3. 操作分类说明
+
+- **保留**：长期有效，承担清晰且不可替代的职责。
+- **精简**：保留文件，但删除重复背景、过时内容或不必要细节。
+- **合并**：内容存在较大重叠，迁移并核对内容后收敛到一个主文件。
+- **归档**：历史内容仍有参考价值，但不再作为当前开发入口。
+- **待核实**：需先确认代码引用、自动化脚本、外部链接或实际使用状态。
+- **暂不处理**：本次不属于文档瘦身范围，或不应在缺少证据时改动。
+
+注意：合并前必须先迁移有价值的规则、字段定义、验收证据和未完成事项；确认迁移完整后，才考虑删除旧文件。归档不等于删除。
+
+## 4. 根目录文档（7 份）
+
+| 文件 | 当前用途/现状 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `README.md` | 项目主入口、功能和开发说明 | 与项目总览、功能说明有部分重叠 | **保留、精简** | 用户和开发者的第一入口，只提供概览与导航 |
+| `CHANGELOG.md` | 中文版本历史 | 与英文、日文版内容对应 | **保留** | 中文版本记录主文件 |
+| `CHANGELOG.en.md` | 英文版本历史 | 与中文、日文版重复翻译 | **保留** | 当前版本流程包含英文记录 |
+| `CHANGELOG.ja.md` | 日文版本历史 | 与中文、英文版重复翻译 | **保留** | 当前版本流程包含日文记录 |
+| `CLAUDE.md` | Claude Code 项目指令 | 与 AI 编码规范、Agent 工作流部分重叠；需检查旧规则 | **精简、更新** | 工具执行指令入口，必须保持当前有效 |
+| `PLAN.md` | Agent 实验任务计划 | 与 CLAUDE.md、Agent 工作流有关；有自动化引用线索 | **待核实** | 在确认脚本和工作流引用前不能删除 |
+| `REVIEW.md` | 代码审查和交付审查规范 | 与编码规范、Git 流程有部分交叉 | **保留、精简** | 审查标准与开发操作流程职责不同 |
+
+### 4.1 版本记录建议
+
+目前已经有三个语言版本的集中式 CHANGELOG，不需要再为每个发布版本创建独立 Markdown 文件。
+
+建议继续：
+
+- 使用三个现有 CHANGELOG 文件维护中文、英文、日文版本说明。
+- 正式版本继续使用 Git Tag 和 GitHub Release。
+- 不删除 Git commit 历史、Tag 或 Release。
+- 每次发布只追加对应版本区块，不复制出单独的版本说明文件。
+- 三种语言应表达相同的版本事实；允许自然翻译，不应出现功能、日期或修复内容不一致。
+- 若以后确实要改成单文件多语言格式，应单独评估阅读体验和现有发布流程，本轮不做。
+
+## 5. docs 根目录文档（35 份）
+
+### 5.1 项目、产品和技术核心文档
+
+| 文件 | 当前用途/现状 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `docs/README.md` | 文档唯一总导航 | 与 README 导航有少量交叉 | **保留、更新** | 所有文档的统一入口 |
+| `docs/project-overview.md` | 项目定位、工作区和数据边界概览 | 与 README、产品规范有交叉 | **保留、精简** | 提供项目全貌，不展开细节 |
+| `docs/product-specification.md` | 产品目标、业务规则和数据生命周期 | 与功能说明有部分交叉 | **保留** | 产品业务规则的权威来源 |
+| `docs/feature_and_system_guide.md` | 当前功能、模块入口和用户可见行为 | 与产品规范、技术手册交叉 | **保留** | 当前功能说明的主要入口 |
+| `docs/technical_manual.md` | 技术结构、数据库、API、缓存等 | 与项目总览、部署说明交叉 | **保留、精简** | 当前技术实现的集中说明 |
+| `docs/deployment_and_troubleshooting.md` | 部署和故障排查 | 与技术手册部分交叉 | **保留** | 部署操作和故障处理有独立职责 |
+| `docs/git-branching-workflow.md` | 分支、提交、验证和发布规则 | 与 CLAUDE.md、REVIEW.md 有交叉 | **保留** | Git 工作流的唯一权威入口 |
+
+建议核心文档各自回答不同问题：项目是什么、业务规则是什么、当前有哪些功能、技术如何实现、如何部署排障、如何维护 Git。不要把它们压成一份过长的总手册。
+
+### 5.2 AI、Agent 与协作文档
+
+| 文件 | 当前用途/现状 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `docs/ai-coding-behavior-standard.md` | 项目 AI 编码行为规定入口 | 与协作指南和 CLAUDE.md 交叉 | **保留、精简** | 编码前快速读取的项目规则 |
+| `docs/ai_collaboration_guide.md` | AI 协作开发说明 | 与 CLAUDE.md、编码规定、Agent 工作流重复 | **合并** | 有价值的协作规则迁移至统一规范 |
+| `docs/agent-workflow.md` | Agent 执行工作流和实践 | 与 PLAN.md、AI Agent 系统设计交叉 | **保留、更新** | 实际执行流程和工具约束有独立价值 |
+| `docs/ai-agent-system.md` | 多 Agent 系统架构规划 | 与 Agent 工作流关联，但偏未来设计 | **归档或精简为规划章节** | 保留设计决策，明确哪些尚未实施 |
+| `docs/ai-work-management.md` | AI 工作管理产品模块设计 | 与 Agent 自动化不是同一功能 | **保留** | 属于应用本身的业务模块 |
+
+规则冲突需要优先处理：`CLAUDE.md`、`docs/agent-workflow.md` 和 Git 工作流文件必须采用同一套当前分支规则。不能让过时的分支说明继续指导自动化工具。
+
+### 5.3 历史、重构和交接文档
+
+| 文件 | 当前用途/现状 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `docs/code-health-check-and-refactoring-plan-2026-12-07.md` | 早期代码体检和重构候选 | 与深度重构评估部分重复 | **归档** | 保留早期检查依据 |
+| `docs/deep-refactoring-assessment-2026-12-09.md` | 全面重构评估 | 与早期体检报告有背景重复 | **阶段结束后归档** | 当前重构过程仍可追溯 |
+| `docs/planner-domain-refactoring-handoff-2026-12-10.md` | Planner Domain 专项交接 | 与重构评估有背景重复 | **当前保留，完成交接后归档** | 记录当前验收状态和后续步骤 |
+| `docs/planner-domain-refactoring-log-2026-12-10.md` | Planner Domain 后续批次实施记录 | 与专项交接、开发历史有交叉 | **保留，完成后归档或并入总结** | 保存实施过程和验证证据 |
+| `docs/current-handoff.md` | 早期当前工作交接快照 | 与新的专项交接和待办总表重复 | **核实后归档** | 可能保留旧事项，但不能继续冒充当前状态 |
+| `docs/project-structure-assessment.md` | 项目目录结构评估 | 与代码体检报告部分重复 | **归档** | 保留结构调整的历史理由 |
+| `docs/development-history.md` | 长期开发历史档案 | 与 CHANGELOG 和专题阶段文档存在摘要重复 | **保留，不作为日常入口** | 记录详细历史决策和验收事实 |
+| `docs/development-diary.md` | 开发日记功能说明 | 与功能说明有少量交叉 | **待核实后保留或合并** | 若仍有独立数据模型和行为规则，应保留 |
+
+历史资料的分工建议：CHANGELOG 记录版本摘要；专题文档记录具体功能和技术细节；development-history 保存历史决策、需求和验收过程。
+
+### 5.4 其他功能和技术专题文档
+
+| 文件 | 当前用途/现状 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `docs/database_auth_design_document.md` | 早期数据库认证设计 | 与当前产品规范、技术手册有交叉 | **归档** | 保留旧设计背景，避免误当作当前实现 |
+| `docs/home-weather-dashboard.md` | 天气看板功能说明 | 与功能说明交叉 | **合并** | 内容较短，可归入功能说明 |
+| `docs/stock-dashboard.md` | 股票行情看板说明 | 与功能说明交叉 | **合并** | 内容较短，可归入功能说明 |
+| `docs/language-learning-workspace.md` | 外语学习工作区中文说明 | 与英文、日文版对应 | **合并或统一维护** | 保留多语言内容，避免三份重复维护 |
+| `docs/language-learning-workspace.en.md` | 外语学习工作区英文说明 | 与中文、日文版对应 | **合并或统一维护** | 同上 |
+| `docs/language-learning-workspace.ja.md` | 外语学习工作区日文说明 | 与中文、英文版对应 | **合并或统一维护** | 同上 |
+| `docs/learning-meetings.md` | 学习会议模块说明 | 与功能说明交叉 | **合并** | 归入统一功能说明 |
+| `docs/login-entry-diagnostics.md` | 登录入口诊断日志说明 | 与入口和认证说明有关 | **保留、复核代码引用** | 诊断日志可能仍在运行中使用 |
+| `docs/nightly-e2e-testing.md` | 夜间 E2E 测试说明 | 与 scripts README 和测试流程交叉 | **保留、精简** | 自动化测试运行说明有独立价值 |
+| `docs/phase2_plan_migration_validation.md` | 旧版计划迁移验收 | 与开发历史重复 | **归档** | 保留迁移验收证据 |
+| `docs/github-repository-export-prompt.md` | GitHub 仓库导出提示词 | 与仓库管理功能关联 | **保留** | 是可复用的操作资料 |
+| `docs/repository-management.md` | 仓库管理模块说明 | 与产品规范和技术手册交叉 | **保留、精简** | 有独立字段和管理行为 |
+| `docs/runtime-logging.md` | 运行时日志系统设计 | 与技术手册交叉 | **保留** | 日志机制有足够复杂度和排障价值 |
+| `docs/supabase-data-table-management-inventory.md` | 某一时点的数据库盘点 | 与技术手册、数据库设计交叉 | **归档** | 属于快照，不应冒充实时台账 |
+| `docs/testnisa-lab-preview.md` | testNisa 实验区说明 | 与其他功能文档关联较弱 | **保留** | 独立实验区的边界和说明 |
+| `docs/user-role-mode.md` | 用户角色和入口模式说明 | 与功能说明、产品规范交叉 | **合并** | 当前行为应进入统一功能说明 |
+
+## 6. Company Website 专项文档（31 份）
+
+该目录的文档数量较多，按阶段拆分过细。建议保留阶段级历史总结，而不是每个小功能长期维护一个独立说明文件。
+
+### 6.1 入口和总体路线
+
+| 文件 | 当前用途/现状 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `docs/company-website/README.md` | 公司业务文档导航 | 与 docs 总索引交叉 | **保留、精简** | 公司业务子系统入口 |
+| `docs/company-website/overall-progress-roadmap.md` | 整体路线和阶段进度 | 与各 Phase 文档交叉 | **保留、更新** | 未来路线和当前进度总览 |
+
+### 6.2 Phase 1：基础业务模块
+
+| 文件 | 当前用途/主题 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `phase-1a-design.md` | 数据库、RPC、存储设计 | 与 1B、1C 关联 | **合并至 Phase 1 总结** | 保留设计与实际实现差异 |
+| `phase-1b-database.md` | 数据库实现 | 与 1A、1C 关联 | **合并至 Phase 1 总结** | 保留 Migration 和验证证据 |
+| `phase-1c-edge-api.md` | Edge API | 与数据库和工作区关联 | **合并至 Phase 1 总结** | 保留接口、安全和部署细节 |
+| `phase-1d-customer-workspace.md` | 客户工作区 | 与项目跟进关联 | **合并至 Phase 1 总结** | 保留客户模块规则 |
+| `phase-1e-project-follow-up.md` | 项目跟进 | 与客户工作区、项目详情关联 | **合并至 Phase 1 总结** | 保留业务关系和字段 |
+| `phase-1f-project-details-progress.md` | 项目详情和进度 | 与任务管理、任务进度关联 | **合并至 Phase 1 总结** | 保留进度规则 |
+| `phase-1g-project-task-management.md` | 项目任务管理 | 与 1H 关联 | **合并至 Phase 1 总结** | 保留任务模型和操作 |
+| `phase-1h-project-task-progress.md` | 任务与项目进度联动 | 与 1F、1G 关联 | **合并至 Phase 1 总结** | 保留进度计算和联动规则 |
+| `phase-1i-a-cross-module-navigation.md` | 跨模块导航 | 与 1I-B、1I-D 关联 | **合并至 Phase 1 总结** | 保留模块跳转行为 |
+| `phase-1i-b-related-information.md` | 关联信息展示 | 与 1I-A、1I-D 关联 | **合并至 Phase 1 总结** | 保留关联记录展示 |
+| `phase-1i-c-relationship-filter-context.md` | 关联筛选上下文 | 与 1I-A、1I-D 关联 | **合并至 Phase 1 总结** | 保留筛选状态规则 |
+| `phase-1i-d-related-record-shortcuts.md` | 关联记录快捷操作 | 与 1I-B 关联 | **合并至 Phase 1 总结** | 保留快捷操作 |
+| `phase-1i-e-task-due-date-filters.md` | 任务截止日期筛选 | 与任务列表和待办中心关联 | **合并至 Phase 1 总结** | 保留日期筛选口径 |
+| `v10-58-complete-reads.md` | 完整读取和分页修复记录 | 与数据读取实现有关 | **合并至 Phase 1 技术历史或开发历史** | 保留修复原因和验证证据 |
+
+### 6.3 Phase 2：业务总览与工作台
+
+| 文件 | 当前用途/主题 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `phase-2-overview-workbench.md` | Phase 2 总体设计 | 与 2A–2D 关联 | **合并为 Phase 2 总结** | 作为阶段背景和总览 |
+| `phase-2a-business-overview.md` | 业务总览首页 | 与 2C、2D 关联 | **合并为 Phase 2 总结** | 保留 KPI 和总览规则 |
+| `phase-2b-todo-center.md` | 待办中心 | 与任务截止日期筛选关联 | **合并为 Phase 2 总结** | 保留待办规则 |
+| `phase-2c-project-customer-overview.md` | 项目和客户概况 | 与 2A、2D 关联 | **合并为 Phase 2 总结** | 保留组合统计口径 |
+| `phase-2d-business-trends.md` | 业务趋势 | 与 2A、2C 关联 | **合并为 Phase 2 总结** | 保留趋势时间和统计口径 |
+
+### 6.4 Phase 3：经营分析与交付管理
+
+| 文件 | 当前用途/主题 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `phase-3a-transactions-documents-files.md` | 收支、文档和附件 | 与 3B-A、3B-B 关联 | **合并为 Phase 3 总结** | 保留数据结构和存储规则 |
+| `phase-3b-a-entity-attachments.md` | 实体附件 | 与 3A 关联 | **合并为 Phase 3 总结** | 保留附件适用范围 |
+| `phase-3b-b-monthly-cashflow.md` | 月度现金流 | 与 3C-B 关联 | **合并为 Phase 3 总结** | 保留币种和统计口径 |
+| `phase-3b-c-status-history.md` | 状态历史 | 与 3B-D 活动时间线关联 | **合并为 Phase 3 总结** | 保留状态事件规则 |
+| `phase-3b-d-business-activity.md` | 业务活动时间线 | 与 3B-C 关联 | **合并为 Phase 3 总结** | 保留活动记录规则 |
+| `phase-3c-a-business-decision-center.md` | 经营决策中心 | 与 3C-B、3C-C 关联 | **合并为 Phase 3 总结** | 保留决策指标和规则 |
+| `phase-3c-b-customer-project-contributions.md` | 客户和项目贡献分析 | 与 3B-B、3C-A 关联 | **合并为 Phase 3 总结** | 保留贡献统计口径 |
+| `phase-3c-c-customer-relationship-health.md` | 客户关系健康度 | 与 3C-A 关联 | **合并为 Phase 3 总结** | 保留客户关系判断规则 |
+| `phase-3d-a-project-delivery-analysis.md` | 项目交付分析 | 与 3D 规划关联 | **合并为 Phase 3 总结** | 保留分析指标和计算口径 |
+| `phase-3d-delivery-planning.md` | 交付规划 | 与 3D-A 关联 | **合并为 Phase 3 总结** | 保留未实施规划和后续事项 |
+
+建议最终在 Company Website 目录保留约五份主要文档：README、总体路线图、Phase 1 总结、Phase 2 总结、Phase 3 总结。合并时必须保留数据库变更、API、安全约束、字段规则、部署和验收事实；不能只保留功能介绍。
+
+## 7. Engineering 工程规范（6 份）
+
+| 文件 | 当前用途/现状 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `docs/engineering/ai-coding-standard-audit-progress.md` | 编码规范审查进度 | 与基线审查重复 | **合并** | 保留审查进度和状态 |
+| `docs/engineering/ai-coding-standard-baseline-audit.md` | 编码规范基线审查 | 与进度文档重复 | **合并** | 保留审查方法、发现和证据 |
+| `docs/engineering/core-coding-standard-sync.md` | 共同规范同步规则 | 与试点和映射文档关联 | **合并** | 保留同步流程 |
+| `docs/engineering/standards-feedback.md` | 规范反馈 | 与同步规则关联 | **合并** | 保留反馈闭环 |
+| `docs/engineering/standards-integration-pilot.md` | 规范集成试点 | 与同步规则和映射表关联 | **合并** | 保留试点结果 |
+| `docs/engineering/standards-map.md` | 规范映射表 | 与审查和同步文档关联 | **合并或作为独立索引** | 若映射规模较大则单独保留 |
+
+目标建议收敛为两份：一份工程规范审查记录，一份规范治理文档（映射、同步和反馈）。是否确实能合并，需在实施前逐项核对条款和外部规范链接。
+
+## 8. Project Management、脚本与实验区文档（7 份）
+
+| 文件 | 当前用途/现状 | 重复或关联关系 | 建议操作 | 保留理由 |
+|---|---|---|---|---|
+| `docs/project-management/claude-code-scheduled-task-trial.md` | Claude Code 定时任务试点 | 与 Agent 工作流有关 | **归档** | 保留试点结论和限制 |
+| `docs/project-management/doc-code-gap-list.md` | 设计文档与代码差异审计 | 与版本技术文档审查有关 | **归档或合并摘要** | 保留差异审计证据 |
+| `docs/project-management/family-collaboration-ai-plan.md` | 家庭协作 AI 计划 | 与当前应用开发关联较弱 | **归档** | 保留暂停事项和背景 |
+| `docs/project-management/pending-work.md` | 未完成事项索引 | 与各专项交接有状态摘要重叠 | **保留、精简** | 长期事项恢复入口 |
+| `docs/project-management/version-and-technical-docs-review.md` | 版本和技术文档整理记录 | 与 Git 工作流、差异审计交叉 | **合并摘要或归档** | 保留已确认的治理决策 |
+| `scripts/README.md` | 开发辅助脚本说明 | 与 E2E 测试说明部分交叉 | **保留、精简** | 说明脚本用途和运行方式 |
+| `testnisa-lab/wiki/WIKI-002-NOTES.md` | testNisa Wiki 原型笔记 | 与实验区说明有关 | **待核实后保留或并入实验区说明** | 体量小但可能有独立实验信息 |
+
+## 9. 建议的精简后文档结构
+
+以下是目标结构，不是本次已经创建或移动的文件清单。只有在内容迁移、引用检查和用户确认后才实施。
+
+```text
+daily_weekly_planner/
+├── README.md
+├── CHANGELOG.md
+├── CHANGELOG.en.md
+├── CHANGELOG.ja.md
+├── CLAUDE.md
+├── PLAN.md                 # 确认自动化引用后保留
+├── REVIEW.md
+│
+├── docs/
+│   ├── README.md
+│   ├── project-overview.md
+│   ├── product-specification.md
+│   ├── feature_and_system_guide.md
+│   ├── technical_manual.md
+│   ├── deployment_and_troubleshooting.md
+│   ├── git-branching-workflow.md
+│   ├── development-history.md
+│   ├── project-management/
+│   │   └── pending-work.md
+│   ├── ai-coding-behavior-standard.md
+│   ├── agent-workflow.md
+│   ├── standards-governance.md
+│   ├── engineering/
+│   │   └── ai-coding-standard-audit.md
+│   ├── company-website/
+│   │   ├── README.md
+│   │   ├── overall-progress-roadmap.md
+│   │   ├── phase-1-history.md
+│   │   ├── phase-2-history.md
+│   │   └── phase-3-history.md
+│   └── archive/
+│       ├── historical-design/
+│       ├── completed-projects/
+│       └── old-handoffs/
+│
+├── scripts/
+│   └── README.md
+└── testnisa-lab/
+    └── ...
+```
+
+说明：
+
+- 不为没有内容的目录创建空目录。
+- 不为了追求数量而强行合并职责不同的文档。
+- 归档目录只收纳确认不再作为当前入口的历史资料。
+- 具体功能、技术和安全规则不能因为合并而丢失。
+- 测试代码、配置文件和自动化脚本需要另行盘点。
+
+## 10. 测试与代码文件：下一阶段单独盘点
+
+本次统计的 87 份文件均为 Markdown。用户提出的“多余测试”尚未在本文件中判定或删除。
+
+下一阶段建议单独盘点：
+
+1. `tests/` 下所有测试文件和测试用例。
+2. 单元测试、集成测试、E2E 测试是否重复覆盖同一职责。
+3. 临时调试脚本、一次性验证文件和已失效测试。
+4. `package.json` 中测试命令与实际文件是否对应。
+5. Playwright 配置、GitHub Actions 和夜间测试工作流是否仍在使用。
+6. 测试数据、fixture、公共 helper 是否重复。
+
+删除测试必须先确认其没有独立覆盖价值，并检查 CI、脚本和开发流程引用。
+
+## 11. 分批实施建议
+
+| 批次 | 范围 | 建议动作 | 风险 |
+|---|---|---|---|
+| 第一批 | 文档入口和规则冲突 | 更新索引、修正 CLAUDE/Agent/Git 规则冲突、标明旧交接状态 | 低 |
+| 第二批 | Company Website 31 份 | 合并为 Phase 1/2/3 历史总结，保留关键技术和验收细节 | 中 |
+| 第三批 | Engineering 6 份 | 收敛为规范审查和规范治理两份 | 低至中 |
+| 第四批 | 功能类小文档 | 合并天气、股票、学习会议、角色入口等说明 | 低 |
+| 第五批 | 历史和项目管理资料 | 归档旧评估、旧交接、已完成试点和快照 | 中 |
+| 第六批 | 测试文件与测试流程 | 独立盘点重复、临时和失效测试 | 中 |
+| 第七批 | 总体验收 | 检查链接、文档导航、脚本引用和发布说明 | 低 |
+
+每批完成后都应检查链接和内容迁移情况，并单独报告修改、合并、归档和删除清单。
+
+## 12. 仓库整理的保护边界
+
+1. 日常修改继续直接提交 `main`。
+2. 备份分支 `Code_Refactoring_BK261209` 保持只读、不修改。
+3. 不删除 Git commit 历史、正式 Tag 或 GitHub Release。
+4. 不改变应用业务功能、数据库结构和运行配置。
+5. 不以文档整理为由进行代码架构重构。
+6. 不删除仍被代码、脚本、CI 或其他文档引用的文件。
+7. 合并时保留所有仍有价值的规则、决策、字段、验收和排障证据。
+8. 先归档、验证引用和链接，再考虑永久删除；本次盘点本身不执行删除。
+
+## 13. 盘点结论
+
+当前最值得优先处理的内容：
+
+1. **文档规则一致性**：CLAUDE.md、Agent 工作流和 Git 规则之间需要统一。
+2. **Company Website 阶段文档**：31 份文档适合收敛为 3 份阶段总结和 2 份入口文档。
+3. **Engineering 规范资料**：6 份文档可评估收敛为 2 份。
+4. **历史文档**：development-history 应保留为档案，不再作为日常入口；旧交接和评估报告应归档。
+5. **CHANGELOG**：现有三语集中式文件继续使用，不需要每个版本再建立单独文件。
+6. **测试文件**：另行盘点，不凭文件名直接删除。
+
+本次盘点是第一轮结构级检查。部分文件的内容重叠判断来自文件路径、标题、目录和内容摘要；真正合并前还需逐份检查全文、交叉链接、代码引用和自动化使用情况。
+
+**当前状态：盘点文档已整理；尚未执行仓库瘦身。**
