@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { assertAppVersionAtLeast, assertCacheNameAtLeast, assertPackageVersionAtLeast } from './lib/release-contract.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
@@ -12,7 +13,7 @@ const en = fs.readFileSync('CHANGELOG.en.md', 'utf8');
 const ja = fs.readFileSync('CHANGELOG.ja.md', 'utf8');
 
 // 版本与缓存
-assert.match(html, /APP_VERSION='V10\.\d+_[a-z0-9_]+'/);
+assertAppVersionAtLeast(10, 38);
 assert.match(sw, /const CACHE_NAME = 'daily-weekly-planner-v10-[0-9]+-[a-z0-9-]+'/);
 const currentVersion = fs.readFileSync('VERSION', 'utf8').trim().split('.').map(Number);
 assert.ok(currentVersion[0] > 10 || (currentVersion[0] === 10 && currentVersion[1] >= 40), 'current app version must remain at or above V10.40');

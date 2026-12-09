@@ -92,6 +92,17 @@ PowerShell 冒烟测试需在 Windows PowerShell 环境中按需执行：
 .\scripts\agent-api-smoke-test.ps1
 ```
 
+### 共享辅助模块（scripts/lib）
+
+| 文件 | 用途 |
+|---|---|
+| [lib/release-contract.mjs](./lib/release-contract.mjs) | 版本标识检查：`assertAppVersionAtLeast`、`assertCacheNameAtLeast`、`assertPackageVersionAtLeast`。只检查 APP_VERSION / CACHE_NAME / VERSION 格式正确且**不低于**引入该功能的版本，不再逐个列出版本号。 |
+| [lib/planner-domain.mjs](./lib/planner-domain.mjs) | `loadPlannerDomain()`：在隔离的 VM 中加载 `src/planner/planner-domain.js`，让校验直接调用真实的 Domain 规则，而不是搜索源码文本。 |
+
+**编写新校验时：** 不要再写“版本号必须在某个列表中”或“源码必须包含某段压缩代码”这类断言；版本用上面的 AtLeast 函数，Planner 规则用 `loadPlannerDomain()` 做行为断言。代码已迁入 `src/` 的模块，从新路径读取。
+
+**已知仍失败（不在 CI 中运行）：** `validate-v10.13.mjs`（与已整理的旧校验同类，源码文本已迁移）、`validate-v10.67.mjs`（需要仓库中不存在的 `data/repositories.seed.json`）。均为既有问题，待单独处理。
+
 ## 验证范围说明
 
 - `validate-v*.mjs`：以源码/配置静态断言为主；通过只表示脚本检查的约定满足，不代表完整功能测试、浏览器验收或生产部署成功。

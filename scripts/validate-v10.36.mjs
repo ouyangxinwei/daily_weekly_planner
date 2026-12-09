@@ -1,14 +1,16 @@
 import fs from 'node:fs';
+import { assertAppVersionAtLeast, assertCacheNameAtLeast, assertPackageVersionAtLeast } from './lib/release-contract.mjs';
 import assert from 'node:assert/strict';
 
-const html = fs.readFileSync('index.html', 'utf8');
+// Runtime code moved from index.html to src/planner/planner-core.js; check both.
+const html = fs.readFileSync('index.html', 'utf8') + '\n' + fs.readFileSync('src/planner/planner-core.js', 'utf8');
 const core = fs.readFileSync('src/planner/planner-core.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const zh = fs.readFileSync('CHANGELOG.md', 'utf8');
 const en = fs.readFileSync('CHANGELOG.en.md', 'utf8');
 const ja = fs.readFileSync('CHANGELOG.ja.md', 'utf8');
 
-assert.match(html, /APP_VERSION='V10\.\d+_[a-z0-9_]+'/);
+assertAppVersionAtLeast(10, 36);
 assert.match(sw, /daily-weekly-planner-v10-[0-9]+-[a-z0-9-]+/);
 const currentVersion = fs.readFileSync('VERSION', 'utf8').trim().split('.').map(Number); assert.ok(currentVersion[0] > 10 || (currentVersion[0] === 10 && currentVersion[1] >= 36));
 assert.ok(zh.includes('# V10.36') && en.includes('# V10.36') && ja.includes('# V10.36'));
@@ -23,8 +25,8 @@ const extract = name => {
   assert.ok(start >= 0, name + ' not found');
   let depth = 0, i = core.indexOf('{', start);
   for (; i < core.length; i++) {
-    if (html[i] === '{') depth++;
-    else if (html[i] === '}' && --depth === 0) break;
+    if (core[i] === '{') depth++;
+    else if (core[i] === '}' && --depth === 0) break;
   }
   return core.slice(start, i + 1);
 };

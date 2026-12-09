@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assertAppVersionAtLeast, assertCacheNameAtLeast, assertPackageVersionAtLeast } from './lib/release-contract.mjs';
 import { readFileSync } from 'node:fs';
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
 const js = read('../src/repository-management/repository-management.js');
@@ -24,7 +25,8 @@ assert.match(prompt, /"version": 1/);
 assert.match(prompt, /"repositories": \[/);
 assert.match(prompt, /最多 1000 条/);
 assert.match(prompt, /只允许读取和分析/);
-assert.match(sw, /daily-weekly-planner-v10-\d+-\d+-\d+-src-repository-migration-3/);
+// Release identifiers: assert format and a minimum version instead of a pinned list (see scripts/lib/release-contract.mjs).
+assertCacheNameAtLeast(10, 70);
 assert.match(html, /APP_VERSION='V\d+\.\d+\.\d+_/);
 assert.match(workflow, /scripts\/validate-v10\.70\.mjs/);
 assert.match(workflow, /repository-management-bulk-clear\.spec\.js/);

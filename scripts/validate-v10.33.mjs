@@ -1,7 +1,8 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';
+import { assertAppVersionAtLeast, assertCacheNameAtLeast, assertPackageVersionAtLeast } from './lib/release-contract.mjs';
 const h=fs.readFileSync('index.html','utf8')+'\n'+fs.readFileSync('src/planner/planner-core.js','utf8'),sw=fs.readFileSync('sw.js','utf8');
 const zh=fs.readFileSync('CHANGELOG.md','utf8'),en=fs.readFileSync('CHANGELOG.en.md','utf8'),ja=fs.readFileSync('CHANGELOG.ja.md','utf8');
-assert.match(h, /APP_VERSION='V10\.\d+_[a-z0-9_]+'/);
+assertAppVersionAtLeast(10, 33);
 assert.ok(h.includes("const allowed=['work','organize','language','results','future']"));
 const a=h.indexOf('function movePlanToModule('),b=h.indexOf('\n    function deletePlan',a);
 assert.ok(a>=0&&b>a);const move=h.slice(a,b);
@@ -12,10 +13,12 @@ assert.ok(!dialog.includes('value="memo"'));
 assert.ok(!h.includes('await migrateCloudOneStarTasks();'),'cloud sync never triggers Memo migration');
 assert.ok(!h.includes('migrateCloudOneStarTasks().then('));
 assert.ok(!h.includes('if(migrateLocalOneStarTasks())'));
-assert.ok(h.includes("for(const m of Object.keys(MODULE_KEYS))$('module-'+m).addEventListener('click',()=>switchModule(m))"),'all module navigation click handlers remain active');
+assert.ok(h.includes("for(const moduleName of Object.keys(MODULE_KEYS))$('module-'+moduleName)?.addEventListener('click',()=>switchModule(moduleName))"),'all module navigation click handlers remain active');
 const migrationComment=h.indexOf('// Automatic one-star migration is disabled; Memo remains independent.');
 assert.ok(migrationComment>=0&&h.slice(migrationComment,migrationComment+100).includes('\n    if(activeModule'),'startup migration comment must not swallow app initialization');
-const c=h.indexOf('async function downloadAllCloudState()'),d=h.indexOf('function validPriority',c),whole=h.slice(c,d);
+// validPriority moved to PlannerDomain, so bound the slice by the next top-level function instead.
+const c=h.indexOf('async function downloadAllCloudState()'),nextFn=[h.indexOf('\n    function ',c+1),h.indexOf('\n    async function ',c+1)].filter(x=>x>c),d=Math.min(...nextFn),whole=h.slice(c,d);
+assert.ok(c>=0&&Number.isFinite(d),'downloadAllCloudState is present');
 assert.ok(whole.includes('persistWholeLocalSnapshot(latestModules,latestMeta)'));
 assert.ok(!whole.includes('migrateOneStarAcrossModuleStates'));
 assert.ok(h.includes("MEMO_KEY='personal-memo:v1'"));

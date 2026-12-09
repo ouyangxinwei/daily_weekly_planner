@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getBusinessTrendReport } from '../company-business-trends.js';
+import { getBusinessTrendReport } from '../src/company/company-business-trends.js';
 
 const weekly = getBusinessTrendReport({
   projects: [

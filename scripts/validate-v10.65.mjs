@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assertAppVersionAtLeast, assertCacheNameAtLeast, assertPackageVersionAtLeast } from './lib/release-contract.mjs';
 import { readFileSync } from 'node:fs';
 import { getCustomerRelationshipHealth } from '../src/company/company-customer-health.js';
 
@@ -45,11 +46,12 @@ const html = read('../index.html');
 const pkg = JSON.parse(read('../package.json'));
 const version = read('../VERSION').trim();
 const workflow = read('../.github/workflows/validate-v10.13.yml');
-assert.ok(['10.65.0', '10.66.0', '10.68.0', '10.69.0', '10.70.0', '10.71.0', '10.72.0', '10.72.1'].includes(version));
+// Release identifiers: assert format and a minimum version instead of a pinned list (see scripts/lib/release-contract.mjs).
+assertPackageVersionAtLeast(10, 65);
 assert.equal(pkg.version, version);
 assert.ok(pkg.scripts['test:validate:customer-health']);
-assert.match(html, /APP_VERSION='V10\.(?:65_customer_relationship_health|66_project_delivery_analysis|68_repository_cloud|69_ui_role_mode|70_repository_bulk_clear|71_learning_meetings|72_entry_and_learning_meetings)'/);
-assert.match(sw, /daily-weekly-planner-v10-(?:65-customer-relationship-health|66-project-delivery-analysis|68-repository-cloud|69-ui-role-mode|70-repository-bulk-clear|71-learning-meetings|72-entry-learning-meetings)/);
+assertAppVersionAtLeast(10, 65);
+assertCacheNameAtLeast(10, 65);
 assert.match(sw, /company-customer-health\.js/);
 assert.match(ui, /customerHealth/);
 assert.match(ui, /loadCustomerRelationshipHealth/);

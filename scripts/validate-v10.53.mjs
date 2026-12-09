@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { getProjectCustomerOverview } from '../company-project-customer-overview.js';
+import { getProjectCustomerOverview } from '../src/company/company-project-customer-overview.js';
 
 const result = getProjectCustomerOverview({
   customers: [{ id: 'c1', title: 'Customer A' }, { id: 'c2', title: 'Customer B' }],

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { assertAppVersionAtLeast, assertCacheNameAtLeast, assertPackageVersionAtLeast } from './lib/release-contract.mjs';
 import { readFileSync } from 'node:fs';
 
 const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -31,8 +32,9 @@ assert.match(ui, /activityStatusChanged/);
 assert.match(ui, /activityDeleted/);
 assert.match(ui, /activityHistoryNote/);
 assert.match(ui, /events\.forEach\(event =>/);
-assert.match(pkg.version, /^10\.(?:62|63|64|65|66|68|69|70|71|72)\.\d+$/);
+assertPackageVersionAtLeast(10, 62);
 assert.ok(pkg.scripts['test:validate:company-activity-history']);
-assert.match(html, /V10\.62_business_activity_history|63_business_decision_center|64_customer_project_contributions|65_customer_relationship_health|66_project_delivery_analysis|68_repository_cloud|69_ui_role_mode|70_repository_bulk_clear|71_learning_meetings|72_entry_and_learning_meetings/);
-assert.match(sw, /v10-62-business-activity-history|63-business-decision-center|64-customer-project-contributions|65-customer-relationship-health|66-project-delivery-analysis|68-repository-cloud|69-ui-role-mode|70-repository-bulk-clear|71-learning-meetings|72-entry-learning-meetings/);
+// Release identifiers: assert format and a minimum version instead of a pinned list (see scripts/lib/release-contract.mjs).
+assertAppVersionAtLeast(10, 62);
+assertCacheNameAtLeast(10, 62);
 console.log('V10.62 business activity history validation passed.');

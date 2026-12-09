@@ -1,7 +1,9 @@
 import fs from 'node:fs';
+import { loadPlannerDomain } from './lib/planner-domain.mjs';
 import assert from 'node:assert/strict';
 
-const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+// Runtime code moved from index.html to src/planner/planner-core.js and planner-domain.js; check all three.
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8') + '\n' + fs.readFileSync(new URL('../src/planner/planner-core.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../src/planner/planner-domain.js', import.meta.url), 'utf8');
 const i18n=fs.readFileSync(new URL('../i18n.js',import.meta.url),'utf8');
 const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 const zh=fs.readFileSync(new URL('../CHANGELOG.md',import.meta.url),'utf8');
@@ -33,7 +35,14 @@ assert.ok(html.includes('function render(){renderStarSummary();const {allPeriodP
 assert.ok(html.includes('rows.map((plan,index)=>'),'PDF export maps full plan records');
 assert.ok(html.includes('id="pagination-controls"'));
 assert.ok(html.includes('renderPagination(page,plans.length,pageCount,pageKey)'));
-assert.ok(html.includes('const visiblePlans=plans.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE)'));
+// Pagination math moved to PlannerDomain.getPagination (planner domain batch 7); check the wiring and the rule.
+assert.ok(html.includes('const visiblePlans=plans.slice(pager.startIndex,pager.endIndex)'));
+{
+  const pager = loadPlannerDomain().getPagination({ total: 23, page: 3, pageSize: 10 });
+  assert.equal(pager.startIndex, 20);
+  assert.equal(pager.endIndex, 30);
+  assert.equal(pager.lastItem, 23);
+}
 assert.ok(html.includes("activeModule==='plan'?activePeriod:'list'"));
 assert.ok(i18n.includes('"上一页":"Previous"'));
 assert.ok(i18n.includes('"下一页":"次のページ"'));

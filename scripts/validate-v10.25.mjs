@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+// Runtime code moved from index.html to src/planner/planner-core.js and planner-domain.js; check all three.
+const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../src/planner/planner-core.js', import.meta.url), 'utf8') + '\n' + fs.readFileSync(new URL('../src/planner/planner-domain.js', import.meta.url), 'utf8');
 const i18n = fs.readFileSync(new URL('../i18n.js', import.meta.url), 'utf8');
 const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 

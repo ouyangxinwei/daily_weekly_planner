@@ -1,8 +1,10 @@
 import fs from 'node:fs';
+import { assertAppVersionAtLeast, assertCacheNameAtLeast, assertPackageVersionAtLeast } from './lib/release-contract.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
-const html = fs.readFileSync('index.html', 'utf8');
+// Runtime code moved from index.html to src/planner/planner-core.js; check both.
+const html = fs.readFileSync('index.html', 'utf8') + '\n' + fs.readFileSync('src/planner/planner-core.js', 'utf8');
 const js = fs.readFileSync('src/language-learning/language-workspace.js', 'utf8');
 const css = fs.readFileSync('src/language-learning/language-workspace.css', 'utf8');
 const i18n = fs.readFileSync('i18n.js', 'utf8');
@@ -12,22 +14,23 @@ const en = fs.readFileSync('CHANGELOG.en.md', 'utf8');
 const ja = fs.readFileSync('CHANGELOG.ja.md', 'utf8');
 
 // 版本与缓存
-assert.match(html, /APP_VERSION='V10\.\d+_[a-z0-9_]+'/);
-assert.match(html, /type="module" src="\.\/src\/modules\/language-learning\/language-workspace\.js\?v=2\.\d+\.\d+"/);
+assertAppVersionAtLeast(10, 35);
+assert.match(html, /type="module" src="\.\/src\/language-learning\/language-workspace\.js\?v=2\.\d+\.\d+"/);
 assert.match(sw, /daily-weekly-planner-v10-[0-9]+-[a-z0-9-]+/);
 const currentVersion = fs.readFileSync('VERSION', 'utf8').trim().split('.').map(Number); assert.ok(currentVersion[0] > 10 || (currentVersion[0] === 10 && currentVersion[1] >= 35));
 assert.ok(zh.includes('# V10.35') && en.includes('# V10.35') && ja.includes('# V10.35'));
 
 // 工作区切换
 assert.ok(html.includes('id="workspace-plan"') && html.includes('id="workspace-language"'));
-assert.ok(html.includes("<script data-workspace-boot>try{const ws=localStorage.getItem('personal-planner:active-workspace:v1');if(ws==='language'||ws==='company')"));
+assert.ok(html.includes("<script data-workspace-boot>try{const ws=localStorage.getItem('personal-planner:active-workspace:v1');if(ws==='language'||ws==='company'||ws==='ai')"));
 assert.ok(html.includes('html[data-workspace="language"] #app-shell>.top~*:not(#language-workspace-root):not(dialog){display:none!important}'));
 assert.ok(!/<script>\s*try\{if\(localStorage\.getItem\('personal-planner:active-workspace/.test(html), 'boot script must not be the first bare <script> used by CI syntax checks');
 assert.ok(js.includes("const WORKSPACE_KEY = 'personal-planner:active-workspace:v1'"));
 assert.ok(!js.includes("'module-language'") && !js.includes('#module-language'), 'workspace must no longer hijack the language tasks module button');
 
 // 外语任务模块保持原存储与同步分区
-assert.ok(html.includes('id="module-language" aria-pressed="false">外语任务</button>'));
+// V10.73.18 shortened the module button label from 外语任务 to 外语; the module itself is unchanged.
+assert.match(html, /id="module-language"[^>]*aria-pressed="false">外语(?:任务)?<\/button>/);
 assert.ok(html.includes("LANGUAGE_KEY='personal-language:v1'"));
 assert.ok(html.includes("language:'language'"));
 assert.ok(i18n.includes('"外语任务":"Language Tasks"') && i18n.includes('"外语任务":"語学タスク"'));

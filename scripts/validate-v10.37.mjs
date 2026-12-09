@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { assertAppVersionAtLeast, assertCacheNameAtLeast, assertPackageVersionAtLeast } from './lib/release-contract.mjs';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 
@@ -8,7 +9,7 @@ const zh = fs.readFileSync('CHANGELOG.md', 'utf8');
 const en = fs.readFileSync('CHANGELOG.en.md', 'utf8');
 const ja = fs.readFileSync('CHANGELOG.ja.md', 'utf8');
 
-assert.match(html, /APP_VERSION='V10\.(3[7-9]|[4-9]\d)_[a-z0-9_]+'/);
+assertAppVersionAtLeast(10, 37);
 assert.match(sw, /const CACHE_NAME = 'daily-weekly-planner-v10-(3[7-9]|[4-9]\d)-[a-z0-9-]+'/);
 assert.match(fs.readFileSync('VERSION', 'utf8').trim(), /^10\.(3[7-9]|[4-9]\d)\.\d+$/);
 assert.ok(zh.includes('# V10.37') && en.includes('# V10.37') && ja.includes('# V10.37'));

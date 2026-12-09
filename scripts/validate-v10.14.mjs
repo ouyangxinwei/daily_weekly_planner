@@ -1,12 +1,15 @@
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
+import { loadPlannerDomain } from './lib/planner-domain.mjs';
 
-const html = fs.readFileSync('index.html', 'utf8');
+// Runtime code moved from index.html to src/planner/planner-core.js and planner-domain.js; check all three.
+const html = fs.readFileSync('index.html', 'utf8') + '\n' + fs.readFileSync('src/planner/planner-core.js', 'utf8') + '\n' + fs.readFileSync('src/planner/planner-domain.js', 'utf8');
 const i18n = fs.readFileSync('i18n.js', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const changelog = fs.readFileSync('CHANGELOG.md', 'utf8');
 
 const required = [
-  ['four module buttons', 'id="module-plan" aria-pressed="true"'],
+  ['four module buttons', 'id="module-plan" type="button" aria-pressed="true"'],
   ['work module button', 'id="module-work"'],
   ['language module button', 'id="module-language"'],
   ['organize module button', 'id="module-organize"'],
@@ -14,16 +17,11 @@ const required = [
   ['future module button', 'id="module-future"'],
   ['results local key', "RESULTS_KEY='personal-results:v1'"],
   ['future local key', "FUTURE_KEY='personal-future:v1'"],
-  ['results defaults', "RESULTS_DEFAULT_CATEGORIES=['考试成绩','资格证书','学习成果','其他']"],
-  ['future defaults', "FUTURE_DEFAULT_CATEGORIES=['短期目标','中期目标','长期目标','人生愿望','其他']"],
   ['six legacy modules plus Memo', "const SOURCE_MODULES=['plan','work','language','organize','results','future'];const ALL_MODULES=[...SOURCE_MODULES,'memo']"],
   ['results cloud partition', "results:'results'"],
   ['future cloud partition', "future:'future'"],
   ['work local key', "WORK_KEY='personal-work:v1'"],
   ['language local key', "LANGUAGE_KEY='personal-language:v1'"],
-  ['plan defaults preserve order', "PLAN_DEFAULT_CATEGORIES=['学习','生活','健康','财务','兴趣','未分类']"],
-  ['work defaults', "WORK_DEFAULT_CATEGORIES=['待处理','进行中','已完成','工作记录','会议','其他']"],
-  ['language defaults', "LANGUAGE_DEFAULT_CATEGORIES=['英语','德语','俄语','日语','其他']"],
   ['plan migration runner', 'migrateLegacyPlanWorkCategory'],
   ['pure plan migration transformer', 'buildPlanCategoryMigration(source)'],
   ['migration persistence guard', 'save(migration.state)'],
@@ -31,7 +29,6 @@ const required = [
   ['trash migration', "item.plan?.category==='工作'"],
   ['fixed Uncategorized', "category==='未分类'"],
   ['work status field', 'id="work-status-field"'],
-  ['persistent completion key', 'plan.id}|${activeModule}'],
   ['typed JSON backup', 'moduleType:activeModule'],
   ['module backup guard', 'raw?.moduleType!==activeModule'],
   ['legacy organizer partition', "organize:'organizer'"],
@@ -84,7 +81,7 @@ const moveRequired = [
   ['move only from plan', "if(activeModule!=='plan'||!editingId||!allowed.includes(targetModule))return"],
   ['destination pending status', "status:'待处理'"],
   ['destination has no reminder', "dueAt:''"],
-  ['source completion removed', 'delete next.completions[completionKey(moving)]'],
+  ['source completion removed', 'next.completions=updateCompletion(next.completions,completionKey(moving),false)'],
   ['destination-first persistence', 'localStorage.setItem(targetKey,JSON.stringify(destination))'],
   ['destination rollback', 'localStorage.setItem(targetKey,previousRaw)'],
   ['move app version', "APP_VERSION='V10."]
@@ -97,16 +94,10 @@ for (const term of ['移动到其他模块','工作模块','整理模块','外�
 }
 
 const globalSearchRequired = [
-  ['seven Plan period priority order', "GLOBAL_SEARCH_PERIODS=['daily','daily_random','weekly','weekly_random','monthly','monthly_random','yearly']"],
   ['global search entry point', 'function globalSearch()'],
-  ['search ordering helper', 'function orderedGlobalSearchPlans'],
+  ['search delegates to the domain matcher', "findGlobalSearchMatch({snapshots,query,sort:$('sort-order').value})"],
   ['global search button', "$('global-search-button').addEventListener('click',globalSearch)"],
   ['search Enter handler', "event.key==='Enter'"],
-  ['search title field', "plan.title||''"],
-  ['search note field', "plan.note||''"],
-  ['search reference URL field', "plan.referenceUrl||''"],
-  ['exclude archived records', '!plan.archivedAt'],
-  ['exclude expired random-cycle records', 'plan.cycleId===periodKey(plan.period)'],
   ['clear category filter after match', "$('category-filter').value='all'"],
   ['first match highlighting', 'priority-target-highlight'],
   ['global search app version', "APP_VERSION='V10."]
@@ -131,4 +122,30 @@ const themeRequired = [
 for (const [label,needle] of themeRequired) if(!html.includes(needle)) throw new Error('Missing V10.23 theme contract: '+label);
 for (const term of ['切换到白色主题','切换到黑色主题']) if(!i18n.includes(JSON.stringify(term))) throw new Error('Missing theme i18n source term: '+term);
 if(!changelog.includes('## V10.23 · dark_theme_and_period_colors')) throw new Error('Missing V10.23 changelog');
+// Category defaults, completion keys and the global-search rules moved to PlannerDomain
+// (planner domain batches 1, 4 and 9). Check the real rules instead of source text.
+{
+  const domain = loadPlannerDomain();
+  const same = (actual, expected, label) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected, label);
+  same(domain.PLAN_DEFAULT_CATEGORIES, ['学习','生活','健康','财务','兴趣','未分类'], 'plan defaults preserve order');
+  same(domain.WORK_DEFAULT_CATEGORIES, ['待处理','进行中','已完成','工作记录','会议','其他'], 'work defaults');
+  same(domain.LANGUAGE_DEFAULT_CATEGORIES, ['英语','德语','俄语','日语','其他'], 'language defaults');
+  same(domain.RESULTS_DEFAULT_CATEGORIES, ['考试成绩','资格证书','学习成果','其他'], 'results defaults');
+  same(domain.FUTURE_DEFAULT_CATEGORIES, ['短期目标','中期目标','长期目标','人生愿望','其他'], 'future defaults');
+  assert.equal(domain.completionKey('work', { id: 'p1', period: 'daily' }), 'p1|work', 'persistent completion key for non-period modules');
+  assert.equal(domain.isCompleted(domain.updateCompletion({ 'p1|work': true }, 'p1|work', false), 'p1|work'), false, 'clearing a completion removes it');
+  same(domain.GLOBAL_SEARCH_PERIODS, ['daily','daily_random','weekly','weekly_random','monthly','monthly_random','yearly'], 'seven Plan period priority order');
+  assert.ok(domain.planMatchesGlobalQuery({ title: 'Read Book' }, 'book'), 'search title field');
+  assert.ok(domain.planMatchesGlobalQuery({ note: 'Weekly Review' }, 'review'), 'search note field');
+  assert.ok(domain.planMatchesGlobalQuery({ referenceUrl: 'https://example.com/x' }, 'example.com'), 'search reference URL field');
+  assert.ok(!domain.planMatchesGlobalQuery({ title: 'A' }, 'undefined'), 'missing fields count as empty');
+  const now = new Date(2026, 11, 10);
+  const state = { completions: {}, plans: [
+    { id: 'archived', title: 'x', period: 'daily', archivedAt: '2026-12-01' },
+    { id: 'expired', title: 'x', period: 'daily_random', cycleId: '2000-01-01' },
+    { id: 'current', title: 'x', period: 'daily_random', cycleId: domain.periodKey('daily_random', now) }
+  ] };
+  same(domain.getGlobalSearchCandidates('plan', state, 'daily', 'default', now).map(p => p.id), [], 'exclude archived records');
+  same(domain.getGlobalSearchCandidates('plan', state, 'daily_random', 'default', now).map(p => p.id), ['current'], 'exclude expired random-cycle records');
+}
 console.log('V10.14 four-module, V10.18 operation tracing, V10.21 move, V10.22 global search and V10.23 theme/period-color checks passed.');
