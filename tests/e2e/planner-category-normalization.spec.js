@@ -326,3 +326,76 @@ test('Planner Domain normalizes reference URLs using the existing HTTP and HTTPS
   expect(result[3]).toBe('');
   expect(result[4]).toBe('');
 });
+
+test('Planner Domain builds completion keys consistently across module types and periods', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const date = new Date(2026, 11, 10);
+    const plan = { id: 'p-1', period: 'weekly' };
+    const randomPlan = { id: 'p-2', period: 'weekly_random' };
+    return {
+      plan: domain.completionKey('plan', plan, date),
+      organize: domain.completionKey('organize', plan, date),
+      work: domain.completionKey('work', plan, date),
+      language: domain.completionKey('language', plan, date),
+      random: domain.completionKey('plan', randomPlan, date)
+    };
+  });
+  expect(result).toEqual({
+    plan: 'p-1|weekly|2026-12-07',
+    organize: 'p-1|weekly|2026-12-07',
+    work: 'p-1|work',
+    language: 'p-1|language',
+    random: 'p-2|weekly_random|2026-12-07'
+  });
+});
+
+test('Planner Domain updates completion records immutably and recognizes only true as completed', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const original = { 'p-1|daily|2026-12-10': false, 'p-2|work': true };
+    const completed = domain.updateCompletion(original, 'p-1|daily|2026-12-10', true);
+    const reopened = domain.updateCompletion(completed, 'p-2|work', false);
+    return {
+      original: { ...original },
+      completed: { ...completed },
+      reopened: { ...reopened },
+      strictTrue: domain.isCompleted({ a: true, b: 1, c: 'true' }, 'a'),
+      rejectsTruthy: domain.isCompleted({ a: 1, b: 'true' }, 'a')
+    };
+  });
+  expect(result.original).toEqual({ 'p-1|daily|2026-12-10': false, 'p-2|work': true });
+  expect(result.completed).toEqual({ 'p-1|daily|2026-12-10': true, 'p-2|work': true });
+  expect(result.reopened).toEqual({ 'p-1|daily|2026-12-10': true });
+  expect(result.strictTrue).toBe(true);
+  expect(result.rejectsTruthy).toBe(false);
+});
+
+test('Planner Domain reads and removes all completion records for one plan without touching similar IDs', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const original = {
+      'plan-1|daily|2026-12-10': true,
+      'plan-1|weekly|2026-12-07': true,
+      'plan-10|work': true,
+      'other|language': false
+    };
+    return {
+      records: domain.getPlanCompletions(original, 'plan-1'),
+      remaining: domain.removePlanCompletions(original, 'plan-1'),
+      original
+    };
+  });
+  expect(result.records).toEqual({
+    'plan-1|daily|2026-12-10': true,
+    'plan-1|weekly|2026-12-07': true
+  });
+  expect(result.remaining).toEqual({
+    'plan-10|work': true,
+    'other|language': false
+  });
+  expect(result.original['plan-1|daily|2026-12-10']).toBe(true);
+});
