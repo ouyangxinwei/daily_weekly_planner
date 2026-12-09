@@ -111,3 +111,40 @@ test('normalizing one module does not leak its custom categories into another mo
   await expect(languageButton).toHaveAttribute('aria-pressed', 'true');
   expect(await readCategoryOptions(page)).toEqual(DEFAULT_CATEGORIES.language);
 });
+
+test('invalid plan periods remain fail-closed and preserve the original local payload', async ({ page }) => {
+  const rawState = emptyState({
+    plans: [{
+      id: 'invalid-period',
+      title: '非法周期',
+      period: 'not-a-period',
+      category: '学习'
+    }]
+  });
+  await seedModuleStates(page, module => module === 'plan' ? rawState : emptyState());
+  await openLocalTestApp(page);
+
+  await expect(page.locator('#storage-error')).toBeVisible();
+  const stored = await page.evaluate(key => localStorage.getItem(key), 'personal-planner:v1');
+  expect(JSON.parse(stored)).toEqual(rawState);
+});
+
+test('invalid completion records remain fail-closed and preserve the original local payload', async ({ page }) => {
+  const rawState = emptyState({ completions: { 'plan-1|daily': 'completed' } });
+  await seedModuleStates(page, module => module === 'plan' ? rawState : emptyState());
+  await openLocalTestApp(page);
+
+  await expect(page.locator('#storage-error')).toBeVisible();
+  const stored = await page.evaluate(key => localStorage.getItem(key), 'personal-planner:v1');
+  expect(JSON.parse(stored)).toEqual(rawState);
+});
+
+test('invalid trash containers remain fail-closed and preserve the original local payload', async ({ page }) => {
+  const rawState = emptyState({ trash: { invalid: true } });
+  await seedModuleStates(page, module => module === 'plan' ? rawState : emptyState());
+  await openLocalTestApp(page);
+
+  await expect(page.locator('#storage-error')).toBeVisible();
+  const stored = await page.evaluate(key => localStorage.getItem(key), 'personal-planner:v1');
+  expect(JSON.parse(stored)).toEqual(rawState);
+});
