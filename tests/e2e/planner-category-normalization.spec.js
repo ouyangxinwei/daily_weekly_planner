@@ -399,3 +399,60 @@ test('Planner Domain reads and removes all completion records for one plan witho
   });
   expect(result.original['plan-1|daily|2026-12-10']).toBe(true);
 });
+
+
+test('Planner Domain moves plans to trash while preserving their completion records immutably', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const plans = [{ id: 'p-1', title: '保留完成记录' }, { id: 'p-2', title: '其他计划' }];
+    const completions = { 'p-1|daily|2026-12-10': true, 'p-2|work': true, 'p-10|work': true };
+    const trash = [{ plan: { id: 'old' }, deletedAt: '2026-12-01T00:00:00.000Z', completions: {} }];
+    const result = domain.movePlansToTrash(plans, completions, trash, [plans[0]], '2026-12-10T00:00:00.000Z');
+    return { result, original: { plans, completions, trash } };
+  });
+  expect(result.result.plans.map(plan => plan.id)).toEqual(['p-2']);
+  expect(result.result.trash).toHaveLength(2);
+  expect(result.result.trash[1].completions).toEqual({ 'p-1|daily|2026-12-10': true });
+  expect(result.result.completions).toEqual({ 'p-2|work': true, 'p-10|work': true });
+  expect(result.original.plans).toHaveLength(2);
+  expect(result.original.completions['p-1|daily|2026-12-10']).toBe(true);
+});
+
+test('Planner Domain restores a trash entry and its completion records without overwriting unrelated data', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const plans = [{ id: 'existing', title: '现有计划' }];
+    const completions = { 'existing|work': true, 'other|work': true };
+    const trash = [{ plan: { id: 'restored', title: '恢复计划', archivedAt: '' }, deletedAt: '2026-12-10T00:00:00.000Z', completions: { 'restored|daily|2026-12-10': true } }];
+    const restored = domain.restoreTrashEntry(plans, completions, trash, 0);
+    const conflict = domain.restoreTrashEntry([{ id: 'restored' }], completions, trash, 0);
+    return { restored, conflict, original: { plans, completions, trash } };
+  });
+  expect(result.restored.plans.map(plan => plan.id)).toEqual(['existing', 'restored']);
+  expect(result.restored.completions).toEqual({ 'existing|work': true, 'other|work': true, 'restored|daily|2026-12-10': true });
+  expect(result.restored.trash).toEqual([]);
+  expect(result.conflict).toBeNull();
+  expect(result.original.trash).toHaveLength(1);
+});
+
+test('Planner Domain removes selected trash entries and expires only records older than the retention window', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const trash = [
+      { plan: { id: 'expired' }, deletedAt: '2026-11-01T00:00:00.000Z' },
+      { plan: { id: 'recent' }, deletedAt: '2026-12-09T00:00:00.000Z' },
+      { plan: { id: 'unknown' }, deletedAt: 'not-a-date' }
+    ];
+    return {
+      selected: domain.removeTrashItems(trash, [0, 2]),
+      cleaned: domain.cleanExpiredTrash(trash, Date.parse('2026-12-10T00:00:00.000Z')),
+      originalLength: trash.length
+    };
+  });
+  expect(result.selected.map(item => item.plan.id)).toEqual(['recent']);
+  expect(result.cleaned.map(item => item.plan.id)).toEqual(['recent', 'unknown']);
+  expect(result.originalLength).toBe(3);
+});
