@@ -737,3 +737,55 @@ test('Planner Domain global search checks plan periods first, then the other mod
   expect(result.none).toBeNull();
   expect(result.matchesMissingFields).toBe(false);
 });
+
+test('Planner Domain selects current-tab and completed-tab plans for clearing', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const plans = [
+      { id: 'd1', period: 'daily' },
+      { id: 'd2', period: 'daily' },
+      { id: 'd3', period: 'daily', archivedAt: '2026-12-01' },
+      { id: 'w1', period: 'weekly' }
+    ];
+    const isDone = plan => plan.id === 'd2' || plan.id === 'd3' || plan.id === 'w1';
+    return {
+      planTab: domain.getActiveTabPlans(plans, 'plan', 'daily').map(plan => plan.id),
+      workTab: domain.getActiveTabPlans(plans, 'work', 'daily').map(plan => plan.id),
+      planDone: domain.getCompletedTabPlans(plans, 'plan', 'daily', isDone).map(plan => plan.id),
+      workDone: domain.getCompletedTabPlans(plans, 'work', 'daily', isDone).map(plan => plan.id),
+      invalid: domain.getActiveTabPlans(null, 'plan', 'daily')
+    };
+  });
+  expect(result.planTab).toEqual(['d1', 'd2']);
+  expect(result.workTab).toEqual(['d1', 'd2', 'w1']);
+  expect(result.planDone).toEqual(['d2']);
+  expect(result.workDone).toEqual(['d2', 'w1']);
+  expect(result.invalid).toEqual([]);
+});
+
+test('Planner Domain finds expired random plans and counts category usage including trash', async ({ page }) => {
+  await openLocalTestApp(page);
+  const result = await page.evaluate(() => {
+    const domain = window.PlannerDomain;
+    const date = new Date(2026, 11, 10, 12, 0, 0);
+    const plans = [
+      { id: 'dr-old', period: 'daily_random', cycleId: '2026-12-09', category: '学习' },
+      { id: 'dr-now', period: 'daily_random', cycleId: domain.periodKey('daily_random', date), category: '学习' },
+      { id: 'wr-now', period: 'weekly_random', cycleId: domain.periodKey('weekly_random', date), category: '生活' },
+      { id: 'mr-old', period: 'monthly_random', cycleId: '2026-11', category: '学习' },
+      { id: 'daily', period: 'daily', cycleId: 'anything', category: '健康' }
+    ];
+    const trash = [{ plan: { category: '学习' } }, { plan: { category: '健康' } }, {}];
+    return {
+      expired: domain.getExpiredRandomPlans(plans, date).map(plan => plan.id),
+      study: domain.countCategoryUsage(plans, trash, '学习'),
+      health: domain.countCategoryUsage(plans, trash, '健康'),
+      unused: domain.countCategoryUsage(plans, trash, '财务')
+    };
+  });
+  expect(result.expired).toEqual(['dr-old', 'mr-old']);
+  expect(result.study).toBe(4);
+  expect(result.health).toBe(2);
+  expect(result.unused).toBe(0);
+});

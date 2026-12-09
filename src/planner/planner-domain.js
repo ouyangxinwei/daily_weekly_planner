@@ -138,8 +138,7 @@
   }
 
   function getPlanList({ plans, module = 'plan', period = 'daily', category = 'all', query = '', sort = 'priority-desc', completions = {} } = {}) {
-    const allPeriodPlans = (Array.isArray(plans) ? plans : [])
-      .filter(plan => (module !== 'plan' || plan.period === period) && !plan.archivedAt);
+    const allPeriodPlans = getActiveTabPlans(plans, module, period);
     const filtered = allPeriodPlans.filter(plan =>
       (category === 'all' || plan.category === category)
       && (!query || `${plan.title} ${plan.note} ${plan.referenceUrl || ''}`.toLocaleLowerCase().includes(query))
@@ -360,6 +359,29 @@
     return { schemaVersion: 1, categories, plans, completions, trash };
   }
 
+  // Unarchived plans of the current tab: the selected period for the Plan module, every plan otherwise.
+  function getActiveTabPlans(plans, module, period) {
+    return (Array.isArray(plans) ? plans : [])
+      .filter(plan => (module !== 'plan' || plan.period === period) && !plan.archivedAt);
+  }
+
+  // Completed plans of the current tab, used by "clear completed".
+  function getCompletedTabPlans(plans, module, period, isDone) {
+    return getActiveTabPlans(plans, module, period).filter(plan => isDone(plan));
+  }
+
+  // Random-period plans whose cycle no longer matches the current cycle key.
+  function getExpiredRandomPlans(plans, date = new Date()) {
+    return (Array.isArray(plans) ? plans : [])
+      .filter(plan => RANDOM_BASE[plan.period] && plan.cycleId !== periodKey(plan.period, date));
+  }
+
+  // Plans plus trash entries that still use a category (blocks deleting a category in use).
+  function countCategoryUsage(plans, trash, category) {
+    return (Array.isArray(plans) ? plans : []).filter(plan => plan.category === category).length
+      + (Array.isArray(trash) ? trash : []).filter(item => item.plan?.category === category).length;
+  }
+
   // Progress and clear-button state for the current list. `isDone(plan)` is supplied by the caller
   // so this rule stays independent of the active module and the completion-key strategy.
   function getProgressStats({ allPeriodPlans = [], plans = [], isDone = () => false } = {}) {
@@ -427,6 +449,10 @@
     cleanExpiredTrash,
     completionKey,
     isCompleted,
+    getActiveTabPlans,
+    getCompletedTabPlans,
+    getExpiredRandomPlans,
+    countCategoryUsage,
     getProgressStats,
     getPagination,
     sortPlans,
