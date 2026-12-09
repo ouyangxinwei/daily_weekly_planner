@@ -562,7 +562,8 @@ test('Planner Domain preserves stable ordering for every supported plan-list sor
   });
   expect(result.priority).toEqual(['c', 'b', 'a']);
   expect(result.default).toEqual(['b', 'a', 'c']);
-  expect(result.title).toEqual(['a', 'b', 'c']);
+  // zh-CN collation orders by pinyin: 丙 (bing) < 甲 (jia) < 乙 (yi).
+  expect(result.title).toEqual(['c', 'a', 'b']);
   expect(result.createdDesc).toEqual(['b', 'a', 'c']);
   expect(result.createdAsc).toEqual(['a', 'c', 'b']);
 });
