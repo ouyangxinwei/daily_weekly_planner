@@ -909,7 +909,6 @@ function init(ctx) {
   root.addEventListener('submit', onSubmit);
   load();
   tab = TAB_IDS.includes(data.settings.activeTab) ? data.settings.activeTab : 'home';
-  window.addEventListener('planner-workspace-change', () => { if (isLanguageWorkspace()) render(); });
   if (isLanguageWorkspace()) render();
 }
 
@@ -917,7 +916,13 @@ function init(ctx) {
 window.LanguageWorkspace = Object.freeze({ version: WORKSPACE_VERSION, schemaVersion: SCHEMA, upgrade: d => upgrade(JSON.parse(JSON.stringify(d))) });
 
 // The host page provides the static mount <section id="language-workspace-root">; init() still creates it if missing.
-if (window.PlannerModules) window.PlannerModules.register({ id: 'language-learning', name: '外语学习区', owner: '', mount: '#' + ROOT, init });
-else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init(), { once: true });
-else init();
+// Lifecycle L3: re-entering the language workspace re-renders through the registry's activate hook.
+// The legacy path without the registry keeps its own workspace listener.
+function legacyInit() {
+  init();
+  window.addEventListener('planner-workspace-change', () => { if (isLanguageWorkspace()) render(); });
+}
+if (window.PlannerModules) window.PlannerModules.register({ id: 'language-learning', name: '外语学习区', owner: '', mount: '#' + ROOT, workspace: 'language', init, activate: () => render() });
+else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', legacyInit, { once: true });
+else legacyInit();
 })();

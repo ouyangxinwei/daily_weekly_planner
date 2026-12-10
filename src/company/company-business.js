@@ -13,7 +13,7 @@ import { createRecordCache } from './company-record-loader.js';
 
 // Started by src/company/company-module.js through the module registry (batch 10a);
 // this file no longer boots itself. startBusiness keeps the original init() inside the IIFE.
-let startBusiness = null;
+let startBusiness = null, activateBusiness = null;
 (() => {
   'use strict';
   const API = 'company-api';
@@ -1343,11 +1343,13 @@ let startBusiness = null;
   function init() {
     if (!root()) return;
     install();
-    window.addEventListener('planner-workspace-change', () => { if (isCompanyWorkspace()) refreshCurrentTab(); });
     window.addEventListener('planner-auth-change', () => { state.verified=''; invalidateRelations(); if (isCompanyWorkspace()) refreshCurrentTab(); });
     switchTab('customers');
   }
   startBusiness = init;
+  activateBusiness = () => { if (isCompanyWorkspace()) refreshCurrentTab(); };
   window.CompanyBusiness = Object.freeze({ refresh:loadActive, switchTab, showCustomerProjects, showCustomerFollowups, showProjectFollowups, showProjectTasks, openCustomer, openProject:openProjectById, openRelatedRecord, loadCustomerRelations, invalidateRelations, loadRecords:(type, maxAgeMs) => loadRecords(type, maxAgeMs), openActivityHistory:openStatusHistory });
 })();
 export function init(ctx) { startBusiness(ctx); }
+// Lifecycle L3: called by company-module.js when the company workspace is entered again.
+export function activate() { activateBusiness(); }

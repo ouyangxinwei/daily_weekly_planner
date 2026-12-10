@@ -104,6 +104,12 @@ assert.match(stock, /\(i18n \|\| window\.PlannerI18n\)\?\.getLanguage/, 'Stock r
 assert.match(stock, /planner:stock-dashboard:v1/, 'Stock storage key is unchanged');
 assert.match(stock, /functions\/v1\/stock-market-api/, 'Stock API is unchanged');
 assert.ok(fs.existsSync('tests/e2e/stock-dashboard.spec.js'), 'Stock has a dedicated E2E spec');
+// D6: Agent has a dedicated E2E spec; every agent-api call is answered by page.route, nothing reaches the real API.
+{
+  const agentSpec = fs.readFileSync('tests/e2e/agent-workspace.spec.js', 'utf8');
+  assert.match(agentSpec, /await page\.route\(API \+ '\/\*\*'/, 'the Agent spec routes all agent-api calls');
+  assert.ok(!/route\.continue\(|route\.fallback\(/.test(agentSpec), 'the Agent spec never lets a request through to the real API');
+}
 
 // Stock independence pilot: mount from ctx.root, request failures reported through ctx.reportError.
 assert.match(stock, /if \(ctx && ctx\.root\) mountRoot = ctx\.root;/, 'Stock takes its mount element from ctx.root');
@@ -587,8 +593,10 @@ await (async () => {
 const headerEnd = html.indexOf('</header>', html.indexOf('id="shared-workspace-header"'));
 const lwMount = html.indexOf('<section id="language-workspace-root" aria-label="外语学习区"></section>');
 assert.ok(lwMount > headerEnd && lwMount < html.indexOf('id="top-secondary"'), 'static language mount sits right after the shared header, where init() used to create it');
-assert.match(html, /<script type="module" src="\.\/src\/language-learning\/language-workspace\.js\?v=2\.1\.2"><\/script>/, 'language module cache-buster bumped to 2.1.2');
-assert.match(language, /PlannerModules\.register\(\{ id: 'language-learning'[^}]*mount: '#' \+ ROOT, init \}\)/, 'Language Learning registers through the registry');
+assert.match(html, /<script type="module" src="\.\/src\/language-learning\/language-workspace\.js\?v=2\.1\.3"><\/script>/, 'language module cache-buster bumped to 2.1.3 (lifecycle L3; also covers the R1 and D4 changes)');
+assert.match(language, /PlannerModules\.register\(\{ id: 'language-learning'[^}]*mount: '#' \+ ROOT, workspace: 'language', init, activate: \(\) => render\(\) \}\)/, 'Language Learning registers through the registry with an activate hook (lifecycle L3)');
+assert.equal((language.match(/planner-workspace-change/g) || []).length, 1, 'Language Learning keeps a workspace listener only on the legacy path');
+assert.match(language, /function legacyInit\(\) \{\n  init\(\);\n  window\.addEventListener\('planner-workspace-change'/, 'the legacy listener is added outside init');
 assert.match(language, /function init\(ctx\) \{\n  if \(ctx\) \{\n    workspaceApi = ctx\.workspace \|\| null;/, 'Language Learning takes the workspace API from ctx');
 assert.match(language, /\(workspaceApi \|\| window\.PlannerWorkspace\)\?\.current\?\.\(\)/, 'Language Learning checks the workspace via ctx.workspace with a global fallback');
 assert.ok(language.includes("const KEY = 'personal-language-study-workspace:v1';") && language.includes("const WORKSPACE_VERSION = '2.1.0';"), 'Language Learning storage key and data version are unchanged');
@@ -610,13 +618,38 @@ assert.equal((html.match(/src="\.\/src\/company\/[^"]+\.js"/g) || []).join(','),
 assert.ok(html.indexOf('<script type="module" src="./src/company/company-module.js"></script>') > authIdx, 'Company entry loads after the host scripts');
 const cwMount = html.indexOf('<section id="company-workspace-root" class="cw-root" aria-label="个人公司网站"></section>');
 assert.ok(cwMount > headerEnd && cwMount < lwMount, 'static Company mount sits right after the header and before the language mount (same order as when both were created at runtime)');
-assert.match(companyModule, /PlannerModules\.register\(\{ id: 'company'[^}]*mount: '#company-workspace-root', init \}\)/, 'Company registers through the registry');
+assert.match(companyModule, /PlannerModules\.register\(\{ id: 'company'[^}]*mount: '#company-workspace-root', workspace: 'company', init, activate \}\)/, 'Company registers through the registry with an activate hook (lifecycle L3)');
+for (const part of ['website', 'business']) {
+  const src = fs.readFileSync('src/company/company-' + part + '.js', 'utf8');
+  assert.ok(!src.includes('planner-workspace-change'), 'company ' + part + ' no longer listens to workspace changes itself');
+  assert.match(src, /export function activate\(\) \{ activate(Website|Business)\(\); \}/, 'company ' + part + ' exports activate');
+}
+// L3 behaviour: company-module with stub parts, through the real registry.
+await (async () => {
+  let ws = 'plan';
+  const calls = [];
+  const winListeners = {};
+  const body = companyModule.replace(/^import .*$/gm, '');
+  const document = { readyState: 'complete', querySelector: sel => (sel === '#company-workspace-root' ? {} : null), addEventListener() {} };
+  const window = { addEventListener: (type, fn) => { (winListeners[type] ||= []).push(fn); }, PlannerWorkspace: { current: () => ws } };
+  const stubs = { setContext: () => calls.push('setContext'), initWebsite: () => calls.push('init:website'), initBusiness: () => calls.push('init:business'), initRecords: () => calls.push('init:records'), activateWebsite: () => calls.push('activate:website'), activateBusiness: () => calls.push('activate:business') };
+  const sandbox = { window, document, console, ...stubs };
+  vm.runInNewContext(registrySource, sandbox);
+  vm.runInNewContext(body, sandbox);
+  assert.deepEqual(calls, ['setContext', 'init:website', 'init:business', 'init:records'], 'Company starts its parts in order, no activate at start');
+  assert.equal(winListeners['planner-workspace-change'].length, 1, 'only the registry listens to workspace changes');
+  const fire = next => { ws = next; winListeners['planner-workspace-change'].forEach(fn => fn()); };
+  calls.length = 0; fire('company');
+  assert.deepEqual(calls, ['activate:website', 'activate:business'], 'entering company activates website then business, once each');
+  calls.length = 0; fire('company'); fire('ai');
+  assert.deepEqual(calls, [], 'no activate without re-entry');
+})();
 const order = ['initWebsite(ctx);', 'initBusiness(ctx);', 'initRecords(ctx);'].map(x => companyModule.indexOf(x));
 assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2], 'Company starts website -> business -> records');
 for (const [name, file] of Object.entries(companyParts)) {
   const src = fs.readFileSync(file, 'utf8');
   assert.ok(companyModule.includes("from './" + file.split('/').pop() + "'"), 'company-module imports ' + name);
-  assert.match(src, /\nexport function init\(ctx\) \{ start[A-Z][a-z]+\(ctx\); \}\n$/, name + ' exports init');
+  assert.match(src, /\nexport function init\(ctx\) \{ start[A-Z][a-z]+\(ctx\); \}\n(\/\/[^\n]*\nexport function activate\(\) \{ activate[A-Z][a-z]+\(\); \}\n)?$/, name + ' exports init (and, since lifecycle L3, optionally activate) at the end');
   assert.ok(!/document\.readyState/.test(src), name + ' no longer boots itself');
   assert.ok(sw.includes("'./" + file + "'"), 'sw.js caches ' + file);
 }

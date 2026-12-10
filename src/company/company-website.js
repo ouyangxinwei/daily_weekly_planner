@@ -1,7 +1,7 @@
 import { auth as hostAuth, isCompanyWorkspace, t as hostT, root as hostRoot, reportError, reportApiError } from './company-context.js';
 // Started by src/company/company-module.js through the module registry (batch 10a);
 // this file no longer boots itself. startWebsite keeps the original init() inside the IIFE.
-let startWebsite = null;
+let startWebsite = null, activateWebsite = null;
 (() => {
   'use strict';
   const ROOT_ID = 'company-workspace-root';
@@ -222,7 +222,6 @@ let startWebsite = null;
     const root=createRoot();bindEvents(root);
     window.addEventListener('planner-auth-change',()=>{state.verifiedFor='';if(isCompanyWorkspace())loadCustomers();else if(!authContext())setSessionMessage('请先在计划工作区登录。','warning')});
     window.addEventListener('planner-language-change',()=>{if(isCompanyWorkspace())renderCustomers()});
-    window.addEventListener('planner-workspace-change',onWorkspaceChange);
     if(isCompanyWorkspace())loadCustomers();else setSessionMessage('选择「个人公司网站」工作区即可开始管理客户。');
   }
   async function focusCustomer(id){
@@ -238,6 +237,8 @@ let startWebsite = null;
   }
   function showAllCustomers(){state.query='';state.businessType='';state.status='';state.offset=0;$('cw-search').value='';$('cw-business-filter').value='';$('cw-status-filter').value='';loadCustomers()}
   window.CompanyWebsite=Object.freeze({version:'1.0.0',refresh:loadCustomers,focusCustomer,showAllCustomers});
-  startWebsite=init;
+  startWebsite=init;activateWebsite=onWorkspaceChange;
 })();
 export function init(ctx) { startWebsite(ctx); }
+// Lifecycle L3: called by company-module.js when the company workspace is entered again.
+export function activate() { activateWebsite(); }
