@@ -27,7 +27,6 @@
 - [设计文档与代码差异清单](project-management/doc-code-gap-list.md)：P-010 审计专题档案，保留原始差异、逐项复核和生产只读证据；当前状态以[未完成事项索引](project-management/pending-work.md)为准。
 - [版本管理与技术文档整理记录](project-management/version-and-technical-docs-review.md)：P-009 阶段/决策档案，保留历史版本快照、用户决策和跨项目边界；遗留事项的当前状态以[未完成事项索引](project-management/pending-work.md)为准。
 - [Git 分支与日常开发规则](git-branching-workflow.md)：main-only 日常开发、按需验证和部署确认。
-- [AI 编码行为七项基本规定](ai-coding-behavior-standard.md)：编码前必读的项目侧入口。
 - [工程规范治理与审查](engineering/standards-governance.md) · [AI 编码行为基线审查记录](engineering/ai-coding-standard-audit.md)：共同规范映射/同步/反馈，以及固定代码基准审查证据。
 - [AI 编码行为七项基本规定](ai-coding-behavior-standard.md)：编码前必读，包含项目协作、数据安全和交付验证约定。
 - [Agent 工作流实施指南](agent-workflow.md)：当前单 Agent 自动化实践及多 Agent 规划。
@@ -56,7 +55,7 @@
 - [早期数据库认证设计（V1–V9 历史档案）](archive/historical-design/database_auth_design_document.md)：保留历史设计演进；不是当前产品或认证实现的权威说明。当前状态请以产品规范、技术手册及相关专项文档为准。
 - [Supabase 数据表统一管理清单](archive/reference-snapshots/supabase-data-table-management-inventory.md)：2026-11-30 对应 V10.73.17 的一次性数据库盘点快照，不是实时台账。
 - [项目目录结构调查与重构建议](archive/historical-design/project-structure-assessment.md)：2026-12-02 前的目录结构评估与模块归位理由（历史）。
-- [慢慢计划代码体检与重构候选清单（2026-12-07）](archive/historical-design/code-health-check-and-refactoring-plan-2026-12-07.md)：早期代码体检依据；后续评估见深度重构评估报告。
+- [慢慢计划代码体检与重构候选清单（2026-12-07）](archive/historical-design/code-health-check-and-refactoring-plan-2026-12-07.md)：早期代码体检依据，同时是**暂停中的 P-011 的恢复入口**（R-001～R-008 候选）；后续评估见深度重构评估报告。
 - [项目目录整理阶段交接（2026-12-02 快照）](archive/old-handoffs/current-handoff.md)：旧交接快照，不代表当前状态。
 - [旧版计划迁移验收（Phase 2）](archive/completed-projects/phase2_plan_migration_validation.md)：迁移验收证据。
 - [Claude Code 云端定时任务试点记录](archive/paused-projects/claude-code-scheduled-task-trial.md)：P-005 试点记录（状态：暂停，见未完成事项索引）。

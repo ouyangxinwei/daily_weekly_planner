@@ -15,12 +15,13 @@ This project is a static HTML application. The browser suite verifies real user-
 
 ## Test coverage
 
-- All seven module navigation buttons.
-- Independent LocalStorage partitions for Plan, Work, Language, Organize, Results, Future, and Memo.
+- All nine plan module navigation buttons (shared dimensions and distinct color themes).
+- Independent LocalStorage partitions for the seven planner modules: Plan, Work, Language, Organize, Results, Future, and Memo.
+- The other workspace specs under `tests/e2e/` (company, repository management, language, TOEIC, AI management, learning meetings, diary, weather, entry flow); `npm run test:e2e` runs every `*.spec.js`.
 - Create/save behavior in each module.
 - Persistence after a browser reload.
 - Plan completion-state persistence.
-- Long-running repeated module navigation and LocalStorage JSON/schema audits (10 minutes on the scheduled run).
+- Long-running repeated module navigation and LocalStorage JSON/schema audits (duration set by the manual run input, default 10 minutes).
 - Uncaught browser JavaScript errors.
 - Failure-only screenshots and retained-on-failure Playwright traces, uploaded with the HTML/JSON reports and stability summary.
 
@@ -50,10 +51,9 @@ STABILITY_DURATION_MINUTES=2 npm run test:stability
 
 ### Current operating decision
 
-- The Nightly Playwright workflow was previously **disabled manually in GitHub Actions**. The workflow now includes a daily 02:00 JST schedule; it will run only after the workflow is re-enabled in GitHub Actions.
-- This is a repository Actions setting, not a change to the workflow YAML. The workflow file and Playwright tests remain in the repository.
-- The scheduled run executes the complete Playwright E2E suite, including all module smoke/user-journey checks and the stability soak test (10 minutes). This workflow is schedule-only (plus manual dispatch), so enabling it will not add full browser runs to every push or pull request. Existing lightweight validation workflows remain unchanged.
-- The workflow's enabled/disabled state is a GitHub Actions setting, not a Git commit. If it remains disabled, the schedule will not execute. Code Validation and other independent workflows continue to run normally.
+- **Manual only.** The automatic schedule has been removed from the workflow YAML to conserve Actions minutes; `.github/workflows/nightly-e2e.yml` now defines only `workflow_dispatch`. It does not run on a schedule, on pushes, or on pull requests.
+- A manual run executes the focused company navigation spec and then the complete Playwright E2E suite, including the stability soak test (duration from the `stability_minutes` input, default 10 minutes).
+- Separately, GitHub Actions can also disable a workflow in its settings; that state is not a Git commit. Other workflows are unaffected by either setting.
 - Disabling a workflow does **not** reliably cancel a run that is already in progress. Open that run and use **Cancel workflow** separately if it should stop.
 - Do not treat the disabled state as evidence that browser tests passed. Report browser validation as not run unless a specific run has completed successfully.
 
@@ -70,7 +70,7 @@ STABILITY_DURATION_MINUTES=2 npm run test:stability
 1. Open **Actions** in the repository.
 2. Select **Nightly Playwright E2E and Stability**.
 3. Open the workflow's `...` menu and select **Enable workflow**.
-4. After enabling, the daily schedule becomes active. Ordinary pushes and pull requests continue to use the repository's existing validation workflows and do not start this full nightly suite.
+4. Enabling only makes manual runs available again; it does not add a schedule, because the YAML has no `schedule` trigger. Ordinary pushes and pull requests do not start this suite.
 
 ### Run manually when needed
 
@@ -79,7 +79,7 @@ STABILITY_DURATION_MINUTES=2 npm run test:stability
 3. Select the branch and stability duration, then start the run.
 4. Inspect the focused company navigation step and the full browser regression step separately in the run summary.
 
-The workflow runs daily at 02:00 Japan Standard Time using `0 17 * * *` (UTC). GitHub scheduled workflows can be delayed during periods of high load, so this is a target start time rather than a guaranteed exact start. The YAML also defines `workflow_dispatch` for manual runs; it does not run on ordinary pushes or pull requests. GitHub's disabled/enabled state is managed in the Actions UI and is not represented by a Git commit.
+The workflow previously ran daily at 02:00 JST (`0 17 * * *` UTC); that schedule has been removed. Restoring it requires adding a `schedule` trigger back to the YAML, which is a workflow change that needs explicit approval. GitHub's disabled/enabled state is managed in the Actions UI and is not represented by a Git commit.
 
 ## Interpreting results
 

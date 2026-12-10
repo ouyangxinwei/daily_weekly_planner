@@ -1,6 +1,8 @@
 # 慢慢计划代码体检与重构候选清单
 
 > **已归档（2026-12-10）**：本文件按[文档瘦身盘点](../../document-cleanup-inventory-2026-12-10.md)移入 `docs/archive/`，只作历史参考，不是当前开发入口；当前状态见[文档中心](../../README.md)和[未完成事项索引](../../project-management/pending-work.md)。
+>
+> **P-011 恢复入口**：本文件是 [P-011](../../project-management/pending-work.md)（状态：暂停，待用户明确恢复）的专题文档。恢复 P-011 时仍从本文件的 R-001～R-008 候选开始，当前状态以未完成事项索引为准；Planner Domain 专项重构的进展见 [Planner Domain 重构专项交接](../../planner-domain-refactoring-handoff-2026-12-10.md)。
 
 - 日期：2026-12-07
 - 仓库：`ouyangxinwei/daily_weekly_planner`

@@ -237,7 +237,7 @@
 5. 合并后确认目标分支确实包含预期提交，并检查合并后的 CI。
 6. 合并不等于部署；部署状态必须单独验证和报告。
 
-对于本仓库 `daily_weekly_planner`，具体分支流程以 [Git 分支与固定开发工作流](docs/git-branching-workflow.md) 为准：日常在 `development` 开发，按项目规则完成页面和自动化验证，获得明确许可后合并 `main`，再确认 GitHub Pages 对应提交的部署结果。
+对于本仓库 `daily_weekly_planner`，具体分支流程以 [Git 分支与日常开发规则](docs/git-branching-workflow.md) 为准：日常开发直接在 `main` 进行，不要求功能分支或 Pull Request；`development` 暂停维护。按变更风险选择页面验证和自动化验证，GitHub Actions 不是日常提交的前置条件；最后确认 GitHub Pages 对应提交的部署结果。
 
 ### 3.7 版本号及文档同步审查（Version & Documentation）
 

@@ -17,3 +17,11 @@
 ## 原文链接勘误
 
 `learning-meetings.md` 顶部「旧交接快照」链接是原始文档路径迁入归档目录后遗留的相对路径错误。原文为保留归档快照而不改写；该链接的正确目标为 [旧交接快照](../old-handoffs/current-handoff.md)。
+
+`ai_collaboration_guide.md` 中以下链接同样属于迁入归档目录后遗留的相对路径错误，原文不改写，正确目标如下（2026-12-10 记录）：
+
+| 归档文件:行 | 原文链接 | 正确目标 |
+|---|---|---|
+| `ai_collaboration_guide.md:7` | `ai-coding-behavior-standard.md` | [AI 编码行为七项基本规定](../../ai-coding-behavior-standard.md) |
+| `ai_collaboration_guide.md:111` | `agent-workflow.md` | [Agent 工作流实施指南](../../agent-workflow.md) |
+| `ai_collaboration_guide.md:115` | `archive/completed-projects/claude-code-scheduled-task-trial.md` | [Claude Code 云端定时任务试点记录](../paused-projects/claude-code-scheduled-task-trial.md)（该文件后来从 completed-projects 移至 paused-projects） |

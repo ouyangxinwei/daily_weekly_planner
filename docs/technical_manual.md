@@ -123,7 +123,7 @@
 - 此模块不复用计划模块 `MODULE_KEYS`、`CLOUD_PARTITIONS`，不参与计划备份、七模块整体备份或 `planner_cloud_data` 快照。独立表启用 RLS，撤销 `public`/`anon`/`authenticated` 直接访问；RPC 仅授予 `service_role`，且在数据库函数内再次验证现有账号密码。
 - JSON 导入严格校验类型、版本、数组和 GitHub URL，检查导入文件内部重复 ID/URL；先计算新增/更新/跳过预览，只有用户确认后才写入。导入采用合并而非全量替换，文件未包含的云端条目保留。
 - 页面输出用户文本使用 DOM `textContent`，不把仓库备注或标签作为 HTML 注入。删除按钮仅删除云端仓库资料条目，不调用 GitHub 删除 API。
-- Service Worker 使用带版本号的缓存名并预缓存所需静态资源；当前缓存名为 `daily-weekly-planner-v10-73-35-credential-fields-2`，与 `sw.js` 一致。私有仓库清单不作为公开静态资源缓存。
+- Service Worker 使用带版本号的缓存名并预缓存所需静态资源；当前缓存名以 `sw.js` 中的 `CACHE_NAME` 为准（2026-12-10 核对为 `daily-weekly-planner-v10-73-43-planner-domain-batches-7-10`）。私有仓库清单不作为公开静态资源缓存。
 - 云端首次为空时由用户导入 JSON；写入成功后才更新前端内存。旧版浏览器 LocalStorage 记录不自动迁移。
 - 迁移文件 `supabase/migrations/20261126100000_repository_management_cloud.sql` 创建独立表和认证 RPC。当前 main 包含该 migration 和对应 API 源码；生产 migration、Edge Function 与 Pages 的当前部署状态需以部署记录分别核实。真实浏览器登录与 JSON 导入/刷新验收仍待完成。
 - 初始 16 条记录只确认仓库名称、GitHub URL 和默认分支；用途分类为暂定整理标签，技术栈不猜测，状态统一为「待整理」，并标记「待核实」。

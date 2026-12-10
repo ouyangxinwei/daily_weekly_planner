@@ -179,3 +179,23 @@
 | B-1 | 修正 workflow 的两处路径错误；修复 3 个 spec 的旧选择器；处理 v10.67 的数据文件 | 代码和 workflow，**需另行授权** | 运行受影响的 validate 和 e2e，结果如实记录 |
 | B-2 | 测试合并和退役候选（3.2 第 5 项、疑似临时文件） | 代码，**需另行授权** | 同上 |
 | C-2 | 最终验收报告 | 文档 | 全量链接扫描和入口核对 |
+
+## 6. 执行记录：A-1（2026-12-10，经用户批准）
+
+只改文档，没有修改代码、测试、workflow 或配置；归档原文正文不改写。
+
+| 项目 | 修改 |
+|---|---|
+| 2.3-1 `REVIEW.md` | 本仓库分支说明改为 main-only：不要求功能分支和 PR，`development` 暂停维护，Actions 不是日常提交的前置条件。§3.5.2 是跨仓库通用审查基线，未改 |
+| 2.3-2 `docs/technical_manual.md` | 缓存名改为"以 `sw.js` 的 `CACHE_NAME` 为准"，并注明 2026-12-10 核对值 |
+| 2.3-3 `docs/project-overview.md` | 开发日记改为 `diary_entries` 和 `planner_diary_*` RPC，并链接到 `development-diary.md` |
+| 2.3-4 `docs/nightly-e2e-testing.md` | 改为"只能手动触发，YAML 中已无 schedule"；覆盖说明改为 9 个导航按钮、7 个数据分区，以及其他工作区的 spec |
+| 2.3-5 `docs/README.md` | 删除重复的 AI 编码规范条目 |
+| 2.4 P-011 | 在归档文件的归档说明下补"P-011 恢复入口"；`docs/README.md` 第 4 节对应条目也注明 |
+| 4.1 归档断链 | 在 `archive/company-website/ARCHIVE-INDEX.md`、`archive/engineering/ARCHIVE-INDEX.md`、`archive/feature-guides/ARCHIVE-INDEX.md` 的"原文链接勘误"中，补齐其余 5 处的正确链接 |
+
+链接检查（同一脚本）：100 份 Markdown、405 个相对链接。剩余 6 个断链全部在按原文保存的归档文件中，每一处都已在对应的 `ARCHIVE-INDEX.md` 勘误中给出正确目标；勘误中新增的 7 个链接全部有效。
+
+未执行：页面验证、Playwright、静态校验（纯文档修改）。
+
+剩余批次：A-2、C-1、B-1、B-2、C-2，仍待批准（见第 5 节）。
