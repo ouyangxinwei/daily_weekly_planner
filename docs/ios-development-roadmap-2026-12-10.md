@@ -439,11 +439,19 @@
 
 ## 9. 当前暂停点与下一条启动指令
 
-**当前总状态（2026-12-10）：** 阶段 0 已完成；阶段 1～11 代码已写入 iOS `main`（`398ec7c`），尚未 Build / 测试。下一步先在 Mac mini 做首次 Build 与编译修正，再进入阶段 12。
+**当前总状态（2026-12-10 日终，本日开发告一段落）：** 阶段 0 已完成；阶段 1～11 代码已写入 iOS `main`（最新功能提交 `398ec7c`，日终文档 `59b8a72`），**尚未 Build / 测试**。
+
+| 剩余工作 | 规模 | 状态 |
+|---|---|---|
+| 首次 Build 与测试修正（约 40 个新 App 文件、7 个测试文件、465 条翻译目录、手工编辑的 `project.pbxproj`） | 路线图外，必须先做 | 未开始，下一项任务；步骤见 iOS `HANDOFF.md` 第 6 节 |
+| 阶段 12 Supabase 认证与远程数据接入 | 10 项 | 未开始，后置；需先核对真实 Schema / RLS / RPC，`planner_login` 目前只返回 Boolean |
+| 阶段 13 离线同步、冲突、Realtime 与发布准备 | 13 项 | 未开始，后置 |
+
+按路线图子任务计，约 80% 已写出代码。暂缓待产品决定：学习会议模块、回收站、成绩趋势 / 目标里程碑 / 备忘置顶、iOS 本地开发日记是否上传云端；公司 / 仓库 / 股票 / Agent / 天气不做。
 
 下一次启动时可直接使用：
 
-> 继续开发 daily_weekly_planner_IOS。请以 GitHub main 当前代码为唯一实现基线，先执行本路线图阶段 0 的代码盘点，并对照 Web 仓库当前功能与业务规则。开发阶段按“只开发、不测试”执行，不运行 Build、Unit Test、UI Test，不启动 Simulator，也不部署 iPad。先给我本批实际代码结构、文件现状和功能差异清单；盘点后从周期 Domain / SwiftData 设计开始，按小批次持续实现。不要接入 Supabase，直到本地功能阶段完成。每批更新 iOS 自身文档和本主计划状态，并报告修改文件与 commit SHA。
+> 继续开发 daily_weekly_planner_IOS。阶段 1～11 的代码已写入 GitHub main 但从未编译。请先读 iOS `HANDOFF.md` 第 6 节，在 Mac mini 上执行首次 Build：修正编译错误（重点检查手工编辑的 `project.pbxproj`、SwiftData 谓词与批量删除、`Localizable.xcstrings` 插值键），再运行全部单元测试与 UI 测试，并在 iPad 上检查旧数据迁移、提醒、备份导入导出和中英日三语界面。每修一批更新 iOS 文档和本路线图状态，报告修改文件、实际测试结果与 commit SHA。验证通过之前不进入阶段 12，不接入 Supabase。
 
 ---
 
