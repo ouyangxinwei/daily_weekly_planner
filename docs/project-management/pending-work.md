@@ -340,6 +340,7 @@
 - **风险边界**：确认的是前端运行时凭据暴露面；尚未证明密码在 UI 明文展示、写入持久化存储、传给第三方或发生实际泄露。
 - **未完成内容**：完整调用点盘点、服务端认证/RPC 契约评估、短期 Token/会话方案、迁移兼容和专门安全验证。
 - **下一步**：用户明确恢复后，先只读盘点所有调用点及相关服务端函数/RLS，再提出前后端协调方案；未经批准不修改认证代码或数据库。
+- **盘点进展（2026-12-10，用户要求恢复）**：调用点和服务端认证的只读盘点已完成，见专题文档 §7。结论：密码没有持久化、没有写日志；只有 Diary、Company、Repository Management、Learning Meetings 读取 `getAuth()` 的密码；Planner / Diary RPC 没有限流（Edge Function 有）。建议顺序：RPC 限流 → 服务端短期令牌 → 模块改用令牌 → 收窄 `getAuth()`，每一步都涉及数据库或 Edge Function，需用户批准。
 - **专题文档**：[认证上下文密码暴露面分析](../auth-context-credential-exposure-2026-12-10.md)。
 - **最后核对日期**：2026-12-10
 
@@ -351,7 +352,7 @@
 - **待手动验收项**：
   1. **Planner 11b 页面验收**：见 [Planner 模块接入设计](../modular-framework-planner-design-2026-12-10.md) §6 及 §10（8 项）。
   2. **Planner Domain 第 6～10 批页面验收**：见 P-013。
-  3. **Weather 多语言（D5）页面验收**：见[契约差异表与试点方案](../modular-framework-contract-gap-and-pilot-2026-12-10.md) §16。
+  3. **Weather 多语言（D5）和外语学习样式静态引入（D4）页面验收**：见[契约差异表与试点方案](../modular-framework-contract-gap-and-pilot-2026-12-10.md) §16、§17。
   4. **阶段 5 系统集成验收**：35 个场景，见[阶段 5 验收场景](../modular-framework-stage5-integration-acceptance-2026-12-10.md)；执行前需确认测试账号和执行方式（该文 §6）。
   5. **手动 E2E 运行**：Stock 试点、Weather、迁移 R1～R4、D5 提交后尚未在 GitHub Actions 手动工作流（Manual Playwright regression and stability）上运行；其中 R4（公司）没有假 DOM 行为测试，最依赖 5 个 Company E2E spec。
 - **已完成（供对照）**：Stock 方案 A、B，Weather ctx 推广，迁移 R1～R4 均已通过用户页面验收（2026-12-10）。

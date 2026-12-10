@@ -69,11 +69,58 @@
 - 当前三项 E2E 修复只涉及测试脚本，与本安全事项分离。
 - 将该问题登记为待进一步研究的安全技术债；恢复时先完成调用点和服务端认证契约盘点，再提出方案。
 
-## 7. 关联文档
+## 7. 调用点与服务端认证盘点（2026-12-10，只读）
+
+本节回答 §4 中“尚未证明”的部分，并完成 §5 第 2 项的盘点。只读核对代码和仓库内的 SQL / Edge Function 源码，**没有改任何代码、数据库或 RPC**，也没有核对线上数据库实际部署的函数版本。
+
+### 7.1 密码在前端的去向
+
+| 问题 | 结论 | 依据 |
+|---|---|---|
+| 是否写入 LocalStorage | **否**。会话只在内存中；LocalStorage 只保存 Supabase `url` 和 `key`（`personal-planner:supabase-config:v1`） | `auth-context.js` 的 `session` 变量；`planner-core.js` `readCloudSettings` / `setItem(CONFIG_KEY, …)`；`SESSION_KEY` 已声明但没有读写 |
+| 是否写入日志 | **否（按代码）**。`logger.js` 的 `sanitize` 按字段名屏蔽 password / token / authorization / session 等，字符串中的 `password=…` 也会被替换；模块上报只传错误消息 | `logger.js` 第 27、31～47 行；§10.1 上报规则 |
+| 是否显示在界面 | 未发现。密码只出现在 `type="password"` 输入框 | `credential-fields.js` |
+| 退出时是否清除 | Planner：`PlannerAuth.signOut()` 置空；Agent：对话框关闭时置空自己的 `auth` 并清空输入框 | `auth-context.js`、`agent-workspace.js` 第 37 行 |
+
+### 7.2 前端调用点
+
+| 模块 | 取得密码的方式 | 发送方式 | 服务端入口 |
+|---|---|---|---|
+| Planner | 登录表单；之后 `PlannerAuth.getSession()` | 请求体 `p_username` / `p_password` | RPC `planner_login`、`planner_get_data`、`planner_put_data` |
+| Diary | `ctx.auth.getAuth()`（回退 `PlannerCompanyContext`） | 请求体 `p_username` / `p_password` | RPC `planner_diary_create/update/delete/list_day/list_week/search` |
+| Company（website、business、records） | `ctx.auth.getAuth()` | `Authorization: Basic` | Edge Function `company-api` |
+| Repository Management | `ctx.auth.getAuth()` | `Authorization: Basic` | `company-api` |
+| Learning Meetings | `ctx.auth.getAuth()` | `Authorization: Basic` | `company-api`（资源 `learning_meetings_data`） |
+| Agent | **自己的登录框**，不经过 `PlannerAuth` | `Authorization: Basic` | Edge Function `agent-api` |
+| Stock | 不使用账号 | — | `stock-market-api` |
+| Weather、AI 工作管理、外语学习 | 不使用云端账号（纯本地或公开 API） | — | — |
+
+所以真正读取 `getAuth()` 密码的只有 4 个模块：Diary、Company、Repository Management、Learning Meetings；Planner 用 `getSession()`；Agent 独立。
+
+### 7.3 服务端校验
+
+| 入口 | 校验函数 | 限流 |
+|---|---|---|
+| `planner_login` / `planner_get_data` / `planner_put_data`（`docs/supabase-setup.sql`） | `planner_check_password`：`extensions.crypt`（bcrypt）比对 `planner_credentials.password_hash`；表开 RLS 并撤销 anon 权限，只开放这 3 个函数的执行权 | **没有**。登录锁定在 V10.2 移除（`migration_V10.2_remove_login_lockout.sql` 删除了 `planner_login_attempts`） |
+| Diary RPC（`20261121000357_development_diary_v1.sql`） | 同上，`planner_check_password`；函数为 `security definer` | 没有 |
+| `company-api` | 解析 Basic 头（用户名 ≤ 80、密码 ≤ 200 字符），调用 `company_verify_credentials`；检查来源白名单 `ALLOWED_ORIGINS` | 有：`company_consume_ip_rate_limit`（IP 经 HMAC 处理） |
+| `agent-api` | 同样解析 Basic 头并调用 `company_verify_credentials` | 有：同一个限流函数 |
+| `learning_meetings_*` / `ai_work_management_*` SQL 函数 | `company_verify_credentials` | 由调用它的 Edge Function 决定 |
+| `ai-work-management-api` | 有 Basic 解析代码，但当前前端没有调用 | — |
+
+### 7.4 盘点得出的结论
+
+1. 密码**每次请求都发送**，服务端每次都用 bcrypt 重新校验，没有会话或令牌。因此只删掉 `getAuth()` 的 password 字段会让 Diary、Company、Repository Management、Learning Meetings 全部无法访问云端，必须先有替代凭据。
+2. 已证明的暴露面限于“内存中 + 发往自己的 Supabase 项目”：没有持久化、没有写日志、没有显示。§4 的风险判断不变，但范围可以收窄。
+3. **新发现**：Planner / Diary 的 RPC 直接对 anon 开放且没有限流，可被反复尝试密码；Edge Function 一侧有 IP 限流。这比 `getAuth()` 暴露更直接，建议作为 P-015 的第一项处理（需要改数据库，需用户批准）。
+4. 存在两个校验函数：`planner_check_password` 和 `company_verify_credentials`。改成令牌时两套都要改，或者先统一。
+5. 改动顺序建议：① 给 Planner / Diary RPC 加限流 → ② 服务端签发短期令牌（RPC 和 Edge Function 都接受）→ ③ 4 个模块改用令牌 → ④ 最后收窄 `getAuth()`。每一步都涉及数据库或 Edge Function，**都需要用户批准后才能做**。
+
+## 8. 关联文档
 
 - [模块化框架重构总方案与交接](modular-framework-refactoring-handoff-2026-12-10.md)
 - [E2E Run #217 失败分析与后续验证记录](e2e-run-217-analysis-and-followup-2026-12-10.md)
 - [未完成事项总表](project-management/pending-work.md)
 
 ---
-最后更新：2026-12-10
+最后更新：2026-12-10（新增 §7 盘点）
