@@ -14,11 +14,12 @@
 | 历史需求、设计决策、验收与交付事实 | [开发历史档案](development-history.md) | 历史记录；历史状态不自动代表当前状态 |
 | 当前进度、未完成事项和下一步交接 | [未完成事项索引](project-management/pending-work.md) · [Planner Domain 重构专项交接](planner-domain-refactoring-handoff-2026-12-10.md) | 唯一当前状态入口；专题交接补充具体实施细节 |
 
-- [仓库文档瘦身盘点与整理建议（2026-12-10）](document-cleanup-inventory-2026-12-10.md)：87 份 Markdown 文档的现状、重复关系、建议操作、保留理由和分批整理方案；第一轮已执行（8 份历史文档移入 `archive/`，未删除、未合并），执行记录见该文件第 14 节。
+- [仓库文档瘦身盘点与整理建议（2026-12-10）](document-cleanup-inventory-2026-12-10.md)：Markdown 文档现状、重复关系、建议操作、保留理由和分批整理记录。
+- [仓库文档瘦身与整理后续工作交接（2026-12-10）](document-cleanup-handoff-2026-12-10.md)：已完成批次、保护约束、剩余第五批、第六批测试盘点及第七批总体验收的接手说明。
 
 ## 2. 项目管理与工程规范
 
-- [未完成事项索引](project-management/pending-work.md)：长期事项状态、当前进度和恢复入口。
+- [未完成事项索引](project-management/pending-work.md)：长期事项状态、当前进度和恢复入口；本次文档整理后续工作登记为 P-012。
 - [深度重构评估报告（2026-12-09）](deep-refactoring-assessment-2026-12-09.md)：第一阶段仓库全面检查、架构风险、测试现状和后续重构建议。
 - [Planner Domain 重构专项交接（2026-12-10）](planner-domain-refactoring-handoff-2026-12-10.md)：Planner Domain 已完成批次、最新验收状态、兼容性约束及接手后的任务顺序。
 - [Planner Domain 重构过程记录：第 7～10 批（2026-12-10）](planner-domain-refactoring-log-2026-12-10.md)：从接手交接文档到第 7～10 批完成的完整流程、统一测试结果（Playwright 34 passed、静态校验与基线一致）和页面验收清单。
