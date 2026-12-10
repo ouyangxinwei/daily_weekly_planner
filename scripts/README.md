@@ -41,6 +41,7 @@
 | [validate-v10.67.mjs](./validate-v10.67.mjs) | 检查仓库管理初始数据、前端接入、导入保护和版本约定。 |
 | [validate-v10.68.mjs](./validate-v10.68.mjs) | 检查仓库管理云端 API、数据库迁移、RLS 和权限约定。 |
 | [validate-v10.70.mjs](./validate-v10.70.mjs) | 检查仓库管理批量清除功能及相关前端/版本约定。 |
+| [validate-module-registry.mjs](./validate-module-registry.mjs) | 检查主系统模块注册表 `module-registry.js` 的行为（模拟 DOM），以及 Weather 试点的接入顺序、SW 缓存和注册调用。 |
 
 > 这些脚本按功能/历史版本累积保留，文件编号不代表当前应用版本，也不表示每个历史版本都有对应脚本。
 

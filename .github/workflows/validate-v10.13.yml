@@ -21,6 +21,8 @@ jobs:
           node --check logger.js
           node --check runtime-logs.js
           node --check health-check.js
+          node --check module-registry.js
+          node --check src/weather/weather-dashboard.js
           node --check src/language-learning/language-workspace.js
           node --check src/company/company-website.js
           node --check src/company/company-business.js
@@ -105,6 +107,7 @@ jobs:
           node scripts/validate-v10.59.mjs
           node scripts/validate-v10.58.mjs
           node scripts/test-one-star-memo-migration.mjs
+          node scripts/validate-module-registry.mjs
 
   repository-navigation-e2e:
     runs-on: ubuntu-24.04

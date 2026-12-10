@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**方案待用户审阅；本文不改代码**
+- 状态：**方案已批准；第一批（Weather 试点）已实施，待页面验收**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
@@ -149,14 +149,46 @@ window.PlannerModules.register({
 4. 两条备份分支的服务端保护需要你或管理员在 GitHub 上设置。
 5. Planner 第 6～10 批页面验收：完成后再决定 Planner 何时接入。
 
-## 9. 本轮验证记录
+## 9. 方案阶段验证记录
 
 | 项目 | 结果 |
 |---|---|
-| 代码改动 | 无 |
+| 代码改动 | 无（方案阶段） |
 | 文档相对链接检查 | 通过：本文、交接文档、docs/README.md 中的相对链接均可解析（0 个断链） |
 | E2E 和页面验证 | 未执行，本轮只改文档 |
 | GitHub Actions 和 Pages | 未检查 |
+
+## 10. 第一批实施记录：Weather 试点（2026-12-10）
+
+用户已回复“开始第一批”，批准了第 7 节的范围。第 8 节其余事项（命名、D1/D2 的处理时机、备份保护、Planner 验收）仍按原状态等待处理。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `module-registry.js`（新增） | 主系统注册表 `window.PlannerModules`（只读对象），提供 `register` 和 `list`。DOM 就绪且挂载点存在时调用一次 `init(ctx)`；`ctx` 包含 `id`、`root`、`i18n`、`logger`、`reportError`。模块出错时写入 `AppLogger.error`（没有则用 `console.error`），不影响其他模块。状态有 `registered`、`started`、`failed`、`missing-mount` |
+| `src/weather/weather-dashboard.js` | 只改了最后的启动语句：有注册表时用 `PlannerModules.register({id:'weather',mount:'#weather-dashboard',init})` 启动，否则回退为原来的 `DOMContentLoaded` 启动。业务代码、文案、存储 key 和 API 都没改 |
+| `src/weather/README.md`（新增） | 模块说明，内容按第 5.6 节要求 |
+| `index.html` | 在 Weather 脚本前一行引入 `./module-registry.js` |
+| `sw.js` | `APP_FILES` 加入 `./module-registry.js`；`CACHE_NAME` 改为 `daily-weekly-planner-v10-73-44-module-registry-weather-pilot` |
+| `scripts/validate-module-registry.mjs`（新增） | 静态检查加载顺序、SW 缓存清单、Weather 注册调用和存储 key；并在模拟 DOM 中测试注册表行为：传入 ctx、出错隔离、缺少挂载点、重复 ID 和非法 ID、等待 `DOMContentLoaded` |
+| `.github/workflows/validate-v10.13.yml` | 增加 `node --check module-registry.js`、`node --check src/weather/weather-dashboard.js` 和 `node scripts/validate-module-registry.mjs` |
+
+**没做的事：** 其他 9 个模块、Weather 的界面和数据、VERSION 和 CHANGELOG（不是正式发布）。D1/D2 不在本批范围。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| CI 静态校验命令（本地逐条执行 workflow 中的 `node --check` 和 `node scripts/...`） | 85/85 通过 |
+| `scripts/validate-*.mjs` 全量（含新增脚本） | 全部通过，0 失败 |
+| `tests/e2e/weather-dashboard.spec.js` | **未执行**：按惯例不在本地跑浏览器 E2E |
+| 页面验收 | **待用户完成**：打开首页，确认底部的“东京 · 横滨天气”区块正常显示 2 个城市、14 张日卡；点击“立即刷新”后状态更新；控制台没有 `PlannerModules` 报错。可以在控制台执行 `PlannerModules.list()`，应看到 `weather` 的状态为 `started` |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及用户数据。
+
+**下一步：** 用户完成页面验收后，再决定第二批（Stock 接入并验证 `ctx.i18n`，需先补 E2E）。
 
 ---
 最后更新：2026-12-10
