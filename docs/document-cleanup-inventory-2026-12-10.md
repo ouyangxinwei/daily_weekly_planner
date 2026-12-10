@@ -426,10 +426,11 @@ daily_weekly_planner/
 - 更新 `docs/company-website/README.md` 和 `overall-progress-roadmap.md`，明确五份日常文档职责和阶段状态。
 - 新增 `docs/archive/company-website/ARCHIVE-INDEX.md`。
 - 更新 `docs/development-history.md`、`docs/engineering/ai-coding-standard-audit-progress.md`、`docs/engineering/ai-coding-standard-baseline-audit.md` 中指向旧阶段文档的引用，改为对应 Phase 总结。
-- 完整相对链接扫描尚未执行；本记录不声称已完成全仓库链接检查。
+- 对本批 10 份修改后的关键 Markdown（Company Website README/roadmap、三份 Phase 总结、归档索引、总盘点、开发历史及两份 Engineering 审查文档）执行了相对 Markdown 链接检查，结果 0 处断链；全仓库 94 份 Markdown 的完整链接扫描尚未执行。
 
 ### 15.4 验证边界
 
 - 已核验原始 29 份阶段/修复文档归档副本与源文件 blob SHA 一致。
 - 已核验 Company Website 日常目录目标为 5 份 Markdown，归档目录包含 31 份原始文档及归档索引。
+- 本批关键文档相对链接检查：10 份文件、0 处断链；未执行全仓库链接扫描。
 - 未运行代码测试、Playwright 或应用构建；本批仅修改 Markdown。
