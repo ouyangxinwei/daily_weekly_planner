@@ -39,6 +39,7 @@
 天气、股票、学习会议及个人/管理员入口的详细说明已统一收录于[功能与系统说明](feature_and_system_guide.md)，本节不再单独建立入口。
 
 - [仓库管理说明](repository-management.md)：仓库字段、私有云端存储、账号认证和 JSON 导入导出规则。
+- [GitHub 仓库全量提取提示词](github-repository-export-prompt.md)：仓库管理页「GitHub 提取提示词」按钮打开的文件；被 `index.html`、`sw.js` 和 `scripts/validate-v10.70.mjs` 按固定路径引用，不能移动或改名。
 - [AI 工作管理模块设计](ai-work-management.md)：AI 工具资料库、schema v2、本地数据与 JSON 备份/恢复。
 - [开发日记](development-diary.md)：开发日记的数据结构、认证和维护说明。
 - [运行日志系统设计](runtime-logging.md)：日志基础设施、技术设计和阶段验收。

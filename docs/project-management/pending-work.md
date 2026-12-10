@@ -89,7 +89,7 @@
 | P-008 | 暂停，待用户决定 | 单场景冒烟试点已完成，是否扩展测试范围未决定 | 用户明确要求恢复后，先复核现有 smoke 流程，再决定是否扩展 |
 | P-009 | 本阶段结束 | 两批低风险文档整理已完成；剩余事项受独立授权、功能决策或实际页面验收条件限制 | 只有出现明确重复/过时内容，或用户重新授权相关专项时才继续 |
 | P-011 | 暂停，待用户明确恢复 | 第一轮只读静态体检已形成 R-001～R-008 候选清单；其中 R-002 的 Planner 业务规则抽取部分已由 P-013 实施，其余候选未开始 | 用户明确要求恢复后，先核对 P-013 已完成范围，再从 R-001 核心依赖关系分析开始 |
-| P-012 | 实施中，未完成（前五批已完成；第五批收尾、第六批测试和第七批基线的只读盘点已完成，实施待批准） | 后续盘点已形成逐项建议；文档修正、测试/workflow 修复和最终验收均未实施 | 用户按[后续只读盘点](../document-cleanup-followup-inventory-2026-12-10.md)第 5 节逐批批准；测试和 workflow 修改需另行授权 |
+| P-012 | 实施中，未完成（文档部分、A-1/A-2/C-1/B-1 和最终验收 C-2 已完成；只剩 B-2） | B-2 测试合并和退役候选需用户授权；浏览器 E2E 和修复后的 workflow 未在 Actions 上运行 | 用户授权 B-2 后按[后续盘点](../document-cleanup-followup-inventory-2026-12-10.md) §3.4 实施；若决定不做 B-2，可将 P-012 标记完成 |
 | P-013 | 实施中，未完成（第 1～10 批已提交 main；第 6～10 批页面验收待用户完成） | 规划器 Playwright 34 passed（只针对该测试文件）；真实页面验收未执行；CI workflow 路径问题已在 B-1 修复 | 用户按过程记录第 8 节完成页面验收后，在交接文档记为"用户确认通过"，再决定是否继续拆分存储、云端、备份和渲染层 |
 
 当前执行边界：不运行测试、不进行页面验收、不创建 Supabase 环境、不执行 SQL/Migration、不部署后端，也不自动恢复任何暂停事项。后续有明确授权或用户安排时，只恢复对应事项的最小范围。
@@ -274,7 +274,7 @@
 
 ### P-012：仓库文档瘦身、历史归档与测试流程盘点
 
-- **状态**：实施中，未完成（截至 2026-12-10，第一轮及第一至第四批已完成；第五批第一、二步已完成；后续工作准备交由其他接手人）。
+- **状态**：实施中，未完成（截至 2026-12-10，第一轮至第五批、后续 A-1/A-2/C-1/B-1 及最终验收 C-2 均已完成，见[最终验收报告](../document-cleanup-followup-inventory-2026-12-10.md)第 10 节；只剩 B-2 待授权）。
 - **优先级**：中；以小批次、低风险推进，不影响业务开发。
 - **所属范围**：慢慢计划 Web（`ouyangxinwei/daily_weekly_planner`）。
 - **共同规范关联**：[1010 文档治理](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1000-DOCUMENTATION/1010-DOCUMENTATION-GOVERNANCE.md)、[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)。
@@ -291,10 +291,10 @@
   1. 第五批收尾：A-1（事实/规则错误修正、P-011 归档说明、归档链接勘误）已于 2026-12-10 完成；A-2（精简、pending-work 结构调整、Planner Domain 登记为 P-013）也已于 2026-12-10 完成。
   2. 三语 CHANGELOG（C-1）：已于 2026-12-10 完成，补齐 V10.73.19 英日文，补全 V10.73.35 英日文。
   3. 第六批：B-1（workflow 路径、3 个 spec 旧选择器、v10.67、memo 迁移测试）已于 2026-12-10 完成，node 校验 84/84 通过，浏览器 E2E 未执行；B-2（测试合并和退役候选）待授权。
-  4. 第七批：最终验收报告（C-2），在以上批次之后进行。
+  4. 第七批：最终验收报告（C-2）已于 2026-12-10 完成，见后续盘点第 10 节。
 - **明确保护条件**：不删除有价值历史资料、Git 历史、Tag 或 Release；归档优先于删除；外语学习三语文档因固定路径校验脚本不得未经评估移动；Planner Domain 当前交接、过程记录和完整 development-history 保持原位；不擅自修改业务代码、数据库、Supabase 或部署配置。
 - **分支约束**：日常工作按既定规则在 `main`；永久备份分支 `Code_Refactoring_BK261209` 必须保持不动。
-- **下一步**：等待用户按[后续只读盘点](../document-cleanup-followup-inventory-2026-12-10.md)第 5 节逐批批准，A-1、C-1、A-2、B-1 已完成；剩余 B-2（需另行授权）和最终验收 C-2。本地不运行浏览器 E2E（见 git-branching-workflow 第 3 节）。每批实施后运行链接检查，并如实报告未执行的验证。
+- **下一步**：等待用户按[后续只读盘点](../document-cleanup-followup-inventory-2026-12-10.md)第 5 节逐批批准，A-1、C-1、A-2、B-1、C-2 已完成；只剩 B-2（需另行授权）。本地不运行浏览器 E2E（见 git-branching-workflow 第 3 节）。每批实施后运行链接检查，并如实报告未执行的验证。
 - **专题文档**：[仓库文档瘦身与整理后续工作交接](../document-cleanup-handoff-2026-12-10.md)；[完整文档盘点与整理记录](../document-cleanup-inventory-2026-12-10.md)；[后续只读盘点（第五批收尾、第六批、第七批基线）](../document-cleanup-followup-inventory-2026-12-10.md)。
 - **最后核对日期**：2026-12-10
 

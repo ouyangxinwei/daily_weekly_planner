@@ -3,7 +3,7 @@
 - 仓库：`ouyangxinwei/daily_weekly_planner`，分支 `main`
 - 盘点基准提交：`c8eb597`
 - 依据：[后续工作交接](document-cleanup-handoff-2026-12-10.md) 第 4 节 A/B/C；[完整盘点](document-cleanup-inventory-2026-12-10.md)
-- 性质：**只读盘点。本轮没有移动、合并、删除或改写任何被盘点文件，没有修改代码、测试、workflow 或配置，也没有运行任何测试。**下表「建议」都要等用户逐项批准后，再按小批次实施。
+- 性质：§1～§5 为只读盘点（盘点时未修改任何文件、未运行测试）；§6～§9 是用户逐批批准后的执行记录；**§10 为 P-012 最终验收报告**。
 - 备份分支：`Code_Refactoring_BK261209` 仍指向 `15db8568865113c6a4d1167640c058dd8c578992`，与基线一致，未改动。
 
 ## 1. 结论摘要
@@ -248,3 +248,53 @@ A-1 后剩余批次：A-2、C-1、B-1、B-2、C-2（C-1 已于第 7 节完成）
 - **未执行**：GitHub Actions（未触发）、页面验证。
 
 剩余批次：B-2（测试合并和退役候选，需授权）、C-2（最终验收）。
+
+## 10. C-2：最终验收报告（2026-12-10）
+
+验收基准：`main`（B-1 提交 `c00d799` 之后）。本节汇总 P-012 文档瘦身的全部结果。
+
+### 10.1 各批次完成情况
+
+| 批次 | 状态 | 记录位置 |
+|---|---|---|
+| 第一轮：8 份历史文档归档 | 完成 | [总盘点](document-cleanup-inventory-2026-12-10.md) §14 |
+| 第二批：Company Website 31 → 5 | 完成（原文完整归档） | 总盘点、`archive/company-website/ARCHIVE-INDEX.md` |
+| 第三批：Engineering 6 → 2 | 完成（原文完整归档） | `archive/engineering/ARCHIVE-INDEX.md` |
+| 第四批：功能与协作说明收敛 | 完成（原文完整归档） | `archive/feature-guides/ARCHIVE-INDEX.md` |
+| 第五批第一、二步 | 完成 | [交接文档](document-cleanup-handoff-2026-12-10.md) §2 |
+| 后续只读盘点（A/B/C） | 完成 | 本文 §1～§5 |
+| A-1：事实/规则错误修正、P-011 恢复入口、归档勘误 | 完成 | 本文 §6 |
+| C-1：三语 CHANGELOG 补齐 | 完成 | 本文 §7 |
+| A-2：精简、pending-work 结构、P-013 登记 | 完成 | 本文 §8 |
+| B-1：workflow 路径、过期选择器、v10.67、memo 迁移测试 | 完成（node 校验 84/84；浏览器 E2E 未执行） | 本文 §9 |
+| **B-2：测试合并和退役候选** | **未完成：待用户授权** | 本文 §3.2 第 5 项、§3.4 |
+| C-2：最终验收 | 完成（本节） | 本节 |
+
+### 10.2 验收检查结果
+
+| 检查项 | 结果 |
+|---|---|
+| Markdown 相对链接 | 100 份 Markdown，410 个相对链接，6 个断链。全部在按原文保存的归档文件中，每一处都已在对应 `ARCHIVE-INDEX.md` 的勘误中给出正确目标。**当前文档中的断链：0** |
+| 正文中的路径文字 | 117 处旧路径文字分布在 12 个文件（CHANGELOG、development-history、审计清单、归档原文），属于当时的历史记录，按"不回写"保留；它们不是链接 |
+| 文档入口 | `docs/` 下所有非归档文档都能从 `docs/README.md` 或 `company-website/README.md` 找到（本批补上了 `github-repository-export-prompt.md` 的索引条目）；3 个归档索引都有现行文档链接 |
+| 代码和 workflow 中写死的路径 | `*.yml`、`*.mjs`、`*.js`、`*.ps1`、`*.html`、`package.json` 中引用的 docs/scripts/tests/src 路径全部存在，只有一个例外：`testnisa-lab/security/input-validation.html` 链接到源仓库的 `docs/03-ARCHITECTURE/SECURITY_BASELINE.md`。这是 testNisa 原样复制的页面，按"保持源目录结构"不修改，记为已知项 |
+| 三语 CHANGELOG | 三份各 108 个版本号，版本集合和日期完全一致（C-1 修复后） |
+| 版本声明 | `VERSION` 与 `package.json` 均为 `10.73.35`。`sw.js` 的缓存名是 `v10-73-43-planner-domain-batches-7-10`，它是缓存标识，不是应用版本号；P-012 没有改动版本 |
+| Tag / Release | 0 个 Tag，0 个 Release；没有可与 CHANGELOG 对应的对象，也没有需要保护的既有 Tag/Release |
+| 保护分支 | `Code_Refactoring_BK261209` 仍为 `15db856…`；`feat/agent-plan-steps` 仍为 `54c058c…`。均未改动 |
+| 固定路径文档 | 外语学习三语文档（`validate-v10.34.mjs`）、`github-repository-export-prompt.md`、`agent-workflow.md`（`run-plan.ps1`）都留在原位 |
+
+### 10.3 保留、跳过和风险
+
+- **保留不动**：`docs/development-history.md`（完整历史时间线）；Planner Domain 交接和过程记录（含测试结果和验收清单）；`REVIEW.md` 跨仓库基线（只修正了本仓库分支说明）；`repository-management.md`、`scripts/README.md` 正文；所有归档原文。
+- **未采纳**：压缩 `pending-work.md` 中 P-010 的进度段，以及把已完成事项合并成表（风险大于收益）。
+- **风险和待确认**：
+  1. 浏览器 E2E 未执行。B-1 修改过的 3 个 spec 只确认了语法；本地用系统 Chrome 的一次不完整尝试留下了 `admin-workspace-navigation` "switches modules" 用例的失败记录（该用例本批未改，原因未查）。需要时请手动触发 GitHub Actions 的 e2e 确认。
+  2. `validate-v10.13.yml` 修复后尚未在 GitHub Actions 上运行过；本地逐条运行 84/84 通过。
+  3. P-013 第 6～10 批的真实页面验收仍待用户完成。
+
+### 10.4 结论
+
+P-012 中纯文档部分（第一轮至第五批、A-1、A-2、C-1）和 B-1 已完成并通过上述检查。**P-012 仍记为"实施中，未完成"**，因为 B-2（测试合并和退役）需要用户另行授权。如果用户决定不做 B-2，可以把 P-012 改为完成，B-2 候选保留在本文 §3.4 供以后参考。
+
+未执行：页面验证、浏览器 E2E、GitHub Actions、GitHub Pages 部署确认。
