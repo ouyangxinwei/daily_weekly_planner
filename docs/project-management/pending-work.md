@@ -222,7 +222,7 @@
 - **下一步**：保持暂停。用户明确要求恢复时，先复核现有 smoke 测试和报告流程，再决定是否扩展场景或推广到其他模块；不要自动扩大测试范围。
 - **专题文档**：
   - [旧交接快照（已归档）](../archive/old-handoffs/current-handoff.md)（顶部“Playwright 学习会议快速试点”）
-  - [学习会议说明](../learning-meetings.md)（“本次快速冒烟测试结果”）
+  - [学习会议说明](../archive/feature-guides/learning-meetings.md)（“本次快速冒烟测试结果”）
   - [README 测试使用说明](../../README.md)（“Playwright 快速测试”）
 - **最后核对日期**：2026-11-30
 
