@@ -28,6 +28,8 @@
 
 ## 2. 项目管理与工程规范
 
+- [iOS 原生版完整开发路线图与交接计划（2026-12-10）](ios-development-roadmap-2026-12-10.md)：针对 `daily_weekly_planner_IOS` 的 14 阶段开发计划，记录当前代码基线、约 100～130 个子任务、只开发不测试的执行规则、跨仓库职责和下一批启动指令。
+
 - [未完成事项索引](project-management/pending-work.md)：长期事项状态、当前进度和恢复入口；本次文档整理后续工作登记为 P-012。
 - [项目整体未完成事项与重构遗留交接（2026-12-10）](project-management/project-overall-handoff-2026-12-10.md)：面向其他接手人，汇总模块化重构遗留、系统验收、技术债、测试体系和文档治理后续工作。
 - [模块注册契约差异表与独立性试点方案（2026-12-10）](modular-framework-contract-gap-and-pilot-2026-12-10.md)：10 个模块对注册契约的实际使用差异、契约缺口（挂载点缺失静默、异步失败不可见、无销毁生命周期、认证面过宽、owner 为空），Stock 试点（方案 A、B）、Weather 推广和迁移 R1～R4 均已实施并通过页面验收（Agent 不纳入、Planner 暂不纳入）。
