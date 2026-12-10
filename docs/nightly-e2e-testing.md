@@ -1,4 +1,4 @@
-# Nightly Playwright E2E and Stability Testing
+# Manual Playwright Regression and Stability Testing
 
 ## Purpose
 
@@ -17,7 +17,7 @@ This project is a static HTML application. The browser suite verifies real user-
 
 - All nine plan module navigation buttons (shared dimensions and distinct color themes).
 - Independent LocalStorage partitions for the seven planner modules: Plan, Work, Language, Organize, Results, Future, and Memo.
-- The other workspace specs under `tests/e2e/` (company, repository management, language, TOEIC, AI management, learning meetings, diary, weather, entry flow); `npm run test:e2e` runs every `*.spec.js`.
+- The other workspace specs under `tests/e2e/` (company, repository management, language, TOEIC, AI management, learning meetings, diary, weather, entry flow); `npm run test:e2e:smoke` runs every normal `*.spec.js` while excluding `@stability`.
 - Create/save behavior in each module.
 - Persistence after a browser reload.
 - Plan completion-state persistence.
@@ -54,7 +54,11 @@ STABILITY_DURATION_MINUTES=2 npm run test:stability
 ### Current operating decision
 
 - **Manual only.** The automatic schedule has been removed from the workflow YAML to conserve Actions minutes; `.github/workflows/nightly-e2e.yml` now defines only `workflow_dispatch`. It does not run on a schedule, on pushes, or on pull requests. It previously ran daily at 02:00 JST (`0 17 * * *` UTC); restoring that requires adding a `schedule` trigger back to the YAML, which is a workflow change that needs explicit approval.
-- A manual run executes the focused company navigation spec and then the complete Playwright E2E suite, including the stability soak test (duration from the `stability_minutes` input, default 10 minutes).
+- A manual run creates two independent jobs: `browser-regression` and `stability`.
+- The regression job runs the focused Company Navigation spec and `npm run test:e2e:smoke`; the smoke command excludes tests tagged `@stability`.
+- The stability job runs only `npm run test:stability`. Its duration is selected through the `stability_minutes` input (1, 5, 10, 30, or 60 minutes; default 10).
+- The two jobs have no dependency on each other. A failed or timed-out regression job does not skip the stability job; each job uploads its own reports and diagnostics.
+- Playwright global timeout is configured separately for the regression job (60 minutes) and stability job (75 minutes); the Actions job timeouts are 75 and 90 minutes respectively.
 - Separately, GitHub Actions can also disable a workflow in its settings; that state is not a Git commit. Other workflows are unaffected by either setting.
 - Disabling a workflow does **not** reliably cancel a run that is already in progress. Open that run and use **Cancel workflow** separately if it should stop.
 - Do not treat the disabled state as evidence that browser tests passed. Report browser validation as not run unless a specific run has completed successfully.
@@ -62,7 +66,7 @@ STABILITY_DURATION_MINUTES=2 npm run test:stability
 ### Disable Nightly Playwright
 
 1. Open the repository on GitHub and select **Actions**.
-2. In the workflow list, select **Nightly Playwright E2E and Stability**.
+2. In the workflow list, select **Manual Playwright regression and stability**.
 3. Open the workflow's `...` menu and select **Disable workflow**.
 4. Confirm the disabled state on the workflow page.
 5. If a run is already active, open its run page and select **Cancel workflow** separately.
@@ -70,16 +74,16 @@ STABILITY_DURATION_MINUTES=2 npm run test:stability
 ### Re-enable Nightly Playwright
 
 1. Open **Actions** in the repository.
-2. Select **Nightly Playwright E2E and Stability**.
+2. Select **Manual Playwright regression and stability**.
 3. Open the workflow's `...` menu and select **Enable workflow**.
 4. Enabling only makes manual runs available again; it does not add a schedule, because the YAML has no `schedule` trigger. Ordinary pushes and pull requests do not start this suite.
 
 ### Run manually when needed
 
 1. Re-enable the workflow first if GitHub does not offer the manual run action while it is disabled.
-2. Open **Actions → Nightly Playwright E2E and Stability → Run workflow**.
+2. Open **Actions → Manual Playwright regression and stability → Run workflow**.
 3. Select the branch and stability duration, then start the run.
-4. Inspect the focused company navigation step and the full browser regression step separately in the run summary.
+4. Inspect the `browser-regression` and `stability` jobs separately. Confirm both jobs completed; a green regression job alone does not establish stability-test success.
 
 
 ## Interpreting results
@@ -109,7 +113,7 @@ For a routine module or feature change, add the smallest useful Playwright scena
 
 ## 2026-12-10 运行记录与专项分析
 
-- [Run #217 失败分析与后续验证记录](e2e-run-217-analysis-and-followup-2026-12-10.md)：记录 83 passed、6 failed、17 did not run、25 分钟全局超时，区分三个测试脚本问题、三个待核实问题和本地测试来源 CORS 现象。
-- Run #217 未完成完整 E2E；未运行的测试不得计为通过，稳定性验证也不得在缺少报告时标记为通过。
-- 三项测试脚本最小修正已提交：Admin 导航选择器、外语按钮文案断言、Planner 管理员入口登录流程。只修改三个 spec 文件，没有修改业务代码或共享 helpers。
-- Run #218：[GitHub Actions 运行记录](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/48502558086)，基于提交 `57c116f`。记录更新时 Company Navigation 专项通过，完整浏览器回归仍在运行；最终结论以该 Run 完成后的报告为准。
+- [Run #217 失败分析与后续验证记录](e2e-run-217-analysis-and-followup-2026-12-10.md)：记录 Run #217、Run #218 的失败归因及本轮三类修复。
+- Run #217 未完成完整 E2E；Run #218 也在 25 分钟 Playwright 全局超时前未完成全套回归。未运行的测试不得计为通过。
+- Run #218 最终结果：84 passed、7 failed、15 did not run；Company Navigation 专项通过。稳定性测试当时与常规 E2E 同一进程执行，不能证明它在回归失败后仍会独立执行。
+- 本轮已将回归与稳定性拆成两个无依赖的 Actions jobs；需由用户手动启动新工作流验证两者是否按预期独立执行。

@@ -2,14 +2,14 @@
 
 ## 1. 文档用途与结论
 
-记录 2026-12-10 的 Nightly Playwright E2E 运行 #217、失败归因、获批准的三项测试脚本修正，以及后续 Run #218 的初始状态。
+记录 2026-12-10 的 Playwright E2E Run #217、Run #218、失败归因，以及用户批准的一次性三类修复批次。
 
 **当前结论：**
 - Run #217 未完成完整回归：83 passed、6 failed、17 did not run，另有 2 项报告错误；Playwright 全局超时为 25 分钟。
 - 失败项不能全部归因为业务代码回归。三个问题已确认属于测试脚本/测试流程问题，并已只修改测试脚本。
 - AI Management 排序、Development Diary 新建入口、Repository Management 批量清空相关失败仍需进一步核实，暂不修改业务代码。
-- Run #218 已启动；本记录写入时，前置步骤和 Company Navigation 专项测试通过，完整浏览器回归仍在运行。
-- 稳定性测试是否实际执行，必须以 Run #218 最终报告和稳定性摘要为准。Run #217 因完整 E2E 阶段触发全局超时，不能认定稳定性验证通过。
+- Run #218 最终结果：84 passed、7 failed、15 did not run；Company Navigation 专项通过；Playwright 在 25 分钟全局超时后终止。
+- Run #218 的稳定性测试与普通 E2E 在同一个 Playwright 进程内，无法满足“回归失败时仍独立执行稳定性测试”的要求，因此本轮将其拆为独立 Actions job。
 
 ## 2. Run #217 基本信息
 
@@ -62,16 +62,20 @@ Run #217 的完整 E2E 阶段在 25 分钟全局超时处终止。未运行的�
 - 未修改 AI Management、Diary、Repository Management、Stock 或其他测试。
 - 以上修改已通过 GitHub 回读确认；提交本身不等于 Playwright 测试通过。
 
-## 4. Run #218 当前复测
+## 4. Run #218 最终结果与失败归因
 
 - Workflow：[Run #218](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/48502558086)
 - Run ID：`48502558086`
 - Commit：`57c116f41f11083f2f2eac00032df902bb443fab`
-- 本记录写入时状态：`in_progress`。
-- 已完成并通过：Checkout、Node.js 设置、Playwright 安装、Chromium 安装、Company Navigation 专项测试。
-- 正在执行：`npm run test:e2e`（完整浏览器回归及其配置中的测试）。
-- 尚未完成：最终结果、未运行数量、稳定性摘要和报告制品。
-- 后续应在 Run #218 完成后补录最终结论；不得把当前运行状态写成通过。
+- 结果：84 passed、7 failed、15 did not run；Company Navigation 专项测试通过。
+- Playwright 全局超时仍为 25 分钟；完整 E2E 未完成。
+- 失败项：
+  1. Admin workspace navigation：测试要求打开 `#agent-workspace-dialog`，页面中实际缺少该 HTML 容器，属于源代码缺陷。
+  2. AI Management 排序：默认已按评分降序；第一次点击会切换为升序。测试却在第一次点击后仍期待降序，属于测试动作/断言顺序错误。
+  3. Development Diary：测试使用旧的 `[data-add]` 选择器；实际新增入口为 `#diary-new-entry`，属于测试选择器过时。
+  4. Planner 管理员自动化面板：`[data-admin-module="system"]` 同时匹配导航标签和三个隐藏子页面，属于测试选择器范围过宽。
+  5. Repository Management 两项批量清空测试及一项导航测试：页面当前把仓库管理入口放在管理员“数据管理”子工作区，测试仍从 Company 工作区寻找入口，属于测试工作区流程过时。
+- 这七项中，只有 Agent 工作区容器缺失明确需要修复业务页面源代码；其余六项按当前真实页面行为修正测试。
 
 ## 5. 后续处理顺序
 
@@ -91,3 +95,25 @@ Run #217 的完整 E2E 阶段在 25 分钟全局超时处终止。未运行的�
 
 ---
 最后更新：2026-12-10（Run #218 进行中）
+
+
+## 7. Run #218 后的一次性修复批次（2026-12-10）
+
+用户批准将测试代码、Agent 页面源代码和 Actions 工作流三类修正一次完成，并直接更新 `main`。实施按三个逻辑独立提交完成：
+
+1. **测试代码修正**：[657afc5](https://github.com/ouyangxinwei/daily_weekly_planner/commit/657afc531aeb70f8ed7d6e97b9555284f6a03f7b)
+   - AI Management：先验证默认降序，再验证点击切换升序、再次点击恢复降序。
+   - Development Diary：使用当前页面真实入口 `#diary-new-entry`。
+   - Planner：把管理员模块选择器限定在 `#admin-module-nav`。
+   - Repository Management：新增管理员测试登录辅助函数，三项测试统一从管理员“数据管理”入口进入。
+2. **Agent 源代码修正**：[015b246](https://github.com/ouyangxinwei/daily_weekly_planner/commit/015b24611265321f5ee83e3d76ad88b5d9bec9b0)
+   - 在 `index.html` 补齐 Agent 对话框及脚本依赖的全部 DOM ID：登录区、任务创建/列表、Run 步骤、执行报告和操作按钮。
+   - 对照 Agent 脚本的所有 `getElementById` 引用，静态核对缺失 ID 为 0。
+3. **工作流修正**：[be76d94](https://github.com/ouyangxinwei/daily_weekly_planner/commit/be76d943624b343b5dec96921eda058baa38abd4)
+   - `browser-regression` 执行 Company Navigation 专项及 `npm run test:e2e:smoke`。
+   - `stability` 独立执行 `npm run test:stability`。
+   - 两个 job 无依赖关系；回归失败不会跳过稳定性测试。
+   - 稳定性时长可选 1/5/10/30/60 分钟，默认 10 分钟；两类 job 分别上传报告和诊断制品。
+   - Playwright 全局超时改为可由环境变量分别配置，回归 60 分钟、稳定性 75 分钟。
+
+**验收边界：** 已通过 GitHub 回读核对 main 当前为三个提交、九个文件变更；Agent 脚本引用的 DOM ID 均已存在；工作流定义了两个独立 job，并分别调用 smoke 与 stability 命令。当前尚未执行新工作流，因此 Playwright 修复是否通过仍未确认。由于仓库没有可用的工作流手动 dispatch 操作，本次未擅自声称测试已启动；需要在 GitHub Actions 页面手动运行 **Manual Playwright regression and stability**。

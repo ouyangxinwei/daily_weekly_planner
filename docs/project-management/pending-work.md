@@ -315,14 +315,18 @@
 
 ### P-014：完整 E2E 回归失败分析与定向修复
 
-- **状态**：实施中，未完成（2026-12-10；三个测试脚本问题已修正，Run #218 正在执行）。
+- **状态**：实施中，未完成（Run #218 失败归因已完成；三类修复已提交 main；新工作流等待手动执行验收）。
 - **优先级**：高；用于确认当前模块化/Planner 改动的浏览器回归状态。
-- **所属范围**：慢慢计划 Web（GitHub Actions、`tests/e2e/`）。
+- **所属范围**：慢慢计划 Web（GitHub Actions、`tests/e2e/`、Agent 工作区页面）。
 - **共同规范关联**：[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。
-- **当前进度**：Run #217（commit `e987358`）结果为 83 passed、6 failed、17 did not run，Playwright 全局超时 25 分钟；已确认 Admin 导航选择器过宽、外语按钮文案断言过时、Planner 管理员用例登录流程冲突，三项均只修改测试脚本，提交依次为 `7abd517`、`ca7c925`、`57c116f`。Run #218（commit `57c116f`）已启动，Company Navigation 专项通过，完整 E2E 正在运行。
-- **未完成内容**：Run #218 最终结果、剩余失败的准确根因、未运行测试数量、稳定性测试是否实际完成；AI Management 排序、Development Diary 新建入口和 Repository Management Mock/API 路径仍需核实。
-- **下一步**：等待 Run #218 完成；保存报告和 Trace；先确认三项修正是否消除对应失败，再决定是否需要额外测试脚本修改。若证据指向业务缺陷，先单独提出方案并等待授权。
-- **明确边界**：不为了绿色结果删断言或跳过场景；当前批次不修改业务代码、共享 helpers、Supabase 配置或其他模块。
+- **当前进度**：
+  1. Run #217：83 passed、6 failed、17 did not run；全局超时 25 分钟。
+  2. Run #218：84 passed、7 failed、15 did not run；Company Navigation 专项通过，但全局超时仍为 25 分钟。
+  3. 已完成一次性修复批次：测试代码提交 `657afc5`；Agent HTML 源代码提交 `015b246`；E2E/稳定性工作流拆分提交 `be76d94`。
+  4. 三个逻辑批次共修改九个文件；两个永久备份分支均未修改。
+- **未完成内容**：在 GitHub Actions 手动执行新工作流；确认回归与稳定性两个 job 均独立启动、报告上传成功；检查剩余失败及 15 分钟以上超时问题是否消除。
+- **下一步**：打开 Actions → Manual Playwright regression and stability → Run workflow，默认稳定性时长 10 分钟；分别检查 `browser-regression` 和 `stability` 的结论及制品。只有两者完成后，才更新 P-014 验收状态。
+- **明确边界**：不删除断言、不跳过失败场景、不修改 Supabase/CORS 配置；本轮仅修复确认的测试流程问题、Agent HTML 缺失和工作流隔离问题。
 - **专题文档**：[E2E Run #217 失败分析与后续验证记录](../e2e-run-217-analysis-and-followup-2026-12-10.md)；[夜间 E2E 测试说明](../nightly-e2e-testing.md)。
 - **最后核对日期**：2026-12-10
 
