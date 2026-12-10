@@ -105,3 +105,11 @@ The shared Fixture simulates a successful frontend login for browser-flow testin
 ### Default development workflow
 
 For a routine module or feature change, add the smallest useful Playwright scenario using the shared Fixture, run the relevant validation workflow, and report exactly which checks ran. Expand coverage only when risk or observed failures justify it.
+
+
+## 2026-12-10 运行记录与专项分析
+
+- [Run #217 失败分析与后续验证记录](e2e-run-217-analysis-and-followup-2026-12-10.md)：记录 83 passed、6 failed、17 did not run、25 分钟全局超时，区分三个测试脚本问题、三个待核实问题和本地测试来源 CORS 现象。
+- Run #217 未完成完整 E2E；未运行的测试不得计为通过，稳定性验证也不得在缺少报告时标记为通过。
+- 三项测试脚本最小修正已提交：Admin 导航选择器、外语按钮文案断言、Planner 管理员入口登录流程。只修改三个 spec 文件，没有修改业务代码或共享 helpers。
+- Run #218：[GitHub Actions 运行记录](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/48502558086)，基于提交 `57c116f`。记录更新时 Company Navigation 专项通过，完整浏览器回归仍在运行；最终结论以该 Run 完成后的报告为准。
