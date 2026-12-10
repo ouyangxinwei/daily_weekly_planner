@@ -91,6 +91,7 @@
 | P-011 | 暂停，待用户明确恢复 | 第一轮只读静态体检已形成 R-001～R-008 候选清单；其中 R-002 的 Planner 业务规则抽取部分已由 P-013 实施，其余候选未开始 | 用户明确要求恢复后，先核对 P-013 已完成范围，再从 R-001 核心依赖关系分析开始 |
 | P-012 | 已完成（2026-12-10；用户决定跳过 B-2） | 无。B-2 测试合并和退役候选按用户决定不实施，保留在[后续盘点](../document-cleanup-followup-inventory-2026-12-10.md) §3.4 供以后参考；浏览器 E2E 和修复后的 workflow 未在 Actions 上运行 | 不需要恢复；如以后要合并或退役测试，作为新事项登记 |
 | P-013 | 实施中，未完成（第 1～10 批已提交 main；第 6～10 批页面验收待用户完成） | 规划器 Playwright 34 passed（只针对该测试文件）；真实页面验收未执行；CI workflow 路径问题已在 B-1 修复 | 用户按过程记录第 8 节完成页面验收后，在交接文档记为"用户确认通过"，再决定是否继续拆分存储、云端、备份和渲染层 |
+| P-014 | 实施中，未完成（E2E Run #218 运行中） | Run #217 完整 E2E 在 25 分钟全局超时；三项测试脚本问题已修正，剩余失败及完整复测结果待确认 | 等 Run #218 完成，检查三项修正是否生效；再按测试脚本、环境/Mock、业务缺陷分类处理 |
 
 当前执行边界：不运行测试、不进行页面验收、不创建 Supabase 环境、不执行 SQL/Migration、不部署后端，也不自动恢复任何暂停事项。后续有明确授权或用户安排时，只恢复对应事项的最小范围。
 
@@ -309,6 +310,32 @@
 - **与 P-011 的边界**：本事项实施了 P-011 中 R-002 的业务规则抽取部分；P-011 其余候选仍处于暂停状态。
 - **下一步**：用户按过程记录第 8 节完成页面验收，通过后在交接文档记为"用户确认通过"；之后再决定是否继续拆分其他层。
 - **专题文档**：[Planner Domain 重构专项交接](../planner-domain-refactoring-handoff-2026-12-10.md)；[Planner Domain 重构过程记录：第 7～10 批](../planner-domain-refactoring-log-2026-12-10.md)。
+- **最后核对日期**：2026-12-10
+
+### P-014：完整 E2E 回归失败分析与定向修复
+
+- **状态**：实施中，未完成（2026-12-10；三个测试脚本问题已修正，Run #218 正在执行）。
+- **优先级**：高；用于确认当前模块化/Planner 改动的浏览器回归状态。
+- **所属范围**：慢慢计划 Web（GitHub Actions、`tests/e2e/`）。
+- **共同规范关联**：[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。
+- **当前进度**：Run #217（commit `e987358`）结果为 83 passed、6 failed、17 did not run，Playwright 全局超时 25 分钟；已确认 Admin 导航选择器过宽、外语按钮文案断言过时、Planner 管理员用例登录流程冲突，三项均只修改测试脚本，提交依次为 `7abd517`、`ca7c925`、`57c116f`。Run #218（commit `57c116f`）已启动，Company Navigation 专项通过，完整 E2E 正在运行。
+- **未完成内容**：Run #218 最终结果、剩余失败的准确根因、未运行测试数量、稳定性测试是否实际完成；AI Management 排序、Development Diary 新建入口和 Repository Management Mock/API 路径仍需核实。
+- **下一步**：等待 Run #218 完成；保存报告和 Trace；先确认三项修正是否消除对应失败，再决定是否需要额外测试脚本修改。若证据指向业务缺陷，先单独提出方案并等待授权。
+- **明确边界**：不为了绿色结果删断言或跳过场景；当前批次不修改业务代码、共享 helpers、Supabase 配置或其他模块。
+- **专题文档**：[E2E Run #217 失败分析与后续验证记录](../e2e-run-217-analysis-and-followup-2026-12-10.md)；[夜间 E2E 测试说明](../nightly-e2e-testing.md)。
+- **最后核对日期**：2026-12-10
+
+### P-015：Planner 认证上下文密码暴露面评估
+
+- **状态**：待进一步研究（已完成静态问题定位，尚未设计或实施修复）。
+- **优先级**：中高；独立安全技术债，不阻塞当前测试脚本修复。
+- **所属范围**：慢慢计划 Web（`auth-context.js`、`module-registry.js`、`src/planner/planner-core.js` 及服务端 RPC 契约）。
+- **共同规范关联**：[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)；恢复时按主题核对身份认证、凭据管理和服务端权限规范。
+- **当前进度**：已确认 `PlannerAuth.getAuth()` 返回保存在浏览器 JavaScript 运行时中的普通字符串用户名/密码，模块注册上下文通过 `ctx.auth` 暴露此方法；部分 RPC 仍使用 `p_username` / `p_password`。
+- **风险边界**：确认的是前端运行时凭据暴露面；尚未证明密码在 UI 明文展示、写入持久化存储、传给第三方或发生实际泄露。
+- **未完成内容**：完整调用点盘点、服务端认证/RPC 契约评估、短期 Token/会话方案、迁移兼容和专门安全验证。
+- **下一步**：用户明确恢复后，先只读盘点所有调用点及相关服务端函数/RLS，再提出前后端协调方案；未经批准不修改认证代码或数据库。
+- **专题文档**：[认证上下文密码暴露面分析](../auth-context-credential-exposure-2026-12-10.md)。
 - **最后核对日期**：2026-12-10
 
 ## 7. 盘点输出建议
