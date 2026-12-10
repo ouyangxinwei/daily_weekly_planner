@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**第一批（Weather）、第二批（Stock）均已通过用户页面验收；第三批设计待审阅，见 [第三批设计方案](modular-framework-batch3-design-2026-12-10.md)**
+- 状态：**第 1、2 批和第三批（3a/3b）均已通过用户页面验收；第 4 批（AI Management）已实施，待页面验收**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
@@ -222,6 +222,41 @@ window.PlannerModules.register({
 **试点小结和下一步：** 两个试点已经验证了注册表的三项能力：注册和启动、挂载点、`ctx.i18n`。尚未验证的是认证（`planner-auth-change` 和 `PlannerCompanyContext`）以及工作区切换，也就是第 2 节的 D1 和 D2。这两项都要先把系统能力从业务模块中移出来，影响面大，建议第二批验收通过后单独立项设计，而不是直接接入下一个模块。
 
 **进展：** 用户确认第二批验收通过，并要求开始第三批设计。设计见 [第三批设计方案](modular-framework-batch3-design-2026-12-10.md)。
+
+## 12. 第 4 批实施记录：AI Management 接入注册表（2026-12-10）
+
+第三批（3a、3b）都已通过页面验收，用户回复“开始下一批”。按总方案阶段 4“逐模块推广”，本批选 AI Management，原因有三：
+- 它是唯一既用 `PlannerI18n` 又用 `PlannerWorkspace` 的模块，正好验证 3a 新增的 `ctx.workspace` 在真实模块中可用；
+- 不涉及登录和云端；
+- 有现成的 E2E。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `src/ai-management/ai-management-workspace.js` | 原本在脚本顶层执行的副作用，全部移进 `init(ctx)`：5 个 `root` 监听、3 个 `window` 监听，以及 `load();render();`。函数定义和状态仍在顶层。启动方式改为 `PlannerModules.register({id:'ai-management',mount:'#aiwm-app',init})`，没有注册表时直接调用 `init()`。`tr()` 改为优先用 `ctx.i18n`，工作区判断改为优先用 `ctx.workspace`，两者都保留全局对象作为回退。存储 key、schema、界面和业务逻辑都没改 |
+| `src/ai-management/README.md`（新增） | 模块说明 |
+| `scripts/validate-module-registry.mjs` | 新增第 4 批检查：<br>- 注册调用；<br>- `ctx.i18n` 和 `ctx.workspace` 的使用；<br>- 存储 key 未变；<br>- `init` 之前没有监听或渲染 |
+| `sw.js` | `CACHE_NAME` 改为 `daily-weekly-planner-v10-73-48-ai-management-registry` |
+| `.github/workflows/validate-v10.13.yml` | 新增 `node --check src/ai-management/ai-management-workspace.js` |
+
+**启动时机：** 脚本仍带 `defer`，执行时 `readyState` 已经是 `interactive`，注册表会立即调用 `init`，所以启动时机和原来一样。
+
+**唯一的行为差异：** 原来 `load()` 或 `render()` 在顶层抛出异常时，会变成未捕获错误；现在由注册表捕获，写入日志，模块状态为 `failed`。用户能看到的界面没有变化。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| CI 静态校验命令（本地逐条执行） | 89/89 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| E2E：`ai-management-workspace.spec.js` | **未执行**：按惯例本地不跑 |
+| 页面验收 | **待用户完成**：<br>1. 切到 AI 工作区，工具列表正常；<br>2. 新增、编辑工具，修改评分，隐藏工具，搜索、筛选、排序都正常；<br>3. 导出 JSON 后再导入，结果正常；<br>4. 切换中/英/日后界面文字跟着变；<br>5. 切到其他工作区再切回 AI，内容正常；<br>6. 在控制台执行 `PlannerModules.list()`，`ai-management` 的状态为 `started` |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及数据。
+
+**接入进度：** 已接入 3 个模块（weather、stock、ai-management），还有 7 个未接入（Planner、Diary、Language Learning、Learning Meetings、Company、Repository Management、Agent）。下一批建议接入 Learning Meetings 或 Diary，用来验证 `ctx.auth`，以及模块如何响应 `planner-auth-change`。
 
 ---
 最后更新：2026-12-10

@@ -1,6 +1,7 @@
 // Validates the minimal module registry, the Weather (batch 1) and Stock (batch 2) pilot wiring,
 // the host-owned workspace switching in workspace-shell.js (batch 3a)
-// and the host-owned sign-in state in auth-context.js (batch 3b).
+// the host-owned sign-in state in auth-context.js (batch 3b)
+// and AI Management registered with ctx.i18n / ctx.workspace (batch 4).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -187,4 +188,16 @@ assert.match(registrySource, /auth: global\.PlannerAuth \? Object\.freeze\(\{ ge
   assert.equal(window.PlannerCompanyContext, stub, 'alias stays overwritable for E2E stubs');
 }
 
-console.log('Module registry, Weather, Stock, workspace shell and auth context validation passed.');
+// Batch 4: AI Management starts through the registry and uses ctx.i18n / ctx.workspace.
+const ai = fs.readFileSync('src/ai-management/ai-management-workspace.js', 'utf8');
+assert.ok(html.indexOf('src="./src/ai-management/ai-management-workspace.js"') > shellIdx, 'AI Management loads after the registry and workspace shell');
+assert.match(ai, /PlannerModules\.register\(\{id:'ai-management'[^}]*mount:'#aiwm-app',init\}\)/, 'AI Management registers through the registry');
+assert.match(ai, /function init\(ctx\)\{\nif\(ctx\)\{i18n=ctx\.i18n\|\|null;workspace=ctx\.workspace\|\|null;\}/, 'AI Management takes i18n and workspace from ctx');
+assert.match(ai, /\(i18n\|\|window\.PlannerI18n\)\?\.t\(s\)/, 'AI Management translates via ctx.i18n with a global fallback');
+assert.match(ai, /\(workspace\|\|window\.PlannerWorkspace\)\?\.current\(\)==='ai'/, 'AI Management checks the workspace via ctx.workspace with a global fallback');
+assert.match(ai, /const KEY='planner:ai-work-management:v1',SCHEMA=2/, 'AI Management storage key and schema are unchanged');
+// All side effects (DOM listeners, load/render) happen inside init, not at script top level.
+const beforeInit = ai.slice(0, ai.indexOf('function init(ctx){'));
+assert.ok(!/^(root|window)\.addEventListener/m.test(beforeInit) && !/^load\(\);render\(\);/m.test(beforeInit), 'no listeners or rendering before init');
+
+console.log('Module registry, Weather, Stock, workspace shell, auth context and AI Management validation passed.');

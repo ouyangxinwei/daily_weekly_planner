@@ -26,6 +26,7 @@ jobs:
           node --check auth-context.js
           node --check src/weather/weather-dashboard.js
           node --check src/stock/stock-dashboard.js
+          node --check src/ai-management/ai-management-workspace.js
           node --check src/language-learning/language-workspace.js
           node --check src/company/company-website.js
           node --check src/company/company-business.js

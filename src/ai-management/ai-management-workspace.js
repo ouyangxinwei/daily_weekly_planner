@@ -2,7 +2,9 @@
 'use strict';
 const KEY='planner:ai-work-management:v1',SCHEMA=2,$=id=>document.getElementById(id),root=$('aiwm-app');
 if(!root)return;
-const tr=s=>window.PlannerI18n?.t(s)||s,now=()=>new Date().toISOString();
+// i18n and workspace come from the module registry context (batch 4); globals remain the fallback.
+let i18n=null,workspace=null;
+const tr=s=>(i18n||window.PlannerI18n)?.t(s)||s,now=()=>new Date().toISOString();
 const uid=p=>p+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const safeUrl=v=>{try{const u=new URL(String(v));return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(_){return '';}};
@@ -37,6 +39,8 @@ function toolForm(t){const edit=!!t,v=t||{shortName:'',fullName:'',url:'',primar
  '<label>'+esc(tr('官网网址'))+'<input name="url" type="url" required value="'+esc(v.url)+'"></label><label>'+esc(tr('主要功能（例如：日文修改、代码开发）'))+'<input name="primaryFunction" value="'+esc(v.primaryFunction)+'"></label>'+
  '<label>'+esc(tr('分类'))+'<input name="category" list="aiwm-cats" value="'+esc(v.category)+'"><datalist id="aiwm-cats">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></label><label>'+esc(tr('语音支持'))+'<select name="voiceSupport">'+[['pending','待确认'],['yes','是'],['no','否']].map(x=>'<option value="'+x[0]+'"'+(v.voiceSupport===x[0]?' selected':'')+'>'+esc(tr(x[1]))+'</option>').join('')+'</select></label>'+
  '<label>'+esc(tr('综合评分'))+'<select name="rating"><option value="">'+esc(tr('未评价'))+'</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(v.rating===n?' selected':'')+'>'+n+' ★</option>').join('')+'</select></label><label>'+esc(tr('工具备注'))+'<textarea name="note" rows="4">'+esc(v.note)+'</textarea></label><div class="aiwm-dialog-actions"><button type="button" data-ai="close">'+esc(tr('取消'))+'</button><button class="primary">'+esc(tr('保存'))+'</button></div></form>');}
+function init(ctx){
+if(ctx){i18n=ctx.i18n||null;workspace=ctx.workspace||null;}
 root.addEventListener('click',e=>{
  const link=e.target.closest('[data-ai-tool-link]');if(link&&!readOnly){const t=state?.tools.find(x=>x.id===link.dataset.aiToolLink);if(t){const oldCount=t.clickCount||0,oldLast=t.lastClickedAt;t.clickCount=oldCount+1;t.lastClickedAt=now();if(!save()){t.clickCount=oldCount;t.lastClickedAt=oldLast;}const count=link.closest('tr')?.querySelector('.aiwm-number');if(count)count.textContent=String(t.clickCount);}}
  const b=e.target.closest('[data-ai]');if(!b)return;const a=b.dataset.ai,id=b.dataset.id;
@@ -51,7 +55,10 @@ root.addEventListener('input',e=>{if(e.target.id==='aiwm-search'){filter.q=e.tar
 root.addEventListener('change',e=>{if(e.target.id==='aiwm-import-file'){const file=e.target.files?.[0];e.target.value='';importJsonFile(file);}});
 root.addEventListener('change',e=>{if(e.target.id==='aiwm-category')filter.category=e.target.value;if(e.target.id==='aiwm-rating')filter.rating=e.target.value;if(e.target.id==='aiwm-sort'){if(filter.sort!=='rating'&&e.target.value==='rating')filter.ratingDirection=-1;filter.sort=e.target.value;}if(['aiwm-category','aiwm-rating','aiwm-sort'].includes(e.target.id))render();});
 window.addEventListener('planner-language-change',render);
-window.addEventListener('planner-workspace-change',()=>{if(window.PlannerWorkspace?.current()==='ai')render();});
+window.addEventListener('planner-workspace-change',()=>{if((workspace||window.PlannerWorkspace)?.current()==='ai')render();});
 window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const d=JSON.parse(e.newValue);if(valid(d)){state=d;render();}}catch(_){}}});
 load();render();
+}
+if(window.PlannerModules)window.PlannerModules.register({id:'ai-management',name:'AI 工作管理',owner:'',mount:'#aiwm-app',init});
+else init();
 })();

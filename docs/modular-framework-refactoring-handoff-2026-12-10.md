@@ -5,7 +5,7 @@
 - 当前开发目标：`main`
 - 永久恢复基线：`Code_Refactoring_BK261209`、`Code_Refactoring_BK261210`
 - 相关规范：[主系统与独立业务模块开发规范](module-development-standard.md)；[现有业务模块盘点](module-inventory-2026-12-10.md)；[Git 分支与日常开发规则](git-branching-workflow.md)
-- **进展（2026-12-10）：** 阶段 0 核对与阶段 1 契约方案已完成并获用户批准，见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md)。试点模块经用户确认改为 Weather。第一批（模块注册表 + Weather 接入）用户验收通过（第 10 节）；第二批（Stock 通过 `ctx.i18n` 接入）用户验收通过（第 11 节）。第三批（把工作区切换和登录状态移回主系统）的设计已批准：3a（工作区切换）用户验收通过，3b（登录状态）已实施，待页面验收。见 [第三批设计方案](modular-framework-batch3-design-2026-12-10.md)。
+- **进展（2026-12-10）：** 阶段 0 核对与阶段 1 契约方案已完成并获用户批准，见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md)。试点模块经用户确认改为 Weather。第一批（模块注册表 + Weather 接入）用户验收通过（第 10 节）；第二批（Stock 通过 `ctx.i18n` 接入）用户验收通过（第 11 节）。第三批（把工作区切换和登录状态移回主系统）的设计已批准：3a（工作区切换）、3b（登录状态）均已通过用户验收，见 [第三批设计方案](modular-framework-batch3-design-2026-12-10.md)。第 4 批（AI Management 接入注册表，验证 `ctx.workspace`）已实施，待页面验收，记录见基线文档第 12 节。
 
 ## 1. 项目为什么要进行这次重构
 
