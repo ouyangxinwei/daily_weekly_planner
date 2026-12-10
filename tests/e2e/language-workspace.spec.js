@@ -36,7 +36,7 @@ test('workspace switcher swaps the main area, keeps plan state and restores afte
 });
 
 test('language tasks module shows legacy task data again', async ({ page }) => {
-  await expect(page.locator('#module-language')).toHaveText('外语任务');
+  await expect(page.locator('#module-language')).toHaveText('外语');
   await addLocalTestRecord(page, MODULES.find(m => m.id === 'language'), 'Legacy language task');
   await expect(page.locator('#language-workspace-root')).toBeHidden();
   await page.reload();
