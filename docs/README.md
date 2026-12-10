@@ -49,10 +49,10 @@
 
 - [第四批功能与协作文档原始归档索引](archive/feature-guides/ARCHIVE-INDEX.md)：天气、股票、学习会议、入口模式及 AI 协作指南的原始版本。
 
-归档文档位于 `docs/archive/`，只作历史参考，不是当前开发入口；按历史设计、已完成项目、暂停项目和旧交接快照分类。暂停项目不代表已完成；当前状态以第 1 节核心文档和[未完成事项索引](project-management/pending-work.md)为准。
+归档文档位于 `docs/archive/`，只作历史参考，不是当前开发入口；按历史设计、已完成项目、参考快照、暂停项目和旧交接快照分类。暂停项目不代表已完成；当前状态以第 1 节核心文档和[未完成事项索引](project-management/pending-work.md)为准。
 
 - [早期数据库认证设计（V1–V9 历史档案）](archive/historical-design/database_auth_design_document.md)：保留历史设计演进；不是当前产品或认证实现的权威说明。当前状态请以产品规范、技术手册及相关专项文档为准。
-- [Supabase 数据表统一管理清单](archive/completed-projects/supabase-data-table-management-inventory.md)：2026-11-30 对应 V10.73.17 的一次性数据库盘点快照，不是实时台账。
+- [Supabase 数据表统一管理清单](archive/reference-snapshots/supabase-data-table-management-inventory.md)：2026-11-30 对应 V10.73.17 的一次性数据库盘点快照，不是实时台账。
 - [项目目录结构调查与重构建议](archive/historical-design/project-structure-assessment.md)：2026-12-02 前的目录结构评估与模块归位理由（历史）。
 - [慢慢计划代码体检与重构候选清单（2026-12-07）](archive/historical-design/code-health-check-and-refactoring-plan-2026-12-07.md)：早期代码体检依据；后续评估见深度重构评估报告。
 - [项目目录整理阶段交接（2026-12-02 快照）](archive/old-handoffs/current-handoff.md)：旧交接快照，不代表当前状态。
