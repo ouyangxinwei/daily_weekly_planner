@@ -82,7 +82,7 @@
 
 ## 6. 天气服务
 
-首页天气使用 Open-Meteo。天气缓存独立于业务模块数据，不参与 Supabase 计划快照。城市、预报字段、缓存和排序规则见 [天气看板说明](home-weather-dashboard.md)。
+首页天气使用 Open-Meteo。天气缓存独立于业务模块数据，不参与 Supabase 计划快照。城市、预报字段、缓存和排序规则见 [功能与系统说明：天气看板](feature_and_system_guide.md#天气看板详细说明)。
 
 ## 7. 运行日志与健康检查
 
