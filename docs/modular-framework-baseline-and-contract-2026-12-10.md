@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**第 1、2、3a、3b、4 批均已通过用户页面验收；第 5 批（Diary）已实施，待页面验收**
+- 状态：**第 1、2、3a、3b、4、5 批均已通过用户页面验收；第 6 批（Learning Meetings）已实施，待页面验收**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
@@ -286,12 +286,44 @@ window.PlannerModules.register({
 | CI 静态校验命令（本地逐条执行） | 90/90 通过 |
 | `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
 | E2E：`development-diary.spec.js` | **未执行**：按惯例本地不跑。本批的别名设计就是为了让它不用修改也能继续通过 |
-| 页面验收 | **待用户完成**：<br>1. 登录后，在计划工作区点“开发日记”，本周记录正常加载；<br>2. 上一周、下一周、今天、日视图正常；<br>3. 搜索和分类筛选正常；<br>4. 新增、编辑、删除日记正常；<br>5. 切换中/英/日后文字跟着变；<br>6. 在日记模式下退出再登录，日记会重新加载；<br>7. 控制台执行 `PlannerModules.list()`，`diary` 的状态为 `started` |
+| 页面验收 | **用户确认通过（2026-12-10）**。验收内容：<br>1. 登录后，在计划工作区点“开发日记”，本周记录正常加载；<br>2. 上一周、下一周、今天、日视图正常；<br>3. 搜索和分类筛选正常；<br>4. 新增、编辑、删除日记正常；<br>5. 切换中/英/日后文字跟着变；<br>6. 在日记模式下退出再登录，日记会重新加载；<br>7. 控制台执行 `PlannerModules.list()`，`diary` 的状态为 `started` |
 | GitHub Actions 和 Pages | 未检查 |
 
 **回滚：** 还原本批提交即可，不涉及数据。
 
 **接入进度：** 已接入 4 个模块（weather、stock、ai-management、diary），还有 6 个未接入：Planner、Language Learning、Learning Meetings、Company、Repository Management、Agent。注册表的 4 项上下文能力（`root`、`i18n`、`workspace`、`auth`）都已在真实模块中用过。
+
+## 14. 第 6 批实施记录：Learning Meetings 接入注册表（2026-12-10）
+
+第 5 批页面验收通过后，用户回复“开始下一批”。本批选 Learning Meetings，原因有三：
+- 只用到本地存储和 `ctx.i18n`，不调用 `getAuth()`；
+- 对外接口 `PlannerLearningMeetings` 会被 `planner-core.js` 直接调用，可以借此验证“模块对外接口在脚本加载时就定义好，启动副作用放进 `init`”这种拆法；
+- CI 的 E2E 任务已经包含 `learning-meetings.spec.js`，推送后能自动得到浏览器测试结果。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `src/learning-meetings/learning-meetings.js` | 原来在脚本顶层执行的 4 个事件绑定改为在 `init(ctx)` 中执行：入口按钮、工作区按钮的关闭、`planner-auth-change`、`planner-language-change`。启动方式改为 `PlannerModules.register({ id: 'learning-meetings', mount: '#learning-meetings-workspace', init })`，没有注册表时直接调用 `init()`。`lang()` 改为优先用 `ctx.i18n`。`window.PlannerLearningMeetings` 仍在脚本加载时定义，不放进 `init`。存储 key、界面和业务逻辑都没改 |
+| `src/learning-meetings/README.md`（新增） | 模块说明 |
+| `scripts/validate-module-registry.mjs` | 新增第 6 批检查：注册调用、`ctx.i18n`、存储 key 未变、对外接口定义在 `init` 之外且早于注册、顶层没有事件绑定 |
+| `sw.js` | `CACHE_NAME` 改为 `daily-weekly-planner-v10-73-50-learning-meetings-registry` |
+
+**启动时机差异（需要验收确认）：** `learning-meetings.js` 是普通脚本，原来在脚本执行时就绑定事件；现在由注册表在 `DOMContentLoaded` 后绑定。因此，点击工作区按钮时，“关闭学习会议”这个处理现在排在 `workspace-shell.js` 的切换处理**之后**，原来排在之前。两者都在同一次点击中完成，预计用户看不出差别；如果验收发现切换工作区时学习会议界面有残留，原因就在这里。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| CI 静态校验命令（本地逐条执行） | 90/90 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| E2E：`learning-meetings.spec.js`、`learning-meetings-smoke.spec.js` | **本地未执行**。`learning-meetings.spec.js` 会在 CI 的 `repository-navigation-e2e` 任务中运行，结果**未检查** |
+| 页面验收 | **待用户完成**：<br>1. 在计划工作区点“学习会议”，列表正常；<br>2. 新增、编辑、删除会议，以及筛选、导出 .ics 都正常；<br>3. AI 解析助手按月导入正常，JSON 导入导出正常；<br>4. 打开学习会议后切到其他工作区，学习会议会关闭，没有残留；<br>5. 打开学习会议后点击计划模块按钮（比如“日记”），学习会议会关闭；<br>6. 切换中/英/日时文字跟着变；<br>7. 退出登录时学习会议会关闭；<br>8. 在控制台执行 `PlannerModules.list()`，`learning-meetings` 的状态为 `started` |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及数据。
+
+**接入进度：** 已接入 5 个模块（weather、stock、ai-management、diary、learning-meetings），还有 5 个未接入：Planner、Language Learning、Company、Repository Management、Agent。剩下的模块要么规模大（Planner、Company），要么有自己的启动方式（Language Learning 是 `type="module"`，Repository Management 和 Agent 用 `defer`）。建议下一批先接入 Repository Management 或 Agent。
 
 ---
 最后更新：2026-12-10

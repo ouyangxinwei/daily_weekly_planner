@@ -120,7 +120,9 @@
       localNote: 'データはこのブラウザだけに保存されます（クラウド同期なし）。端末を変える前やブラウザのデータを消す前に「JSON バックアップを書き出す」を行い、新しい端末で「JSON ファイルを読み込む」で復元してください（同名・同日のイベントはスキップ）。'
     }
   };
-  function lang() { const l = window.PlannerI18n && window.PlannerI18n.getLanguage ? window.PlannerI18n.getLanguage() : 'zh'; return dictionaries[l] ? l : 'zh'; }
+  // i18n comes from the module registry context (batch 6); the global stays as fallback.
+  let i18n = null;
+  function lang() { const api = i18n || window.PlannerI18n; const l = api && api.getLanguage ? api.getLanguage() : 'zh'; return dictionaries[l] ? l : 'zh'; }
   function T(k, vars) {
     let s = dictionaries[lang()][k] || dictionaries.zh[k] || k;
     if (vars) for (const [key, v] of Object.entries(vars)) s = s.split('{' + key + '}').join(String(v));
@@ -640,10 +642,17 @@
     render();
   }
 
-  $('open-learning-meetings')?.addEventListener('click', openWorkspace);
-  document.querySelectorAll('[id^="workspace-"]').forEach(button => button.addEventListener('click', closeWorkspace));
-  window.addEventListener('planner-auth-change', () => { message = ''; closeWorkspace(); });
-  window.addEventListener('planner-language-change', () => { if (!workspace.hidden) { document.title = T('title'); render(); } });
+  function init(ctx) {
+    if (ctx) i18n = ctx.i18n || null;
+    $('open-learning-meetings')?.addEventListener('click', openWorkspace);
+    document.querySelectorAll('[id^="workspace-"]').forEach(button => button.addEventListener('click', closeWorkspace));
+    window.addEventListener('planner-auth-change', () => { message = ''; closeWorkspace(); });
+    window.addEventListener('planner-language-change', () => { if (!workspace.hidden) { document.title = T('title'); render(); } });
+  }
 
+  // Public API stays defined at script load: planner-core calls closeWorkspace() when switching modules.
   window.PlannerLearningMeetings = Object.freeze({ toIcs, normalize, parseImport, aiPrompt, closeWorkspace });
+
+  if (window.PlannerModules) window.PlannerModules.register({ id: 'learning-meetings', name: '学习会议', owner: '', mount: '#learning-meetings-workspace', init });
+  else init();
 })();

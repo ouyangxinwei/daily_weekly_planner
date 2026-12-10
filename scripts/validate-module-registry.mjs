@@ -2,7 +2,8 @@
 // the host-owned workspace switching in workspace-shell.js (batch 3a)
 // the host-owned sign-in state in auth-context.js (batch 3b)
 // AI Management registered with ctx.i18n / ctx.workspace (batch 4)
-// and Diary registered with ctx.i18n / ctx.auth (batch 5).
+// Diary registered with ctx.i18n / ctx.auth (batch 5)
+// and Learning Meetings registered with ctx.i18n (batch 6).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -229,4 +230,16 @@ assert.ok(!/document\.addEventListener\('DOMContentLoaded',\(\)=>\{const b=/.tes
   assert.equal(ctx.auth.getAuth().username, 'e2e-stub', 'an overwritten alias is honoured at call time');
 }
 
-console.log('Module registry, Weather, Stock, workspace shell, auth context, AI Management and Diary validation passed.');
+// Batch 6: Learning Meetings starts through the registry; its public API stays available at load time.
+const meetings = fs.readFileSync('src/learning-meetings/learning-meetings.js', 'utf8');
+assert.ok(html.indexOf('<script src="./src/learning-meetings/learning-meetings.js"></script>') > authIdx, 'Learning Meetings loads after the host scripts');
+assert.match(meetings, /PlannerModules\.register\(\{ id: 'learning-meetings'[^}]*mount: '#learning-meetings-workspace', init \}\)/, 'Learning Meetings registers through the registry');
+assert.match(meetings, /function init\(ctx\) \{\n\s+if \(ctx\) i18n = ctx\.i18n \|\| null;/, 'Learning Meetings takes i18n from ctx');
+assert.match(meetings, /const api = i18n \|\| window\.PlannerI18n;/, 'Learning Meetings reads the language via ctx.i18n with a global fallback');
+assert.match(meetings, /const STORAGE_KEY = 'planner:learning_meetings';/, 'Learning Meetings storage key is unchanged');
+const lmInit = meetings.indexOf('function init(ctx) {');
+const lmApi = meetings.indexOf('window.PlannerLearningMeetings = Object.freeze({ toIcs, normalize, parseImport, aiPrompt, closeWorkspace });');
+assert.ok(lmApi > lmInit && lmApi < meetings.indexOf("PlannerModules.register({ id: 'learning-meetings'"), 'public API is defined at load time, outside init and before registering');
+assert.ok(!/^  (\$\(|window\.|document\.)\S*\.?addEventListener/m.test(meetings), 'no top-level listeners outside init');
+
+console.log('Module registry, Weather, Stock, workspace shell, auth context, AI Management, Diary and Learning Meetings validation passed.');
