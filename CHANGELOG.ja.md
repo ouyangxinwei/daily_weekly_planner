@@ -312,7 +312,7 @@
 
 - デプロイ後も company-api が NOT_FOUND を返すため（原因調査中）、学習イベントは company-api を経由せず、このブラウザ（localStorage `planner:learning_meetings`）に保存する方式に変更。クラウドなしで利用できます。
 - 「JSON バックアップを書き出す」「JSON ファイルを読み込む」を追加。読み込みは AI 解析アシスタントと同じプレビューを使い、同名・同日はスキップ。
-- クラウド方式（migration と company-api の /learning-meetings ルート）はリポジトリに残しますが、フロントエンドからは呼び出しません。復元方法は docs/learning-meetings.md を参照。
+- クラウド方式（migration と company-api の /learning-meetings ルート）はリポジトリに残しますが、フロントエンドからは呼び出しません。復元方法は docs/archive/feature-guides/learning-meetings.md を参照。
 
 # V10.71 学習イベント — 2026-11-27（main に直接コミット。migration / company-api のデプロイとテストは未実施）
 
@@ -320,7 +320,7 @@
 - AI 解析アシスタント：表示されるプロンプトを AI に渡し、返された JSON を貼り付けてプレビュー後に一括取り込み。必須項目のないもの、同名・同日の既存イベントはスキップ。
 - .ics 出力（1 件または全件）：時刻ありのイベントは UTC に変換、終日イベントの終了日は規格どおり翌日、DTSTAMP・固定 UID・75 バイト折り返しに対応。Google カレンダーは取り込み時にリマインダーを無視します。
 - データは専用の非公開テーブル learning_meetings_data に保存し、company-api の GET/PUT /learning-meetings 経由で既存アカウントを再検証。計画のバックアップやクラウドスナップショットとは分離。
-- migration 20261127090000_learning_meetings_cloud.sql の適用と company-api の再デプロイが必要。手順とテスト項目は docs/learning-meetings.md を参照。
+- migration 20261127090000_learning_meetings_cloud.sql の適用と company-api の再デプロイが必要。手順とテスト項目は docs/archive/feature-guides/learning-meetings.md を参照。
 
 # V10.70 リポジトリ一覧の一括消去と GitHub 全件抽出 — 2026-11-26（main にマージ済み、Actions と Pages のデプロイ成功、ローカル手動確認待ち）
 
@@ -335,7 +335,7 @@
 - 「アカウントと同期」に「利用スタイルを切替」を追加。ログアウト時に選択を消去し、次回ログイン時に再度確認。
 - 表示の切り替えのみでアクセス制御ではありません。選択はこのブラウザーのみに保存（planner:user_role）され、クラウドやバックアップには含まれません。
 - 初回描画前に適用してボタンのちらつきを防止。ダークテーマと中英日表示に対応。role-control.js をオフラインキャッシュに追加。
-- 構文チェックと CI の静的検証のみ実施。ブラウザーテスト項目は docs/user-role-mode.md を参照。
+- 構文チェックと CI の静的検証のみ実施。ブラウザーテスト項目は docs/archive/feature-guides/user-role-mode.md を参照。
 
 # V10.68 リポジトリ管理のプライベートクラウド化 — 2026-11-26（migration 適用済み、company-api v10 デプロイ済み、Pages デプロイ済み、ブラウザー受け入れ確認待ち）
 
