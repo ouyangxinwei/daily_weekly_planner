@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**第 1～9 批（含 3a、3b）和 Company 第 10a 批均已通过用户页面验收；Company 第 10b 批已实施，待页面验收，见 [Company 接入设计方案](modular-framework-company-design-2026-12-10.md) 第 9 节**
+- 状态：**第 1～10 批（含 3a、3b、10a、10b）均已通过用户页面验收，9 个模块已接入；Planner 接入设计待审阅，见 [Planner 接入设计方案](modular-framework-planner-design-2026-12-10.md)**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
