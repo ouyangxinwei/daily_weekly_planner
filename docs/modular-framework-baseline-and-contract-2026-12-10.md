@@ -1,0 +1,162 @@
+# 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
+
+- 状态：**方案待用户审阅；本文不改代码**
+- 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
+- 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
+- 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
+- 核对方式：静态读代码，用 grep 统计全局对象、事件、存储 key 和后端调用。没有运行页面、E2E 或数据库查询
+
+## 1. 基线核对结果
+
+| 项目 | 结果 |
+|---|---|
+| `main` HEAD | `a7a3f77`（本地已 fast-forward 同步） |
+| `Code_Refactoring_BK261209` | `15db8568865113c6a4d1167640c058dd8c578992`，与文档一致，只读核对 |
+| `Code_Refactoring_BK261210` | `e6094224734b403866f61ca84693d7bc17553192`，与文档一致，只读核对 |
+| 服务端保护 | **未完成**：两条备份分支仍未在 GitHub 上配置阻止删除，需管理员在 Settings → Rules → Rulesets 设置。本轮未处理，也不能代为处理 |
+
+## 2. 与《现有业务模块盘点》的差异
+
+盘点文档的大部分结论仍然成立：`index.html` 550 行，20 个外部脚本，6 个 `<style>`，`src/` 下 10 个模块目录。新发现或需要更正的点如下：
+
+| # | 发现 | 影响 |
+|---|---|---|
+| D1 | **工作区切换在业务模块里实现**：`window.PlannerWorkspace` 和 `planner-workspace-change` 事件由 `src/language-learning/language-workspace.js` 定义和派发（约第 917 行） | 主系统能力放在了 Language Learning 模块里。改 Language Learning 可能影响所有模块的切换 |
+| D2 | **认证上下文在 Planner 模块里实现**：`window.PlannerCompanyContext` 由 `src/planner/planner-core.js` 定义，`planner-auth-change` 事件也由它派发 | Company、Diary、Repository Management、Learning Meetings 实际依赖 Planner 的内部文件 |
+| D3 | **`sw.js` 的 `APP_FILES` 硬编码了每个模块的 JS/CSS 路径** | 新增或移动模块文件时，除 `index.html` 外还必须改 `sw.js`；盘点文档没有列出这一点 |
+| D4 | Language Learning 的 CSS 不在 `index.html` 引用，而是由 JS 在运行时插入 `<link>` | 各模块 CSS 的加载方式不统一 |
+| D5 | Weather 不使用 i18n，界面文字是写死的中文；Stock 使用 `PlannerI18n` | 公共能力是可选的，与总方案一致；但多语言支持需要逐模块记录 |
+| D6 | Agent、Stock 没有专用 E2E（与盘点一致）；Weather 有 `weather-dashboard.spec.js`（3 个用例），但 CI 中没有 Weather 相关的静态校验 | 试点时可以直接复用现有 Weather E2E |
+
+## 3. 现有主系统机制（事实）
+
+| 机制 | 现在由谁提供 | 使用方 |
+|---|---|---|
+| 多语言 `window.PlannerI18n` 和 `planner-language-change` 事件 | `i18n.js` | Planner、Diary、Company、Repository Management、Learning Meetings、AI Management、Stock |
+| 认证 `window.PlannerCompanyContext` 和 `planner-auth-change` 事件 | `planner-core.js`（D2） | Company、Diary、Repository Management、Learning Meetings |
+| 工作区切换 `window.PlannerWorkspace` 和 `planner-workspace-change` 事件 | `language-workspace.js`（D1） | AI Management、Company |
+| 角色 `window.PlannerRole` | `role-control.js` | 入口流程、管理员导航 |
+| 日志 `window.AppLogger` | `logger.js` | Planner |
+| 启动时恢复工作区和角色 | `index.html` 第 99 行的内嵌脚本，读取 `personal-planner:active-workspace:v1` 和 `planner:user_role` | 全局 |
+| 脚本加载顺序 | `index.html` 第 388～424 行：普通脚本、`defer` 和 `type="module"` 混用 | 全局 |
+| 离线缓存清单 | `sw.js` 中的 `APP_FILES`（D3） | 全局 |
+
+各模块的数据归属（存储 key 和后端调用）：
+
+| 模块 | LocalStorage key | 后端 |
+|---|---|---|
+| Planner | `personal-planner:v1` 等 8 个 `personal-planner:*` key | Supabase（同步）、GitHub API（版本检查） |
+| Diary | — | RPC `planner_diary_*`（6 个） |
+| Language Learning | `personal-planner:active-workspace:v1`（系统级 key） | — |
+| Learning Meetings | `planner:learning_meetings` | 无（company-api 路由已保留但未使用） |
+| Company / Repository Management | — | Edge Function `company-api` |
+| AI Management | `planner:ai-work-management:v1` | — |
+| Agent | — | Edge Function `agent-api` |
+| Stock | `planner:stock-dashboard:v1` | Edge Function `stock-market-api` |
+| Weather | `planner:weather-dashboard:v2` | 公共 API Open-Meteo |
+
+## 4. Planner Domain 重构的验收状态
+
+第 1～5 批已由用户确认通过。第 6～10 批已提交，Playwright 34/34 通过，**但页面验收待完成**（见 [过程记录第 8 节](planner-domain-refactoring-log-2026-12-10.md#8-待用户页面验收)）。因此本轮不选 Planner 作试点，也不继续做 Planner 拆分。
+
+## 5. 最小模块接入契约（草案）
+
+原则：在现有全局对象和事件的基础上**补一层很薄的约定**。不引入框架和构建，不改现有事件名、存储 key 或数据格式。
+
+### 5.1 模块注册
+
+新增一个很小的主系统脚本 `module-registry.js`，提供 `window.PlannerModules`：
+
+```js
+window.PlannerModules.register({
+  id: 'weather',                 // unique, kebab-case
+  name: '天气',
+  owner: '<负责人>',
+  mount: '#weather-dashboard',   // mount point provided by the host page
+  init(ctx) {},                  // called once when the mount point exists
+  // optional: show(ctx), hide(ctx), destroy(ctx)
+});
+```
+
+- 注册表只负责三件事：在挂载点存在时调用一次 `init`；捕获并报告模块错误；列出已注册模块，供健康检查和调试使用。
+- `ctx` 只暴露主系统公开的能力：`ctx.root`（挂载点元素）、`ctx.i18n`（可选，即 `PlannerI18n`）、`ctx.logger`（可选，即 `AppLogger`）、`ctx.reportError(err)`。
+- 未接入注册表的旧模块保持原样运行，以后逐个接入。
+
+### 5.2 挂载点和显示
+
+- 主系统在 `index.html` 提供一个挂载点（固定 ID）。模块只在 `ctx.root` 内部查找和修改 DOM，不跨出挂载点。
+- 显示和隐藏暂时沿用现有的 `data-workspace` 和 CSS 规则；`show`/`hide` 钩子是可选的，等有模块真正需要时再启用。
+
+### 5.3 公共事件（沿用，不改名）
+
+| 事件 | 含义 | 后续归属 |
+|---|---|---|
+| `planner-language-change` | 语言已切换 | 主系统（`i18n.js`） |
+| `planner-auth-change` | 登录状态变化 | 主系统，最终从 `planner-core.js` 移出（D2，不在本轮范围） |
+| `planner-workspace-change` | 工作区已切换 | 主系统，最终从 `language-workspace.js` 移出（D1，不在本轮范围） |
+
+### 5.4 数据归属
+
+- 每个模块在自己的 README 中列出它使用的 LocalStorage key、表、RPC 和 Edge Function。只能读写自己名下的 key；读取系统级 key 时只读。
+- 不修改现有任何 key 或数据格式。
+
+### 5.5 错误报告
+
+模块抛出的异常由注册表捕获，再通过 `ctx.reportError` 写入 `AppLogger`（若存在），否则写入 `console.error`。一个模块出错不影响其他模块启动。
+
+### 5.6 模块交付物
+
+每个接入的模块提供一份 `src/<module>/README.md`，内容包括：职责、负责人、入口与挂载点、依赖的公共能力、数据归属、测试位置和运行方式、已知问题。
+
+## 6. 公共资源清单（第一版）
+
+| 资源 | 文件 | 状态 |
+|---|---|---|
+| 多语言 | `i18n.js`（`PlannerI18n`） | 可用 |
+| 日志 | `logger.js`（`AppLogger`） | 可用 |
+| 日志管理界面 | `runtime-logs.js` | 系统功能，模块不直接调用 |
+| 健康检查 | `health-check.js` | 系统功能 |
+| 认证上下文 | `PlannerCompanyContext`（位于 `planner-core.js`） | 可用，但位置不对（D2） |
+| 工作区切换 | `PlannerWorkspace`（位于 `language-workspace.js`） | 可用，但位置不对（D1） |
+| 角色 | `role-control.js`（`PlannerRole`） | 主系统内部使用 |
+| 工作区头部样式 | `workspace-header.css` | 公共样式候选 |
+
+## 7. 试点：Weather
+
+**选它的理由：**
+- 依赖最少：不使用 i18n、认证和工作区事件，只依赖 `#weather-dashboard` 挂载点和 `DOMContentLoaded`；
+- 已有 3 个 E2E 用例，覆盖渲染、缓存复用、手动刷新和离线回退；
+- 代码只有一个 JS 和一个 CSS，出问题时回滚成本最低。
+
+**第一批（需用户批准后才开始）：**
+
+| 项目 | 内容 |
+|---|---|
+| 目标 | 验证注册表能接入一个模块，且用户可见行为完全不变 |
+| 拟改文件 | 新增 `module-registry.js`（以及给它的一个 `validate-*.mjs` 静态校验）；`src/weather/weather-dashboard.js` 改为通过 `PlannerModules.register` 启动；新增 `src/weather/README.md`；`index.html` 在 Weather 脚本前引入注册表；`sw.js` 的 `APP_FILES` 加入注册表并更新 `CACHE_NAME` |
+| 不改 | Weather 界面、文案、存储 key `planner:weather-dashboard:v2`、API、CSS；其他 9 个模块 |
+| 风险 | 脚本加载顺序：注册表必须在 Weather 之前加载；SW 缓存：新文件需要加入缓存清单并升级缓存名，否则离线时可能找不到注册表 |
+| 验证 | `tests/e2e/weather-dashboard.spec.js`（3 个用例）、新校验脚本、`node --check`、现有 CI 静态校验，以及用户在页面上查看天气区块 |
+| 回滚 | 还原该批次提交即可，不涉及数据 |
+
+试点通过后，下一批候选是 Stock（使用 i18n，可以验证 `ctx.i18n`；需要先补 E2E）。
+
+## 8. 待用户确认的事项
+
+1. 是否同意第 5 节的契约草案，包括注册表名 `window.PlannerModules` 和文件名 `module-registry.js`。
+2. 是否批准第 7 节的第一批范围。
+3. D1、D2（工作区切换和认证不在主系统里）是否在 Weather 和 Stock 试点之后再单独立项处理。这两项影响面大，本方案建议不放进试点批次。
+4. 两条备份分支的服务端保护需要你或管理员在 GitHub 上设置。
+5. Planner 第 6～10 批页面验收：完成后再决定 Planner 何时接入。
+
+## 9. 本轮验证记录
+
+| 项目 | 结果 |
+|---|---|
+| 代码改动 | 无 |
+| 文档相对链接检查 | 通过：本文、交接文档、docs/README.md 中的相对链接均可解析（0 个断链） |
+| E2E 和页面验证 | 未执行，本轮只改文档 |
+| GitHub Actions 和 Pages | 未检查 |
+
+---
+最后更新：2026-12-10

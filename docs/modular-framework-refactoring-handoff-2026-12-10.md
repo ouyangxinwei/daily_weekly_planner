@@ -5,6 +5,7 @@
 - 当前开发目标：`main`
 - 永久恢复基线：`Code_Refactoring_BK261209`、`Code_Refactoring_BK261210`
 - 相关规范：[主系统与独立业务模块开发规范](module-development-standard.md)；[现有业务模块盘点](module-inventory-2026-12-10.md)；[Git 分支与日常开发规则](git-branching-workflow.md)
+- **进展（2026-12-10）：** 阶段 0 核对与阶段 1 契约方案已完成，待用户审阅，见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md)。试点模块经用户确认改为 Weather。
 
 ## 1. 项目为什么要进行这次重构
 
