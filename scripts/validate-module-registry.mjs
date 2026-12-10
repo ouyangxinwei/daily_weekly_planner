@@ -780,6 +780,32 @@ for (const [name, marker] of [
 }
 assert.ok(core.indexOf('const __plannerTraceOriginals=') < core.indexOf('    function installActionTracing(){'), 'trace originals are captured before the tracing step is defined');
 
+// A-004 (P-003 audit): whole download keeps local results/future/memo when the cloud snapshot lacks them.
+{
+  const plannerCore = fs.readFileSync('src/planner/planner-core.js', 'utf8');
+  const src = plannerCore.match(/function keepLocalForMissingPartitions\(data,modules,meta,local,localMeta\)\{.*?return kept\}/)[0];
+  const keep = vm.runInNewContext('(' + src + ')');
+  const state = n => ({ plans: Array.from({ length: n }, (_, i) => ({ id: 'p' + i })) });
+  const run = (data) => {
+    const modules = { plan: state(1), work: state(1), language: state(1), organize: state(1), results: state(0), future: state(0), memo: state(0) };
+    const meta = { modules: { plan: 'cloud-plan', results: undefined, future: undefined, memo: undefined } };
+    const local = { results: state(3), future: state(2), memo: state(5) };
+    const localMeta = { modules: { results: 'local-results', future: 'local-future', memo: 'local-memo' } };
+    const kept = keep(data, modules, meta, local, localMeta);
+    return { kept: [...kept], modules, meta };
+  };
+  const old = run({ work: {}, language: {}, organizer: {} });
+  assert.deepEqual(old.kept, ['results', 'future', 'memo'], 'an old snapshot without the optional partitions keeps all three locally');
+  assert.deepEqual([old.modules.results.plans.length, old.modules.future.plans.length, old.modules.memo.plans.length], [3, 2, 5], 'local data is kept, not replaced by empty states');
+  assert.deepEqual([old.meta.modules.results, old.meta.modules.memo, old.meta.modules.plan], ['local-results', 'local-memo', 'cloud-plan'], 'kept modules keep their local sync time; others keep the cloud time');
+  const partial = run({ results: { plans: [] }, future: { plans: [] } });
+  assert.deepEqual(partial.kept, ['memo'], 'only missing partitions are kept');
+  assert.equal(partial.modules.results.plans.length, 0, 'a partition present in the cloud (even empty) still overwrites local data');
+  assert.deepEqual(run({ results: {}, future: {}, memo: {} }).kept, [], 'a complete snapshot keeps nothing locally');
+  assert.match(plannerCore, /latestMeta=cloudSyncMeta\(data\),kept=keepLocalForMissingPartitions\(data,latestModules,latestMeta,localModuleSnapshot\(\),readLocalSyncMeta\(\)\);[^]*?persistWholeLocalSnapshot\(latestModules,latestMeta\)/, 'whole download applies the rule before writing local storage');
+  assert.ok(plannerCore.includes("'」分区，这些模块保留了本机数据；其他模块已用云端数据覆盖。'"), 'the success message says which modules kept local data');
+}
+
 // Lifecycle L4: Weather and Stock refresh when the user returns to the plan workspace, keeping their cache TTL.
 const weatherDaily = { time: Array.from({ length: 7 }, (_, i) => '2026-12-1' + i), weather_code: Array(7).fill(0) };
 const l4Data = { weather: { data: [{ current: {}, daily: weatherDaily }, { current: {}, daily: weatherDaily }] }, stock: { stocks: [{ symbol: 'AAPL', days: [{ date: '2026-12-10', close: 1 }] }] } };
