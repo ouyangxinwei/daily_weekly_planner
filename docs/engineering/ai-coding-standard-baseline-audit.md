@@ -271,11 +271,11 @@
 
 固定代码基准仍为 `0275fb361857c6d67ac0a271e657b7ef3dcfde1a`。本次沿着任务日期、任务状态、项目进度和历史事件的联动检查：
 
-- 日期筛选：`company-task-date-filter.js`、`company-business.js` 的任务完整集筛选/分页、`tests/e2e/company-task-due-date.spec.js`；对照 `docs/company-website/phase-1i-e-task-due-date-filters.md`。
-- 自动项目进度：`company-business.js` 的项目/任务编辑载荷和显示；`20261120065100_company_project_progress_linkage_stage_1h.sql` 的任务与项目触发器；参考 `tests/e2e/company-business.spec.js`；对照 `docs/company-website/phase-1h-project-task-progress.md`。
+- 日期筛选：`company-task-date-filter.js`、`company-business.js` 的任务完整集筛选/分页、`tests/e2e/company-task-due-date.spec.js`；对照 `docs/company-website/phase-1-history.md`。
+- 自动项目进度：`company-business.js` 的项目/任务编辑载荷和显示；`20261120065100_company_project_progress_linkage_stage_1h.sql` 的任务与项目触发器；参考 `tests/e2e/company-business.spec.js`；对照 `docs/company-website/phase-1-history.md`。
 - 状态历史：`20261124120058_company_record_status_history_phase_3b_c.sql`、`company-api/index.ts` 的 `/status-history`、`company-business.js` 的 `loadAllStatusHistory()`、`company-business-trends.js` 的完成趋势统计。
 - 活动历史：`20261124223326_company_record_activity_phase_3b_d.sql`、`20261124223414_company_business_activity_history_phase_3b_d.sql`、`20261124223517_company_activity_history_deduplicate_phase_3b_d.sql`、`20261124223644_company_activity_history_empty_records_phase_3b_d.sql`、`20261124224743_company_customer_status_activity_phase_3b_d.sql`，以及前端 `loadAllActivityHistory()`、`openStatusHistory()` 和 API `/activity-history`。
-- 参考设计记录：`docs/company-website/phase-3b-c-status-history.md`、`docs/company-website/phase-3b-d-business-activity.md`。
+- 参考设计记录：`docs/company-website/phase-3-history.md`、`docs/company-website/phase-3-history.md`。
 
 ### 13.2 潜在风险 A-011：自动进度统计字段可能产生非业务活动历史噪声
 
