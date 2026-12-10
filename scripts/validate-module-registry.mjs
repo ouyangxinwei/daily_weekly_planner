@@ -4,7 +4,8 @@
 // AI Management registered with ctx.i18n / ctx.workspace (batch 4)
 // Diary registered with ctx.i18n / ctx.auth (batch 5)
 // Learning Meetings registered with ctx.i18n (batch 6)
-// and Repository Management registered with ctx.i18n / ctx.auth (batch 7).
+// Repository Management registered with ctx.i18n / ctx.auth (batch 7)
+// and Language Learning (ES module) registered with ctx.workspace on a static mount (batch 8).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -254,4 +255,15 @@ assert.ok(repo.includes("const API='/repositories';") && repo.includes("'/functi
 const repoInit = repo.indexOf('function init(ctx){');
 assert.ok(!/^(\$\(|window\.|dialog\.|\[)[^\n]*addEventListener/m.test(repo.slice(0, repoInit)), 'no listeners before init');
 
-console.log('Module registry, Weather, Stock, workspace shell, auth context, AI Management, Diary, Learning Meetings and Repository Management validation passed.');
+// Batch 8: Language Learning (type="module") starts through the registry on a static mount.
+const headerEnd = html.indexOf('</header>', html.indexOf('id="shared-workspace-header"'));
+const lwMount = html.indexOf('<section id="language-workspace-root" aria-label="外语学习区"></section>');
+assert.ok(lwMount > headerEnd && lwMount < html.indexOf('id="top-secondary"'), 'static language mount sits right after the shared header, where init() used to create it');
+assert.match(html, /<script type="module" src="\.\/src\/language-learning\/language-workspace\.js\?v=2\.1\.2"><\/script>/, 'language module cache-buster bumped to 2.1.2');
+assert.match(language, /PlannerModules\.register\(\{ id: 'language-learning'[^}]*mount: '#' \+ ROOT, init \}\)/, 'Language Learning registers through the registry');
+assert.match(language, /function init\(ctx\) \{\n  if \(ctx\) workspaceApi = ctx\.workspace \|\| null;/, 'Language Learning takes the workspace API from ctx');
+assert.match(language, /\(workspaceApi \|\| window\.PlannerWorkspace\)\?\.current\?\.\(\)/, 'Language Learning checks the workspace via ctx.workspace with a global fallback');
+assert.ok(language.includes("const KEY = 'personal-language-study-workspace:v1';") && language.includes("const WORKSPACE_VERSION = '2.1.0';"), 'Language Learning storage key and data version are unchanged');
+assert.ok(language.includes("root.id = ROOT;"), 'init() still creates the mount if the host page lacks it');
+
+console.log('Module registry, Weather, Stock, workspace shell, auth context, AI Management, Diary, Learning Meetings, Repository Management and Language Learning validation passed.');

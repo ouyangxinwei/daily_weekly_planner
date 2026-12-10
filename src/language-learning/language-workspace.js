@@ -871,11 +871,14 @@ function onSubmit(e) {
 // ---------- 工作区切换 ----------
 // Workspace switching is owned by the host (workspace-shell.js, window.PlannerWorkspace).
 // This module only re-renders when the language workspace becomes active.
+// The workspace API comes from the module registry context (batch 8); the global stays as fallback.
+let workspaceApi = null;
 function isLanguageWorkspace() {
-  return (window.PlannerWorkspace?.current?.() || document.documentElement.dataset.workspace) === 'language';
+  return ((workspaceApi || window.PlannerWorkspace)?.current?.() || document.documentElement.dataset.workspace) === 'language';
 }
 
-function init() {
+function init(ctx) {
+  if (ctx) workspaceApi = ctx.workspace || null;
   const app = $('app-shell'), header = app?.querySelector('.top');
   if (!app || !header) return;
   if (!document.querySelector('link[data-lw-style]')) {
@@ -907,6 +910,8 @@ function init() {
 // 供自动化测试检查迁移逻辑（不暴露写入能力）
 window.LanguageWorkspace = Object.freeze({ version: WORKSPACE_VERSION, schemaVersion: SCHEMA, upgrade: d => upgrade(JSON.parse(JSON.stringify(d))) });
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+// The host page provides the static mount <section id="language-workspace-root">; init() still creates it if missing.
+if (window.PlannerModules) window.PlannerModules.register({ id: 'language-learning', name: '外语学习区', owner: '', mount: '#' + ROOT, init });
+else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init(), { once: true });
 else init();
 })();

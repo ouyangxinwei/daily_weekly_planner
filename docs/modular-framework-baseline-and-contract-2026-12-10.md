@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**第 1～6 批（含 3a、3b）均已通过用户页面验收；第 7 批（Repository Management）已实施，待页面验收**
+- 状态：**第 1～7 批（含 3a、3b）均已通过用户页面验收；第 8 批（Language Learning）已实施，待页面验收**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
@@ -355,12 +355,48 @@ window.PlannerModules.register({
 | `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 90/90 通过 |
 | `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
 | E2E：`repository-management-navigation.spec.js`、`repository-management-bulk-clear.spec.js` | **未执行**：本地按惯例不跑；它们所在的工作流只能手动触发 |
-| 页面验收 | **待用户完成**：<br>1. 以管理员身份登录后打开“仓库管理”，列表能正常从云端读取；<br>2. 新增、编辑、删除仓库正常；<br>3. 搜索，以及分类、状态、标签筛选正常；<br>4. 导出 JSON，再导入（含预览和确认）正常；<br>5. 清空功能正常（注意：会删除云端数据，可以先导出备份，或只在测试账号上试）；<br>6. 切换中/英/日后文字跟着变；<br>7. 打开对话框后退出登录，会提示重新打开；<br>8. 在控制台执行 `PlannerModules.list()`，`repository-management` 的状态为 `started` |
-| GitHub Actions（本批推送后） | 未检查 |
+| 页面验收 | **用户确认通过（2026-12-10）**。验收内容：<br>1. 以管理员身份登录后打开“仓库管理”，列表能正常从云端读取；<br>2. 新增、编辑、删除仓库正常；<br>3. 搜索，以及分类、状态、标签筛选正常；<br>4. 导出 JSON，再导入（含预览和确认）正常；<br>5. 清空功能正常（注意：会删除云端数据，可以先导出备份，或只在测试账号上试）；<br>6. 切换中/英/日后文字跟着变；<br>7. 打开对话框后退出登录，会提示重新打开；<br>8. 在控制台执行 `PlannerModules.list()`，`repository-management` 的状态为 `started` |
+| GitHub Actions（本批推送后） | 第 8 批时核对：`41e2887` 的 “pages build and deployment” 为 success；该提交没有触发其他工作流 |
 
 **回滚：** 还原本批提交即可，不涉及数据结构。
 
 **接入进度：** 已接入 6 个模块（weather、stock、ai-management、diary、learning-meetings、repository-management），还有 4 个未接入：Planner、Language Learning、Company、Agent。
+
+## 16. 第 8 批实施记录：Language Learning 接入注册表（2026-12-10）
+
+第 7 批页面验收通过后，用户回复“开始下一批”。剩下 4 个模块中，本批选 Language Learning，理由如下：
+- 它是唯一用 `type="module"` 加载的模块，可以验证 ES module 脚本接入注册表的写法；
+- 它已经有 `init()` 函数，改动量最小；
+- 它有两个 E2E。
+
+Agent 没有 E2E；Company 和 Planner 规模大，建议放到后面单独评估。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `index.html` | 在共享头部 `</header>` 之后、`#top-secondary` 之前，新增静态挂载点 `<section id="language-workspace-root" aria-label="外语学习区"></section>`。位置、id 和 aria-label 都与原来 `init()` 动态创建的元素相同，DOM 结构不变。外语模块的缓存参数从 `?v=2.1.1` 改为 `?v=2.1.2` |
+| `src/language-learning/language-workspace.js` | `init` 改为 `init(ctx)`，保存 `ctx.workspace`；`isLanguageWorkspace()` 优先使用 `ctx.workspace`。启动方式改为 `PlannerModules.register({ id: 'language-learning', mount: '#' + ROOT, init })`，没有注册表时仍按原方式启动。页面上没有挂载点时，`init()` 仍会自己创建。存储 key、数据版本 2.1.0、界面和业务逻辑都没改 |
+| `src/language-learning/README.md` | 补充入口、挂载点、`ctx.workspace` |
+| `scripts/validate-module-registry.mjs` | 新增第 8 批检查：<br>- 静态挂载点的位置；<br>- 缓存参数；<br>- 注册调用；<br>- `ctx.workspace`；<br>- 存储 key 和数据版本未变；<br>- 保留创建挂载点的回退逻辑 |
+| `scripts/validate-v10.38.mjs` | 只更新了注释（缓存参数的正则本来就允许 `2.1.x`） |
+| `sw.js` | `CACHE_NAME` 改为 `daily-weekly-planner-v10-73-52-language-learning-registry` |
+
+**启动时机：** ES module 在 HTML 解析完成后执行，此时 `readyState` 是 `interactive`，注册表会立即调用 `init`，时机和原来一样。`validate-v10.35`、`validate-v10.38` 在 vm 中运行本模块时，环境里没有注册表，会走原来的启动路径，结果不受影响。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 90/90 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| E2E：`language-workspace.spec.js`、`toeic-workspace.spec.js` | **未执行**：本地按惯例不跑，CI 也没有自动运行它们的工作流 |
+| 页面验收 | **待用户完成**：<br>1. 切到外语工作区，首页正常显示；<br>2. 各个标签页（含托业题库）正常；<br>3. 新增、编辑、筛选正常，导入导出备份正常；<br>4. 刷新页面后停在外语工作区，内容正常；<br>5. 切到其他工作区时外语内容隐藏，切回后正常；<br>6. 在控制台执行 `PlannerModules.list()`，`language-learning` 的状态为 `started` |
+| GitHub Actions（本批推送后） | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及数据。
+
+**接入进度：** 已接入 7 个模块（weather、stock、ai-management、diary、learning-meetings、repository-management、language-learning），还有 3 个未接入：Agent、Company、Planner。
 
 ---
 最后更新：2026-12-10
