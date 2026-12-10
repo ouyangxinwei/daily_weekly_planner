@@ -391,5 +391,6 @@ daily_weekly_planner/
 
 - 检查方式：Python 脚本扫描全部 Markdown（排除代码块），解析 `[]()` 与引用式链接中的相对路径并检查目标是否存在。
 - 执行前（移动后、修正前）：18 处断链，其中 17 处由本次移动产生。
-- 执行后：88 份 Markdown、296 个相对链接，**1 处断链，且为既有问题**：`docs/development-history.md:2745` 链接 `docs/git-branching-workflow.md`（相对 `docs/` 目录应为 `git-branching-workflow.md`），本轮之前即已存在。因属历史档案正文且不在清单范围，本轮未改，标记为「未完成」待后续确认是否修正。
+- 执行后：88 份 Markdown、296 个相对链接，1 处断链，且为本轮之前即已存在的问题：`docs/development-history.md:2745` 链接 `docs/git-branching-workflow.md`（相对 `docs/` 目录应为 `git-branching-workflow.md`）。
+- 后续修正（2026-12-10，经用户确认）：只把该链接目标改为 `git-branching-workflow.md`，显示文字和历史正文不变。复查结果：88 份 Markdown、296 个相对链接，**0 处断链**。
 - 未执行：页面验证、Playwright、静态校验脚本（纯文档移动，无代码改动，代码侧无引用）。

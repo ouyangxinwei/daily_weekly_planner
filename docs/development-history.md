@@ -2742,7 +2742,7 @@ V10.42 在客户管理基础上增加项目管理和业务跟进。项目可关�
 
 ## 开发协作规范
 
-Git 分支命名、PR 合并及临时分支清理统一遵循 [`docs/git-branching-workflow.md`](docs/git-branching-workflow.md)：`main` 为唯一永久稳定分支；每项新功能使用独立的 `feat/<功能名称>` 分支；PR 合并到 `main` 后删除对应远程临时分支。
+Git 分支命名、PR 合并及临时分支清理统一遵循 [`docs/git-branching-workflow.md`](git-branching-workflow.md)：`main` 为唯一永久稳定分支；每项新功能使用独立的 `feat/<功能名称>` 分支；PR 合并到 `main` 后删除对应远程临时分支。
 
 ## V10.40 · 首页天气看板
 
