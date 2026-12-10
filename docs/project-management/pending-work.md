@@ -81,14 +81,14 @@
 
 | 编号 | 当前状态 | 暂缓原因 / 未完成点 | 恢复条件 |
 |---|---|---|---|
-| P-010 | 实施中，未完成 | 静态复核已完成；C5 需干净 Supabase 环境与授权，B6/D4 仅在恢复云端同步时才相关；页面验收按用户要求暂缓 | 页面验收待用户方便时安排；C5 须另行确认环境、费用和授权；B6/D4 须先决定恢复云端同步 |
-| P-007 | 实施中，未完成（验证暂缓） | Playwright 用例已补充但未运行；真实浏览器 JSON 验收未做 | 用户另行安排测试时间后，先运行现有用例，再做真实浏览器验收 |
+| P-010 | 已关闭（2026-12-10 用户决定） | 28 项中 25 项已对齐；页面验收不再单独进行；C5 只在将来新建或重建 Supabase 数据库时验证；B6/D4 只在恢复学习会议云端同步时重评 | 无；C5 在需要重建数据库时再做 |
+| P-007 | 已关闭（2026-12-10 用户决定） | JSON 导入/导出代码已在 main；`ai-management-workspace.spec.js` 按配置包含在 Run #219 完整 smoke（105 passed）中；真实浏览器验收未单独记录 | 无；以后发现问题另建事项 |
 | P-006 | 暂停，待用户明确恢复 | 家庭计划仅保留方案；未确认家庭成员当前意愿与时间 | 用户明确要求恢复后，先重新确认家庭成员意愿、时间和现有功能适配 |
-| P-003 | 暂停，待用户决定 | 固定基线审查尚有后续模块和风险验证 | 用户明确要求恢复后，从专题台账指定的下一关联单元继续，保持固定基线 |
-| P-005 | 暂停，待用户决定 | Claude Scheduled Task 的 GitHub token/仓库授权问题未解决 | 用户明确要求恢复后，先查明官方账号连接与 token 条件，再决定是否重建试点 |
-| P-008 | 暂停，待用户决定 | 单场景冒烟试点已完成，是否扩展测试范围未决定 | 用户明确要求恢复后，先复核现有 smoke 流程，再决定是否扩展 |
+| P-003 | 已关闭（2026-12-10 用户决定） | 审查不再继续；其中 A-004 已修复（整体下载保留本机缺失分区），A-001/A-005/A-009/A-010/A-011 保持“暂不修复/待决策”记录 | 无；以后需要时可从审查台账重新开始 |
+| P-005 | 已关闭（2026-12-10 用户决定） | 属开发工具试验，与应用代码无关，未继续 | 无 |
+| P-008 | 已关闭（2026-12-10 用户决定） | 手动 E2E 工作流已运行全部 spec，扩大覆盖的目的已基本达到 | 无 |
 | P-009 | 本阶段结束 | 两批低风险文档整理已完成；剩余事项受独立授权、功能决策或实际页面验收条件限制 | 只有出现明确重复/过时内容，或用户重新授权相关专项时才继续 |
-| P-011 | 暂停，待用户明确恢复 | 第一轮只读静态体检已形成 R-001～R-008 候选清单；其中 R-002 的 Planner 业务规则抽取部分已由 P-013 实施，其余候选未开始 | 用户明确要求恢复后，先核对 P-013 已完成范围，再从 R-001 核心依赖关系分析开始 |
+| P-011 | 已关闭（2026-12-10 用户决定） | R-002 由 P-013、R-004 样式部分由 D4、R-007 部分由 D6 和 E2E 拆分覆盖；其余候选不再推进 | 无；以后大规模重构时可参考候选清单 |
 | P-012 | 已完成（2026-12-10；用户决定跳过 B-2） | 无。B-2 测试合并和退役候选按用户决定不实施，保留在[后续盘点](../document-cleanup-followup-inventory-2026-12-10.md) §3.4 供以后参考；浏览器 E2E 和修复后的 workflow 未在 Actions 上运行 | 不需要恢复；如以后要合并或退役测试，作为新事项登记 |
 | P-013 | 本阶段完成（第 1～10 批已提交 main；第 6～10 批页面验收：用户确认通过（2026-12-10，用户决定标记为已完成，包括 E2E；本次未记录逐项执行结果）） | 存储、云端、备份、渲染和事件层尚未拆分，是否继续由用户决定 | 用户决定是否继续拆分其他层；不决定则保持现状 |
 | P-014 | 已完成（Run #219 两个 Job 均成功） | 无。browser regression：Company Navigation 2 passed、完整 smoke 105 passed；stability 1 passed（约 10.1 分钟）。模块化框架之后的提交尚未重新运行，见 P-016 | 关闭；如出现新失败另建事项或重新打开 |
@@ -99,7 +99,7 @@
 
 ### P-010：设计文档与代码差异整理与修正
 
-- **状态**：实施中，未完成（2026-12-05 已完成 V10.73.35 原始 28 项静态复核：25 项在文档/代码层面对齐；B6/D4 按用户决定暂缓，C5 保留待未来干净环境验证。页面测试按用户要求略过并记录为“稍后再做”；因此 P-010 不标记整体完成。）
+- **状态**：已关闭（2026-12-10 用户决定）。静态复核已完成；页面验收不再单独进行；C5（干净环境迁移重建验证）只在将来新建或重建 Supabase 数据库时进行；B6/D4 只在恢复学习会议云端同步时重评。
 - **优先级**：最高；排在所有未完成事项之前
 - **所属范围**：慢慢计划 Web（daily_weekly_planner）
 - **共同规范关联**：[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[1010 文档治理](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1000-DOCUMENTATION/1010-DOCUMENTATION-GOVERNANCE.md)；涉及数据库/数据边界时再查 0360/0370。
@@ -125,10 +125,10 @@
   3. **已决定：** README 中 V10.69 登录后身份选择说明由 V10.73.33 启动入口分流流程取代。
   4. **已决定并完成：** 若版本标识存在实际不一致，则统一升级到下一个版本；本次统一到 V10.73.34；随后应用版本正常演进至 V10.73.35。
   5. **已决定（2026-12-02）：** C5 与 B6/D4 暂时保留。C5 不立即创建新环境或验证；B6/D4 不部署 `/learning-meetings`，记录为当前前端未使用的历史接口差异。
-- **下一步**：本轮 V10.73.35 静态复核已完成，逐项结果见专题文档 I 节；不再扩大静态整理范围。页面相关工作保持“稍后再做”，不自动启动测试。C5 只有在用户另行确认目标 Supabase 环境、费用和授权后才能进行；B6/D4 只有在未来决定恢复学习会议云端同步时才重新评估。
+- **下一步**：无。需要重建数据库时，先做 C5。
 - **关联事项**：P-009（Migration 只读核查）；P-007（AI 工作管理数据策略，当前已裁定为仅 JSON，仍需完成本地 JSON 功能验收）。
 - **专题文档**：[设计文档与代码差异清单](./doc-code-gap-list.md)
-- **最后核对日期**：2026-12-05
+- **最后核对日期**：2026-12-10
 
 ### P-001：慢慢计划与共同规范库关联机制试点
 
@@ -161,17 +161,17 @@
 
 ### P-003：旧代码 AI 编码规范基线审查
 
-- **状态**：暂时暂停，待用户决定恢复
+- **状态**：已关闭（2026-12-10 用户决定不再继续审查）。审查中发现的 A-004（中）已修复：整体下载时云端快照缺少「成绩 / 未来 / 备忘」分区，这些模块保留本机数据，见[审查报告](../engineering/ai-coding-standard-audit.md)。其余发现保持原记录状态。
 - **所属范围**：慢慢计划（固定历史 Commit 基线）
 - **共同规范关联**：[0930 既有代码 AI 基线审查](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0930-LEGACY-CODE-BASELINE-AUDIT.md)、[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。
 - **当前进度**：已完成全仓库结构盘点；第一批主应用/共享基础模块的两个关联单元已完成静态审查；公司业务模块前两个关联单元已完成静态审查。固定基准 Commit 为 `0275fb361857c6d67ac0a271e657b7ef3dcfde1a`，基准版本 `10.73.9`。
 - **本轮阶段性完成内容**：已将“先梳理依赖关系、按关联文件组联合审查”的方法补充到公共规范库 0930；完成 `company-task-date-filter.js`、`role-control.js` 单文件审查示例；未修改业务代码。详细过程见进度台账第 14 节及各关联单元记录。
 - **未完成内容**：公司业务模块第三个关联单元（分析计算模块及输入数据完整性）及后续模块审查；既有潜在风险仍待决策/验证；E2E 与真实 Supabase 集成验证未完成。
-- **下一步**：保持暂停。用户明确要求恢复时，先读取进度台账和审查报告，从公司业务模块第三个关联单元开始；继续使用上述固定 Commit，不得自行更新基准。
+- **下一步**：无。以后若要继续审查，从进度台账重新开始。
 - **专题文档**：
   - [基线审查进度台账](../engineering/ai-coding-standard-audit.md)
   - [基线审查报告](../engineering/ai-coding-standard-audit.md)
-- **最后核对日期**：2026-11-29
+- **最后核对日期**：2026-12-10
 
 ### P-004：AI 工作管理 Phase 1 浏览器验收
 
@@ -185,15 +185,15 @@
 
 ### P-005：Claude Code 云端定时任务与 GitHub 仓库访问试点
 
-- **状态**：暂停，待重新决策
+- **状态**：已关闭（2026-12-10 用户决定）。与应用代码无关，不继续试点；旧 Routine 和本文记录保留供参考。
 - **所属范围**：外部工具试点（Claude / GitHub）；试点仓库为 `ouyangxinwei/daily_weekly_planner`
 - **共同规范关联**：[0910 AI Agent 协作](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0910-AGENT-COLLABORATION.md)、[0620 Git 工作流](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0600-DEVELOPMENT-PROCESS/0620-GIT-WORKFLOW.md)；账号授权问题按外部服务实际规则处理。
 - **当前进度**：截至 2026-12-01，尚未实现可成功运行并推送代码的 Claude Code 云端 Scheduled Task。旧「修改注释」Routine 的授权仓库集合为空；一次运行虽 Clone、修改和生成 Commit `2a0512b` 成功，但 Git proxy 因仓库不在授权集合内拒绝 Push（403），Commit 未到达 GitHub。创建替代 Routine 时又因 `github_token_missing` 返回 401，任务未能保存。
 - **已完成内容**：确认旧任务的直接 403 原因；确认创建替代任务时缺少 GitHub token；区分了 Routine 仓库授权、Git proxy 凭据与 GitHub MCP 插件三种不同机制；检查了 Claude Customize 与 Code 设置，尚未找到可确认的解决入口。
 - **未完成内容**：查明 Claude Team 账号如何为 Scheduled Task 提供 GitHub token；确认账号/组织连接条件；创建替代 Routine 并验证目标仓库授权、单文件注释修改、Diff 检查和推送 main 的完整流程。
-- **下一步**：保持暂停。用户明确要求恢复时，先通过 Anthropic 官方支持或可确认的账号连接界面查明 `github_token_missing` 的解决方法；确认后再创建新 Routine，并在创建时附加所有必需仓库。测试成功前，不宣称定时任务已实现，也不要删除旧 Routine。
+- **下一步**：无。
 - **专题文档**：[Claude Code 云端定时任务试点记录](../archive/paused-projects/claude-code-scheduled-task-trial.md)
-- **最后核对日期**：2026-12-01
+- **最后核对日期**：2026-12-10
 
 
 ### P-006：家庭协作与 AI 实践计划
@@ -210,7 +210,7 @@
 
 ### P-007：AI 工作管理数据安全与 JSON 备份/恢复
 
-- **状态**：实施中，未完成（JSON 功能及对应 Playwright 用例已存在；自动化用例尚未运行；真实浏览器验收待执行）
+- **状态**：已关闭（2026-12-10 用户决定）。自动化用例按配置包含在 P-014 Run #219 的完整 smoke 回归中（105 passed）；真实浏览器 JSON 验收未单独记录。
 - **优先级**：高；当前仅剩自动化回归执行与真实浏览器 JSON 导入/导出、刷新持久化验收
 - **所属范围**：慢慢计划 AI 工作管理模块
 - **共同规范关联**：[0370 数据可移植性与 JSON](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0300-ARCHITECTURE/0370-DATA-PORTABILITY-JSON-AND-CLOUD-STORAGE.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)。
@@ -222,24 +222,24 @@
   4. 对应 Playwright 回归用例已存在；本轮补充导入后刷新持久化断言。当前只完成源码检查与用例编写，尚未运行，不能视为测试已通过。
 - **未完成内容**：运行 `tests/e2e/ai-management-workspace.spec.js`；真实浏览器验收 JSON 导出、导入、刷新后数据仍存在、异常 JSON 拒绝及本地数据保护。现有 E2E 用例尚不能替代用户实际浏览器验收。
 - **明确不做**：Supabase 云端同步、自动实时同步、AI 工作任务/能力匹配、自动推荐、使用统计及 Work 模块深度整合。
-- **下一步**：按用户 2026-12-05 的决定暂时跳过测试，保持待验收状态，不自动运行 `tests/e2e/ai-management-workspace.spec.js`，也不进行真实页面验收。用户另行安排时间后，再依次执行自动化回归与真实浏览器 JSON 导入/导出、刷新持久化和异常 JSON 验收；验证完成后才可标记 P-007 完成。不得为此恢复云端同步入口或执行后端变更。
+- **下一步**：无。
 - **专题文档**：[AI 工作管理模块设计](../ai-work-management.md)
-- **最后核对日期**：2026-12-05
+- **最后核对日期**：2026-12-10
 
 ### P-008：Playwright 学习会议最小冒烟测试试点后续完善
 
-- **状态**：暂停，待重新决策
+- **状态**：已关闭（2026-12-10 用户决定）。“Manual Playwright regression and stability” 工作流已运行全部 spec（`test:e2e:smoke`），不再单独推广。
 - **所属范围**：慢慢计划（daily_weekly_planner）
 - **共同规范关联**：[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[0720 CI/CD 基线](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0720-CI-CD-BASELINE.md)。
 - **当前进度**：已完成学习会议单场景 Playwright 冒烟测试试点；GitHub Actions 中真实运行 Chromium，1 passed / 0 failed / 0 skipped；生成 HTML 报告、JSON 结果和两张真实浏览器截图，并上传为 Actions Artifact。
 - **已完成内容**：建立独立 smoke spec 和工作流；修正 Mock 登录辅助函数的同步配置；修正旧学习会议测试中的 Popup 选择器；README、当前交接及学习会议说明已记录执行命令、测试范围、报告获取方式和验证边界。
 - **未完成内容**：尚未将快速测试模式推广到其他模块；尚未评估是否需要统一通用测试框架；尚未补充会议 CRUD、真实账号认证、云端同步及生产 Pages 验收。
-- **下一步**：保持暂停。用户明确要求恢复时，先复核现有 smoke 测试和报告流程，再决定是否扩展场景或推广到其他模块；不要自动扩大测试范围。
+- **下一步**：无。
 - **专题文档**：
   - [旧交接快照（已归档）](../archive/old-handoffs/current-handoff.md)（顶部“Playwright 学习会议快速试点”）
   - [学习会议说明](../archive/feature-guides/learning-meetings.md)（“本次快速冒烟测试结果”）
   - [README 测试使用说明](../../README.md)（“Playwright 快速测试”）
-- **最后核对日期**：2026-11-30
+- **最后核对日期**：2026-12-10
 
 
 ### P-009：版本管理、技术文档整理与跨项目核查
@@ -262,16 +262,16 @@
 
 ### P-011：慢慢计划代码体检与重构候选清单
 
-- **状态**：暂停，待用户明确恢复（2026-12-07 已完成第一轮只读静态体检并记录分析结果；用户决定先暂停）
+- **状态**：已关闭（2026-12-10 用户决定）。部分候选已被其他工作覆盖：R-002 由 P-013、R-004 样式部分由 D4、R-007 部分由 D6 和 E2E 工作流拆分；其余候选不再推进，清单保留供以后参考。
 - **所属范围**：慢慢计划 Web（daily_weekly_planner）
 - **共同规范关联**：[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[1010 文档治理](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1000-DOCUMENTATION/1010-DOCUMENTATION-GOVERNANCE.md)；未来涉及数据结构或云端边界时再按主题核对 0360/0370。
 - **当前进度**：已检查当前 main 的目录结构、Planner 核心、Company 业务、多语言、页面入口、公共基础设施、部分测试/工作流及 PWA 相关代码，形成第一轮静态体检和 R-001～R-008 候选任务。检查不是全仓库逐函数审计，也未形成完整依赖图。
 - **已完成内容**：记录主要模块的规模与职责集中问题；列出 Planner 核心依赖分析、核心重构设计、Company 整理、入口与样式、多语言、公共基础设施、测试质量体系、文档同步等候选任务；记录重构保护条件和未检查边界。未修改业务代码、未运行测试、未执行构建、未操作 Supabase 或部署。
 - **与 P-013 的边界（2026-12-10 补充）**：P-013 Planner Domain 专项重构已实施 R-002 中"业务规则抽取为 Domain 纯函数"的部分，并部分推进 R-007（新增规划器测试、修复旧静态校验）；R-001 依赖分析未正式产出，R-003～R-006 未开始，存储/云端/备份/渲染层未拆分。恢复 P-011 时先核对 P-013 的完成范围，避免重复。
 - **未完成内容**：除上述 P-013 已实施部分外，R-001～R-008 均未实施；完整函数调用关系、共享状态、DOM 依赖和初始化时序尚未分析；未形成最终目标架构或迁移设计。
-- **下一步**：保持暂停。用户明确要求恢复后，先重新核对当前 main 与专题文档，再从 R-001“核心代码依赖关系分析”开始；未经分析和确认不得直接拆分 Planner 核心文件。
+- **下一步**：无。
 - **专题文档**：[慢慢计划代码体检与重构候选清单（2026-12-07）](../archive/historical-design/code-health-check-and-refactoring-plan-2026-12-07.md)
-- **最后核对日期**：2026-12-10（补充与 P-013 的边界；其余内容为 2026-12-07 记录）
+- **最后核对日期**：2026-12-10
 
 
 
