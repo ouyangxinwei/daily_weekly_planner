@@ -13,3 +13,7 @@
 | [ai_collaboration_guide.md](ai_collaboration_guide.md) | [AI 编码行为七项基本规定](../../ai-coding-behavior-standard.md#项目协作与实施约定) | `78672a8fcf41f20dea687c48dc50b6be69d355e1` |
 
 归档副本保留原始正文，不对历史记录进行回写。若需了解当前规则，请优先阅读表中主文档。
+
+## 原文链接勘误
+
+`learning-meetings.md` 顶部「旧交接快照」链接是原始文档路径迁入归档目录后遗留的相对路径错误。原文为保留归档快照而不改写；该链接的正确目标为 [旧交接快照](../old-handoffs/current-handoff.md)。
