@@ -44,6 +44,7 @@
 2. **异步失败不可见。** `init` 返回的 Promise 不被等待，异步失败时状态仍是 `started`。Company（ES module）、Stock、Weather 的首次加载都是异步的。
 3. **没有生命周期的后半段。** 只有 `init`，没有 `destroy`，也没有处理重复进入。
    - 模块切换靠各模块自己监听 `PlannerWorkspace` 事件或 CSS 类，阶段 5 的“重复进入”验收无契约可依。
+   - 2026-12-10：设计稿见[模块生命周期设计](modular-framework-lifecycle-design-2026-12-10.md)（待批准）。
 4. **认证面过宽（P-015）。** `ctx.auth.getAuth()` 向所有模块返回明文用户名和密码，但只有 company、diary、repository-management 需要。处理边界见 P-015，本文不提出修改。
 5. **owner 机制未落地。** 字段存在但全部为空，需要用户指定负责人（可写“用户本人”或 AI 接手角色）。
 
