@@ -52,16 +52,16 @@ test('admin workspace switches modules and preserves existing action entrypoints
   ];
 
   for (const module of modules) {
-    await page.locator('[data-admin-module="' + module.key + '"]').click();
+    await page.locator('#admin-module-nav [data-admin-module="' + module.key + '"]').click();
     await expect(page.locator(module.panel)).toBeVisible();
-    await expect(page.locator('[data-admin-module="' + module.key + '"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#admin-module-nav [data-admin-module="' + module.key + '"]')).toHaveAttribute('aria-pressed', 'true');
     for (const selector of module.controls) await expect(page.locator(selector)).toBeVisible();
   }
 
   await expect(page.locator('#admin-module-test-screens')).toHaveCount(0);
   await expect(page.locator('#backup-file')).toHaveCount(1);
 
-  await page.locator('[data-admin-module="account"]').click();
+  await page.locator('#admin-module-nav [data-admin-module="account"]').click();
   const [moduleBackup] = await Promise.all([
     page.waitForEvent('download'),
     page.locator('#export-backup').click()
@@ -76,14 +76,14 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await page.locator('#import-backup').click();
   await fileChooserPromise;
 
-  await page.locator('[data-admin-module="data"]').click();
+  await page.locator('#admin-module-nav [data-admin-module="data"]').click();
   await page.locator('#manage-categories').click();
   await expectInlineSubworkspace(page, '#category-dialog');
-  await page.locator('[data-admin-module="account"]').click();
+  await page.locator('#admin-module-nav [data-admin-module="account"]').click();
   await expect(page.locator('#admin-subworkspace-view')).toBeHidden();
   await expect(page.locator('#admin-panel-account')).toBeVisible();
 
-  await page.locator('[data-admin-module="data"]').click();
+  await page.locator('#admin-module-nav [data-admin-module="data"]').click();
   await page.locator('#open-trash').click();
   await expectInlineSubworkspace(page, '#trash-dialog');
   await returnToAdminModule(page, '#admin-panel-data');
@@ -96,17 +96,17 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await expectInlineSubworkspace(page, '#repository-management-dialog');
   await returnToAdminModule(page, '#admin-panel-data');
 
-  await page.locator('[data-admin-module="account"]').click();
+  await page.locator('#admin-module-nav [data-admin-module="account"]').click();
   await page.locator('#cloud-account').click();
   await expectInlineSubworkspace(page, '#sync-dialog');
   await returnToAdminModule(page, '#admin-panel-account');
 
-  await page.locator('[data-admin-module="agent"]').click();
+  await page.locator('#admin-module-nav [data-admin-module="agent"]').click();
   await page.locator('#open-agent-workspace').click();
   await expectInlineSubworkspace(page, '#agent-workspace-dialog');
   await returnToAdminModule(page, '#admin-panel-agent');
 
-  await page.locator('[data-admin-module="system"]').click();
+  await page.locator('#admin-module-nav [data-admin-module="system"]').click();
   await page.locator('#open-runtime-logs').click();
   await expectInlineSubworkspace(page, '#runtime-log-dialog');
   await expect(page.locator('#runtime-log-dialog #runtime-log-detail-dialog')).toBeHidden();
@@ -120,7 +120,7 @@ test('admin workspace switches modules and preserves existing action entrypoints
   await expectInlineSubworkspace(page, '#automation-dialog');
   await returnToAdminModule(page, '#admin-panel-system');
 
-  await page.locator('[data-admin-module="version"]').click();
+  await page.locator('#admin-module-nav [data-admin-module="version"]').click();
   await page.locator('#open-release').click();
   await expectInlineSubworkspace(page, '#release-dialog');
   await returnToAdminModule(page, '#admin-panel-version');
