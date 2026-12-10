@@ -26,7 +26,7 @@
 | D3 | **`sw.js` 的 `APP_FILES` 硬编码了每个模块的 JS/CSS 路径** | 新增或移动模块文件时，除 `index.html` 外还必须改 `sw.js`；盘点文档没有列出这一点（2026-12-10 更新：仍需手动维护，但 `validate-module-registry.mjs` 已加检查——页面加载的文件、ES 模块导入和运行时插入的样式表都必须在 `APP_FILES` 中，否则校验失败。） |
 | D4 | Language Learning 的 CSS 不在 `index.html` 引用，而是由 JS 在运行时插入 `<link>` | 各模块 CSS 的加载方式不统一（2026-12-10 更新：外语学习样式表已改为 `index.html` 静态引入，放在 `<head>` 末尾以保持原来的层叠顺序。） |
 | D5 | Weather 不使用 i18n，界面文字是写死的中文；Stock 使用 `PlannerI18n` | 公共能力是可选的，与总方案一致；但多语言支持需要逐模块记录（2026-12-10 更新：Weather 已支持中、英、日三种语言，见[契约差异表与试点方案](modular-framework-contract-gap-and-pilot-2026-12-10.md) §16。） |
-| D6 | Agent、Stock 没有专用 E2E（与盘点一致）；Weather 有 `weather-dashboard.spec.js`（3 个用例），但 CI 中没有 Weather 相关的静态校验 | 试点时可以直接复用现有 Weather E2E |
+| D6 | Agent、Stock 没有专用 E2E（与盘点一致）；Weather 有 `weather-dashboard.spec.js`（3 个用例），但 CI 中没有 Weather 相关的静态校验 | 试点时可以直接复用现有 Weather E2E（2026-12-10 更新：Stock 已有 `stock-dashboard.spec.js`，Agent 新增 `agent-workspace.spec.js`，两者都尚未在 CI 中运行。） |
 
 ## 3. 现有主系统机制（事实）
 

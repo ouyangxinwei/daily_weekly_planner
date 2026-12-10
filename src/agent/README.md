@@ -15,11 +15,11 @@
 
 ## 测试
 
-- E2E：**没有**专用 E2E，只能靠页面验收。
+- E2E：`tests/e2e/agent-workspace.spec.js`（2026-12-10，基线 D6）。agent-api 全部由 `page.route` 模拟：空输入不发请求、账号错误提示、任务列表与转义、创建任务、关闭后清除密码。由手动工作流 `test:e2e:smoke` 运行，本地未执行。
 - 后端冒烟测试：见 [scripts/README.md](../../scripts/README.md) 中的 Agent API 冒烟测试。
 - 静态校验：`node scripts/validate-module-registry.mjs`
 
 ## 已知问题
 
-- 没有前端 E2E。建议以后补一个用例：在模拟的 agent-api 上跑通“连接 → 任务列表 → 创建 Run → 执行”。
+- E2E 还没有覆盖“创建 Run → 执行 → 暂停 / 恢复”，以后需要时再补。
 - 密码以 Basic 认证的方式发给 agent-api。与主系统 `getAuth()` 的明文密码问题同属系统级安全事项，见 [第三批设计方案](../../docs/modular-framework-batch3-design-2026-12-10.md) 第 2.2 节。
