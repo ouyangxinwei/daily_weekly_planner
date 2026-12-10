@@ -154,5 +154,36 @@ project/
 - 没有检查当前是否存在未列入 `src/` 的隐藏或动态加载模块。
 - 在进行任何文件移动、接口改造或公共代码抽取前，需要由用户确认具体实施批次。
 
+## 10. 模块化框架完成后的现状（2026-12-10 更新）
+
+上文是 `2fa37b4` 时的盘点，保留为当时的记录。本节记录模块化框架各批（第 1～11b 批、方案 B、迁移 R1～R4、生命周期 L1～L4、D3～D6）完成后的状态。页面验收和 E2E 由用户确认通过（2026-12-10，用户决定标记为已完成；本次未记录逐项执行结果）。
+
+| 模块 | 注册表 | `ctx.root` / `ctx.reportError` | 生命周期（`workspace` / `activate`） | 多语言 | 专用 E2E |
+|---|---|---|---|---|---|
+| Planner | 已接入（`startNow`） | 未接入（下一步候选） | 无 | 有 | `planner`、`planner-category-normalization`、`plan-user-journey` |
+| Weather | 已接入 | 已接入 | `plan`，切回时 `refresh(false)`（10 分钟缓存） | 中 / 英 / 日（D5） | `weather-dashboard` |
+| Stock | 已接入 | 已接入 | `plan`，切回时 `refresh(false)`（15 分钟缓存） | 中 / 英 / 日 | `stock-dashboard` |
+| AI 工作管理 | 已接入 | 已接入（R1） | `ai`，切回时重绘 | 有 | `ai-management-workspace` |
+| 外语学习 | 已接入 | 已接入（R1） | `language`，切回时重绘 | 无（界面固定中文） | `language-workspace`、`toeic-workspace` |
+| 日记 | 已接入 | 已接入（R2） | 无（计划工作区内的区块） | 有 | `development-diary` |
+| 仓库管理 | 已接入 | 已接入（R2） | 无（对话框，打开时自行刷新） | 有 | `repository-management-navigation`、`repository-management-bulk-clear` |
+| 学习会议 | 已接入 | 已接入（R3） | 无（自己的打开 / 关闭） | 有 | `learning-meetings`、`learning-meetings-smoke` |
+| 公司 | 已接入（`company-module.js` 单入口） | 已接入（R4） | `company`，切回时 website 重新加载客户、business 刷新当前标签页 | 有（website） | 5 个 `company-*` |
+| Agent | 已接入 | 不纳入（用户决定） | 无（对话框） | 无 | `agent-workspace`（D6） |
+
+公共部分：
+
+- 工作区切换（`workspace-shell.js`）、认证上下文（`auth-context.js`）、模块注册表（`module-registry.js`）已从业务模块移到主系统。
+- 离线缓存清单 `sw.js` 仍手动维护，但由 `validate-module-registry.mjs` 检查是否完整（D3）。
+- 所有模块的样式表都由 `index.html` 静态引入（D4）。
+- 每个模块目录都有 README，写明入口、数据、公共能力和测试。
+
+仍未处理（均为用户决定保持现状或以后再做）：
+
+- 认证方式：密码随每次请求发送、Planner / 日记 RPC 无限流（P-015，保持现状）。
+- 模块 owner 字段全部为空（保持现状）。
+- 没有 `destroy`：模块生命周期等于页面生命周期（见[模块生命周期设计](modular-framework-lifecycle-design-2026-12-10.md) §1）。
+- Planner 尚未接入 `ctx.root` / `ctx.reportError`。
+
 ---
 最后更新：2026-12-10

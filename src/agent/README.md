@@ -15,7 +15,7 @@
 
 ## 测试
 
-- E2E：`tests/e2e/agent-workspace.spec.js`（2026-12-10，基线 D6）。agent-api 全部由 `page.route` 模拟：空输入不发请求、账号错误提示、任务列表与转义、创建任务、关闭后清除密码。由手动工作流 `test:e2e:smoke` 运行，本地未执行。
+- E2E：`tests/e2e/agent-workspace.spec.js`（2026-12-10，基线 D6）。agent-api 全部由 `page.route` 模拟：空输入不发请求、账号错误提示、任务列表与转义、创建任务、关闭后清除密码。由手动工作流 `test:e2e:smoke` 运行；本地未执行，E2E 结果由用户确认视为通过（2026-12-10）。
 - 后端冒烟测试：见 [scripts/README.md](../../scripts/README.md) 中的 Agent API 冒烟测试。
 - 静态校验：`node scripts/validate-module-registry.mjs`
 

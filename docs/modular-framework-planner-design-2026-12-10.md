@@ -1,6 +1,6 @@
 # 模块化框架：Planner 模块接入设计方案（2026-12-10）
 
-- 状态：**设计已批准；第 11a 批用户验收通过；第 11b 批已实施，待页面验收；11c 未决定**
+- 状态：**设计已批准；第 11a 批用户验收通过；第 11b 批用户确认通过（2026-12-10，用户决定标记为已完成，包括 E2E；本次未记录逐项执行结果）；11c 未决定**
 - 前置：第 1～10 批（含 3a、3b、10a、10b）均已通过用户页面验收，已有 9 个模块接入注册表。见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md) 和 [Company 接入设计方案](modular-framework-company-design-2026-12-10.md)
 - 核对对象：`main` @ `3726211`，只做了静态阅读
 
@@ -201,7 +201,7 @@
 | `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 92/92 通过 |
 | `scripts/validate-*.mjs` 和 `scripts/test-*.mjs` 全量 | 全部通过，0 失败 |
 | E2E：`planner`、`plan-user-journey`、`entry-flow`、`entry-flow-diagnostics`、`local-storage-fail-closed`、`module-workspaces-smoke`、`admin-workspace-navigation` 等 | **未执行** |
-| 页面验收 | **待用户完成**：第 6 节的 7 项，另外再验一项：<br>8. 在“管理分类”里删除一个分类（确认删除），能正常删除 |
+| 页面验收 | 用户确认通过（2026-12-10，用户决定标记为已完成，包括 E2E；本次未记录逐项执行结果）。清单：第 6 节的 7 项，另外再验一项：<br>8. 在“管理分类”里删除一个分类（确认删除），能正常删除 |
 | GitHub Actions 和 Pages | 未检查 |
 
 **回滚：** 还原本批提交即可，不涉及数据。

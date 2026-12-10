@@ -3,7 +3,7 @@
 - 依据：[项目整体交接](./project-management/project-overall-handoff-2026-12-10.md) §2.4 第 2～3 项；契约原文见[基线与契约](./modular-framework-baseline-and-contract-2026-12-10.md) §5。
 - 核对基准：`main` @ `2e8cc4b`，只读核对源代码，**本文不改代码**。
 - 性质：差异盘点 + 试点建议。试点实施须用户批准后另行分批。
-- 前置状态：Planner 11b 与 Domain 第 6～10 批页面验收仍待用户完成；11c 按用户决定不做。P-014 新 E2E 工作流 Run #219 全部通过（smoke 回归 105 passed，含 Weather、Stock 专用 spec）。
+- 前置状态（编写时）：Planner 11b 与 Domain 第 6～10 批页面验收仍待用户完成（2026-12-10 已由用户确认通过）；11c 按用户决定不做。P-014 新 E2E 工作流 Run #219 全部通过（smoke 回归 105 passed，含 Weather、Stock 专用 spec）。
 
 ## 1. 当前契约（`module-registry.js`）实际提供什么
 
@@ -290,7 +290,7 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施；Weather 多语言**待页面验收**（已登记到 pending-work P-016，暂不阻塞后续工作） |
+| 状态 | 已实施；用户确认通过（2026-12-10，用户决定标记为已完成，包括 E2E；本次未记录逐项执行结果） |
 | 改动文件 | `src/weather/weather-dashboard.js`、`src/weather/README.md`、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-65-weather-i18n`）、基线文档 D3/D5 行 |
 | D3 | 不改 `sw.js` 的做法，加一条检查：`index.html` 引入的本地文件、它们的 ES 模块导入、模块运行时插入的样式表，都必须在 `APP_FILES` 中；`APP_FILES` 中的文件也必须存在。当前清单完整 |
 | D5 | Weather 新增 zh/en/ja 文案表（与 Stock 相同做法）；标题、`aria-label`、状态、按钮、城市名、天气描述、出行建议、日期格式都随语言变化；切换语言时按最后一次的数据和状态重新渲染。中文文字与原来完全相同 |
@@ -305,7 +305,7 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施；页面验收已计入 P-016，暂不阻塞 |
+| 状态 | 已实施；用户确认通过（2026-12-10，用户决定标记为已完成，包括 E2E；本次未记录逐项执行结果） |
 | 改动 | `index.html` 在 `<head>` 末尾加 `<link … language-workspace.css data-lw-style>`（就是原来 JS 插入的位置，层叠顺序不变）；`language-workspace.js` 删除插入代码；README、基线文档 D4 行；`sw.js` CACHE_NAME → `v10-73-66-language-css-static` |
 | 检查 | `validate-module-registry.mjs` 新增：样式表只引入一次、位于 `</head>` 前、模块不再插入；D3 检查继续确认它在 `APP_FILES` 中。E2E **未执行** |
 | 页面验收 | 打开外语学习，样式与之前一致（卡片、按钮、移动端布局） |
