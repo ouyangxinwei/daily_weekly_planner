@@ -25,6 +25,7 @@
 | 日常开发规则（只使用 main） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
 | 仓库管理模块 | [仓库管理说明](docs/repository-management.md) |
 | 当前开发状态与未完成事项 | [未完成事项索引](docs/project-management/pending-work.md) · [Planner Domain 重构专项交接](docs/planner-domain-refactoring-handoff-2026-12-10.md) |
+| 新一轮模块化框架重构交接 | [总方案与接手步骤](docs/modular-framework-refactoring-handoff-2026-12-10.md) |
 | 项目目录结构调查、模块归位和 2026-12-02 暂停点（已归档） | [项目结构评估与整理状态](docs/archive/historical-design/project-structure-assessment.md) · [旧交接快照](docs/archive/old-handoffs/current-handoff.md) |
 | 共同规范库关联机制（L0/L1/L2、映射、双向同步与反馈） | [工程规范治理](docs/engineering/standards-governance.md) · [基线审查记录](docs/engineering/ai-coding-standard-audit.md) |
 | Agent 自动化工作流（PLAN.md + run-plan.ps1） | [Agent 工作流实施指南](docs/agent-workflow.md) |
@@ -75,3 +76,7 @@
 > 该分支保存了 Agent 工作流（`run-plan.ps1` + Claude Code）首次真实执行 PLAN.md Step 1～5 的结果，用于 Agent 测试和验证留档（提交 `9295d0b`…`54c058c`，见 [Agent 工作流实施指南](docs/agent-workflow.md) 第 15、16 节）。
 > - 没有特殊需求不要删除该分支，包括本地和远程；合并到 `main` 后也不按常规自动清理。
 > - 确需删除时，必须先获得仓库所有者的明确确认；AI 助手不得自行删除。
+
+> [!CAUTION]
+> **永久重构备份分支：`Code_Refactoring_BK261209` 和 `Code_Refactoring_BK261210` 均禁止删除或修改。**
+> 两个分支分别保存不同时间点的完整恢复基线；新备份不替代旧备份。重构出现问题时应从备份读取或以其创建新的恢复分支，不得移动、重置或覆盖备份分支。具体提交 SHA、保留规则及 GitHub 服务端保护状态见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
