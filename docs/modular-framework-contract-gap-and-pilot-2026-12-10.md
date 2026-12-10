@@ -158,9 +158,9 @@
 3. 断网刷新后，在控制台执行 `await AppLogger.list({ module: 'Module:weather' })`，能看到一条函数名为 `refresh` 的 ERROR。
 4. 执行 `PlannerModules.list().find(m => m.id === 'weather').status`，结果为 `started`。
 
-## 10. 其余模块迁移计划（待批准）
+## 10. 其余模块迁移计划（用户批准，2026-12-10）
 
-Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[项目整体交接](./project-management/project-overall-handoff-2026-12-10.md) §2.4 第 4 项，先制定其余模块的迁移计划，批准后再按批实施。**本节只是计划，没有改代码。**
+Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[项目整体交接](./project-management/project-overall-handoff-2026-12-10.md) §2.4 第 4 项，先制定其余模块的迁移计划，用户已批准按计划执行：顺序 R1 → R2 → R3 → R4，Agent 不纳入，Planner 暂不纳入，采用 §10.1 的上报规则（2026-12-10）。
 
 ### 10.1 每个模块要做的事（与 Stock、Weather 相同）
 
@@ -202,5 +202,22 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 2. Agent 是否纳入（可选批）？
 3. Planner 暂不纳入是否同意？
 4. §10.1 的“上报 / 不上报”规则是否同意？
+
+## 11. 实施记录：迁移 R1（ai-management、language-learning）
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施，**待页面验收** |
+| 改动文件 | `src/ai-management/ai-management-workspace.js`、`src/language-learning/language-workspace.js`、两个模块的 README、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-61-rollout-r1`） |
+| ai-management | 根元素改用 `ctx.root`；加载（含已保存数据无法解析）、保存、导出失败经 `ctx.reportError` 上报，动作名 `load` / `save` / `export`；没有注册表时仍写 `console.error`。导入文件不合格不上报，保持原来的 `console.error` |
+| language-learning | 新增 `rootEl()`，所有按 id 查找根元素的地方（初始化、滚动、聚焦、点击范围判断）改为优先 `ctx.root`；本地读取失败、已保存数据无法识别（`load`）、V1 迁移写回失败（`migrate`）、保存失败（`save`）上报；导入无效 JSON 不上报 |
+| 未改动 | LocalStorage key 和数据格式、界面文字和提示、导入导出逻辑、`index.html` 中的 `?v=2.1.2` 参数 |
+| 检查 | 静态检查和两个假 DOM 行为测试（已保存数据损坏 / 存储被禁用时各上报一次，并渲染到 `ctx.root`）；E2E **未执行**（`ai-management`、`language-workspace`、`toeic-workspace` 等 spec 由 GitHub Actions 手动工作流覆盖） |
+
+页面验收清单：
+1. AI 工作管理：列表显示、评分、隐藏、新增和编辑工具、导出 JSON、导入 JSON 都正常。
+2. 外语学习区：各标签页切换、新增和编辑内容、练习、托业题库、导入导出都正常；切换标签后页面回到顶部。
+3. 正常使用后，在控制台执行 `await AppLogger.list({ module: 'Module:ai-management' })` 和 `await AppLogger.list({ module: 'Module:language-learning' })`，结果都是空数组。
+4. （可选）在 AI 工作管理中导入一个无效 JSON：界面提示文件无效，`AppLogger.list({ module: 'Module:ai-management' })` 仍为空。
 
 最后核对日期：2026-12-10

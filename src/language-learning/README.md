@@ -9,6 +9,7 @@
 | 入口 | `window.PlannerModules.register({ id: 'language-learning', mount: '#language-workspace-root', init })`；没有注册表时按原方式在 DOM 就绪后调用 `init()` |
 | 挂载点 | 主页面在共享头部 `#shared-workspace-header` 之后提供静态的 `<section id="language-workspace-root">`；如果页面上没有，`init()` 仍会在同一位置创建它 |
 | 使用的公共能力 | 工作区：`ctx.workspace.current()`，取不到时回退到 `window.PlannerWorkspace`；事件 `planner-workspace-change`。二者都由主系统的 `workspace-shell.js` 提供。本模块不使用 i18n（界面文字固定为中文） |
+| 挂载点和错误上报（迁移 R1） | 通过注册表启动时使用 `ctx.root`，按 id 查找只留给没有注册表的启动方式。本地数据读取失败、已保存数据无法识别（`load`）、V1 迁移写回失败（`migrate`）、保存失败（`save`）时调用 `ctx.reportError` 写入 AppLogger，界面提示不变。导入无效 JSON 属于用户错误，不上报。见 [契约差异表与试点方案](../../docs/modular-framework-contract-gap-and-pilot-2026-12-10.md) §11 |
 | 数据归属 | LocalStorage `personal-language-study-workspace:v1` 及其备份 `personal-language-study-workspace:v1:pre-v2-backup`；不访问 Supabase |
 | 测试 | `tests/e2e/language-workspace.spec.js`、`tests/e2e/toeic-workspace.spec.js`；静态校验 `scripts/validate-v10.35.mjs`、`validate-v10.38.mjs` |
 

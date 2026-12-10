@@ -315,13 +315,62 @@ assert.ok(!/signIn|signOut|announce/.test(registrySource), 'registry ctx never e
 const ai = fs.readFileSync('src/ai-management/ai-management-workspace.js', 'utf8');
 assert.ok(html.indexOf('src="./src/ai-management/ai-management-workspace.js"') > shellIdx, 'AI Management loads after the registry and workspace shell');
 assert.match(ai, /PlannerModules\.register\(\{id:'ai-management'[^}]*mount:'#aiwm-app',init\}\)/, 'AI Management registers through the registry');
-assert.match(ai, /function init\(ctx\)\{\nif\(ctx\)\{i18n=ctx\.i18n\|\|null;workspace=ctx\.workspace\|\|null;\}/, 'AI Management takes i18n and workspace from ctx');
+assert.match(ai, /function init\(ctx\)\{\nif\(ctx\)\{i18n=ctx\.i18n\|\|null;workspace=ctx\.workspace\|\|null;if\(ctx\.root\)root=ctx\.root;if\(typeof ctx\.reportError==='function'\)reportError=ctx\.reportError;\}/, 'AI Management takes i18n, workspace, root and reportError from ctx');
 assert.match(ai, /\(i18n\|\|window\.PlannerI18n\)\?\.t\(s\)/, 'AI Management translates via ctx.i18n with a global fallback');
 assert.match(ai, /\(workspace\|\|window\.PlannerWorkspace\)\?\.current\(\)==='ai'/, 'AI Management checks the workspace via ctx.workspace with a global fallback');
 assert.match(ai, /const KEY='planner:ai-work-management:v1',SCHEMA=2/, 'AI Management storage key and schema are unchanged');
 // All side effects (DOM listeners, load/render) happen inside init, not at script top level.
 const beforeInit = ai.slice(0, ai.indexOf('function init(ctx){'));
 assert.ok(!/^(root|window)\.addEventListener/m.test(beforeInit) && !/^load\(\);render\(\);/m.test(beforeInit), 'no listeners or rendering before init');
+
+// Rollout R1: AI Management reports storage failures through ctx.reportError (console.error only without ctx).
+assert.match(ai, /catch\(e\)\{report\(e,'save'\);return false;\}/, 'AI Management reports save failures');
+assert.match(ai, /catch\(e\)\{state=null;readOnly=true;report\(e,'load'\);\}/, 'AI Management reports load failures');
+assert.match(ai, /catch\(e\)\{report\(e,'export'\);/, 'AI Management reports export failures');
+assert.match(ai, /console\.error\('\[AI Work Management\] import failed',e\)/, 'an invalid import file is not reported (user error), it keeps console.error');
+assert.equal((ai.replace(/^\/\/.*$/gm, '').match(/console\.error/g) || []).length, 2, 'only the legacy fallback and the import path still use console.error');
+await (async () => {
+  const fakeNode = () => ({ innerHTML: '', hidden: false, textContent: '', addEventListener() {} });
+  const staticMount = fakeNode(), ctxRoot = fakeNode();
+  const reported = [];
+  const document = { getElementById: id => (id === 'aiwm-app' ? staticMount : null) };
+  const window = { addEventListener() {}, PlannerModules: { register(d) { d.init({ i18n: null, workspace: null, root: ctxRoot, reportError: (e, action) => reported.push({ e, action }) }); } } };
+  const localStorage = { getItem: () => '{not json', setItem() {} };
+  vm.runInNewContext(ai, { window, document, localStorage, console: { error() { throw new Error('console.error must not be used with ctx'); } } });
+  assert.equal(reported.length, 1, 'AI Management reports unreadable stored data once');
+  assert.equal(reported[0].action, 'load', 'AI Management names the load step');
+  assert.match(ctxRoot.innerHTML, /aiwm-error/, 'AI Management renders the read-only notice into ctx.root');
+  assert.equal(staticMount.innerHTML, '', 'AI Management does not render into the id lookup when ctx.root is given');
+})();
+
+// Rollout R1: Language Learning uses ctx.root and reports storage failures through ctx.reportError.
+assert.match(language, /if \(ctx\.root\) mountRoot = ctx\.root;\s*if \(typeof ctx\.reportError === 'function'\) reportError = ctx\.reportError;/, 'Language Learning takes root and reportError from ctx');
+assert.match(language, /const rootEl = \(\) => mountRoot \|\| \$\(ROOT\);/, 'Language Learning keeps the id lookup only as the fallback');
+assert.ok(!/\$\(ROOT\)(?!;)/.test(language.replace('const rootEl = () => mountRoot || $(ROOT);', '')), 'Language Learning finds its root only through rootEl()');
+assert.match(language, /catch \(e\) \{ report\(e, 'save'\); toast\('保存失败：请检查浏览器存储空间。'\); return false; \}/, 'Language Learning reports save failures and keeps the toast');
+assert.match(language, /catch \(e\) \{ readOnly = true; report\(e, 'load'\); return; \}/, 'Language Learning reports storage read failures');
+assert.match(language, /report\(e, 'migrate'\);/, 'Language Learning reports migration write failures');
+assert.match(language, /catch \(e\) \{ toast\(e\.message \|\| '导入失败'\); \}/, 'an invalid import file is not reported (user error)');
+await (async () => {
+  const fakeNode = () => ({ innerHTML: '', dataset: {}, addEventListener() {}, querySelector() { return null; }, contains() { return false; } });
+  const ctxRoot = fakeNode();
+  const header = fakeNode();
+  const reported = [];
+  const document = {
+    documentElement: { dataset: { workspace: 'plan' } },
+    head: { append() {} },
+    querySelector: () => ({}),
+    getElementById: id => (id === 'app-shell' ? { querySelector: () => header } : null),
+    createElement: () => { throw new Error('Language Learning must not create a mount when ctx.root is given'); }
+  };
+  const window = { addEventListener() {}, PlannerModules: { register(d) { d.init({ workspace: { current: () => 'plan' }, root: ctxRoot, reportError: (e, action) => reported.push({ e, action }) }); } } };
+  const localStorage = { getItem() { throw new Error('storage blocked'); }, setItem() {} };
+  vm.runInNewContext(language, { window, document, localStorage, console });
+  assert.match(ctxRoot.innerHTML, /id="lw-view"/, 'Language Learning renders into ctx.root');
+  assert.equal(reported.length, 1, 'Language Learning reports a blocked storage read once');
+  assert.equal(reported[0].action, 'load');
+  assert.equal(reported[0].e.message, 'storage blocked');
+})();
 
 // Batch 5: Diary starts through the registry and uses ctx.i18n / ctx.auth.
 const diary = fs.readFileSync('src/diary/diary.js', 'utf8');
@@ -379,7 +428,7 @@ const lwMount = html.indexOf('<section id="language-workspace-root" aria-label="
 assert.ok(lwMount > headerEnd && lwMount < html.indexOf('id="top-secondary"'), 'static language mount sits right after the shared header, where init() used to create it');
 assert.match(html, /<script type="module" src="\.\/src\/language-learning\/language-workspace\.js\?v=2\.1\.2"><\/script>/, 'language module cache-buster bumped to 2.1.2');
 assert.match(language, /PlannerModules\.register\(\{ id: 'language-learning'[^}]*mount: '#' \+ ROOT, init \}\)/, 'Language Learning registers through the registry');
-assert.match(language, /function init\(ctx\) \{\n  if \(ctx\) workspaceApi = ctx\.workspace \|\| null;/, 'Language Learning takes the workspace API from ctx');
+assert.match(language, /function init\(ctx\) \{\n  if \(ctx\) \{\n    workspaceApi = ctx\.workspace \|\| null;/, 'Language Learning takes the workspace API from ctx');
 assert.match(language, /\(workspaceApi \|\| window\.PlannerWorkspace\)\?\.current\?\.\(\)/, 'Language Learning checks the workspace via ctx.workspace with a global fallback');
 assert.ok(language.includes("const KEY = 'personal-language-study-workspace:v1';") && language.includes("const WORKSPACE_VERSION = '2.1.0';"), 'Language Learning storage key and data version are unchanged');
 assert.ok(language.includes("root.id = ROOT;"), 'init() still creates the mount if the host page lacks it');

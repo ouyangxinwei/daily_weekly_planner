@@ -6,6 +6,10 @@
 const KEY = 'personal-language-study-workspace:v1';
 const BACKUP_KEY = KEY + ':pre-v2-backup';
 const ROOT = 'language-workspace-root';
+// Registry ctx (rollout R1): mountRoot = ctx.root, reportError = ctx.reportError; both stay null on the legacy boot path.
+let mountRoot = null, reportError = null;
+const rootEl = () => mountRoot || $(ROOT);
+const report = (e, step) => { if (reportError) reportError(e, step); };
 const SCHEMA = 2;
 const WORKSPACE_VERSION = '2.1.0';
 const PAGE_SIZE = 10;
@@ -154,13 +158,14 @@ function upgrade(d) {
 
 function load() {
   let raw = null;
-  try { raw = localStorage.getItem(KEY); } catch (e) { readOnly = true; return; }
+  try { raw = localStorage.getItem(KEY); } catch (e) { readOnly = true; report(e, 'load'); return; }
   if (!raw) { data = fresh(); return; }
   let parsed = null;
   try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
   const upgraded = upgrade(parsed);
   if (!upgraded) {
     readOnly = true;
+    report(new Error('Stored language data could not be read; kept read-only'), 'load');
     rawUnreadable = raw;
     data = fresh();
     return;
@@ -176,6 +181,7 @@ function load() {
     } catch (e) {
       // 写入失败：按只读方式使用迁移后的内存数据，原数据未修改
       readOnly = true;
+      report(e, 'migrate');
     }
   }
 }
@@ -183,7 +189,7 @@ function load() {
 function save() {
   if (readOnly) { toast('当前为只读模式，更改未保存。请先在「数据管理」导出原始数据。'); return false; }
   try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
-  catch (e) { toast('保存失败：请检查浏览器存储空间。'); return false; }
+  catch (e) { report(e, 'save'); toast('保存失败：请检查浏览器存储空间。'); return false; }
 }
 
 function toast(s) {
@@ -787,19 +793,19 @@ function openDetail(id) {
   detailFrom = tab; detailId = id; reveal = false; noteEditing = null;
   ensureStarted(item);
   render();
-  $(ROOT)?.scrollIntoView({ block: 'start' });
+  rootEl()?.scrollIntoView({ block: 'start' });
 }
 
-const scrollToTop = () => $(ROOT)?.scrollIntoView({ block: 'start' });
+const scrollToTop = () => rootEl()?.scrollIntoView({ block: 'start' });
 // 整页重绘后把键盘焦点放回原来的按钮
 function focusAfterRender(selector) {
-  const n = document.querySelector('#' + ROOT + ' ' + selector);
+  const n = rootEl()?.querySelector(selector);
   if (n) n.focus({ preventScroll: true });
 }
 
 function onClick(e) {
   const el = e.target.closest('[data-act]');
-  if (!el || !$(ROOT).contains(el)) return;
+  if (!el || !rootEl().contains(el)) return;
   const id = el.dataset.id;
   switch (el.dataset.act) {
     case 'tab': setTab(el.dataset.tab); break;
@@ -878,7 +884,11 @@ function isLanguageWorkspace() {
 }
 
 function init(ctx) {
-  if (ctx) workspaceApi = ctx.workspace || null;
+  if (ctx) {
+    workspaceApi = ctx.workspace || null;
+    if (ctx.root) mountRoot = ctx.root;
+    if (typeof ctx.reportError === 'function') reportError = ctx.reportError;
+  }
   const app = $('app-shell'), header = app?.querySelector('.top');
   if (!app || !header) return;
   if (!document.querySelector('link[data-lw-style]')) {
@@ -886,7 +896,7 @@ function init(ctx) {
     link.rel = 'stylesheet'; link.href = './src/language-learning/language-workspace.css'; link.dataset.lwStyle = '';
     document.head.append(link);
   }
-  let root = $(ROOT);
+  let root = rootEl();
   if (!root) {
     root = document.createElement('section');
     root.id = ROOT;
