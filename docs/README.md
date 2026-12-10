@@ -48,7 +48,7 @@
 
 ## 4. 历史设计、数据库资料与归档
 
-归档文档位于 `docs/archive/`，只作历史参考，不是当前开发入口；当前状态以第 1 节核心文档和[未完成事项索引](project-management/pending-work.md)为准。
+归档文档位于 `docs/archive/`，只作历史参考，不是当前开发入口；按历史设计、已完成项目、暂停项目和旧交接快照分类。暂停项目不代表已完成；当前状态以第 1 节核心文档和[未完成事项索引](project-management/pending-work.md)为准。
 
 - [早期数据库认证设计（V1–V9 历史档案）](archive/historical-design/database_auth_design_document.md)：保留历史设计演进；不是当前产品或认证实现的权威说明。当前状态请以产品规范、技术手册及相关专项文档为准。
 - [Supabase 数据表统一管理清单](archive/completed-projects/supabase-data-table-management-inventory.md)：2026-11-30 对应 V10.73.17 的一次性数据库盘点快照，不是实时台账。
@@ -56,8 +56,8 @@
 - [慢慢计划代码体检与重构候选清单（2026-12-07）](archive/historical-design/code-health-check-and-refactoring-plan-2026-12-07.md)：早期代码体检依据；后续评估见深度重构评估报告。
 - [项目目录整理阶段交接（2026-12-02 快照）](archive/old-handoffs/current-handoff.md)：旧交接快照，不代表当前状态。
 - [旧版计划迁移验收（Phase 2）](archive/completed-projects/phase2_plan_migration_validation.md)：迁移验收证据。
-- [Claude Code 云端定时任务试点记录](archive/completed-projects/claude-code-scheduled-task-trial.md)：P-005 试点记录（状态：暂停，见未完成事项索引）。
-- [家庭协作与 AI 实践计划](archive/completed-projects/family-collaboration-ai-plan.md)：P-006 计划背景（状态：暂停，见未完成事项索引）。
+- [Claude Code 云端定时任务试点记录](archive/paused-projects/claude-code-scheduled-task-trial.md)：P-005 试点记录（状态：暂停，见未完成事项索引）。
+- [家庭协作与 AI 实践计划](archive/paused-projects/family-collaboration-ai-plan.md)：P-006 计划背景（状态：暂停，见未完成事项索引）。
 - [Supabase 初始化 SQL](supabase-setup.sql)。
 - 历史迁移脚本保留为独立文件；执行前必须确认目标数据库、适用版本和授权，不从文档目录索引直接推定可执行。
 
