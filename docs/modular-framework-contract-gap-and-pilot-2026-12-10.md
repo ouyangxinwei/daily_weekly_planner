@@ -261,7 +261,7 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施，**待页面验收** |
+| 状态 | 已实施，**用户页面验收通过（2026-12-10）** |
 | 改动文件 | `src/company/company-context.js`、`company-website.js`、`company-business.js`、`company-records-workspace.js`、`src/company/README.md`、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-64-rollout-r4`） |
 | company-context.js | 新增 `root()`（优先 `ctx.root`，否则按 id 查找静态挂载点）、`reportError(error, action)`（没有注册表时不做任何事）、`reportApiError(error, action, code)`（按错误码判断是否上报） |
 | 三个部分 | 按 id 查找根元素的 3 处改为 `root()`；各自的请求函数在网络失败和服务返回错误时上报一次，动作名 `website-<method>` / `business-<method>` / `records-<method>`；文件直传失败上报 `records-upload`（文件过大 413 不报）。动作名不含请求路径，因为路径里可能有搜索词 |
@@ -277,5 +277,11 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 4. 正常使用后，在控制台执行 `await AppLogger.list({ module: 'Module:company' })`，结果为空数组。
 5. （可选）删除一个仍被项目关联的客户：界面提示不能删除，第 4 项的查询结果仍为空。
 6. （可选）断网后点客户页的“刷新”：界面提示网络失败，日志里有 `website-get` 的 ERROR（若业务标签同时刷新，也会有 `business-get`）。
+
+## 15. 迁移计划完成情况与下一步
+
+- R1～R4 都已实施并通过用户页面验收（2026-12-10）。除 Agent（按计划不纳入）和 Planner（暂不纳入）外，其余 8 个模块都通过 `ctx.root` 取得挂载点，并按 §10.1 的规则上报失败。
+- §3 的契约缺口：第 1、2 项已由方案 B 解决；第 3 项（销毁和重复进入）、第 4 项（认证面，P-015）、第 5 项（owner）仍未处理。
+- 下一步是阶段 5 系统集成验收，场景清单和测试数据规则见 [模块化框架阶段 5 系统集成验收场景](modular-framework-stage5-integration-acceptance-2026-12-10.md)，执行前需用户确认其中第 6 节。
 
 最后核对日期：2026-12-10

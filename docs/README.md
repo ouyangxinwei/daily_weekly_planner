@@ -30,7 +30,8 @@
 
 - [未完成事项索引](project-management/pending-work.md)：长期事项状态、当前进度和恢复入口；本次文档整理后续工作登记为 P-012。
 - [项目整体未完成事项与重构遗留交接（2026-12-10）](project-management/project-overall-handoff-2026-12-10.md)：面向其他接手人，汇总模块化重构遗留、系统验收、技术债、测试体系和文档治理后续工作。
-- [模块注册契约差异表与独立性试点方案（2026-12-10）](modular-framework-contract-gap-and-pilot-2026-12-10.md)：10 个模块对注册契约的实际使用差异、契约缺口（挂载点缺失静默、异步失败不可见、无销毁生命周期、认证面过宽、owner 为空），Stock 试点（方案 A、B）和 Weather 推广已实施并通过页面验收；其余模块迁移计划（§10）待批准。
+- [模块注册契约差异表与独立性试点方案（2026-12-10）](modular-framework-contract-gap-and-pilot-2026-12-10.md)：10 个模块对注册契约的实际使用差异、契约缺口（挂载点缺失静默、异步失败不可见、无销毁生命周期、认证面过宽、owner 为空），Stock 试点（方案 A、B）、Weather 推广和迁移 R1～R4 均已实施并通过页面验收（Agent 不纳入、Planner 暂不纳入）。
+- [模块化框架阶段 5：系统集成验收场景与测试数据（2026-12-10）](modular-framework-stage5-integration-acceptance-2026-12-10.md)：登录与权限、模块切换、数据隔离、持久化、备份恢复、升级兼容、错误可见性七类场景和测试数据规则；尚未执行，待用户确认测试账号和执行方式。
 - [深度重构评估报告（2026-12-09）](deep-refactoring-assessment-2026-12-09.md)：第一阶段仓库全面检查、架构风险、测试现状和后续重构建议。
 - [Planner Domain 重构专项交接（2026-12-10）](planner-domain-refactoring-handoff-2026-12-10.md)：Planner Domain 已完成批次、最新验收状态、兼容性约束及接手后的任务顺序。
 - [Planner Domain 重构过程记录：第 7～10 批（2026-12-10）](planner-domain-refactoring-log-2026-12-10.md)：从接手交接文档到第 7～10 批完成的完整流程、统一测试结果（Playwright 34 passed、静态校验与基线一致）和页面验收清单。
