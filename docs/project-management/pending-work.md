@@ -353,6 +353,7 @@
   1. **Planner 11b 页面验收**：见 [Planner 模块接入设计](../modular-framework-planner-design-2026-12-10.md) §6 及 §10（8 项）。
   2. **Planner Domain 第 6～10 批页面验收**：见 P-013。
   3. **Weather 多语言（D5）和外语学习样式静态引入（D4）页面验收**：见[契约差异表与试点方案](../modular-framework-contract-gap-and-pilot-2026-12-10.md) §16、§17。
+  3a. **生命周期 L1 + L2（注册表钩子、AI 工作管理试点）页面验收**：见[模块生命周期设计](../modular-framework-lifecycle-design-2026-12-10.md) §9。
   4. **阶段 5 系统集成验收**：35 个场景，见[阶段 5 验收场景](../modular-framework-stage5-integration-acceptance-2026-12-10.md)；执行前需确认测试账号和执行方式（该文 §6）。
   5. **手动 E2E 运行**：Stock 试点、Weather、迁移 R1～R4、D5 提交后尚未在 GitHub Actions 手动工作流（Manual Playwright regression and stability）上运行；其中 R4（公司）没有假 DOM 行为测试，最依赖 5 个 Company E2E spec。
 - **已完成（供对照）**：Stock 方案 A、B，Weather ctx 推广，迁移 R1～R4 均已通过用户页面验收（2026-12-10）。

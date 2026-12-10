@@ -349,7 +349,9 @@ assert.ok(!/signIn|signOut|announce/.test(registrySource), 'registry ctx never e
 // Batch 4: AI Management starts through the registry and uses ctx.i18n / ctx.workspace.
 const ai = fs.readFileSync('src/ai-management/ai-management-workspace.js', 'utf8');
 assert.ok(html.indexOf('src="./src/ai-management/ai-management-workspace.js"') > shellIdx, 'AI Management loads after the registry and workspace shell');
-assert.match(ai, /PlannerModules\.register\(\{id:'ai-management'[^}]*mount:'#aiwm-app',init\}\)/, 'AI Management registers through the registry');
+assert.match(ai, /PlannerModules\.register\(\{id:'ai-management'[^}]*mount:'#aiwm-app',workspace:'ai',init,activate:\(\)=>render\(\)\}\)/, 'AI Management registers through the registry with the ai workspace and an activate hook (lifecycle L2)');
+assert.match(ai, /else\{init\(\);window\.addEventListener\('planner-workspace-change',/, 'only the legacy path keeps its own workspace listener');
+assert.equal((ai.match(/planner-workspace-change/g) || []).length, 1, 'AI Management has no workspace listener inside init');
 assert.match(ai, /function init\(ctx\)\{\nif\(ctx\)\{i18n=ctx\.i18n\|\|null;workspace=ctx\.workspace\|\|null;if\(ctx\.root\)root=ctx\.root;if\(typeof ctx\.reportError==='function'\)reportError=ctx\.reportError;\}/, 'AI Management takes i18n, workspace, root and reportError from ctx');
 assert.match(ai, /\(i18n\|\|window\.PlannerI18n\)\?\.t\(s\)/, 'AI Management translates via ctx.i18n with a global fallback');
 assert.match(ai, /\(workspace\|\|window\.PlannerWorkspace\)\?\.current\(\)==='ai'/, 'AI Management checks the workspace via ctx.workspace with a global fallback');
@@ -357,6 +359,29 @@ assert.match(ai, /const KEY='planner:ai-work-management:v1',SCHEMA=2/, 'AI Manag
 // All side effects (DOM listeners, load/render) happen inside init, not at script top level.
 const beforeInit = ai.slice(0, ai.indexOf('function init(ctx){'));
 assert.ok(!/^(root|window)\.addEventListener/m.test(beforeInit) && !/^load\(\);render\(\);/m.test(beforeInit), 'no listeners or rendering before init');
+
+// Lifecycle L2: through the real registry, switching back to the ai workspace re-renders once; init adds no workspace listener.
+await (async () => {
+  let ws = 'plan';
+  const winListeners = {};
+  const host = { id: 'aiwm-app', innerHTML: '', hidden: false, textContent: '', addEventListener() {} };
+  const document = { readyState: 'complete', querySelector: sel => (sel === '#aiwm-app' ? host : null), getElementById: id => (id === 'aiwm-app' ? host : null), addEventListener() {} };
+  const window = { addEventListener: (type, fn) => { (winListeners[type] ||= []).push(fn); }, PlannerWorkspace: { current: () => ws } };
+  const store = {};
+  const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const sandbox = { window, document, localStorage, console, confirm: () => false, setTimeout, clearTimeout, Intl, Date, JSON };
+  vm.runInNewContext(registrySource, sandbox);
+  vm.runInNewContext(ai, sandbox);
+  assert.equal(window.PlannerModules.list().find(m => m.id === 'ai-management').status, 'started');
+  assert.equal(winListeners['planner-workspace-change'].length, 1, 'only the registry listens to workspace changes');
+  const fire = next => { ws = next; winListeners['planner-workspace-change'].forEach(fn => fn()); };
+  host.innerHTML = '';
+  fire('language');
+  assert.equal(host.innerHTML, '', 'switching to another workspace does not render AI Management');
+  fire('ai');
+  assert.ok(host.innerHTML.length > 0, 'switching back to ai re-renders through activate');
+  assert.equal(window.PlannerModules.list().find(m => m.id === 'ai-management').active, true);
+})();
 
 // Rollout R1: AI Management reports storage failures through ctx.reportError (console.error only without ctx).
 assert.match(ai, /catch\(e\)\{report\(e,'save'\);return false;\}/, 'AI Management reports save failures');
@@ -711,6 +736,53 @@ for (const [name, marker] of [
   assert.equal(core.split(marker).length, 2, marker + ' appears once');
 }
 assert.ok(core.indexOf('const __plannerTraceOriginals=') < core.indexOf('    function installActionTracing(){'), 'trace originals are captured before the tracing step is defined');
+
+// Lifecycle L1: activate / deactivate on workspace re-entry (docs/modular-framework-lifecycle-design-2026-12-10.md §3).
+{
+  let ws = 'plan';
+  const winListeners = {};
+  const logged = [];
+  const mounts = { '#a': { id: 'a' }, '#b': { id: 'b' }, '#c': { id: 'c' }, '#d': { id: 'd' } };
+  const document = { readyState: 'complete', querySelector: sel => mounts[sel] || null, addEventListener() {} };
+  const window = {
+    addEventListener: (type, fn) => { (winListeners[type] ||= []).push(fn); },
+    PlannerWorkspace: { current: () => ws },
+    AppLogger: { error: (source, action, message) => logged.push({ source, action, message }) }
+  };
+  vm.runInNewContext(registrySource, { window, document, console });
+  const api = window.PlannerModules;
+  assert.equal((winListeners['planner-workspace-change'] || []).length, 1, 'the registry adds one workspace listener');
+  const calls = [];
+  let initCtx = null;
+  api.register({ id: 'ai-mod', mount: '#a', workspace: 'ai', init: ctx => { initCtx = ctx; calls.push('init:ai'); }, activate: ctx => calls.push(['activate:ai', ctx === initCtx]), deactivate: () => calls.push('deactivate:ai') });
+  api.register({ id: 'plan-mod', mount: '#b', workspace: 'plan', init: () => calls.push('init:plan'), activate: () => calls.push('activate:plan'), deactivate: () => calls.push('deactivate:plan') });
+  api.register({ id: 'bad', mount: '#c', workspace: 'ai', init: () => {}, activate: () => { throw new Error('boom'); }, deactivate: () => Promise.reject(new Error('later')) });
+  api.register({ id: 'dead', mount: '#d', workspace: 'ai', init: () => { throw new Error('init failed'); }, activate: () => calls.push('activate:dead') });
+  api.register({ id: 'plain', mount: '#a', init: () => {} });
+  assert.throws(() => api.register({ id: 'x1', mount: '#a', init() {}, workspace: 'other' }), /invalid workspace/);
+  assert.throws(() => api.register({ id: 'x2', mount: '#a', init() {}, activate: 'no' }), /activate must be a function/);
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), ['init:ai', 'init:plan'], 'no hooks at first start');
+  const state = id => { const m = api.list().find(x => x.id === id); return m.workspace + '/' + m.active; };
+  assert.equal(state('plan-mod'), 'plan/true', 'a module starting in its workspace is active');
+  assert.equal(state('ai-mod'), 'ai/false');
+  assert.equal(state('plain'), 'null/false', 'modules without workspace keep the old behaviour');
+  const fire = next => { ws = next; winListeners['planner-workspace-change'].forEach(fn => fn()); };
+  calls.length = 0; fire('ai');
+  assert.deepEqual(JSON.parse(JSON.stringify(calls)), ['deactivate:plan', ['activate:ai', true]], 'leave first, then enter; hooks get the init ctx');
+  calls.length = 0; fire('ai');
+  assert.deepEqual(calls, [], 'an event without a real change calls nothing');
+  calls.length = 0; fire('language');
+  assert.deepEqual(calls, ['deactivate:ai']);
+  calls.length = 0; fire('plan');
+  assert.deepEqual(calls, ['activate:plan']);
+  await new Promise(r => setTimeout(r, 0));
+  const badLogs = logged.filter(l => l.source === 'Module:bad').map(l => l.action + ':' + l.message);
+  assert.deepEqual(badLogs, ['activate:boom', 'deactivate:later'], 'hook errors are reported with the hook name');
+  assert.equal(api.list().find(m => m.id === 'bad').status, 'started', 'a hook error does not mark the module failed');
+  assert.ok(!calls.includes('activate:dead') && api.list().find(m => m.id === 'dead').active === false, 'failed modules get no hooks');
+  delete window.PlannerWorkspace; calls.length = 0; fire('ai');
+  assert.deepEqual(calls, [], 'no hooks without PlannerWorkspace');
+}
 
 // D4: Language Learning styles are a static <link> at the end of <head>, no longer injected by the module.
 assert.ok(/<link rel="stylesheet" href="\.\/src\/language-learning\/language-workspace\.css" data-lw-style>\n<\/head>/.test(html), 'index.html loads the Language Learning stylesheet last in <head>, where the injected link used to go');

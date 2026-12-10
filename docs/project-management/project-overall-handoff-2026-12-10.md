@@ -61,7 +61,7 @@
 3. 选择一个边界清楚的模块作为独立性试点（先评估 Weather 或 Stock，不预先认定必须选哪一个）。
    - 差异表、Stock 试点和其余模块迁移（R1～R4，均已页面验收）：[模块注册契约差异表与独立性试点方案](../modular-framework-contract-gap-and-pilot-2026-12-10.md)。
    - 阶段 5 场景清单（未执行）：[模块化框架阶段 5 系统集成验收场景](../modular-framework-stage5-integration-acceptance-2026-12-10.md)。
-   - 生命周期设计（待批准，未改代码）：[模块生命周期设计](../modular-framework-lifecycle-design-2026-12-10.md)。
+   - 生命周期设计（已批准；L1 注册表、L2 AI 工作管理已实施，待页面验收）：[模块生命周期设计](../modular-framework-lifecycle-design-2026-12-10.md)。
 4. 试点通过后再制定其余模块迁移计划；避免为了统一而引入不必要的 Domain/Application/Infrastructure 层。
 5. 最后完成阶段 5 集成验收，并更新模块清单和交接文档。
 

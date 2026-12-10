@@ -9,11 +9,22 @@
 // Plan B (contract gap and pilot doc section 5): a missing mount and an init() Promise that rejects
 // are reported through AppLogger and the module status, instead of staying silent. ctx.reportError
 // takes an optional action name so a module can say which step failed (default 'init').
+// Lifecycle L1 (docs/modular-framework-lifecycle-design-2026-12-10.md section 3): a module may declare
+// workspace ('plan' | 'language' | 'company' | 'ai') with optional activate(ctx) / deactivate(ctx).
+// The registry listens to planner-workspace-change once and calls activate when the current workspace
+// becomes the module's workspace again, deactivate when it stops being it. Not called at first start
+// (init does the first render). Hook errors are reported as 'activate' / 'deactivate'; status stays 'started'.
 (function (global) {
   'use strict';
   if (global.PlannerModules) return;
 
   const modules = new Map();
+  const WORKSPACES = ['plan', 'language', 'company', 'ai'];
+
+  function currentWorkspace() {
+    const ws = global.PlannerWorkspace;
+    return ws && typeof ws.current === 'function' ? ws.current() : null;
+  }
 
   function reportError(id, error, action) {
     const message = error && error.message ? error.message : String(error);
@@ -51,6 +62,8 @@
       }) : null,
       reportError: (error, action) => reportError(entry.id, error, action)
     };
+    entry.ctx = ctx;
+    entry.active = entry.workspace !== null && currentWorkspace() === entry.workspace;
     try {
       const result = entry.init(ctx);
       entry.status = 'started';
@@ -66,6 +79,29 @@
     }
   }
 
+  function runHook(entry, name) {
+    const hook = entry[name];
+    if (typeof hook !== 'function') return;
+    try {
+      const result = hook(entry.ctx);
+      if (result && typeof result.then === 'function') result.then(null, error => reportError(entry.id, error, name));
+    } catch (error) {
+      reportError(entry.id, error, name);
+    }
+  }
+
+  function onWorkspaceChange() {
+    const now = currentWorkspace();
+    if (now === null) return;
+    const started = Array.from(modules.values()).filter(m => m.status === 'started' && m.workspace !== null);
+    const leaving = started.filter(m => m.active && m.workspace !== now);
+    const entering = started.filter(m => !m.active && m.workspace === now);
+    leaving.forEach(m => { m.active = false; runHook(m, 'deactivate'); });
+    entering.forEach(m => { m.active = true; runHook(m, 'activate'); });
+  }
+
+  if (typeof global.addEventListener === 'function') global.addEventListener('planner-workspace-change', onWorkspaceChange);
+
   function whenReady(fn) {
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
     else fn();
@@ -77,7 +113,14 @@
     if (typeof d.mount !== 'string' || !d.mount) throw new Error('PlannerModules: mount selector is required for ' + d.id);
     if (typeof d.init !== 'function') throw new Error('PlannerModules: init() is required for ' + d.id);
     if (modules.has(d.id)) throw new Error('PlannerModules: duplicate module id ' + d.id);
-    const entry = { id: d.id, name: d.name || d.id, owner: d.owner || '', mount: d.mount, init: d.init, status: 'registered' };
+    if (d.workspace !== undefined && !WORKSPACES.includes(d.workspace)) throw new Error('PlannerModules: invalid workspace for ' + d.id);
+    ['activate', 'deactivate'].forEach(name => {
+      if (d[name] !== undefined && typeof d[name] !== 'function') throw new Error('PlannerModules: ' + name + ' must be a function for ' + d.id);
+    });
+    const entry = {
+      id: d.id, name: d.name || d.id, owner: d.owner || '', mount: d.mount, init: d.init, status: 'registered',
+      workspace: d.workspace || null, activate: d.activate || null, deactivate: d.deactivate || null, active: false, ctx: null
+    };
     modules.set(d.id, entry);
     if (d.startNow === true && document.querySelector(entry.mount)) start(entry);
     else whenReady(() => start(entry));
@@ -85,7 +128,7 @@
   }
 
   function list() {
-    return Array.from(modules.values(), m => ({ id: m.id, name: m.name, owner: m.owner, mount: m.mount, status: m.status }));
+    return Array.from(modules.values(), m => ({ id: m.id, name: m.name, owner: m.owner, mount: m.mount, status: m.status, workspace: m.workspace, active: m.active }));
   }
 
   global.PlannerModules = Object.freeze({ register, list });

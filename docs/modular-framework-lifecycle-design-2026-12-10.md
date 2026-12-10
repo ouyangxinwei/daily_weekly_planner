@@ -1,6 +1,6 @@
 # 模块生命周期设计：重新进入与销毁（2026-12-10）
 
-> 状态：**设计稿，待用户批准**。本文只写方案，没有改代码。
+> 状态：**用户已批准（2026-12-10）**。L1（注册表）和 L2（AI 工作管理试点）已实施，见 §9；L3 未开始；L4 未确认。
 > 对应[契约差异表与试点方案](modular-framework-contract-gap-and-pilot-2026-12-10.md) §3 第 3 项：契约只有 `init`，没有销毁，也没有处理重复进入。
 > 契约本身见[基线与契约](modular-framework-baseline-and-contract-2026-12-10.md) §5；注册表实现见 [module-registry.js](../module-registry.js)。
 
@@ -112,6 +112,24 @@ L1～L3 不改变用户能看到的行为；L4 是新功能，需要用户确认
 - 注册表测试用假 DOM 和假的 `PlannerWorkspace` 模拟切换，不需要浏览器。
 - 页面验收对应阶段 5 的 M1、M2、M3：反复切换工作区，列表不重复、内容正确；`PlannerModules.list()` 显示 `workspace` 和 `active`。按用户 2026-12-10 的决定，页面验收先记入 pending-work P-016。
 - E2E 由 GitHub Actions 手动工作流执行，本地不运行。
+
+## 9. 实施记录
+
+### L1 注册表 + L2 AI 工作管理试点（2026-12-10）
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施；页面验收已计入 pending-work P-016，暂不阻塞 |
+| 注册表 | `module-registry.js`：校验 `workspace` 和钩子类型；启动时记录模块是否在所属工作区；只添加一个 `planner-workspace-change` 监听，先 `deactivate` 后 `activate`；钩子出错上报、不改状态；`list()` 增加 `workspace` 和 `active` |
+| AI 工作管理 | 注册改为 `workspace: 'ai', activate: () => render()`；删除 `init` 里的工作区监听；没有注册表的旧启动方式仍保留原监听 |
+| 行为差异 | 原来在 AI 工作区内再次点击“AI”按钮也会重绘一次；现在只有从其他工作区切回才重绘。内容由同一份数据渲染，看不出区别 |
+| 检查 | 注册表假 DOM 测试（首次不调用、顺序、无变化不调用、出错上报、失败模块不调用、没有 `PlannerWorkspace` 时不调用）；AI 模块用真实注册表测试切换后重绘。三处故意改坏均被检查发现。E2E **未执行** |
+| 缓存 | `sw.js` CACHE_NAME → `v10-73-67-lifecycle-l1-l2` |
+
+页面验收清单：
+1. 在 AI 工作管理里改一个筛选或排序，切到外语再切回 AI，内容正常、没有重复。
+2. 反复切换 10 次，点一次“新增”只出现一个表单（阶段 5 M2）。
+3. 控制台执行 `PlannerModules.list()`：`ai-management` 显示 `workspace: 'ai'`，在 AI 工作区时 `active: true`，其他模块 `workspace: null`。
 
 ---
 最后核对日期：2026-12-10

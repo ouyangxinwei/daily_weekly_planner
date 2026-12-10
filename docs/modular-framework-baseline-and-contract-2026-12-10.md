@@ -74,9 +74,11 @@ window.PlannerModules.register({
   owner: '<负责人>',
   mount: '#weather-dashboard',   // mount point provided by the host page
   init(ctx) {},                  // called once when the mount point exists
-  // optional: show(ctx), hide(ctx), destroy(ctx)
+  // optional (lifecycle L1): workspace: 'plan' | 'language' | 'company' | 'ai', activate(ctx), deactivate(ctx)
 });
 ```
+
+- **生命周期（L1，2026-12-10 实施）：** `init` 每次页面加载最多运行一次。声明了 `workspace` 的模块，在切回该工作区时由注册表调用 `activate(ctx)`，离开时调用 `deactivate(ctx)`；首次启动不调用；钩子出错按 `activate` / `deactivate` 上报，状态保持 `started`。不提供 `destroy`。详见[模块生命周期设计](modular-framework-lifecycle-design-2026-12-10.md) §3。原草案中的 `show` / `hide` / `destroy` 由此取代。
 
 - 注册表只负责三件事：在挂载点存在时调用一次 `init`；捕获并报告模块错误；列出已注册模块，供健康检查和调试使用。
 - `ctx` 只暴露主系统公开的能力：`ctx.root`（挂载点元素）、`ctx.i18n`（可选，即 `PlannerI18n`）、`ctx.logger`（可选，即 `AppLogger`）、`ctx.reportError(err)`。
