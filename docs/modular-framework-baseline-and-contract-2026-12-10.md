@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**方案已批准；第一批（Weather 试点）已实施，待页面验收**
+- 状态：**方案已批准；第一批（Weather）用户页面验收通过；第二批（Stock）已实施，待页面验收**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
@@ -183,12 +183,43 @@ window.PlannerModules.register({
 | CI 静态校验命令（本地逐条执行 workflow 中的 `node --check` 和 `node scripts/...`） | 85/85 通过 |
 | `scripts/validate-*.mjs` 全量（含新增脚本） | 全部通过，0 失败 |
 | `tests/e2e/weather-dashboard.spec.js` | **未执行**：按惯例不在本地跑浏览器 E2E |
-| 页面验收 | **待用户完成**：打开首页，确认底部的“东京 · 横滨天气”区块正常显示 2 个城市、14 张日卡；点击“立即刷新”后状态更新；控制台没有 `PlannerModules` 报错。可以在控制台执行 `PlannerModules.list()`，应看到 `weather` 的状态为 `started` |
+| 页面验收 | **用户确认通过（2026-12-10）**。验收内容：打开首页，确认底部的“东京 · 横滨天气”区块正常显示 2 个城市、14 张日卡；点击“立即刷新”后状态更新；控制台没有 `PlannerModules` 报错。可以在控制台执行 `PlannerModules.list()`，应看到 `weather` 的状态为 `started` |
 | GitHub Actions 和 Pages | 未检查 |
 
 **回滚：** 还原本批提交即可，不涉及用户数据。
 
-**下一步：** 用户完成页面验收后，再决定第二批（Stock 接入并验证 `ctx.i18n`，需先补 E2E）。
+**下一步：** 已于 2026-12-10 进入第二批，见第 11 节。
+
+## 11. 第二批实施记录：Stock 试点（2026-12-10）
+
+用户确认第一批页面验收通过，并回复“开始第二批”。本批要验证的契约能力是 `ctx.i18n`，也就是模块通过注册表拿到主系统多语言能力，而不是直接读全局对象。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `src/stock/stock-dashboard.js` | 启动方式改为 `PlannerModules.register({ id: 'stock', mount: '#stock-dashboard', init })`；没有注册表时回退到原来的启动方式。`init(ctx)` 保存 `ctx.i18n`，`copy()` 改为 `(i18n \|\| window.PlannerI18n)?.getLanguage?.()`。文案、存储 key、API、渲染逻辑和语言事件监听都没改 |
+| `src/stock/README.md`（新增） | 模块说明 |
+| `tests/e2e/stock-dashboard.spec.js`（新增） | 3 个用例：通过注册表启动并渲染 7 张卡片，且 `PlannerModules.list()` 中 weather 和 stock 都是 `started`；中、英、日切换时标题跟着变；API 失败时回退到缓存 |
+| `scripts/validate-module-registry.mjs` | 新增 Stock 静态检查：加载顺序（i18n → 注册表 → Stock）、注册调用、`ctx.i18n` 的使用、存储 key 和 API 未变、E2E 文件存在 |
+| `sw.js` | `CACHE_NAME` 改为 `daily-weekly-planner-v10-73-45-module-registry-stock-pilot`，因为 Stock 的 JS 改了 |
+| `.github/workflows/validate-v10.13.yml` | 新增 `node --check src/stock/stock-dashboard.js` |
+
+**没做的事：** `module-registry.js` 和 `index.html` 都没改（第一批已经提供了需要的能力和加载顺序）；其他 8 个模块没动；VERSION 和 CHANGELOG 没更新。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| CI 静态校验命令（本地逐条执行） | 86/86 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| `tests/e2e/stock-dashboard.spec.js` | **未执行**：按惯例不在本地跑浏览器 E2E。这个文件是新写的，从没跑过，第一次运行可能还需要调整选择器或文案断言 |
+| 页面验收 | **待用户完成**：首页底部“美股七巨头”显示 7 张卡片；切换语言（中/英/日）后标题和按钮文案跟着变；控制台执行 `PlannerModules.list()`，`stock` 和 `weather` 的状态都应为 `started` |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及用户数据。
+
+**试点小结和下一步：** 两个试点已经验证了注册表的三项能力：注册和启动、挂载点、`ctx.i18n`。尚未验证的是认证（`planner-auth-change` 和 `PlannerCompanyContext`）以及工作区切换，也就是第 2 节的 D1 和 D2。这两项都要先把系统能力从业务模块中移出来，影响面大，建议第二批验收通过后单独立项设计，而不是直接接入下一个模块。
 
 ---
 最后更新：2026-12-10

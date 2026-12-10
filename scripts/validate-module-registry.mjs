@@ -1,4 +1,4 @@
-// Validates the minimal module registry and the Weather pilot wiring (modular framework batch 1).
+// Validates the minimal module registry and the Weather (batch 1) and Stock (batch 2) pilot wiring.
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -7,6 +7,7 @@ const html = fs.readFileSync('index.html', 'utf8');
 const sw = fs.readFileSync('sw.js', 'utf8');
 const registrySource = fs.readFileSync('module-registry.js', 'utf8');
 const weather = fs.readFileSync('src/weather/weather-dashboard.js', 'utf8');
+const stock = fs.readFileSync('src/stock/stock-dashboard.js', 'utf8');
 
 // Wiring: registry is loaded before Weather and is cached by the service worker.
 const regIdx = html.indexOf('<script src="./module-registry.js"></script>');
@@ -16,6 +17,17 @@ assert.ok(weatherIdx > regIdx, 'module-registry.js loads before the Weather modu
 assert.match(sw, /'\.\/module-registry\.js'/, 'sw.js caches module-registry.js');
 assert.match(weather, /PlannerModules\.register\(\{id:'weather'[^}]*mount:'#weather-dashboard'/, 'Weather registers through the registry');
 assert.match(weather, /planner:weather-dashboard:v2/, 'Weather storage key is unchanged');
+
+// Stock (batch 2): registered after the registry, reads the language via ctx.i18n, storage key and API unchanged.
+const stockIdx = html.indexOf('<script src="./src/stock/stock-dashboard.js"></script>');
+assert.ok(stockIdx > regIdx, 'module-registry.js loads before the Stock module');
+assert.ok(html.indexOf('<script src="./i18n.js"></script>') < regIdx, 'i18n.js loads before the registry so ctx.i18n is available');
+assert.match(stock, /PlannerModules\.register\(\{ id: 'stock'[^}]*mount: '#stock-dashboard'/, 'Stock registers through the registry');
+assert.match(stock, /function init\(ctx\) \{\s*if \(ctx && ctx\.i18n\) i18n = ctx\.i18n;/, 'Stock takes i18n from the registry context');
+assert.match(stock, /\(i18n \|\| window\.PlannerI18n\)\?\.getLanguage/, 'Stock reads the language from ctx.i18n with a global fallback');
+assert.match(stock, /planner:stock-dashboard:v1/, 'Stock storage key is unchanged');
+assert.match(stock, /functions\/v1\/stock-market-api/, 'Stock API is unchanged');
+assert.ok(fs.existsSync('tests/e2e/stock-dashboard.spec.js'), 'Stock has a dedicated E2E spec');
 
 // Behaviour: run the registry in a minimal fake DOM.
 function makeEnv(readyState) {
@@ -64,4 +76,4 @@ function makeEnv(readyState) {
   assert.equal(started, 1);
 }
 
-console.log('Module registry and Weather pilot validation passed.');
+console.log('Module registry, Weather and Stock pilot validation passed.');

@@ -20,8 +20,10 @@
   const root = () => document.getElementById('stock-dashboard');
   let busy = false;
   let language = 'zh';
+  // Set from the module registry context (ctx.i18n); falls back to the global for the legacy boot path.
+  let i18n = null;
   function copy() {
-    const current = window.PlannerI18n?.getLanguage?.() || 'zh';
+    const current = (i18n || window.PlannerI18n)?.getLanguage?.() || 'zh';
     language = current === 'en' || current === 'ja' ? current : 'zh';
     return COPY[language];
   }
@@ -190,7 +192,8 @@
       if (button) { button.disabled = false; button.textContent = copy().refresh; }
     }
   }
-  function init() {
+  function init(ctx) {
+    if (ctx && ctx.i18n) i18n = ctx.i18n;
     const host = root();
     if (!host || host.dataset.initialized) return;
     host.dataset.initialized = 'true';
@@ -200,6 +203,8 @@
     window.addEventListener('planner-language-change', () => render(cache(), false, copy().updated));
     refresh(false);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  if (window.PlannerModules) {
+    window.PlannerModules.register({ id: 'stock', name: 'Magnificent Seven', owner: '', mount: '#stock-dashboard', init });
+  } else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init(), { once: true });
   else init();
 })();
