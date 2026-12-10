@@ -101,8 +101,8 @@
 
 - 状态：**已完成静态源码审查；未运行测试或真实数据库验证**。
 - 检查文件：
-  - 日期筛选：`company-task-date-filter.js`、`company-business.js`、`tests/e2e/company-task-due-date.spec.js`、`docs/company-website/phase-1i-e-task-due-date-filters.md`。
-  - 自动进度：`company-business.js`、`supabase/migrations/20261120065100_company_project_progress_linkage_stage_1h.sql`、`tests/e2e/company-business.spec.js`、`docs/company-website/phase-1h-project-task-progress.md`。
+  - 日期筛选：`company-task-date-filter.js`、`company-business.js`、`tests/e2e/company-task-due-date.spec.js`、`docs/company-website/phase-1-history.md`。
+  - 自动进度：`company-business.js`、`supabase/migrations/20261120065100_company_project_progress_linkage_stage_1h.sql`、`tests/e2e/company-business.spec.js`、`docs/company-website/phase-1-history.md`。
   - 状态/活动历史：`20261124120058_company_record_status_history_phase_3b_c.sql`、`20261124223326_company_record_activity_phase_3b_d.sql`、`20261124223414_company_business_activity_history_phase_3b_d.sql`、`20261124223517_company_activity_history_deduplicate_phase_3b_d.sql`、`20261124223644_company_activity_history_empty_records_phase_3b_d.sql`、`20261124224743_company_customer_status_activity_phase_3b_d.sql`、`company-business.js`、`company-api/index.ts`、`company-business-trends.js`。
 - 发现：
   - A-011（潜在风险，低）：自动进度触发器更新项目的 `progress_percent`、`progress_task_total`、`progress_task_completed`；活动历史触发器只排除 `data.progress_percent`，未排除另外两个派生统计字段。因此每次任务增删或完成状态变化，项目活动历史可能额外出现一次包含 `data.progress_task_total` / `data.progress_task_completed` 的“修改”事件。详见审查报告第 13 节。
