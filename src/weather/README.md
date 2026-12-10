@@ -10,7 +10,7 @@
 | 文件 | `weather-dashboard.js`、`weather-dashboard.css` |
 | 入口 | `window.PlannerModules.register({ id: 'weather', mount: '#weather-dashboard', init })`；注册表不存在时回退为原来的 `DOMContentLoaded` 启动 |
 | 挂载点 | 通过注册表启动时使用 `ctx.root`；只有没有注册表时才用 `getElementById` 查找。元素为 `index.html` 中的 `<section id="weather-dashboard">`，以及内部的 `data-weather-status`、`data-weather-time`、`data-weather-refresh`、`data-weather-cities` |
-| 使用的公共能力 | 模块注册表的 `ctx.root` 和 `ctx.reportError`：天气请求失败时调用 `ctx.reportError(error, 'refresh')` 写入 AppLogger（`Module:weather / refresh`），界面仍照常显示历史数据或失败提示。不使用 i18n、认证或工作区事件（界面文字固定为中文） |
+| 使用的公共能力 | 多语言：语言来自 `ctx.i18n.getLanguage()`（没有 ctx 时回退到 `window.PlannerI18n`），界面文案由模块内的 `COPY` 维护（zh/en/ja），收到 `planner-language-change` 后按最后一次的数据和状态重新渲染（D5，2026-12-10）。模块注册表的 `ctx.root` 和 `ctx.reportError`：天气请求失败时调用 `ctx.reportError(error, 'refresh')` 写入 AppLogger（`Module:weather / refresh`），界面仍照常显示历史数据或失败提示。不使用认证或工作区事件 |
 | 对外输出 | 无全局导出；只调用 `window.PlannerModules.register` |
 | 数据归属 | LocalStorage `planner:weather-dashboard:v2`（`{ fetchedAt, data }`），只由本模块读写 |
 | 后端 | 公共 API `https://api.open-meteo.com/v1/forecast`，不需要认证 |
@@ -28,5 +28,4 @@ npx playwright test tests/e2e/weather-dashboard.spec.js
 
 ## 已知问题
 
-- 界面文字没有多语言支持。
 - 城市列表写死在代码里。

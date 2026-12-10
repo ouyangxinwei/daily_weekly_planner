@@ -32,20 +32,20 @@ assert.match(weather, /planner:weather-dashboard:v2/, 'Weather storage key is un
 
 // Weather rollout of the Stock pilot: ctx is passed to init, mount from ctx.root, failures through ctx.reportError.
 assert.match(weather, /mount:'#weather-dashboard',init\}\)/, 'Weather passes init itself, so it receives ctx');
-assert.match(weather, /function init\(ctx\)\{if\(ctx&&ctx\.root\)mountRoot=ctx\.root;if\(ctx&&typeof ctx\.reportError==='function'\)reportError=ctx\.reportError;/, 'Weather keeps ctx.root and ctx.reportError');
+assert.match(weather, /function init\(ctx\)\{if\(ctx&&ctx\.i18n\)i18n=ctx\.i18n;if\(ctx&&ctx\.root\)mountRoot=ctx\.root;if\(ctx&&typeof ctx\.reportError==='function'\)reportError=ctx\.reportError;/, 'Weather keeps ctx.root and ctx.reportError');
 assert.match(weather, /root=\(\)=>mountRoot\|\|document\.getElementById\('weather-dashboard'\)/, 'Weather keeps the id lookup only as the legacy fallback');
 assert.match(weather, /catch\(e\)\{if\(reportError\)reportError\(e,'refresh'\);/, 'Weather reports request failures as the refresh step');
 assert.match(weather, /addEventListener\('DOMContentLoaded',\(\)=>init\(\),\{once:true\}\)/, 'the legacy boot path does not pass the DOM event as ctx');
-assert.equal((weather.match(/window\.[A-Za-z0-9]+/g) || []).filter(g => g !== 'window.PlannerModules').length, 0, 'Weather reads no other globals');
+assert.equal((weather.match(/window\.[A-Za-z0-9]+/g) || []).filter(g => !['window.PlannerModules', 'window.PlannerI18n', 'window.addEventListener'].includes(g)).length, 0, 'Weather reads no other globals (PlannerI18n only as the i18n fallback)');
 await (async () => {
-  const node = () => ({ dataset: {}, className: '', textContent: '', disabled: false, children: [], append(...c) { this.children.push(...c); }, replaceChildren() { this.children = []; }, addEventListener() {}, querySelector() { return null; } });
+  const node = () => ({ dataset: {}, attrs: {}, className: '', textContent: '', disabled: false, children: [], append(...c) { this.children.push(...c); }, replaceChildren() { this.children = []; }, addEventListener() {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelector() { return null; } });
   const parts = {};
   const host = node();
   host.querySelector = sel => (parts[sel] ||= node());
   let lookups = 0;
   const reported = [];
   const document = { readyState: 'complete', getElementById() { lookups++; return null; }, createElement: () => node(), addEventListener() {} };
-  const window = { PlannerModules: { register(d) { d.init({ root: host, reportError: (e, action) => reported.push({ e, action }) }); } } };
+  const window = { addEventListener() {}, PlannerModules: { register(d) { d.init({ root: host, reportError: (e, action) => reported.push({ e, action }) }); } } };
   const localStorage = { getItem: () => null, setItem() {} };
   const fetch = () => Promise.reject(new Error('offline'));
   vm.runInNewContext(weather, { window, document, localStorage, fetch, AbortController, URLSearchParams, setTimeout, clearTimeout, Intl, console });
@@ -56,6 +56,41 @@ await (async () => {
   assert.equal(reported[0].e.message, 'offline', 'Weather reports the original error');
   assert.equal(reported[0].action, 'refresh', 'Weather names the refresh step');
   assert.equal(parts['[data-weather-status]'].textContent, '天气暂时无法获取，请稍后重试', 'Weather still shows the failure message');
+  assert.equal(parts['.weather-dashboard-title'].textContent, '东京 · 横滨天气', 'Weather defaults to Chinese without i18n');
+})();
+
+// D5: Weather text follows ctx.i18n (zh/en/ja) and re-renders on planner-language-change.
+assert.match(weather, /const COPY=\{\nzh:\{title:'东京 · 横滨天气'/, 'Weather keeps the Chinese text as the default table');
+await (async () => {
+  const node = () => ({ dataset: {}, attrs: {}, textContent: '', disabled: false, children: [], append(...c) { this.children.push(...c); }, replaceChildren() { this.children = []; }, addEventListener() {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelector() { return null; } });
+  const parts = {};
+  const host = node();
+  host.querySelector = sel => (parts[sel] ||= node());
+  let language = 'en';
+  const listeners = {};
+  const document = { readyState: 'complete', getElementById: () => null, createElement: () => node(), addEventListener() {} };
+  const window = { addEventListener: (type, fn) => { listeners[type] = fn; }, PlannerModules: { register(d) { d.init({ i18n: { getLanguage: () => language }, root: host, reportError() {} }); } } };
+  const day = n => ({ time: Array.from({ length: 7 }, (_, i) => '2026-12-1' + i), weather_code: Array(7).fill(0), temperature_2m_max: Array(7).fill(10), temperature_2m_min: Array(7).fill(2), precipitation_probability_max: Array(7).fill(0), precipitation_sum: Array(7).fill(0), wind_speed_10m_max: Array(7).fill(5) });
+  const cached = JSON.stringify({ fetchedAt: Date.now(), data: [{ current: { temperature_2m: 9, weather_code: 0, wind_speed_10m: 4 }, daily: day() }, { current: { temperature_2m: 8, weather_code: 3, wind_speed_10m: 6 }, daily: day() }] });
+  const localStorage = { getItem: () => cached, setItem() {} };
+  vm.runInNewContext(weather, { window, document, localStorage, fetch: () => Promise.reject(new Error('unused')), AbortController, URLSearchParams, setTimeout, clearTimeout, Intl, console });
+  await new Promise(r => setTimeout(r, 0));
+  const texts = n => [n.textContent, ...n.children.flatMap(texts)];
+  const gridText = () => texts(parts['[data-weather-cities]']).join(' ');
+  assert.equal(parts['.weather-dashboard-title'].textContent, 'Tokyo · Yokohama Weather', 'Weather shows the English title');
+  assert.equal(host.attrs['aria-label'], 'Tokyo and Yokohama weather');
+  assert.equal(parts['[data-weather-status]'].textContent, '10-minute cache is valid; no new request sent', 'the status message follows the language');
+  assert.equal(parts['[data-weather-refresh]'].textContent, 'Refresh');
+  assert.match(gridText(), /Tokyo .*Next 7 days .*Now 9\.0°C · Clear · Wind 4 km\/h/, 'city cards use English text');
+  assert.ok(!/[一-鿿]/.test(gridText()), 'no Chinese text in the English city cards');
+  language = 'ja';
+  listeners['planner-language-change']();
+  assert.equal(parts['.weather-dashboard-title'].textContent, '東京・横浜の天気', 'a language change re-renders in Japanese');
+  assert.equal(parts['[data-weather-status]'].textContent, '10分間のキャッシュが有効なため、新しいリクエストは送信していません', 'the last status is kept and translated');
+  assert.match(gridText(), /東京 .*今後7日間 .*現在 9\.0°C · 晴れ/, 'city cards use Japanese text');
+  language = 'zh';
+  listeners['planner-language-change']();
+  assert.match(gridText(), /东京 .*未来 7 天 .*现在 9\.0°C · 晴 · 风 4 km\/h/, 'Chinese text is unchanged from before D5');
 })();
 
 // Stock (batch 2): registered after the registry, reads the language via ctx.i18n, storage key and API unchanged.
@@ -676,5 +711,25 @@ for (const [name, marker] of [
   assert.equal(core.split(marker).length, 2, marker + ' appears once');
 }
 assert.ok(core.indexOf('const __plannerTraceOriginals=') < core.indexOf('    function installActionTracing(){'), 'trace originals are captured before the tracing step is defined');
+
+// D3: sw.js APP_FILES must list every local file the page loads: <script src>/<link href> in index.html,
+// the ES modules they import, and stylesheets that modules inject at runtime. A missing entry breaks offline use.
+{
+  const appFiles = new Set([...sw.match(/APP_FILES = \[([^\]]*)\]/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]));
+  const needed = new Set([...html.matchAll(/(?:src|href)="(\.\/[^"?#]+)/g)].map(m => m[1]).filter(p => fs.existsSync(p.slice(2))));
+  const resolve = (from, rel) => './' + new URL(rel, 'file:///root/' + from.slice(2)).pathname.slice('/root/'.length);
+  const walk = p => {
+    if (!p.endsWith('.js')) return;
+    const src = fs.readFileSync(p.slice(2), 'utf8');
+    for (const m of src.matchAll(/(?:from |import\()'(\.\.?\/[^']+)'/g)) { const q = resolve(p, m[1]); if (!needed.has(q)) { needed.add(q); walk(q); } }
+    for (const m of src.matchAll(/\.href = '(\.\/[^']+\.css)'/g)) needed.add(m[1]);
+  };
+  [...needed].forEach(walk);
+  const missing = [...needed].filter(p => !appFiles.has(p));
+  assert.deepEqual(missing, [], 'sw.js APP_FILES caches every file the page loads');
+  const stale = [...appFiles].filter(p => p !== './' && !fs.existsSync(p.slice(2)));
+  assert.deepEqual(stale, [], 'every APP_FILES entry exists');
+  assert.ok(needed.has('./src/company/company-context.js') && needed.has('./src/language-learning/language-workspace.css'), 'the check follows ES imports and runtime-injected stylesheets');
+}
 
 console.log('Module registry validation passed for all registered modules (weather, stock, ai-management, diary, learning-meetings, repository-management, language-learning, agent, company, planner) and the host workspace/auth context.');
