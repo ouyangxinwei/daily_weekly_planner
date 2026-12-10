@@ -1,6 +1,6 @@
 # 模块化框架第三批设计方案：把工作区切换和登录状态移回主系统（2026-12-10）
 
-- 状态：**设计已批准；第 3a 批（工作区切换）已实施，待页面验收；第 3b 批未开始**
+- 状态：**第 3a 批（工作区切换）已通过用户页面验收；第 3b 批（登录状态）已实施，待页面验收**
 - 前置：第一批（Weather）和第二批（Stock）都已由用户确认页面验收通过，见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md) 第 10、11 节
 - 要解决的问题：基线文档第 2 节的 **D1**（工作区切换写在 Language Learning 模块里）和 **D2**（登录状态写在 Planner 模块里）
 - 核对对象：`main` @ `81f72d9`，只做了静态阅读
@@ -210,10 +210,55 @@ window.PlannerAuth = Object.freeze({
 | CI 静态校验命令（本地逐条执行） | 87/87 通过 |
 | `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
 | E2E：`language-workspace`、`module-workspaces-smoke`、`company-navigation`、`weather-dashboard`、`stock-dashboard` | **未执行**：按惯例本地不跑 |
-| 页面验收 | **待用户完成**：<br>1. 计划、外语、公司、AI 四个工作区来回切换，按钮高亮正确；<br>2. 刷新页面后停在上次的工作区；<br>3. 外语工作区内容正常显示，切走再切回也正常；<br>4. 进入公司工作区会加载数据；<br>5. AI 工作区正常显示；<br>6. 用管理员入口进入后，不残留之前的工作区；<br>7. 控制台执行 `PlannerWorkspace.current()` 返回当前工作区 |
+| 页面验收 | **用户确认通过（2026-12-10）**。验收内容：<br>1. 计划、外语、公司、AI 四个工作区来回切换，按钮高亮正确；<br>2. 刷新页面后停在上次的工作区；<br>3. 外语工作区内容正常显示，切走再切回也正常；<br>4. 进入公司工作区会加载数据；<br>5. AI 工作区正常显示；<br>6. 用管理员入口进入后，不残留之前的工作区；<br>7. 控制台执行 `PlannerWorkspace.current()` 返回当前工作区 |
 | GitHub Actions 和 Pages | 未检查 |
 
 **回滚：** 还原本批提交即可，不涉及用户数据。
+
+## 10. 第 3b 批实施记录（2026-12-10）
+
+用户确认 3a 页面验收通过，并回复“开始 3b”。
+
+**与第 5.1 节设计的差异：** 设计中的 `signIn`/`signOut` 会自动派发事件。实施时发现两点：
+- 网关登录是先保存会话、更新界面（`updateCloudUI()`），然后才派发 `planner-cloud-authenticated`；
+- 同步对话框里的登录**从来不派发**事件。
+
+为了保证事件时机和原来完全一致，把接口拆成两组：
+- `signIn`/`signOut` 只保存或清除会话，不派发事件；
+- `announceSignedIn`/`announceSignedOut` 只负责派发事件。
+
+是否派发、何时派发，仍由 `planner-core.js` 在原来的位置决定。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `auth-context.js`（新增） | `window.PlannerAuth`（冻结对象）：`signIn`、`signOut`、`getSession`、`isSignedIn`、`setConfigProvider`、`getAuth`、`announceSignedIn`、`announceSignedOut`。`getAuth()` 返回结构不变：未登录时返回 `null`；配置无效时，仍抛出原来 `getCloudConfig()` 的错误。兼容别名 `window.PlannerCompanyContext = { getAuth }` 保持为可覆盖的普通全局变量 |
+| `src/planner/planner-core.js` | 删除变量 `cloudSession`，改为函数 `authSession()`，读取 `PlannerAuth.getSession()`；原来的 25 处读取全部改为调用它。另有 4 处写入和派发改为 `PlannerAuth`：<br>- 网关登录：`signIn`，然后 `announceSignedIn`；<br>- 同步对话框登录：只调 `signIn`；<br>- 退出：`signOut`，然后 `announceSignedOut`。<br>`PlannerCompanyContext` 的定义改为 `PlannerAuth.setConfigProvider(getCloudConfig)`。登录界面、RPC 调用和健康检查的 `hasCloudSession` 都没改 |
+| `module-registry.js` | `ctx` 增加 `auth`，是只读视图，只有 `getAuth` 和 `isSignedIn`，模块不能登录或退出 |
+| `index.html` | 在 `workspace-shell.js` 之后、`planner-core.js` 之前引入 `auth-context.js` |
+| `sw.js` | `APP_FILES` 加入 `./auth-context.js`；`CACHE_NAME` 改为 `daily-weekly-planner-v10-73-47-auth-context` |
+| `scripts/validate-module-registry.mjs` | 新增 3b 检查：<br>- 加载顺序：在 Planner 和所有使用方之前；<br>- SW 缓存清单；<br>- `planner-core` 中已没有 `cloudSession`，也不再定义 `PlannerCompanyContext` 或派发登录事件；<br>- 网关登录的顺序是“`signIn` → `updateCloudUI` → `announceSignedIn`”，退出的顺序是“`signOut` → 显示登录页 → `announceSignedOut`”；<br>- 只有网关登录派发登录事件；<br>- `ctx.auth` 只读。<br>另在 vm 中测试 `PlannerAuth` 的会话、`getAuth` 的返回结构、事件名、配置错误时抛出异常，以及别名可以被覆盖 |
+| `.github/workflows/validate-v10.13.yml` | 新增 `node --check auth-context.js` |
+
+**没做的事：**
+- Company、Diary、Repository Management、Learning Meetings、`entry-flow.js` 都没改，仍然读 `PlannerCompanyContext` 并监听原来的事件；
+- 认证方式、RPC 和登录界面都没改；
+- VERSION 和 CHANGELOG 没更新。
+
+明文密码的安全备注（第 2.2 节）仍未处理，第 7 节第 4 项还在等你决定。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| CI 静态校验命令（本地逐条执行） | 88/88 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| E2E：`entry-flow`、`plan-user-journey`、Company 系列、`development-diary`、`repository-management-*`、`learning-meetings` | **未执行**：按惯例本地不跑 |
+| 页面验收 | **待用户完成**：<br>1. 用网关登录后进入工作区；<br>2. 公司工作区的客户和业务数据、开发日记、仓库管理都能正常读取；<br>3. 同步对话框显示“已登录：用户名”，上传和下载正常；<br>4. 退出后回到登录页，再进公司工作区时数据已清空；<br>5. 重新登录后一切正常；<br>6. 控制台执行 `PlannerAuth.isSignedIn()`，登录后为 `true`，退出后为 `false` |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可。会话只保存在内存中，不涉及存储数据。
 
 ---
 最后更新：2026-12-10

@@ -30,6 +30,8 @@
       i18n: global.PlannerI18n || null,
       logger: global.AppLogger || null,
       workspace: global.PlannerWorkspace || null,
+      // Read-only view of the sign-in state; modules never sign in or out.
+      auth: global.PlannerAuth ? Object.freeze({ getAuth: global.PlannerAuth.getAuth, isSignedIn: global.PlannerAuth.isSignedIn }) : null,
       reportError: error => reportError(entry.id, error)
     };
     try {

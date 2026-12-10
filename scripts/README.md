@@ -41,7 +41,7 @@
 | [validate-v10.67.mjs](./validate-v10.67.mjs) | 检查仓库管理初始数据、前端接入、导入保护和版本约定。 |
 | [validate-v10.68.mjs](./validate-v10.68.mjs) | 检查仓库管理云端 API、数据库迁移、RLS 和权限约定。 |
 | [validate-v10.70.mjs](./validate-v10.70.mjs) | 检查仓库管理批量清除功能及相关前端/版本约定。 |
-| [validate-module-registry.mjs](./validate-module-registry.mjs) | 检查主系统模块注册表 `module-registry.js` 的行为（模拟 DOM），以及 Weather 和 Stock 两个试点的接入顺序、SW 缓存、注册调用和 `ctx.i18n` 的使用。第 3a 批起，还检查主系统 `workspace-shell.js` 负责的工作区切换：加载顺序、外语模块不再自己实现切换，以及在模拟 DOM 中验证切换行为。 |
+| [validate-module-registry.mjs](./validate-module-registry.mjs) | 检查主系统模块注册表 `module-registry.js` 的行为（模拟 DOM），以及 Weather 和 Stock 两个试点的接入顺序、SW 缓存、注册调用和 `ctx.i18n` 的使用。第 3a 批起，还检查主系统 `workspace-shell.js` 负责的工作区切换：加载顺序、外语模块不再自己实现切换，以及在模拟 DOM 中验证切换行为。第 3b 批起，还检查主系统 `auth-context.js` 负责的登录状态：加载顺序、Planner 不再保存自己的会话、登录和退出事件的触发顺序不变，并在 vm 中验证 `PlannerAuth` 和兼容别名的行为。 |
 
 > 这些脚本按功能/历史版本累积保留，文件编号不代表当前应用版本，也不表示每个历史版本都有对应脚本。
 

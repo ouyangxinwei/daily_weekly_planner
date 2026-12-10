@@ -1,5 +1,6 @@
 // Validates the minimal module registry, the Weather (batch 1) and Stock (batch 2) pilot wiring,
-// and the host-owned workspace switching in workspace-shell.js (batch 3a).
+// the host-owned workspace switching in workspace-shell.js (batch 3a)
+// and the host-owned sign-in state in auth-context.js (batch 3b).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -136,4 +137,54 @@ function makeShellEnv(saved) {
   assert.equal(env.events.length, 3, 'notify:false suppresses the event');
 }
 
-console.log('Module registry, Weather, Stock and workspace shell validation passed.');
+// Batch 3b: sign-in state is owned by the host.
+const authSource = fs.readFileSync('auth-context.js', 'utf8');
+const core = fs.readFileSync('src/planner/planner-core.js', 'utf8');
+const authIdx = html.indexOf('<script src="./auth-context.js"></script>');
+assert.ok(authIdx > shellIdx && authIdx < html.indexOf('<script src="./src/planner/planner-core.js"></script>'), 'auth-context.js loads after workspace-shell.js and before planner-core.js');
+assert.ok(authIdx < html.indexOf('src/company/company-website.js') && authIdx < html.indexOf('src/diary/diary.js'), 'auth-context.js loads before its consumers');
+assert.match(sw, /'\.\/auth-context\.js'/, 'sw.js caches auth-context.js');
+assert.ok(!/\bcloudSession\b/.test(core), 'planner-core no longer keeps its own cloudSession');
+assert.ok(!/window\.PlannerCompanyContext\s*=/.test(core), 'planner-core no longer defines PlannerCompanyContext');
+assert.ok(core.includes('window.PlannerAuth.setConfigProvider(getCloudConfig);'), 'planner-core provides the cloud config to the host');
+assert.ok(!core.includes("new CustomEvent('planner-cloud-authenticated')") && !core.includes("new CustomEvent('planner-auth-change')"), 'auth events are dispatched by the host');
+// Event timing is unchanged: sign in, update UI, then announce; sign out, reset UI, then announce.
+const gateLogin = core.indexOf('window.PlannerAuth.signIn({username,password});$(\'access-error\')');
+assert.ok(gateLogin > 0 && gateLogin < core.indexOf('updateCloudUI();', gateLogin) && core.indexOf('updateCloudUI();', gateLogin) < core.indexOf('window.PlannerAuth.announceSignedIn();', gateLogin), 'gate login order: signIn -> updateCloudUI -> announceSignedIn');
+const logout = core.indexOf('window.PlannerAuth.signOut();');
+assert.ok(logout > 0 && logout < core.indexOf('gate.hidden=false', logout) && core.indexOf('gate.hidden=false', logout) < core.indexOf('window.PlannerAuth.announceSignedOut();', logout), 'logout order: signOut -> show gate -> announceSignedOut');
+assert.equal(core.split('window.PlannerAuth.announceSignedIn();').length - 1, 1, 'only the gate login announces sign-in (sync dialog login never did)');
+assert.match(registrySource, /auth: global\.PlannerAuth \? Object\.freeze\(\{ getAuth: global\.PlannerAuth\.getAuth, isSignedIn: global\.PlannerAuth\.isSignedIn \}\) : null/, 'registry ctx exposes a read-only auth view');
+
+{
+  const events = [];
+  const window = { dispatchEvent: e => events.push(e.type) };
+  class CustomEvent { constructor(type) { this.type = type; } }
+  vm.runInNewContext(authSource, { window, CustomEvent });
+  const auth = window.PlannerAuth;
+  const plain = v => JSON.parse(JSON.stringify(v)); // objects from the vm realm have a different prototype
+  assert.ok(Object.isFrozen(auth));
+  assert.equal(auth.getAuth(), null, 'signed out: getAuth() is null');
+  assert.equal(window.PlannerCompanyContext.getAuth(), null, 'alias delegates while signed out');
+  assert.equal(auth.isSignedIn(), false);
+  auth.setConfigProvider(() => ({ url: 'https://example.supabase.co', key: 'public-key' }));
+  auth.signIn({ username: 'u', password: 'p' });
+  assert.equal(auth.isSignedIn(), true);
+  assert.deepEqual(plain(auth.getSession()), { username: 'u', password: 'p' });
+  assert.deepEqual(plain(auth.getAuth()), { url: 'https://example.supabase.co', key: 'public-key', username: 'u', password: 'p' }, 'getAuth() keeps the former shape');
+  assert.deepEqual(plain(window.PlannerCompanyContext.getAuth()), plain(auth.getAuth()), 'alias returns the same auth');
+  assert.deepEqual(events, [], 'signIn alone does not dispatch events');
+  auth.announceSignedIn();
+  auth.signOut();
+  assert.equal(auth.getAuth(), null);
+  auth.announceSignedOut();
+  assert.deepEqual(events, ['planner-cloud-authenticated', 'planner-auth-change'], 'event names are unchanged');
+  auth.signIn({ username: 'u', password: 'p' });
+  auth.setConfigProvider(() => { throw new Error('bad config'); });
+  assert.throws(() => auth.getAuth(), /bad config/, 'invalid config still throws, as before');
+  const stub = { getAuth: () => 'stub' };
+  window.PlannerCompanyContext = stub;
+  assert.equal(window.PlannerCompanyContext, stub, 'alias stays overwritable for E2E stubs');
+}
+
+console.log('Module registry, Weather, Stock, workspace shell and auth context validation passed.');
