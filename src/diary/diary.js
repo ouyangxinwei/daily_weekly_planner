@@ -1,15 +1,17 @@
 (()=>{'use strict';
-const root=()=>document.getElementById('development-diary'),$=s=>root()?.querySelector(s),t=s=>window.PlannerI18n?.t(s)||s;
+// i18n and auth come from the module registry context (batch 5); globals remain the fallback.
+let i18n=null,authApi=null;
+const root=()=>document.getElementById('development-diary'),$=s=>root()?.querySelector(s),t=s=>(i18n||window.PlannerI18n)?.t(s)||s;
 const st={week:ws(new Date()),day:ld(new Date()),mode:'week',entries:[],keyword:'',category:'all',error:'',loading:false};let ready=false,editing=null;
 function ld(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function dt(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}
 function add(s,n){const d=dt(s);d.setDate(d.getDate()+n);return ld(d)}
 function ws(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);x.setDate(x.getDate()-((x.getDay()+6)%7));return ld(x)}
 function end(){return add(st.week,6)}
-function fmt(s,o={}){const l=window.PlannerI18n?.getLanguage?.()||'zh';return new Intl.DateTimeFormat(l==='ja'?'ja-JP':l==='en'?'en-US':'zh-CN',o).format(dt(s))}
+function fmt(s,o={}){const l=(i18n||window.PlannerI18n)?.getLanguage?.()||'zh';return new Intl.DateTimeFormat(l==='ja'?'ja-JP':l==='en'?'en-US':'zh-CN',o).format(dt(s))}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const cats=[['tech','技术'],['invest','投资'],['language','语言'],['life','生活'],['other','其他']];
-function auth(){const a=window.PlannerCompanyContext?.getAuth?.();if(!a?.username||!a?.password||!a?.url||!a?.key)throw Error(t('请先登录慢慢计划账号。'));return a}
+function auth(){const a=(authApi||window.PlannerCompanyContext)?.getAuth?.();if(!a?.username||!a?.password||!a?.url||!a?.key)throw Error(t('请先登录慢慢计划账号。'));return a}
 async function rpc(name,params){const a=auth(),r=await fetch(a.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:a.key,'Content-Type':'application/json'},body:JSON.stringify({p_username:a.username,p_password:a.password,...params})});const b=await r.text();let d;try{d=b?JSON.parse(b):null}catch(_){}if(!r.ok)throw Error(d?.message||d?.details||t('日记服务暂时不可用，请稍后重试。'));return d}
 function filtered(){return st.entries.filter(e=>st.category==='all'||e.category===st.category)}
 function entry(e){return '<article class="diary-entry"><button class="diary-entry-toggle" data-toggle="'+esc(e.id)+'" aria-expanded="false"><i></i><b>'+esc(e.title)+'</b><span class="diary-category">'+t(cats.find(c=>c[0]===e.category)?.[1]||'其他')+'</span></button><div class="diary-detail" data-detail="'+esc(e.id)+'" hidden>'+(e.content?'<p>'+esc(e.content).replace(/\n/g,'<br>')+'</p>':'<p class="diary-muted">'+t('没有补充详情。')+'</p>')+'<div class="diary-tags">'+(e.tags||[]).map(x=>'<span>'+esc(x)+'</span>').join('')+(e.duration_min!=null?'<span>'+e.duration_min+' '+t('分钟')+'</span>':'')+'</div><div class="diary-actions"><button class="secondary" data-edit="'+esc(e.id)+'">'+t('编辑')+'</button><button class="clear-btn" data-delete="'+esc(e.id)+'">'+t('删除')+'</button></div></div></article>'}
@@ -28,6 +30,8 @@ function bind(){const h=root();h.querySelector('[data-prev]').onclick=()=>{st.we
 h.addEventListener('click',e=>{const b=e.target.closest('[data-toggle]');if(b){const d=h.querySelector('[data-detail="'+CSS.escape(b.dataset.toggle)+'"]');d.hidden=!d.hidden;b.setAttribute('aria-expanded',String(!d.hidden));return}const a=e.target.closest('[data-edit]');if(a){form(st.entries.find(x=>x.id===a.dataset.edit));return}const x=e.target.closest('[data-delete]');if(x){remove(x.dataset.delete);return}const dayBtn=e.target.closest('[data-day]');if(dayBtn){st.day=dayBtn.dataset.day;st.mode='day';st.keyword='';load()}});
 document.getElementById('diary-form').onsubmit=save;document.querySelectorAll('[data-close-diary]').forEach(b=>b.onclick=()=>document.getElementById('diary-dialog').close())}
 function activate(){if(ready)return;ready=true;bind();load()}
-document.addEventListener('DOMContentLoaded',()=>{const b=document.getElementById('module-diary');b?.addEventListener('click',()=>{document.body.classList.add('diary-mode');b.setAttribute('aria-pressed','true');activate()});document.querySelectorAll('[id^="module-"]:not(#module-diary),[id^="workspace-"]').forEach(x=>x.addEventListener('click',()=>{document.body.classList.remove('diary-mode');b?.setAttribute('aria-pressed','false')}));window.addEventListener('planner-language-change',render);window.addEventListener('planner-auth-change',()=>{if(document.body.classList.contains('diary-mode'))load()})},{once:true});
+function init(ctx){if(ctx){i18n=ctx.i18n||null;authApi=ctx.auth||null}const b=document.getElementById('module-diary');b?.addEventListener('click',()=>{document.body.classList.add('diary-mode');b.setAttribute('aria-pressed','true');activate()});document.querySelectorAll('[id^="module-"]:not(#module-diary),[id^="workspace-"]').forEach(x=>x.addEventListener('click',()=>{document.body.classList.remove('diary-mode');b?.setAttribute('aria-pressed','false')}));window.addEventListener('planner-language-change',render);window.addEventListener('planner-auth-change',()=>{if(document.body.classList.contains('diary-mode'))load()})}
+if(window.PlannerModules)window.PlannerModules.register({id:'diary',name:'开发日记',owner:'',mount:'#development-diary',init});
+else document.addEventListener('DOMContentLoaded',()=>init(),{once:true});
 window.DevelopmentDiary={refresh:load};
 })();

@@ -1,7 +1,8 @@
 // Validates the minimal module registry, the Weather (batch 1) and Stock (batch 2) pilot wiring,
 // the host-owned workspace switching in workspace-shell.js (batch 3a)
 // the host-owned sign-in state in auth-context.js (batch 3b)
-// and AI Management registered with ctx.i18n / ctx.workspace (batch 4).
+// AI Management registered with ctx.i18n / ctx.workspace (batch 4)
+// and Diary registered with ctx.i18n / ctx.auth (batch 5).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -155,7 +156,8 @@ assert.ok(gateLogin > 0 && gateLogin < core.indexOf('updateCloudUI();', gateLogi
 const logout = core.indexOf('window.PlannerAuth.signOut();');
 assert.ok(logout > 0 && logout < core.indexOf('gate.hidden=false', logout) && core.indexOf('gate.hidden=false', logout) < core.indexOf('window.PlannerAuth.announceSignedOut();', logout), 'logout order: signOut -> show gate -> announceSignedOut');
 assert.equal(core.split('window.PlannerAuth.announceSignedIn();').length - 1, 1, 'only the gate login announces sign-in (sync dialog login never did)');
-assert.match(registrySource, /auth: global\.PlannerAuth \? Object\.freeze\(\{ getAuth: global\.PlannerAuth\.getAuth, isSignedIn: global\.PlannerAuth\.isSignedIn \}\) : null/, 'registry ctx exposes a read-only auth view');
+assert.match(registrySource, /auth: global\.PlannerAuth \? Object\.freeze\(\{/, 'registry ctx exposes a read-only auth view');
+assert.ok(!/signIn|signOut|announce/.test(registrySource), 'registry ctx never exposes sign-in, sign-out or announce');
 
 {
   const events = [];
@@ -200,4 +202,31 @@ assert.match(ai, /const KEY='planner:ai-work-management:v1',SCHEMA=2/, 'AI Manag
 const beforeInit = ai.slice(0, ai.indexOf('function init(ctx){'));
 assert.ok(!/^(root|window)\.addEventListener/m.test(beforeInit) && !/^load\(\);render\(\);/m.test(beforeInit), 'no listeners or rendering before init');
 
-console.log('Module registry, Weather, Stock, workspace shell, auth context and AI Management validation passed.');
+// Batch 5: Diary starts through the registry and uses ctx.i18n / ctx.auth.
+const diary = fs.readFileSync('src/diary/diary.js', 'utf8');
+assert.ok(html.indexOf('<script src="./src/diary/diary.js"></script>') > authIdx, 'Diary loads after the registry and auth context');
+assert.match(diary, /PlannerModules\.register\(\{id:'diary'[^}]*mount:'#development-diary',init\}\)/, 'Diary registers through the registry');
+assert.match(diary, /function init\(ctx\)\{if\(ctx\)\{i18n=ctx\.i18n\|\|null;authApi=ctx\.auth\|\|null\}/, 'Diary takes i18n and auth from ctx');
+assert.match(diary, /\(authApi\|\|window\.PlannerCompanyContext\)\?\.getAuth\?\.\(\)/, 'Diary reads auth via ctx.auth with the legacy global as fallback');
+assert.match(diary, /\(i18n\|\|window\.PlannerI18n\)\?\.t\(s\)/, 'Diary translates via ctx.i18n');
+for (const rpc of ['planner_diary_create', 'planner_diary_delete', 'planner_diary_list_day', 'planner_diary_list_week', 'planner_diary_search', 'planner_diary_update']) assert.ok(diary.includes("'" + rpc + "'"), 'Diary RPC unchanged: ' + rpc);
+assert.ok(!/document\.addEventListener\('DOMContentLoaded',\(\)=>\{const b=/.test(diary), 'Diary no longer boots itself on DOMContentLoaded when the registry exists');
+
+// ctx.auth reads through the overwritable alias at call time, so E2E stubs keep working.
+{
+  const window = {};
+  const document = { readyState: 'complete', querySelector: () => ({ id: 'mount' }), addEventListener: () => {} };
+  const console = { error: () => {} };
+  window.PlannerAuth = Object.freeze({ getAuth: () => ({ username: 'real' }), isSignedIn: () => true });
+  window.PlannerCompanyContext = Object.freeze({ getAuth: () => window.PlannerAuth.getAuth() });
+  vm.runInNewContext(registrySource, { window, document, console });
+  let ctx = null;
+  window.PlannerModules.register({ id: 'auth-probe', mount: '#m', init: c => { ctx = c; } });
+  assert.ok(Object.isFrozen(ctx.auth));
+  assert.deepEqual(Object.keys(ctx.auth).sort(), ['getAuth', 'isSignedIn'], 'ctx.auth only offers getAuth and isSignedIn');
+  assert.equal(ctx.auth.getAuth().username, 'real');
+  window.PlannerCompanyContext = { getAuth: () => ({ username: 'e2e-stub' }) };
+  assert.equal(ctx.auth.getAuth().username, 'e2e-stub', 'an overwritten alias is honoured at call time');
+}
+
+console.log('Module registry, Weather, Stock, workspace shell, auth context, AI Management and Diary validation passed.');

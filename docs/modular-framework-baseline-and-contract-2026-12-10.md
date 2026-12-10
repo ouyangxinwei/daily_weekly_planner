@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**第 1、2 批和第三批（3a/3b）均已通过用户页面验收；第 4 批（AI Management）已实施，待页面验收**
+- 状态：**第 1、2、3a、3b、4 批均已通过用户页面验收；第 5 批（Diary）已实施，待页面验收**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
@@ -251,12 +251,47 @@ window.PlannerModules.register({
 | CI 静态校验命令（本地逐条执行） | 89/89 通过 |
 | `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
 | E2E：`ai-management-workspace.spec.js` | **未执行**：按惯例本地不跑 |
-| 页面验收 | **待用户完成**：<br>1. 切到 AI 工作区，工具列表正常；<br>2. 新增、编辑工具，修改评分，隐藏工具，搜索、筛选、排序都正常；<br>3. 导出 JSON 后再导入，结果正常；<br>4. 切换中/英/日后界面文字跟着变；<br>5. 切到其他工作区再切回 AI，内容正常；<br>6. 在控制台执行 `PlannerModules.list()`，`ai-management` 的状态为 `started` |
+| 页面验收 | **用户确认通过（2026-12-10）**。验收内容：<br>1. 切到 AI 工作区，工具列表正常；<br>2. 新增、编辑工具，修改评分，隐藏工具，搜索、筛选、排序都正常；<br>3. 导出 JSON 后再导入，结果正常；<br>4. 切换中/英/日后界面文字跟着变；<br>5. 切到其他工作区再切回 AI，内容正常；<br>6. 在控制台执行 `PlannerModules.list()`，`ai-management` 的状态为 `started` |
 | GitHub Actions 和 Pages | 未检查 |
 
 **回滚：** 还原本批提交即可，不涉及数据。
 
 **接入进度：** 已接入 3 个模块（weather、stock、ai-management），还有 7 个未接入（Planner、Diary、Language Learning、Learning Meetings、Company、Repository Management、Agent）。下一批建议接入 Learning Meetings 或 Diary，用来验证 `ctx.auth`，以及模块如何响应 `planner-auth-change`。
+
+## 13. 第 5 批实施记录：Diary 接入注册表并使用 `ctx.auth`（2026-12-10）
+
+第 4 批页面验收通过后，用户回复“开始下一批”。本批选择 Diary：它是第一个通过 `getAuth()` 调用云端 RPC 的模块，可以验证 3b 新增的 `ctx.auth`。Learning Meetings 只监听 `planner-auth-change`，不调用 `getAuth()`，验证不到这一点。
+
+**实施中发现的问题：** `development-diary.spec.js` 等 6 个 E2E 用例会在页面加载后覆盖 `window.PlannerCompanyContext`，用来注入测试凭据。3b 版本的 `ctx.auth.getAuth` 直接指向 `PlannerAuth.getAuth`，这种覆盖对它不起作用：模块改用 `ctx.auth` 之后，E2E 会拿到真实的未登录状态，测试会失败。
+
+**处理：** 本批把 `ctx.auth.getAuth()` 改为**每次调用时**读取兼容别名 `PlannerCompanyContext.getAuth()`，别名不存在时再回退到 `PlannerAuth.getAuth()`。正常运行时别名本来就转调 `PlannerAuth`，结果相同；测试覆盖别名后，覆盖仍然有效。测试文件不用改。以后如果 E2E 改为通过 `PlannerAuth` 注入凭据，可以把 `ctx.auth` 直接指回 `PlannerAuth`。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `src/diary/diary.js` | 原来在 `DOMContentLoaded` 回调里做的启动（按钮绑定、模式切换、语言和登录事件监听）改为 `init(ctx)`，通过 `PlannerModules.register({id:'diary',mount:'#development-diary',init})` 启动；没有注册表时仍在 `DOMContentLoaded` 后调用 `init()`。多语言改为 `(i18n\|\|window.PlannerI18n)`，登录信息改为 `(authApi\|\|window.PlannerCompanyContext)?.getAuth?.()`。RPC、界面、`window.DevelopmentDiary` 都没改 |
+| `module-registry.js` | `ctx.auth.getAuth` 改为每次调用时读取兼容别名（见上）；`ctx.auth` 仍只提供 `getAuth` 和 `isSignedIn` |
+| `src/diary/README.md`（新增） | 模块说明 |
+| `scripts/validate-module-registry.mjs` | 新增第 5 批检查：<br>- 注册调用；<br>- 使用 `ctx.i18n`/`ctx.auth`；<br>- 6 个 RPC 名称未变；<br>- 有注册表时不再自行启动。<br>3b 中对 `ctx.auth` 写法的精确断言改为：`ctx.auth` 存在，且注册表不暴露登录、退出和派发事件的方法。<br>另外在 vm 中验证：`ctx.auth` 只有两个方法，并且在运行中覆盖别名后，`getAuth()` 返回覆盖后的结果 |
+| `sw.js` | `CACHE_NAME` 改为 `daily-weekly-planner-v10-73-49-diary-registry` |
+| `.github/workflows/validate-v10.13.yml` | 新增 `node --check src/diary/diary.js` |
+
+**启动时机：** `diary.js` 是普通脚本，加载时 `readyState` 为 `loading`，注册表会等到 `DOMContentLoaded` 再调用 `init`，和原来一样。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| CI 静态校验命令（本地逐条执行） | 90/90 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| E2E：`development-diary.spec.js` | **未执行**：按惯例本地不跑。本批的别名设计就是为了让它不用修改也能继续通过 |
+| 页面验收 | **待用户完成**：<br>1. 登录后，在计划工作区点“开发日记”，本周记录正常加载；<br>2. 上一周、下一周、今天、日视图正常；<br>3. 搜索和分类筛选正常；<br>4. 新增、编辑、删除日记正常；<br>5. 切换中/英/日后文字跟着变；<br>6. 在日记模式下退出再登录，日记会重新加载；<br>7. 控制台执行 `PlannerModules.list()`，`diary` 的状态为 `started` |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及数据。
+
+**接入进度：** 已接入 4 个模块（weather、stock、ai-management、diary），还有 6 个未接入：Planner、Language Learning、Learning Meetings、Company、Repository Management、Agent。注册表的 4 项上下文能力（`root`、`i18n`、`workspace`、`auth`）都已在真实模块中用过。
 
 ---
 最后更新：2026-12-10

@@ -31,7 +31,13 @@
       logger: global.AppLogger || null,
       workspace: global.PlannerWorkspace || null,
       // Read-only view of the sign-in state; modules never sign in or out.
-      auth: global.PlannerAuth ? Object.freeze({ getAuth: global.PlannerAuth.getAuth, isSignedIn: global.PlannerAuth.isSignedIn }) : null,
+      // getAuth reads through the PlannerCompanyContext compatibility alias at call time, so E2E specs
+      // that overwrite the alias after page load still inject their test credentials (batch 5).
+      auth: global.PlannerAuth ? Object.freeze({
+        getAuth: () => (global.PlannerCompanyContext && typeof global.PlannerCompanyContext.getAuth === 'function'
+          ? global.PlannerCompanyContext.getAuth() : global.PlannerAuth.getAuth()),
+        isSignedIn: global.PlannerAuth.isSignedIn
+      }) : null,
       reportError: error => reportError(entry.id, error)
     };
     try {
