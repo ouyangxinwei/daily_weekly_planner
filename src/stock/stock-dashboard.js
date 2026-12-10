@@ -17,11 +17,15 @@
     en: { title: 'Magnificent Seven', loading: 'Loading the latest trading-week data…', refresh: 'Refresh', refreshing: 'Refreshing…', updated: 'Market data updated', cached: '15-minute cache is valid', offline: 'Network request failed; showing cached data', failed: 'Stock data is temporarily unavailable. Please try again.', partial: 'Some stock quotes are temporarily unavailable', period: 'Latest trading week', latest: 'Latest close', daily: 'Daily', weekly: 'This week', days: 'Daily closing prices', detail: 'Daily OHLCV details', date: 'Date', open: 'Open', high: 'High', low: 'Low', close: 'Close', volume: 'Volume', noData: 'No data available', provisional: 'Current-day data may not be final', source: 'Source: unofficial public Yahoo Finance chart endpoint', note: 'Daily prices may be delayed or temporarily unavailable. For information only; not investment advice.', lastUpdated: 'Data updated', cache: 'Cached data' },
     ja: { title: 'マグニフィセント・セブン', loading: '直近の取引週データを取得中…', refresh: '更新', refreshing: '更新中…', updated: '株価データを更新しました', cached: '15分間のキャッシュが有効です', offline: '通信に失敗したため、保存済みデータを表示しています', failed: '株価データを取得できません。しばらくしてから再試行してください。', partial: '一部の銘柄データを取得できません', period: '直近の取引週', latest: '最新終値', daily: '前日比', weekly: '週間', days: '日別終値', detail: '日別 OHLCV 詳細', date: '日付', open: '始値', high: '高値', low: '安値', close: '終値', volume: '出来高', noData: 'データなし', provisional: '当日の株価は確定前の可能性があります', source: 'データ提供元：Yahoo Finance 非公式公開チャート API', note: '日次データには遅延や一時的な取得不可の場合があります。情報提供のみを目的とし、投資助言ではありません。', lastUpdated: '更新時刻', cache: 'キャッシュデータ' }
   };
-  const root = () => document.getElementById('stock-dashboard');
+  // Mount element from the registry context (ctx.root); the lookup by id is the legacy boot path.
+  let mountRoot = null;
+  const root = () => mountRoot || document.getElementById('stock-dashboard');
   let busy = false;
   let language = 'zh';
   // Set from the module registry context (ctx.i18n); falls back to the global for the legacy boot path.
   let i18n = null;
+  // Set from ctx.reportError so request failures reach AppLogger; absent on the legacy boot path.
+  let reportError = null;
   function copy() {
     const current = (i18n || window.PlannerI18n)?.getLanguage?.() || 'zh';
     language = current === 'en' || current === 'ja' ? current : 'zh';
@@ -184,6 +188,7 @@
     try {
       render(await request(), false, copy().updated);
     } catch (error) {
+      if (reportError) reportError(error);
       const fallback = cache() || old;
       if (fallback) render(fallback, true, copy().offline);
       else render(null, false, copy().failed);
@@ -194,6 +199,8 @@
   }
   function init(ctx) {
     if (ctx && ctx.i18n) i18n = ctx.i18n;
+    if (ctx && ctx.root) mountRoot = ctx.root;
+    if (ctx && typeof ctx.reportError === 'function') reportError = ctx.reportError;
     const host = root();
     if (!host || host.dataset.initialized) return;
     host.dataset.initialized = 'true';

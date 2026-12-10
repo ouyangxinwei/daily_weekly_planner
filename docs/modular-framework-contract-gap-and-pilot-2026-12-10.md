@@ -98,11 +98,29 @@
 - 不加 destroy 生命周期（等阶段 5 场景清单确定后再设计）。
 - 不动其他模块。
 
-## 6. 需要用户确认
+## 6. 需要用户确认（第 1 项已定）
 
-1. 试点模块选 **Stock**（推荐），还是 Weather？
-2. 先做方案 A，方案 B 之后单独批？还是 A、B 一起做？
-3. 模块 owner 怎么填：统一写仓库所有者、写 AI 接手角色，还是暂时保持空并在文档注明？
+1. ~~试点模块选 Stock 还是 Weather？~~ **用户确认选 Stock（2026-12-10）。**
+2. 先做方案 A，方案 B 之后单独批？还是 A、B 一起做？（未答复，本次按默认只做方案 A。）
+3. 模块 owner 怎么填（未答复，本次保持空）：统一写仓库所有者、写 AI 接手角色，还是暂时保持空并在文档注明？
 4. 试点开始前，是否要先完成 Planner 11b 和 Domain 第 6～10 批页面验收（交接文档 §2.4 建议先验收）？
+
+## 7. 实施记录：Stock 试点方案 A
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施，**待页面验收** |
+| 改动文件 | `src/stock/stock-dashboard.js`、`scripts/validate-module-registry.mjs`、`src/stock/README.md`、`sw.js`（CACHE_NAME → `v10-73-58-stock-pilot`） |
+| 代码改动 | ① 挂载点优先用 `ctx.root`，`getElementById` 只在没有注册表时使用；② 保存 `ctx.reportError`，行情请求失败时上报一次，界面行为不变；③ 没有注册表时的回退启动方式不变 |
+| 未改动 | LocalStorage key、Edge Function、界面文案、注册表、其他模块；方案 B 未做 |
+| 静态检查 | 见提交说明；E2E **未执行**（本地不跑浏览器测试，`stock-dashboard.spec.js` 3 个用例由 GitHub Actions 手动工作流覆盖） |
+| 已知限制 | 注册表的 `reportError` 把函数名固定写成 `init`，所以刷新失败在日志里也显示为 `Module:stock / init`。是否在方案 B 中让模块传入动作名，待定 |
+
+页面验收清单：
+1. 首页美股卡片显示 7 张，刷新按钮可用。
+2. 切换中文 / English / 日本語，标题和卡片文案跟着变。
+3. 浏览器开发者工具里设为离线后点刷新：显示“网络请求失败，正在显示历史缓存”（有缓存时）或失败提示（无缓存时）。
+4. 离线刷新后，在控制台执行 `await AppLogger.list({ module: 'Module:stock' })`，能看到一条 ERROR 记录。
+5. 控制台执行 `PlannerModules.list()`，`stock` 的状态为 `started`。
 
 最后核对日期：2026-12-10

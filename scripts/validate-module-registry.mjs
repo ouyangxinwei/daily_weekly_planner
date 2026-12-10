@@ -41,6 +41,33 @@ assert.match(stock, /planner:stock-dashboard:v1/, 'Stock storage key is unchange
 assert.match(stock, /functions\/v1\/stock-market-api/, 'Stock API is unchanged');
 assert.ok(fs.existsSync('tests/e2e/stock-dashboard.spec.js'), 'Stock has a dedicated E2E spec');
 
+// Stock independence pilot: mount from ctx.root, request failures reported through ctx.reportError.
+assert.match(stock, /if \(ctx && ctx\.root\) mountRoot = ctx\.root;/, 'Stock takes its mount element from ctx.root');
+assert.match(stock, /const root = \(\) => mountRoot \|\| document\.getElementById\('stock-dashboard'\);/, 'Stock keeps the id lookup only as the legacy fallback');
+assert.match(stock, /if \(ctx && typeof ctx\.reportError === 'function'\) reportError = ctx\.reportError;/, 'Stock keeps ctx.reportError');
+assert.match(stock, /catch \(error\) \{\s*if \(reportError\) reportError\(error\);/, 'Stock reports request failures');
+assert.equal((stock.match(/window\.[A-Za-z0-9]+/g) || []).filter(g => !['window.PlannerI18n', 'window.addEventListener', 'window.PlannerModules'].includes(g)).length, 0, 'Stock reads no other globals');
+await (async () => {
+  const node = () => ({ dataset: {}, className: '', textContent: '', disabled: false, children: [], append(...c) { this.children.push(...c); }, replaceChildren() { this.children = []; }, addEventListener() {}, querySelector() { return null; } });
+  const parts = {};
+  const host = node();
+  host.querySelector = sel => (parts[sel] ||= node());
+  let lookups = 0;
+  const reported = [];
+  const document = { readyState: 'complete', getElementById() { lookups++; return null; }, createElement: () => node(), addEventListener() {} };
+  const window = { addEventListener() {}, PlannerModules: { register(d) { d.init({ i18n: { getLanguage: () => 'en' }, root: host, reportError: e => reported.push(e) }); } } };
+  const store = {};
+  const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+  const fetch = () => Promise.reject(new Error('offline'));
+  vm.runInNewContext(stock, { window, document, localStorage, fetch, AbortController, setTimeout, clearTimeout, Intl, console });
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(lookups, 0, 'Stock started through the registry does not look up its mount by id');
+  assert.equal(host.dataset.initialized, 'true', 'Stock initialises the ctx.root element');
+  assert.equal(reported.length, 1, 'Stock reports a failed request once through ctx.reportError');
+  assert.equal(reported[0].message, 'offline', 'Stock reports the original error');
+  assert.equal(parts['[data-stock-status]'].textContent, 'Stock data is temporarily unavailable. Please try again.', 'Stock still shows the failure message');
+})();
+
 // Behaviour: run the registry in a minimal fake DOM.
 function makeEnv(readyState) {
   const listeners = {};
