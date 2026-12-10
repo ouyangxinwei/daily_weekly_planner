@@ -60,7 +60,7 @@ test('development diary supports weekly and daily views, create, edit, search, c
   await expect(root.locator('.diary-day')).toHaveCount(7);
   await expect(root).toContainText('空白日');
 
-  await root.locator('[data-add]').click();
+  await page.locator('#diary-new-entry').click();
   const form = page.locator('#diary-form');
   await form.locator('[name="date"]').fill(localDateKey());
   await form.locator('[name="category"]').selectOption('tech');

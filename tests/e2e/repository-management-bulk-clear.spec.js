@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { openLocalTestApp } from './helpers.js';
+import { openAdminTestApp } from './helpers.js';
 
 const initialRepositories = [
   { id: 'github:example/alpha', name: 'alpha', url: 'https://github.com/example/alpha', defaultBranch: 'main', category: '待分类', techStack: ['JavaScript'], status: '待整理', priority: '中', tags: ['GitHub导入'], notes: '', createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-01T00:00:00.000Z' },
@@ -7,7 +7,7 @@ const initialRepositories = [
 ];
 
 async function openRepositoryManager(page, putRequests) {
-  await openLocalTestApp(page);
+  await openAdminTestApp(page);
   await page.route('**/functions/v1/company-api/**', async route => {
     const method = route.request().method();
     const headers = {
@@ -32,8 +32,8 @@ async function openRepositoryManager(page, putRequests) {
     }
     await route.fulfill({ status: 404, contentType: 'application/json', headers, body: JSON.stringify({ error: 'NOT_FOUND' }) });
   });
-  await page.locator('#workspace-company').click();
-  await expect(page.locator('#company-workspace-root')).toBeVisible();
+  await expect(page.locator('#admin-panel-data')).toBeVisible();
+  await page.locator('#admin-module-nav [data-admin-module="data"]').click();
   await page.locator('#open-repository-management').click();
   await expect(page.locator('#repository-management-dialog')).toBeVisible();
   await expect(page.locator('#repository-clear')).toBeEnabled();

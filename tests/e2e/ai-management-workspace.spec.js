@@ -151,17 +151,27 @@ test('AI workspace sorts by clicking the overall rating column header in both di
   await claudeAfterRender.locator('[data-ai="set-rating"][data-rating="5"]').click();
 
   const header = page.locator('#aiwm-app [data-ai="sort-rating"]');
-  await header.click();
+  const sortHeader = page.locator('#aiwm-app thead th').nth(3);
   let rows = await page.locator('#aiwm-app tbody tr').allTextContents();
+
+  // Rating sort is already active by default and starts in descending order.
+  await expect(sortHeader).toHaveAttribute('aria-sort', 'descending');
   expect(rows.findIndex(row => row.includes('Claude'))).toBeLessThan(rows.findIndex(row => row.includes('ChatGPT')));
-  expect(await page.locator('#aiwm-app thead th').nth(3).getAttribute('aria-sort')).toBe('descending');
   expect(rows.findIndex(row => row.includes('Gemini'))).toBeGreaterThan(rows.findIndex(row => row.includes('ChatGPT')));
 
-  await page.locator('#aiwm-app [data-ai="sort-rating"]').click();
+  // First click toggles the active rating sort to ascending.
+  await header.click();
   rows = await page.locator('#aiwm-app tbody tr').allTextContents();
+  await expect(sortHeader).toHaveAttribute('aria-sort', 'ascending');
   expect(rows.findIndex(row => row.includes('ChatGPT'))).toBeLessThan(rows.findIndex(row => row.includes('Claude')));
-  expect(await page.locator('#aiwm-app thead th').nth(3).getAttribute('aria-sort')).toBe('ascending');
   expect(rows.findIndex(row => row.includes('Gemini'))).toBeGreaterThan(rows.findIndex(row => row.includes('Claude')));
+
+  // Second click returns to descending.
+  await header.click();
+  rows = await page.locator('#aiwm-app tbody tr').allTextContents();
+  await expect(sortHeader).toHaveAttribute('aria-sort', 'descending');
+  expect(rows.findIndex(row => row.includes('Claude'))).toBeLessThan(rows.findIndex(row => row.includes('ChatGPT')));
+  expect(rows.findIndex(row => row.includes('Gemini'))).toBeGreaterThan(rows.findIndex(row => row.includes('ChatGPT')));
 });
 
 

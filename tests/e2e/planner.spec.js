@@ -88,7 +88,7 @@ test('automation testing panel explains the nightly suite and links to its lates
   await page.locator('#access-form button[type="submit"]').click();
   await expect(page.locator('#app-shell')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-role', 'admin');
-  await page.locator('[data-admin-module="system"]').click();
+  await page.locator('#admin-module-nav [data-admin-module="system"]').click();
   await page.locator('#open-automation-tests').click();
   await expect(page.locator('#automation-dialog')).toBeVisible();
   await expect(page.locator('#automation-title')).toHaveText('自动化测试');

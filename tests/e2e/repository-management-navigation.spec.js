@@ -1,8 +1,8 @@
 import { test, expect } from '@playwright/test';
-import { openLocalTestApp } from './helpers.js';
+import { openAdminTestApp } from './helpers.js';
 
-test('repository management remains available from the company workspace', async ({ page }) => {
-  await openLocalTestApp(page);
+test('repository management remains available from the admin data workspace', async ({ page }) => {
+  await openAdminTestApp(page);
 
   await page.route('**/functions/v1/company-api/**', async route => {
     const method = route.request().method();
@@ -37,8 +37,8 @@ test('repository management remains available from the company workspace', async
     });
   });
 
-  await page.locator('#workspace-company').click();
-  await expect(page.locator('#company-workspace-root')).toBeVisible();
+  await expect(page.locator('#admin-panel-data')).toBeVisible();
+  await page.locator('#admin-module-nav [data-admin-module="data"]').click();
 
   const repositoryButton = page.locator('#open-repository-management');
   await expect(repositoryButton).toBeVisible();

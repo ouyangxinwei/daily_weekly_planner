@@ -55,6 +55,18 @@ export async function openLocalTestApp(page) {
   await loginToLocalTestApp(page);
 }
 
+export async function openAdminTestApp(page) {
+  await installCloudIsolation(page);
+  await page.goto('/?entry=admin');
+  await expect(page.locator('#access-form')).toBeVisible();
+  await page.locator('#gate-key').fill('playwright-test-public-key');
+  await expect(page.locator('#sync-key')).toHaveValue('');
+  await page.locator('#gate-password').fill('not-a-real-password');
+  await page.locator('#access-form button[type="submit"]').click();
+  await expect(page.locator('#app-shell')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-role', 'admin');
+}
+
 export async function addLocalTestRecord(page, module, title) {
   await page.locator(`#module-${module.id}`).click();
   await expect(page.locator(`#module-${module.id}`)).toHaveAttribute('aria-pressed', 'true');
