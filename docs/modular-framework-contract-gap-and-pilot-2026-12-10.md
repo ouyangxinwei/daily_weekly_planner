@@ -224,7 +224,7 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施，**待页面验收** |
+| 状态 | 已实施，**用户页面验收通过（2026-12-10）** |
 | 改动文件 | `src/diary/diary.js`、`src/repository-management/repository-management.js`、两个模块的 README、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-62-rollout-r2`） |
 | 做法调整 | §10.2 列的是各个 catch 位置；实施时改为在**发出云端请求的一处**统一上报（diary 的 `rpc()`、仓库管理的 `cloudRequest()`），这样每次失败只记一条，不会因为多个 catch 重复记录 |
 | diary | 根元素改用 `ctx.root`；网络失败和服务返回错误上报，动作名是 RPC 名（如 `planner_diary_list_week`）；返回数据格式不对（`load`）、保存结果为空（`save`）上报；未登录不上报 |
@@ -239,5 +239,22 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 3. 正常使用后，在控制台执行 `await AppLogger.list({ module: 'Module:diary' })` 和 `await AppLogger.list({ module: 'Module:repository-management' })`，结果都是空数组。
 4. 未登录时打开开发日记和仓库管理：界面提示请先登录，第 3 项的查询结果仍为空。
 5. （可选）断网后在日记点“今天”或打开仓库管理：界面提示网络失败，日志里各有一条 ERROR（日记的函数名是 RPC 名，仓库管理是 `cloud-get`）。
+
+## 13. 实施记录：迁移 R3（learning-meetings）
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施，**待页面验收** |
+| 改动文件 | `src/learning-meetings/learning-meetings.js`、`src/learning-meetings/README.md`、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-63-rollout-r3`） |
+| 代码改动 | 工作区元素改用 `ctx.root`（打开、关闭、语言切换时判断是否可见，以及 Planner 调用的公开 `closeWorkspace()`）；本地数据无法读取（`load`）、保存失败（`save`）经 `ctx.reportError` 上报；没有注册表时读取失败仍写 `console.warn` |
+| 不上报 | 导入无效 JSON、表单校验错误、网址解析失败（用户输入） |
+| 未改动 | LocalStorage key `planner:learning_meetings`、数据格式、.ics 导出、公开 API、界面提示 |
+| 检查 | 静态检查和假 DOM 行为测试（已保存数据损坏时上报一次且不再写 `console.warn`；打开和公开 `closeWorkspace()` 都作用在 `ctx.root` 上）；E2E **未执行**（学习会议冒烟 spec 在相关文件变更推送后由 GitHub Actions 自动运行，完整 spec 由手动工作流覆盖） |
+
+页面验收清单：
+1. 打开学习会议：列表显示正常；新增、编辑、删除、导出 .ics、AI 解析助手和导入都正常。
+2. 从学习会议切换到计划、日记或其他工作区，学习会议界面正常关闭。
+3. 正常使用后，在控制台执行 `await AppLogger.list({ module: 'Module:learning-meetings' })`，结果为空数组。
+4. （可选）导入一个无效 JSON：界面提示错误，第 3 项的查询结果仍为空。
 
 最后核对日期：2026-12-10

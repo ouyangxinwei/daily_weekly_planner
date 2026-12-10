@@ -9,8 +9,12 @@
   const REGIONS = ['tokyo', 'yokohama', 'online', 'other'];
   const FORMATS = ['offline', 'live', 'recorded', 'hybrid'];
   const $ = id => document.getElementById(id);
-  const workspace = $('learning-meetings-workspace');
+  let workspace = $('learning-meetings-workspace');
   if (!workspace) return;
+  // Registry ctx (rollout R3): workspace becomes ctx.root and storage failures go to ctx.reportError;
+  // without ctx a load failure keeps the old console.warn. Invalid import files are user errors and are not reported.
+  let reportError = null;
+  const report = (e, step, fallback) => { if (reportError) reportError(e, step); else if (fallback) console.warn(fallback); };
   const root = $('learning-meetings-root');
 
   const dictionaries = {
@@ -243,7 +247,7 @@
       // Keeping the original localStorage value intact gives the user a chance to recover it.
       message = T('errLoad', { m: e.message });
       messageDanger = true;
-      console.warn('[learning-meetings] ' + message);
+      report(e, 'load', '[learning-meetings] ' + message);
     }
   }
   async function persist(next, okMessage, options = {}) {
@@ -259,6 +263,7 @@
       setMessage(okMessage);
       return true;
     } catch (e) {
+      report(e, 'save');
       setMessage(T('errSave', { m: e.message }), true);
       return false;
     }
@@ -643,7 +648,11 @@
   }
 
   function init(ctx) {
-    if (ctx) i18n = ctx.i18n || null;
+    if (ctx) {
+      i18n = ctx.i18n || null;
+      if (ctx.root) workspace = ctx.root;
+      if (typeof ctx.reportError === 'function') reportError = ctx.reportError;
+    }
     $('open-learning-meetings')?.addEventListener('click', openWorkspace);
     document.querySelectorAll('[id^="workspace-"]').forEach(button => button.addEventListener('click', closeWorkspace));
     window.addEventListener('planner-auth-change', () => { message = ''; closeWorkspace(); });

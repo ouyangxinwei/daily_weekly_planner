@@ -442,13 +442,42 @@ await (async () => {
 const meetings = fs.readFileSync('src/learning-meetings/learning-meetings.js', 'utf8');
 assert.ok(html.indexOf('<script src="./src/learning-meetings/learning-meetings.js"></script>') > authIdx, 'Learning Meetings loads after the host scripts');
 assert.match(meetings, /PlannerModules\.register\(\{ id: 'learning-meetings'[^}]*mount: '#learning-meetings-workspace', init \}\)/, 'Learning Meetings registers through the registry');
-assert.match(meetings, /function init\(ctx\) \{\n\s+if \(ctx\) i18n = ctx\.i18n \|\| null;/, 'Learning Meetings takes i18n from ctx');
+assert.match(meetings, /function init\(ctx\) \{\n\s+if \(ctx\) \{\n\s+i18n = ctx\.i18n \|\| null;/, 'Learning Meetings takes i18n from ctx');
 assert.match(meetings, /const api = i18n \|\| window\.PlannerI18n;/, 'Learning Meetings reads the language via ctx.i18n with a global fallback');
 assert.match(meetings, /const STORAGE_KEY = 'planner:learning_meetings';/, 'Learning Meetings storage key is unchanged');
 const lmInit = meetings.indexOf('function init(ctx) {');
 const lmApi = meetings.indexOf('window.PlannerLearningMeetings = Object.freeze({ toIcs, normalize, parseImport, aiPrompt, closeWorkspace });');
 assert.ok(lmApi > lmInit && lmApi < meetings.indexOf("PlannerModules.register({ id: 'learning-meetings'"), 'public API is defined at load time, outside init and before registering');
 assert.ok(!/^  (\$\(|window\.|document\.)\S*\.?addEventListener/m.test(meetings), 'no top-level listeners outside init');
+
+// Rollout R3: Learning Meetings uses ctx.root as its workspace and reports storage failures through ctx.reportError.
+assert.match(meetings, /if \(ctx\.root\) workspace = ctx\.root;\s*if \(typeof ctx\.reportError === 'function'\) reportError = ctx\.reportError;/, 'Learning Meetings takes root and reportError from ctx');
+assert.match(meetings, /report\(e, 'load', '\[learning-meetings\] ' \+ message\);/, 'Learning Meetings reports load failures (console.warn only without ctx)');
+assert.match(meetings, /catch \(e\) \{\s*report\(e, 'save'\);\s*setMessage\(T\('errSave'/, 'Learning Meetings reports save failures and keeps the message');
+assert.equal((meetings.match(/report\(e, /g) || []).length, 2, 'only load and save are reported; invalid imports are user errors');
+await (async () => {
+  const staticWorkspace = { hidden: true };
+  const ctxRoot = { hidden: true };
+  const listeners = {};
+  const reported = [];
+  const warnings = [];
+  const document = {
+    title: '', body: { classList: { contains: () => false, add() {}, remove() {} } },
+    getElementById: id => (id === 'learning-meetings-workspace' ? staticWorkspace : id === 'open-learning-meetings' ? { addEventListener: (type, fn) => { listeners[type] = fn; }, setAttribute() {} } : null),
+    querySelector: () => null, querySelectorAll: () => []
+  };
+  const window = { addEventListener() {}, PlannerModules: { register(d) { d.init({ i18n: null, root: ctxRoot, reportError: (e, action) => reported.push({ e, action }) }); } } };
+  const localStorage = { getItem: () => '{not json', setItem() {} };
+  vm.runInNewContext(meetings, { window, document, localStorage, Intl, console: { warn: m => warnings.push(m) } });
+  listeners.click();
+  assert.equal(ctxRoot.hidden, false, 'Learning Meetings shows ctx.root');
+  assert.equal(staticWorkspace.hidden, true, 'the id lookup is not used when ctx.root is given');
+  assert.equal(reported.length, 1, 'unreadable stored meetings are reported once');
+  assert.equal(reported[0].action, 'load');
+  assert.equal(warnings.length, 0, 'with ctx the load failure does not also go to console.warn');
+  window.PlannerLearningMeetings.closeWorkspace();
+  assert.equal(ctxRoot.hidden, true, 'the public closeWorkspace() hides ctx.root');
+})();
 
 // Batch 7: Repository Management starts through the registry and uses ctx.i18n / ctx.auth.
 const repo = fs.readFileSync('src/repository-management/repository-management.js', 'utf8');
