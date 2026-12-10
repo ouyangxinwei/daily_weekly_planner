@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 const stabilityMinutes = Number(process.env.STABILITY_DURATION_MINUTES || 90);
+const globalTimeoutMinutes = Number(process.env.PLAYWRIGHT_GLOBAL_TIMEOUT_MINUTES || stabilityMinutes + 15);
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -11,7 +12,7 @@ export default defineConfig({
   workers: 1,
   timeout: 6 * 60 * 1000,
   expect: { timeout: 10_000 },
-  globalTimeout: (stabilityMinutes + 15) * 60 * 1000,
+  globalTimeout: globalTimeoutMinutes * 60 * 1000,
   reporter: [
     ['list'],
     ['html', { outputFolder: 'playwright-report', open: 'never' }],

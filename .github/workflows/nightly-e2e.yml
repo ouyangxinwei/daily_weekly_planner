@@ -1,15 +1,21 @@
-name: Nightly Playwright E2E and Stability
+name: Manual Playwright regression and stability
 
 # Automatic schedule disabled to conserve Actions minutes.
-# Run manually only when a browser regression check is specifically needed.
+# Regression and stability run as independent jobs; a regression failure does not skip stability.
 on:
   workflow_dispatch:
     inputs:
       stability_minutes:
         description: 'Stability test duration in minutes'
-        required: false
+        required: true
         default: '10'
-        type: string
+        type: choice
+        options:
+          - '1'
+          - '5'
+          - '10'
+          - '30'
+          - '60'
 
 permissions:
   contents: read
@@ -19,12 +25,12 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  browser-tests:
+  browser-regression:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 75
     env:
       CI: true
-      STABILITY_DURATION_MINUTES: ${{ inputs.stability_minutes || '1' }}
+      PLAYWRIGHT_GLOBAL_TIMEOUT_MINUTES: '60'
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -34,31 +40,84 @@ jobs:
         with:
           node-version: 24
 
-      - name: Install Playwright
+      - name: Install dependencies
         run: npm install --no-audit --no-fund
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Run focused company navigation regression
-        run: npx playwright test tests/e2e/company-navigation.spec.js
+      - name: Run focused and full browser regression tests
+        shell: bash
+        run: |
+          set +e
+          npx playwright test tests/e2e/company-navigation.spec.js
+          focused_status=$?
+          npm run test:e2e:smoke
+          suite_status=$?
+          if [ "$focused_status" -ne 0 ] || [ "$suite_status" -ne 0 ]; then
+            exit 1
+          fi
 
-      - name: Run browser regression and stability tests
-        run: npm run test:e2e
+      - name: Add regression summary
+        if: always()
+        run: |
+          {
+            echo '## Browser regression'
+            echo 'The regression suite excludes @stability tests. Stability runs in an independent job and is not skipped when regression fails.'
+          } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Add stability summary to workflow report
+      - name: Upload regression reports and diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: nightly-playwright-regression-${{ github.run_number }}
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
+          retention-days: 30
+
+  stability:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      CI: true
+      STABILITY_DURATION_MINUTES: ${{ inputs.stability_minutes || '10' }}
+      PLAYWRIGHT_GLOBAL_TIMEOUT_MINUTES: '75'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run stability tests
+        run: npm run test:stability
+
+      - name: Add stability summary
         if: always()
         run: |
           if [ -f test-results/nightly-stability-summary.json ]; then
             echo '## Nightly browser stability summary' >> "$GITHUB_STEP_SUMMARY"
             cat test-results/nightly-stability-summary.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '## Nightly browser stability summary' >> "$GITHUB_STEP_SUMMARY"
+            echo 'No stability summary file was produced. Inspect the test logs.' >> "$GITHUB_STEP_SUMMARY"
           fi
 
-      - name: Upload Playwright reports and diagnostics
+      - name: Upload stability reports and diagnostics
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: nightly-playwright-report-${{ github.run_number }}
+          name: nightly-playwright-stability-${{ github.run_number }}
           path: |
             playwright-report/
             test-results/
