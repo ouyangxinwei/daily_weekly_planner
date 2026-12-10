@@ -89,7 +89,7 @@
 | 1 | Domain / 数据模型与本地数据架构 | 8～10 | 代码已写，未验证（`34fa664`） |
 | 2 | Planner Today / Week 核心计划 | 10～12 | 代码已写，未验证（`93b0e7d`） |
 | 3 | 任务完整生命周期 | 8～10 | 代码已写，未验证（`75a4b8a`） |
-| 4 | 分类、优先级、时间与提醒 | 7～9 | 待开发/需核对 |
+| 4 | 分类、优先级、时间与提醒 | 7～9 | 代码已写，未验证（`217ee2c`） |
 | 5 | 主导航与通用 UI 组件 | 6～8 | 部分已有，需盘点 |
 | 6 | 其他工作区功能 | 12～16 | 待盘点后开发 |
 | 7 | 学习与外语学习工作区 | 8～10 | 待开发 |
@@ -422,16 +422,17 @@
 | 阶段 1 / 批次 B+C | 代码已写 | `PlanPeriod`、`PlannerCalendar`、`PlannerError`、`TaskItem` 字段扩展、`PlanCompletion`、`PlannerRepository` / `SwiftDataPlannerRepository`、`PlannerCalendarTests`（未运行） | `34fa664` |
 | 阶段 2 / 批次 D+E+F | 代码已写 | `PlannerViewModel`、Today / Week / Month / Year、Unscheduled 区、`PlanEditorSheet`、`PlanRowView`、`PlanDetailView`、iPad 双栏 | `93b0e7d` |
 | 阶段 3 / 批次 G | 代码已写 | 编辑、删除确认（级联删除完成记录）、归档 / 恢复、More → 归档列表；v1 无回收站 | `75a4b8a` |
+| 阶段 4 | 代码已写 | 分类管理（增删改排，删除时移动计划）、Web 五种排序 + 分类筛选 + 搜索、★ 优先级、`dueAt` 作为选填日期与提醒时间（不另设计划时间）、逾期标红、本地通知提醒与授权状态、字段契约表（iOS `Docs/FIELD_CONTRACT.md`） | `217ee2c` |
 
 - 验证：全部未执行（开发期后置）；`project.pbxproj` 为手工编辑，12 个新文件已自查四处引用。
 - 未完成：首次 Build 与编译修正；单元测试运行；现有 UI Test 断言 `navigationBars["Tasks"]` 与标题 "Planner" 不一致；SwiftData 旧数据轻量迁移的实机确认。
-- 下一批：在 Mac mini 首次 Build / 测试修正（见 iOS `HANDOFF.md` 第 6 节），然后进入阶段 4。
+- 下一批：在 Mac mini 首次 Build / 测试修正（见 iOS `HANDOFF.md` 第 6 节），然后进入阶段 5。
 
 ---
 
 ## 9. 当前暂停点与下一条启动指令
 
-**当前总状态（2026-12-10）：** 阶段 0 已完成；阶段 1～3 代码已写入 iOS `main`（`75a4b8a`），尚未 Build / 测试。下一步先在 Mac mini 做首次 Build 与编译修正，再进入阶段 4。
+**当前总状态（2026-12-10）：** 阶段 0 已完成；阶段 1～4 代码已写入 iOS `main`（`217ee2c`），尚未 Build / 测试。下一步先在 Mac mini 做首次 Build 与编译修正，再进入阶段 5。
 
 下一次启动时可直接使用：
 
