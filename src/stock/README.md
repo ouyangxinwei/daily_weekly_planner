@@ -10,7 +10,7 @@
 | 文件 | `stock-dashboard.js`、`stock-dashboard.css` |
 | 入口 | `window.PlannerModules.register({ id: 'stock', mount: '#stock-dashboard', init })`。没有注册表时，回退到原来的 `DOMContentLoaded` 启动方式 |
 | 挂载点 | 通过注册表启动时使用 `ctx.root`；只有没有注册表时才用 `getElementById` 查找。元素为 `index.html` 中的 `<section id="stock-dashboard">`，以及其中的 `data-stock-title`、`data-stock-status`、`data-stock-time`、`data-stock-refresh`、`data-stock-period`、`data-stock-grid`、`data-stock-note` |
-| 使用的公共能力 | 模块注册表；多语言通过 `ctx.i18n.getLanguage()` 读取，没有 `ctx` 时回退到 `window.PlannerI18n`；监听 `planner-language-change` 事件后重新渲染。界面文案由模块内的 `COPY` 维护（zh/en/ja）；行情请求失败时调用 `ctx.reportError(error, 'refresh')` 写入 AppLogger（模块 `Module:stock`、函数名 `refresh`），界面仍照常显示离线缓存或失败提示 |
+| 使用的公共能力 | 模块注册表；多语言通过 `ctx.i18n.getLanguage()` 读取，没有 `ctx` 时回退到 `window.PlannerI18n`；监听 `planner-language-change` 事件后重新渲染。界面文案由模块内的 `COPY` 维护（zh/en/ja）；行情请求失败时调用 `ctx.reportError(error, 'refresh')` 写入 AppLogger（模块 `Module:stock`、函数名 `refresh`），界面仍照常显示离线缓存或失败提示<br>生命周期（L4，2026-12-10）：注册时声明 `workspace: 'plan'`，从其他工作区切回计划时调用 `refresh(false)`；15 分钟缓存有效时不发请求 |
 | 对外输出 | 无全局导出；只读取 `window.PlannerI18n`（回退）、监听 `planner-language-change` 事件、调用 `window.PlannerModules.register` |
 | 数据归属 | LocalStorage `planner:stock-dashboard:v1`，只由本模块读写 |
 | 后端 | Supabase Edge Function `stock-market-api`（GET 请求，不需要登录） |

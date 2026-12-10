@@ -31,7 +31,8 @@ assert.match(weather, /PlannerModules\.register\(\{id:'weather'[^}]*mount:'#weat
 assert.match(weather, /planner:weather-dashboard:v2/, 'Weather storage key is unchanged');
 
 // Weather rollout of the Stock pilot: ctx is passed to init, mount from ctx.root, failures through ctx.reportError.
-assert.match(weather, /mount:'#weather-dashboard',init\}\)/, 'Weather passes init itself, so it receives ctx');
+assert.match(weather, /mount:'#weather-dashboard',workspace:'plan',init,activate:\(\)=>refresh\(false\)\}\)/, 'Weather passes init itself (so it receives ctx) and refreshes on return to plan (lifecycle L4)');
+assert.match(stock, /mount: '#stock-dashboard', workspace: 'plan', init, activate: \(\) => refresh\(false\) \}\)/, 'Stock refreshes on return to plan (lifecycle L4)');
 assert.match(weather, /function init\(ctx\)\{if\(ctx&&ctx\.i18n\)i18n=ctx\.i18n;if\(ctx&&ctx\.root\)mountRoot=ctx\.root;if\(ctx&&typeof ctx\.reportError==='function'\)reportError=ctx\.reportError;/, 'Weather keeps ctx.root and ctx.reportError');
 assert.match(weather, /root=\(\)=>mountRoot\|\|document\.getElementById\('weather-dashboard'\)/, 'Weather keeps the id lookup only as the legacy fallback');
 assert.match(weather, /catch\(e\)\{if\(reportError\)reportError\(e,'refresh'\);/, 'Weather reports request failures as the refresh step');
@@ -736,6 +737,51 @@ for (const [name, marker] of [
   assert.equal(core.split(marker).length, 2, marker + ' appears once');
 }
 assert.ok(core.indexOf('const __plannerTraceOriginals=') < core.indexOf('    function installActionTracing(){'), 'trace originals are captured before the tracing step is defined');
+
+// Lifecycle L4: Weather and Stock refresh when the user returns to the plan workspace, keeping their cache TTL.
+const weatherDaily = { time: Array.from({ length: 7 }, (_, i) => '2026-12-1' + i), weather_code: Array(7).fill(0) };
+const l4Data = { weather: { data: [{ current: {}, daily: weatherDaily }, { current: {}, daily: weatherDaily }] }, stock: { stocks: [{ symbol: 'AAPL', days: [{ date: '2026-12-10', close: 1 }] }] } };
+for (const [name, source, key, ttl, mount] of [['weather', weather, 'planner:weather-dashboard:v2', 600000, '#weather-dashboard'], ['stock', stock, 'planner:stock-dashboard:v1', 900000, '#stock-dashboard']]) {
+  await (async () => {
+    let ws = 'plan';
+    const winListeners = {};
+    const node = () => ({ dataset: {}, attrs: {}, className: '', textContent: '', innerHTML: '', disabled: false, hidden: false, children: [], style: {}, classList: { add() {}, remove() {}, toggle() {} }, append(...c) { this.children.push(...c); }, replaceChildren() { this.children = []; }, addEventListener() {}, setAttribute(k, v) { this.attrs[k] = v; }, querySelector() { return null; }, querySelectorAll() { return []; } });
+    const parts = {};
+    const host = node();
+    host.querySelector = sel => (parts[sel] ||= node());
+    host.querySelectorAll = () => [];
+    const document = { readyState: 'complete', querySelector: sel => (sel === mount ? host : null), getElementById: () => null, createElement: () => node(), addEventListener() {} };
+    const reported = [];
+    const window = { addEventListener: (type, fn) => { (winListeners[type] ||= []).push(fn); }, PlannerWorkspace: { current: () => ws }, AppLogger: { error: (source, action) => reported.push(action) } };
+    const store = { [key]: JSON.stringify({ ...l4Data[name], fetchedAt: Date.now() }) };
+    const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
+    let fetches = 0;
+    const fetch = () => { fetches++; return Promise.reject(new Error('offline')); };
+    const sandbox = { window, document, localStorage, fetch, AbortController, URLSearchParams, setTimeout, clearTimeout, Intl, console };
+    vm.runInNewContext(registrySource, sandbox);
+    vm.runInNewContext(source, sandbox);
+    await new Promise(r => setTimeout(r, 0));
+    const entry = () => window.PlannerModules.list().find(m => m.id === name);
+    assert.equal(entry().status, 'started', name + ' starts through the registry');
+    assert.equal(entry().workspace + '/' + entry().active, 'plan/true', name + ' starts active in plan');
+    const fire = next => { ws = next; winListeners['planner-workspace-change'].forEach(fn => fn()); };
+    assert.equal(fetches, 0, name + ': a fresh cache at start sends no request');
+    const startFetches = fetches;
+    fire('language');
+    fire('plan');
+    await new Promise(r => setTimeout(r, 0));
+    assert.equal(fetches, startFetches, name + ': returning to plan with a fresh cache sends no request');
+    store[key] = JSON.stringify({ ...l4Data[name], fetchedAt: Date.now() - ttl - 1000 });
+    fire('ai');
+    fire('plan');
+    await new Promise(r => setTimeout(r, 0));
+    assert.equal(fetches, startFetches + 1, name + ': returning to plan with an expired cache refreshes once');
+    assert.deepEqual(reported, ['refresh'], name + ': the failed refresh is reported once as the refresh step');
+    fire('plan');
+    await new Promise(r => setTimeout(r, 0));
+    assert.equal(fetches, startFetches + 1, name + ': staying in plan does not refresh again');
+  })();
+}
 
 // Lifecycle L1: activate / deactivate on workspace re-entry (docs/modular-framework-lifecycle-design-2026-12-10.md §3).
 {
