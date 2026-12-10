@@ -39,7 +39,7 @@
 - [AI 编码行为七项基本规定](ai-coding-behavior-standard.md)：编码前必读，包含项目协作、数据安全和交付验证约定。
 - [Agent 工作流实施指南](agent-workflow.md)：当前单 Agent 自动化实践及多 Agent 规划。
 - [AI Agent 系统设计](ai-agent-system.md)：独立 Agent 执行器和调度架构；2026-11-28 起暂停，agent-api 与 3 张表已部署，恢复入口见该文 §10。
-- [夜间 E2E 测试说明](nightly-e2e-testing.md)：现有自动化测试运行说明。
+- [夜间 E2E 测试说明](nightly-e2e-testing.md)：现有自动化测试运行说明及最近运行记录。\n- [E2E Run #217 失败分析与后续验证记录](e2e-run-217-analysis-and-followup-2026-12-10.md)：记录本轮 E2E 失败归因、三项测试脚本修正和 Run #218 复测状态。\n- [认证上下文密码暴露面分析](auth-context-credential-exposure-2026-12-10.md)：独立安全技术债的代码位置、风险边界和后续评估方向。
 - [登录入口诊断说明](login-entry-diagnostics.md)：入口登录诊断日志及排查方式。
 
 ## 3. 专项功能与子系统
