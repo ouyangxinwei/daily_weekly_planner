@@ -16,7 +16,7 @@
 
 ## 测试
 
-- E2E：`tests/e2e/learning-meetings.spec.js` 在 CI 的 `repository-navigation-e2e` 任务中运行；另有 `tests/e2e/learning-meetings-smoke.spec.js`
+- E2E：`tests/e2e/learning-meetings-smoke.spec.js` 在推送到 main 且本模块文件或 `index.html` 有变更时，由 `.github/workflows/learning-meetings-smoke.yml` 自动运行。`tests/e2e/learning-meetings.spec.js` 只在手动触发 `validate-v10.13.yml`（`workflow_dispatch`）时运行
 
 ```powershell
 npx playwright test tests/e2e/learning-meetings.spec.js tests/e2e/learning-meetings-smoke.spec.js

@@ -10,7 +10,9 @@ const dictionaries={
  en:{title:'Repository Management',subtitle:'Manage GitHub repositories in your private cloud library after signing in.',add:'＋ Add repository',export:'Export JSON',import:'Import JSON',clearAll:'Clear list',githubPrompt:'GitHub export prompt',clearConfirm:'Clear all {count} repository records from the cloud list? This cannot be undone in the app. GitHub repositories and your original JSON backups will not be deleted. Export a JSON backup first if needed.',clearDone:'Cleared {count} repository management records.',close:'Close',all:'All',search:'Search name, URL, stack, tags or notes',category:'All categories',status:'All statuses',tag:'All tags',total:'Repositories',active:'Active',paused:'Paused',done:'Completed',unfinished:'Unfinished tags',edit:'Edit',delete:'Delete',branch:'Default branch',tech:'Tech stack',notes:'Notes',priority:'Priority',categoryLabel:'Category',statusLabel:'Status',tags:'Special tags (comma separated)',name:'Repository name',url:'GitHub URL',stack:'Tech stack (comma separated)',branchLabel:'Default branch',notesHint:'For blocked items, add the “Unfinished” tag and record the reason and next step in notes.',save:'Save',cancel:'Cancel',newTitle:'Add repository',editTitle:'Edit repository',empty:'No repositories match the filters.',confirmDelete:'Delete this repository entry? This removes only the planner record, not the GitHub repository.',badUrl:'Enter a valid GitHub repository URL.',badName:'Repository name is required.',saved:'Saved.',deleted:'Repository entry deleted.',importTitle:'Import preview',added:'Added',updated:'Updated',skipped:'Skipped',confirmImport:'Confirm merge',discard:'Cancel import',importDone:'Import completed.',invalid:'Invalid JSON or schema. Existing data was not changed.',noData:'No repository data yet.',seedFail:'Could not load initial repository data. Retry later or add repositories manually.',tagUnfinished:'Unfinished',priorityHigh:'High',priorityMedium:'Medium',priorityLow:'Low',statusTodo:'To review',statusDoing:'In progress',statusPaused:'Paused',statusDone:'Completed',statusUnfinished:'Unfinished',records:'records',importSummary:'Import merges by repository ID or GitHub URL. Existing records absent from the file are kept.'},
  ja:{title:'リポジトリ管理',subtitle:'ログイン後、個人用クラウドライブラリで GitHub リポジトリを管理します。',add:'＋ リポジトリ追加',export:'JSON エクスポート',import:'JSON インポート',clearAll:'一覧を全消去',githubPrompt:'GitHub 全件抽出プロンプト',clearConfirm:'クラウドのリポジトリ管理一覧 {count} 件をすべて消去しますか？アプリ内では元に戻せません。GitHub 上のリポジトリや元の JSON バックアップは削除されません。必要に応じて先に JSON をエクスポートしてください。',clearDone:'リポジトリ管理記録 {count} 件を消去しました。',close:'閉じる',all:'すべて',search:'名前、URL、技術スタック、タグ、メモを検索',category:'すべての分類',status:'すべての状態',tag:'すべてのタグ',total:'リポジトリ数',active:'進行中',paused:'一時停止',done:'完了',unfinished:'未完了タグ',edit:'編集',delete:'削除',branch:'デフォルトブランチ',tech:'技術スタック',notes:'メモ',priority:'優先度',categoryLabel:'分類',statusLabel:'状態',tags:'特別タグ（カンマ区切り）',name:'リポジトリ名',url:'GitHub URL',stack:'技術スタック（カンマ区切り）',branchLabel:'デフォルトブランチ',notesHint:'停止中の項目には「未完了」タグを付け、理由と次の対応をメモに記録してください。',save:'保存',cancel:'キャンセル',newTitle:'リポジトリ追加',editTitle:'リポジトリ編集',empty:'条件に一致するリポジトリはありません。',confirmDelete:'この管理記録を削除しますか？GitHub 上のリポジトリは削除されません。',badUrl:'有効な GitHub URL を入力してください。',badName:'リポジトリ名を入力してください。',saved:'保存しました。',deleted:'管理記録を削除しました。',importTitle:'インポート確認',added:'追加',updated:'更新',skipped:'スキップ',confirmImport:'マージを確定',discard:'インポート取消',importDone:'インポートが完了しました。',invalid:'JSON またはデータ形式が正しくありません。既存データは変更されていません。',noData:'リポジトリデータはありません。',seedFail:'初期データを読み込めません。後で再試行するか手動で追加してください。',tagUnfinished:'未完了',priorityHigh:'高',priorityMedium:'中',priorityLow:'低',statusTodo:'確認待ち',statusDoing:'進行中',statusPaused:'一時停止',statusDone:'完了',statusUnfinished:'未完了',records:'件',importSummary:'ID または GitHub URL で照合してマージします。ファイルにない既存レコードは保持されます。'}
 };
-function lang(){const l=window.PlannerI18n&&window.PlannerI18n.getLanguage?window.PlannerI18n.getLanguage():'zh';return dictionaries[l]?l:'zh'}
+// i18n and auth come from the module registry context (batch 7); globals remain the fallback.
+let i18n=null,authApi=null;
+function lang(){const api=i18n||window.PlannerI18n,l=api&&api.getLanguage?api.getLanguage():'zh';return dictionaries[l]?l:'zh'}
 function T(k){return dictionaries[lang()][k]||dictionaries.zh[k]||k}
 function applyTranslations(){dialog.querySelectorAll('[data-rm-i18n]').forEach(el=>{el.textContent=T(el.dataset.rmI18n)});dialog.querySelectorAll('[data-rm-placeholder]').forEach(el=>{el.placeholder=T(el.dataset.rmPlaceholder)});const btn=$('open-repository-management');if(btn)btn.textContent=T('title');const status=$('repository-status');if(status)Array.from(status.options).forEach(o=>{const labels={'待整理':'statusTodo','进行中':'statusDoing','已暂停':'statusPaused','已完成':'statusDone','未完成':'statusUnfinished'};if(labels[o.value])o.textContent=T(labels[o.value])});const priority=$('repository-priority');if(priority)Array.from(priority.options).forEach(o=>{const labels={'高':'priorityHigh','中':'priorityMedium','低':'priorityLow'};if(labels[o.value])o.textContent=T(labels[o.value])})}
 let records=[];
@@ -37,7 +39,7 @@ function validateEnvelope(raw){
  for(const item of normalized){const url=item.url.toLowerCase();if(seenIds.has(item.id)||seenUrls.has(url))throw new Error(T('invalid'));seenIds.add(item.id);seenUrls.add(url)}
  return normalized;
 }
-function auth(){return window.PlannerCompanyContext&&window.PlannerCompanyContext.getAuth?window.PlannerCompanyContext.getAuth():null}
+function auth(){const api=authApi||window.PlannerCompanyContext;return api&&api.getAuth?api.getAuth():null}
 function basicToken(user,pass){const bytes=new TextEncoder().encode(user+':'+pass);let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary)}
 async function cloudRequest(method,body){
  const a=auth();
@@ -174,6 +176,8 @@ function exportJson(){
  a.href=url;a.download='oooo_repositories_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 async function openManager(){setMessage('');initialized=false;dialog.showModal();try{await initialize();render()}catch(error){records=[];render();setMessage(error.message||'无法读取个人云端仓库资料。',true)}}
+function init(ctx){
+if(ctx){i18n=ctx.i18n||null;authApi=ctx.auth||null}
 $('open-repository-management').addEventListener('click',openManager);
 $('repository-close').addEventListener('click',()=>dialog.close());
 $('repository-add').addEventListener('click',()=>openEditor(''));
@@ -189,4 +193,7 @@ $('repository-import-cancel').addEventListener('click',()=>{pendingImport=null;$
 window.addEventListener('planner-language-change',()=>{if(dialog.open)render();else applyTranslations()});
 window.addEventListener('planner-auth-change',()=>{initialized=false;records=[];pendingImport=null;if(dialog.open){render();setMessage('登录状态已变化，请重新打开仓库管理。',true)}});
 dialog.addEventListener('close',()=>{initialized=false;records=[];pendingImport=null});
+}
+if(window.PlannerModules)window.PlannerModules.register({id:'repository-management',name:'仓库管理',owner:'',mount:'#repository-management-dialog',init});
+else init();
 })();

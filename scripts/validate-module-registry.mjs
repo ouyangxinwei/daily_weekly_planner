@@ -3,7 +3,8 @@
 // the host-owned sign-in state in auth-context.js (batch 3b)
 // AI Management registered with ctx.i18n / ctx.workspace (batch 4)
 // Diary registered with ctx.i18n / ctx.auth (batch 5)
-// and Learning Meetings registered with ctx.i18n (batch 6).
+// Learning Meetings registered with ctx.i18n (batch 6)
+// and Repository Management registered with ctx.i18n / ctx.auth (batch 7).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -242,4 +243,15 @@ const lmApi = meetings.indexOf('window.PlannerLearningMeetings = Object.freeze({
 assert.ok(lmApi > lmInit && lmApi < meetings.indexOf("PlannerModules.register({ id: 'learning-meetings'"), 'public API is defined at load time, outside init and before registering');
 assert.ok(!/^  (\$\(|window\.|document\.)\S*\.?addEventListener/m.test(meetings), 'no top-level listeners outside init');
 
-console.log('Module registry, Weather, Stock, workspace shell, auth context, AI Management, Diary and Learning Meetings validation passed.');
+// Batch 7: Repository Management starts through the registry and uses ctx.i18n / ctx.auth.
+const repo = fs.readFileSync('src/repository-management/repository-management.js', 'utf8');
+assert.ok(html.indexOf('src="./src/repository-management/repository-management.js"') > authIdx, 'Repository Management loads after the host scripts');
+assert.match(repo, /PlannerModules\.register\(\{id:'repository-management'[^}]*mount:'#repository-management-dialog',init\}\)/, 'Repository Management registers through the registry');
+assert.match(repo, /function init\(ctx\)\{\nif\(ctx\)\{i18n=ctx\.i18n\|\|null;authApi=ctx\.auth\|\|null\}/, 'Repository Management takes i18n and auth from ctx');
+assert.match(repo, /const api=authApi\|\|window\.PlannerCompanyContext;return api&&api\.getAuth\?api\.getAuth\(\):null/, 'Repository Management reads auth via ctx.auth with the legacy global as fallback');
+assert.match(repo, /const api=i18n\|\|window\.PlannerI18n,l=/, 'Repository Management reads the language via ctx.i18n');
+assert.ok(repo.includes("const API='/repositories';") && repo.includes("'/functions/v1/company-api'+API"), 'Repository Management API is unchanged');
+const repoInit = repo.indexOf('function init(ctx){');
+assert.ok(!/^(\$\(|window\.|dialog\.|\[)[^\n]*addEventListener/m.test(repo.slice(0, repoInit)), 'no listeners before init');
+
+console.log('Module registry, Weather, Stock, workspace shell, auth context, AI Management, Diary, Learning Meetings and Repository Management validation passed.');

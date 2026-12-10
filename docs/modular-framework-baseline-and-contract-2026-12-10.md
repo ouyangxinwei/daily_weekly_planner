@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**第 1、2、3a、3b、4、5 批均已通过用户页面验收；第 6 批（Learning Meetings）已实施，待页面验收**
+- 状态：**第 1～6 批（含 3a、3b）均已通过用户页面验收；第 7 批（Repository Management）已实施，待页面验收**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
@@ -298,7 +298,7 @@ window.PlannerModules.register({
 第 5 批页面验收通过后，用户回复“开始下一批”。本批选 Learning Meetings，原因有三：
 - 只用到本地存储和 `ctx.i18n`，不调用 `getAuth()`；
 - 对外接口 `PlannerLearningMeetings` 会被 `planner-core.js` 直接调用，可以借此验证“模块对外接口在脚本加载时就定义好，启动副作用放进 `init`”这种拆法；
-- CI 的 E2E 任务已经包含 `learning-meetings.spec.js`，推送后能自动得到浏览器测试结果。
+- 推送后，`learning-meetings-smoke.yml` 会自动跑冒烟 E2E（更正：完整的 `learning-meetings.spec.js` 只在手动触发 `validate-v10.13.yml` 时运行，见第 15 节）。
 
 **变更文件**
 
@@ -317,13 +317,50 @@ window.PlannerModules.register({
 |---|---|
 | CI 静态校验命令（本地逐条执行） | 90/90 通过 |
 | `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
-| E2E：`learning-meetings.spec.js`、`learning-meetings-smoke.spec.js` | **本地未执行**。`learning-meetings.spec.js` 会在 CI 的 `repository-navigation-e2e` 任务中运行，结果**未检查** |
-| 页面验收 | **待用户完成**：<br>1. 在计划工作区点“学习会议”，列表正常；<br>2. 新增、编辑、删除会议，以及筛选、导出 .ics 都正常；<br>3. AI 解析助手按月导入正常，JSON 导入导出正常；<br>4. 打开学习会议后切到其他工作区，学习会议会关闭，没有残留；<br>5. 打开学习会议后点击计划模块按钮（比如“日记”），学习会议会关闭；<br>6. 切换中/英/日时文字跟着变；<br>7. 退出登录时学习会议会关闭；<br>8. 在控制台执行 `PlannerModules.list()`，`learning-meetings` 的状态为 `started` |
+| E2E：`learning-meetings.spec.js`、`learning-meetings-smoke.spec.js` | 本地未执行。**更正（第 7 批时核对）：** 推送 `115a1d3` 后，GitHub Actions 的 “Learning Meetings Playwright Smoke” 自动运行并**通过**（success）。`learning-meetings.spec.js` 属于只能手动触发的 `validate-v10.13.yml`，没有运行 |
+| 页面验收 | **用户确认通过（2026-12-10）**。验收内容：<br>1. 在计划工作区点“学习会议”，列表正常；<br>2. 新增、编辑、删除会议，以及筛选、导出 .ics 都正常；<br>3. AI 解析助手按月导入正常，JSON 导入导出正常；<br>4. 打开学习会议后切到其他工作区，学习会议会关闭，没有残留；<br>5. 打开学习会议后点击计划模块按钮（比如“日记”），学习会议会关闭；<br>6. 切换中/英/日时文字跟着变；<br>7. 退出登录时学习会议会关闭；<br>8. 在控制台执行 `PlannerModules.list()`，`learning-meetings` 的状态为 `started` |
 | GitHub Actions 和 Pages | 未检查 |
 
 **回滚：** 还原本批提交即可，不涉及数据。
 
 **接入进度：** 已接入 5 个模块（weather、stock、ai-management、diary、learning-meetings），还有 5 个未接入：Planner、Language Learning、Company、Repository Management、Agent。剩下的模块要么规模大（Planner、Company），要么有自己的启动方式（Language Learning 是 `type="module"`，Repository Management 和 Agent 用 `defer`）。建议下一批先接入 Repository Management 或 Agent。
+
+## 15. 第 7 批实施记录：Repository Management 接入注册表（2026-12-10）
+
+第 6 批页面验收通过后，用户回复“开始下一批”。本批选 Repository Management，而不是 Agent，原因有三：
+- 它是第二个使用 `ctx.auth` 的模块，而且采用 `defer` 加载，可以验证 `defer` 脚本接入注册表的写法；
+- 它有两个专用 E2E；
+- Agent 目前没有任何 E2E。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `src/repository-management/repository-management.js` | 原来在脚本顶层执行的 15 行事件绑定（第 177～191 行：按钮、表单、筛选、语言和登录事件、对话框关闭）改为在 `init(ctx)` 中执行。启动方式改为 `PlannerModules.register({id:'repository-management',mount:'#repository-management-dialog',init})`，没有注册表时直接调用 `init()`。`lang()` 改为优先使用 `ctx.i18n`，`auth()` 改为优先使用 `ctx.auth`，两者都保留全局对象作为回退。API、项目地址校验、界面和业务逻辑都没改 |
+| `src/repository-management/README.md`（新增） | 模块说明 |
+| `scripts/validate-module-registry.mjs` | 新增第 7 批检查：注册调用、`ctx.i18n` 和 `ctx.auth` 的使用、API 未变、`init` 之前没有事件绑定 |
+| `sw.js` | `CACHE_NAME` 改为 `daily-weekly-planner-v10-73-51-repository-management-registry` |
+
+**启动时机：** 脚本带 `defer`，执行时 `readyState` 已经是 `interactive`，注册表会立即调用 `init`，和原来一样。
+
+**更正之前的说法：** 本批核对 GitHub Actions 时发现，`.github/workflows/validate-v10.13.yml` **只能手动触发**（`workflow_dispatch`），推送时不会自动运行。因此：
+- 前几批写的“CI 静态校验命令”，指的是这个工作流里的命令，由我在本地逐条执行，并不是 CI 自动运行的结果；
+- 第 6 批写的“`learning-meetings.spec.js` 会在 CI 中运行”是错的，已在第 14 节更正。推送时自动运行的是 `learning-meetings-smoke.yml`；
+- 已核对的 Actions 结果：`115a1d3` 和 `710e640` 的 “Learning Meetings Playwright Smoke” 都是 **success**；`115a1d3`、`b45ac83`、`8a09edb`、`710e640` 的 “pages build and deployment” 都是 **success**。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 90/90 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| E2E：`repository-management-navigation.spec.js`、`repository-management-bulk-clear.spec.js` | **未执行**：本地按惯例不跑；它们所在的工作流只能手动触发 |
+| 页面验收 | **待用户完成**：<br>1. 以管理员身份登录后打开“仓库管理”，列表能正常从云端读取；<br>2. 新增、编辑、删除仓库正常；<br>3. 搜索，以及分类、状态、标签筛选正常；<br>4. 导出 JSON，再导入（含预览和确认）正常；<br>5. 清空功能正常（注意：会删除云端数据，可以先导出备份，或只在测试账号上试）；<br>6. 切换中/英/日后文字跟着变；<br>7. 打开对话框后退出登录，会提示重新打开；<br>8. 在控制台执行 `PlannerModules.list()`，`repository-management` 的状态为 `started` |
+| GitHub Actions（本批推送后） | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及数据结构。
+
+**接入进度：** 已接入 6 个模块（weather、stock、ai-management、diary、learning-meetings、repository-management），还有 4 个未接入：Planner、Language Learning、Company、Agent。
 
 ---
 最后更新：2026-12-10
