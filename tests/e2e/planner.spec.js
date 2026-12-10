@@ -79,10 +79,14 @@ test('automation testing panel explains the nightly suite and links to its lates
     }] })
   }));
 
-  // This panel is admin-only: sign in through the admin entry and open it
-  // from the admin workspace's System module.
-  await page.locator('#choose-admin').click();
-  await loginToLocalTestApp(page);
+  // This panel is admin-only. Start a fresh admin-entry flow instead of
+  // reusing the personal workspace login performed by beforeEach.
+  await page.goto('/?entry=admin');
+  await expect(page.locator('#access-form')).toBeVisible();
+  await page.locator('#gate-key').fill('playwright-test-public-key');
+  await page.locator('#gate-password').fill('not-a-real-password');
+  await page.locator('#access-form button[type="submit"]').click();
+  await expect(page.locator('#app-shell')).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-role', 'admin');
   await page.locator('[data-admin-module="system"]').click();
   await page.locator('#open-automation-tests').click();
