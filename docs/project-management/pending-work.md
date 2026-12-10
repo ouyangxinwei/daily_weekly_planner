@@ -315,19 +315,18 @@
 
 ### P-014：完整 E2E 回归失败分析与定向修复
 
-- **状态**：实施中，未完成（Run #218 失败归因已完成；三类修复已提交 main；新工作流等待手动执行验收）。
-- **优先级**：高；用于确认当前模块化/Planner 改动的浏览器回归状态。
+- **状态**：已完成（Run #219 的 browser regression 与 stability 两个独立 Job 均成功）。
+- **优先级**：高；本轮修复和自动化验收已结束，后续如出现新失败应另建事项或重新打开。
 - **所属范围**：慢慢计划 Web（GitHub Actions、`tests/e2e/`、Agent 工作区页面）。
-- **共同规范关联**：[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)、[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。
-- **当前进度**：
-  1. Run #217：83 passed、6 failed、17 did not run；全局超时 25 分钟。
-  2. Run #218：84 passed、7 failed、15 did not run；Company Navigation 专项通过，但全局超时仍为 25 分钟。
-  3. 已完成一次性修复批次：测试代码提交 `657afc5`；Agent HTML 源代码提交 `015b246`；E2E/稳定性工作流拆分提交 `be76d94`。
-  4. 三个逻辑批次共修改九个文件；两个永久备份分支均未修改。
-- **未完成内容**：在 GitHub Actions 手动执行新工作流；确认回归与稳定性两个 job 均独立启动、报告上传成功；检查剩余失败及 15 分钟以上超时问题是否消除。
-- **下一步**：打开 Actions → Manual Playwright regression and stability → Run workflow，默认稳定性时长 10 分钟；分别检查 `browser-regression` 和 `stability` 的结论及制品。只有两者完成后，才更新 P-014 验收状态。
-- **明确边界**：不删除断言、不跳过失败场景、不修改 Supabase/CORS 配置；本轮仅修复确认的测试流程问题、Agent HTML 缺失和工作流隔离问题。
-- **专题文档**：[E2E Run #217 失败分析与后续验证记录](../e2e-run-217-analysis-and-followup-2026-12-10.md)；[夜间 E2E 测试说明](../nightly-e2e-testing.md)。
+- **完成情况**：
+  1. 测试代码修正提交 `657afc5`；Agent HTML 补齐提交 `015b246`；E2E/稳定性工作流拆分提交 `be76d94`。
+  2. Run #219：[GitHub Actions](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/48511276768)，Commit `210dd66f91f7094f23ff2755ec8fafd446b2b726`。
+  3. `browser-regression`：Company Navigation 2 passed；完整 smoke 回归 105 passed。
+  4. `stability`：10 分钟配置，1 passed，实际约 10.1 分钟。
+  5. 两个 Job 均成功，分别上传报告和诊断制品。
+- **验收边界**：通过的是本次 GitHub Actions 环境下配置的浏览器自动化场景；不代表生产 Supabase/RLS、真实云端账号/数据或所有系统集成场景均已验收。
+- **后续**：P-014 关闭。其他模块化重构、系统集成、安全技术债及文档治理工作由用户另行安排维护者接手，不由本事项自动启动。
+- **专题文档**：[E2E Run #217～#219 分析与验收记录](../e2e-run-217-analysis-and-followup-2026-12-10.md)；[夜间 E2E 测试说明](../nightly-e2e-testing.md)。
 - **最后核对日期**：2026-12-10
 
 ### P-015：Planner 认证上下文密码暴露面评估
