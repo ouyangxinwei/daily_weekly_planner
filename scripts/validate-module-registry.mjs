@@ -45,7 +45,7 @@ assert.ok(fs.existsSync('tests/e2e/stock-dashboard.spec.js'), 'Stock has a dedic
 assert.match(stock, /if \(ctx && ctx\.root\) mountRoot = ctx\.root;/, 'Stock takes its mount element from ctx.root');
 assert.match(stock, /const root = \(\) => mountRoot \|\| document\.getElementById\('stock-dashboard'\);/, 'Stock keeps the id lookup only as the legacy fallback');
 assert.match(stock, /if \(ctx && typeof ctx\.reportError === 'function'\) reportError = ctx\.reportError;/, 'Stock keeps ctx.reportError');
-assert.match(stock, /catch \(error\) \{\s*if \(reportError\) reportError\(error\);/, 'Stock reports request failures');
+assert.match(stock, /catch \(error\) \{\s*if \(reportError\) reportError\(error, 'refresh'\);/, 'Stock reports request failures as the refresh step');
 assert.equal((stock.match(/window\.[A-Za-z0-9]+/g) || []).filter(g => !['window.PlannerI18n', 'window.addEventListener', 'window.PlannerModules'].includes(g)).length, 0, 'Stock reads no other globals');
 await (async () => {
   const node = () => ({ dataset: {}, className: '', textContent: '', disabled: false, children: [], append(...c) { this.children.push(...c); }, replaceChildren() { this.children = []; }, addEventListener() {}, querySelector() { return null; } });
@@ -55,7 +55,7 @@ await (async () => {
   let lookups = 0;
   const reported = [];
   const document = { readyState: 'complete', getElementById() { lookups++; return null; }, createElement: () => node(), addEventListener() {} };
-  const window = { addEventListener() {}, PlannerModules: { register(d) { d.init({ i18n: { getLanguage: () => 'en' }, root: host, reportError: e => reported.push(e) }); } } };
+  const window = { addEventListener() {}, PlannerModules: { register(d) { d.init({ i18n: { getLanguage: () => 'en' }, root: host, reportError: (e, action) => reported.push({ e, action }) }); } } };
   const store = {};
   const localStorage = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; } };
   const fetch = () => Promise.reject(new Error('offline'));
@@ -64,7 +64,8 @@ await (async () => {
   assert.equal(lookups, 0, 'Stock started through the registry does not look up its mount by id');
   assert.equal(host.dataset.initialized, 'true', 'Stock initialises the ctx.root element');
   assert.equal(reported.length, 1, 'Stock reports a failed request once through ctx.reportError');
-  assert.equal(reported[0].message, 'offline', 'Stock reports the original error');
+  assert.equal(reported[0].e.message, 'offline', 'Stock reports the original error');
+  assert.equal(reported[0].action, 'refresh', 'Stock names the refresh step');
   assert.equal(parts['[data-stock-status]'].textContent, 'Stock data is temporarily unavailable. Please try again.', 'Stock still shows the failure message');
 })();
 
@@ -99,7 +100,8 @@ function makeEnv(readyState) {
   api.register({ id: 'no-mount', mount: '#missing', init: () => { throw new Error('should not run'); } });
   const status = Object.fromEntries(api.list().map(m => [m.id, m.status]));
   assert.deepEqual(status, { demo: 'started', broken: 'failed', 'after-broken': 'started', 'no-mount': 'missing-mount' });
-  assert.equal(env.errors.length, 1, 'a failing module is reported once and does not stop others');
+  assert.equal(env.errors.length, 2, 'a failing module and a missing mount are each reported once (plan B) and do not stop others');
+  assert.match(String(env.errors[1][1].message), /Mount element not found: #missing/, 'the missing mount is named in the report');
 
   assert.throws(() => api.register({ id: 'demo', mount: '#ok', init() {} }), /duplicate/);
   assert.throws(() => api.register({ id: 'Bad Id', mount: '#ok', init() {} }), /invalid module id/);
@@ -130,10 +132,46 @@ function makeEnv(readyState) {
   assert.equal(env.window.PlannerModules.list().find(m => m.id === 'now-missing').status, 'missing-mount');
   env.window.PlannerModules.register({ id: 'now-broken', mount: '#ok', startNow: true, init: () => { throw new Error('boom'); } });
   assert.equal(env.window.PlannerModules.list().find(m => m.id === 'now-broken').status, 'failed', 'startNow errors are isolated');
-  assert.equal(env.errors.length, 1);
+  assert.equal(env.errors.length, 2, 'the missing mount and the startNow error are each reported once');
   env.window.PlannerModules.register({ id: 'truthy-only', mount: '#ok', startNow: 1, init: () => order.push('truthy') });
   assert.ok(!order.includes('truthy'), 'only startNow === true starts immediately');
 }
+
+// Plan B: every registered mount is static markup in index.html, so a deleted mount fails here
+// instead of leaving the module silently unstarted (the Agent dialog was lost in 5d6fca0 and restored in 015b246).
+for (const id of ['app-shell', 'weather-dashboard', 'stock-dashboard', 'aiwm-app', 'development-diary', 'learning-meetings-workspace', 'repository-management-dialog', 'language-workspace-root', 'agent-workspace-dialog', 'company-workspace-root']) {
+  assert.equal((html.match(new RegExp('id="' + id + '"', 'g')) || []).length, 1, 'index.html has exactly one #' + id + ' mount');
+}
+// Plan B: missing mounts and rejected init() Promises reach AppLogger; ctx.reportError takes an action name.
+await (async () => {
+  const env = makeEnv('complete');
+  const logged = [];
+  env.window.AppLogger = { error: (module, fn, message, details) => logged.push({ module, fn, message, details }) };
+  const api = env.window.PlannerModules;
+  let ctxSeen = null;
+  api.register({ id: 'named', mount: '#ok', init: ctx => { ctxSeen = ctx; } });
+  ctxSeen.reportError(new Error('fetch failed'), 'refresh');
+  ctxSeen.reportError(new Error('no action'));
+  api.register({ id: 'gone', mount: '#missing', init: () => {} });
+  let rejectInit;
+  api.register({ id: 'async-bad', mount: '#ok', init: () => new Promise((_, reject) => { rejectInit = reject; }) });
+  api.register({ id: 'async-ok', mount: '#ok', init: () => Promise.resolve() });
+  const statusOf = id => api.list().find(m => m.id === id).status;
+  assert.equal(statusOf('async-bad'), 'started', 'an async init counts as started until it settles');
+  rejectInit(new Error('async boom'));
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(statusOf('async-bad'), 'failed', 'a rejected init() Promise marks the module failed');
+  assert.equal(statusOf('async-ok'), 'started', 'a resolved init() Promise keeps the module started');
+  assert.equal(statusOf('gone'), 'missing-mount');
+  assert.deepEqual(logged.map(l => [l.module, l.fn, l.message]), [
+    ['Module:named', 'refresh', 'fetch failed'],
+    ['Module:named', 'init', 'no action'],
+    ['Module:gone', 'mount', 'Mount element not found: #missing'],
+    ['Module:async-bad', 'init', 'async boom']
+  ], 'reports carry the module id, the action name and the message');
+  assert.equal(logged[0].details.moduleId, 'named', 'details carry the module id');
+  assert.equal(env.errors.length, 0, 'with AppLogger present nothing goes to console.error');
+})();
 
 // Batch 3a: workspace switching is owned by the host.
 const shellSource = fs.readFileSync('workspace-shell.js', 'utf8');

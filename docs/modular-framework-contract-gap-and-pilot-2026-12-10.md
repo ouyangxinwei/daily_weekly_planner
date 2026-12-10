@@ -101,7 +101,7 @@
 ## 6. 需要用户确认（第 1 项已定）
 
 1. ~~试点模块选 Stock 还是 Weather？~~ **用户确认选 Stock（2026-12-10）。**
-2. 先做方案 A，方案 B 之后单独批？还是 A、B 一起做？（未答复，本次按默认只做方案 A。）
+2. ~~先做方案 A，方案 B 之后单独批？~~ **方案 A 先做；用户随后批准方案 B（2026-12-10），见 §8。**
 3. 模块 owner 怎么填（未答复，本次保持空）：统一写仓库所有者、写 AI 接手角色，还是暂时保持空并在文档注明？
 4. 试点开始前，是否要先完成 Planner 11b 和 Domain 第 6～10 批页面验收（交接文档 §2.4 建议先验收）？
 
@@ -114,13 +114,30 @@
 | 代码改动 | ① 挂载点优先用 `ctx.root`，`getElementById` 只在没有注册表时使用；② 保存 `ctx.reportError`，行情请求失败时上报一次，界面行为不变；③ 没有注册表时的回退启动方式不变 |
 | 未改动 | LocalStorage key、Edge Function、界面文案、注册表、其他模块；方案 B 未做 |
 | 静态检查 | 见提交说明；E2E **未执行**（本地不跑浏览器测试，`stock-dashboard.spec.js` 3 个用例由 GitHub Actions 手动工作流覆盖） |
-| 已知限制 | 注册表的 `reportError` 把函数名固定写成 `init`，所以刷新失败在日志里也显示为 `Module:stock / init`。是否在方案 B 中让模块传入动作名，待定 |
+| 已知限制 | 方案 A 时注册表把函数名固定写成 `init`；方案 B 已改为由模块传入动作名，Stock 记为 `refresh`（§8） |
 
 页面验收清单：
 1. 首页美股卡片显示 7 张，刷新按钮可用。
 2. 切换中文 / English / 日本語，标题和卡片文案跟着变。
 3. 浏览器开发者工具里设为离线后点刷新：显示“网络请求失败，正在显示历史缓存”（有缓存时）或失败提示（无缓存时）。
-4. 离线刷新后，在控制台执行 `await AppLogger.list({ module: 'Module:stock' })`，能看到一条 ERROR 记录。
+4. 离线刷新后，在控制台执行 `await AppLogger.list({ module: 'Module:stock' })`，能看到一条 ERROR 记录（方案 B 后函数名为 `refresh`）。
 5. 控制台执行 `PlannerModules.list()`，`stock` 的状态为 `started`。
+
+## 8. 实施记录：方案 B（注册表错误可见化）
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施，**待页面验收** |
+| 改动文件 | `module-registry.js`、`src/stock/stock-dashboard.js`（传入动作名 `refresh`）、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-59-registry-error-reporting`）、契约文档 §5.5、Stock README |
+| 行为变化 | ① 挂载点缺失时写一条 ERROR（`Module:<id> / mount`），状态仍为 `missing-mount`；② `init` 返回的 Promise 被拒绝时，状态改为 `failed` 并写 ERROR；③ `ctx.reportError(error, action)` 支持动作名，默认 `init` |
+| 影响范围 | 当前 10 个模块的 `init` 都不返回 Promise，②暂不改变它们的行为；挂载点在当前页面上都存在，正常情况下①不会产生日志。日志只写 IndexedDB（无 AppLogger 时写 console.error），不显示在界面上 |
+| 未改动 | 模块启动顺序、`startNow`、ctx 字段、其他模块代码 |
+| 解决的缺口 | §3 第 1、2 项；第 3～5 项（无销毁、认证面、owner）不在本次范围 |
+| 检查 | 新增静态检查：10 个挂载点在 `index.html` 中各出现一次（防止再出现 Agent 弹窗标记被误删）；注册表行为测试新增：动作名记录、缺失挂载点上报、Promise 拒绝改为 failed、Promise 成功保持 started、有 AppLogger 时不写 console；E2E **未执行** |
+
+页面验收清单（在 §7 的 1～5 项之外）：
+1. 正常打开首页，执行 `(await AppLogger.list({ query: 'Mount element not found' })).length`，结果为 0（所有挂载点都存在）。
+2. 执行 `PlannerModules.list().filter(m => m.status !== 'started')`，结果为空数组。
+3. 个人入口、管理员入口、各模块切换照常可用。
 
 最后核对日期：2026-12-10

@@ -188,7 +188,7 @@
     try {
       render(await request(), false, copy().updated);
     } catch (error) {
-      if (reportError) reportError(error);
+      if (reportError) reportError(error, 'refresh');
       const fallback = cache() || old;
       if (fallback) render(fallback, true, copy().offline);
       else render(null, false, copy().failed);

@@ -105,6 +105,11 @@ window.PlannerModules.register({
 
 模块抛出的异常由注册表捕获，再通过 `ctx.reportError` 写入 `AppLogger`（若存在），否则写入 `console.error`。一个模块出错不影响其他模块启动。
 
+**方案 B 补充（2026-12-10，见[契约差异表与试点方案](modular-framework-contract-gap-and-pilot-2026-12-10.md) §8）：**
+- 挂载点不存在：状态仍为 `missing-mount`，同时上报一条错误（动作名 `mount`，消息含选择器），不再静默。
+- `init` 返回 Promise 且被拒绝：状态从 `started` 改为 `failed` 并上报（动作名 `init`）。不返回 Promise 的模块，内部异步失败仍需自己调用 `ctx.reportError`。
+- `ctx.reportError(error, action?)`：可选第二个参数写明出错的步骤（如 `refresh`），记录为 AppLogger 的函数名；省略时为 `init`。
+
 ### 5.6 模块交付物
 
 每个接入的模块提供一份 `src/<module>/README.md`，内容包括：职责、负责人、入口与挂载点、依赖的公共能力、数据归属、测试位置和运行方式、已知问题。

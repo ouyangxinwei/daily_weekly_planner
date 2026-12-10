@@ -6,17 +6,21 @@
 // Optional startNow: true (batch 11a, used by Planner only) calls init synchronously inside
 // register() when the mount already exists, so a module that other scripts depend on keeps
 // its original timing; without the mount it waits for the DOM like every other module.
+// Plan B (contract gap and pilot doc section 5): a missing mount and an init() Promise that rejects
+// are reported through AppLogger and the module status, instead of staying silent. ctx.reportError
+// takes an optional action name so a module can say which step failed (default 'init').
 (function (global) {
   'use strict';
   if (global.PlannerModules) return;
 
   const modules = new Map();
 
-  function reportError(id, error) {
+  function reportError(id, error, action) {
     const message = error && error.message ? error.message : String(error);
+    const step = typeof action === 'string' && action ? action : 'init';
     try {
       if (global.AppLogger && typeof global.AppLogger.error === 'function') {
-        global.AppLogger.error('Module:' + id, 'init', message, { moduleId: id });
+        global.AppLogger.error('Module:' + id, step, message, { moduleId: id });
         return;
       }
     } catch (e) { /* fall through to console */ }
@@ -26,7 +30,11 @@
   function start(entry) {
     if (entry.status !== 'registered') return;
     const root = document.querySelector(entry.mount);
-    if (!root) { entry.status = 'missing-mount'; return; }
+    if (!root) {
+      entry.status = 'missing-mount';
+      reportError(entry.id, new Error('Mount element not found: ' + entry.mount), 'mount');
+      return;
+    }
     const ctx = {
       id: entry.id,
       root,
@@ -41,11 +49,17 @@
           ? global.PlannerCompanyContext.getAuth() : global.PlannerAuth.getAuth()),
         isSignedIn: global.PlannerAuth.isSignedIn
       }) : null,
-      reportError: error => reportError(entry.id, error)
+      reportError: (error, action) => reportError(entry.id, error, action)
     };
     try {
-      entry.init(ctx);
+      const result = entry.init(ctx);
       entry.status = 'started';
+      if (result && typeof result.then === 'function') {
+        result.then(null, error => {
+          entry.status = 'failed';
+          reportError(entry.id, error);
+        });
+      }
     } catch (error) {
       entry.status = 'failed';
       reportError(entry.id, error);
