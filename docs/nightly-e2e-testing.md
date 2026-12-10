@@ -117,3 +117,4 @@ For a routine module or feature change, add the smallest useful Playwright scena
 - Run #217 未完成完整 E2E；Run #218 也在 25 分钟 Playwright 全局超时前未完成全套回归。未运行的测试不得计为通过。
 - Run #218 最终结果：84 passed、7 failed、15 did not run；Company Navigation 专项通过。稳定性测试当时与常规 E2E 同一进程执行，不能证明它在回归失败后仍会独立执行。
 - 本轮已将回归与稳定性拆成两个无依赖的 Actions jobs；需由用户手动启动新工作流验证两者是否按预期独立执行。
+- **Run #219 验收通过**：[GitHub Actions Run #219](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/48511276768)，Commit `210dd66f91f7094f23ff2755ec8fafd446b2b726`。`browser-regression` Job 成功：Company Navigation 专项 2 passed，完整 smoke 回归 105 passed；`stability` Job 独立成功：10 分钟稳定性测试 1 passed（实际约 10.1 分钟）。两个 Job 均成功上传独立报告与诊断制品。该结果确认本次修复和工作流拆分通过此次配置的浏览器回归/稳定性验收，但不等同于所有真实后端权限、生产数据或所有可能场景均已验证。
