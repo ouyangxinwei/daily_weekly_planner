@@ -1,6 +1,6 @@
 > V10.73.20 起，学习会议使用页面内工作区；点击其他模块或工作区入口可离开。原有本地存储、JSON 备份和会议管理功能保持不变。
 >
-> Playwright 最小冒烟测试：`npm run test:e2e:learning-meetings-smoke`。该测试只检查页面加载、学习会议工作区入口与显示状态，并生成关键截图和 HTML 报告；不代表 CRUD、云端同步或生产验收通过。详见 [当前开发交接](current-handoff.md) 的 Playwright 试点记录。
+> Playwright 最小冒烟测试：`npm run test:e2e:learning-meetings-smoke`。该测试只检查页面加载、学习会议工作区入口与显示状态，并生成关键截图和 HTML 报告；不代表 CRUD、云端同步或生产验收通过。详见 [旧交接快照](archive/old-handoffs/current-handoff.md) 的 Playwright 试点记录。
 
 # 学习会议
 

@@ -12,9 +12,9 @@
 | 当前 JavaScript、数据分区、API/RPC 和关键实现 | [技术手册](technical_manual.md) | 当前实现说明，不作为未来语言的强制架构 |
 | Pages、PWA、Supabase 与服务部署排障 | [部署与故障排查](deployment_and_troubleshooting.md) | 操作和故障处理，不代替功能规格或部署证据 |
 | 历史需求、设计决策、验收与交付事实 | [开发历史档案](development-history.md) | 历史记录；历史状态不自动代表当前状态 |
-| 当前分支、进度、验证状态和下一步交接 | [当前开发交接](current-handoff.md) | 当前工作快照；具体事项仍以专题文档为准 |
+| 当前进度、未完成事项和下一步交接 | [未完成事项索引](project-management/pending-work.md) · [Planner Domain 重构专项交接](planner-domain-refactoring-handoff-2026-12-10.md) | 当前状态以此为准；2026-12-02 的旧交接快照已归档（见第 4 节） |
 
-- [仓库文档瘦身盘点与整理建议（2026-12-10）](document-cleanup-inventory-2026-12-10.md)：87 份 Markdown 文档的现状、重复关系、建议操作、保留理由和分批整理方案；仅盘点，尚未执行删除或合并。
+- [仓库文档瘦身盘点与整理建议（2026-12-10）](document-cleanup-inventory-2026-12-10.md)：87 份 Markdown 文档的现状、重复关系、建议操作、保留理由和分批整理方案；第一轮已执行（8 份历史文档移入 `archive/`，未删除、未合并），执行记录见该文件第 14 节。
 
 ## 2. 项目管理与工程规范
 
@@ -46,10 +46,18 @@
 - [公司网站开发文档](company-website/README.md)：客户、项目、业务跟进、数据库、API 与阶段记录。
 - [testNisa 演练区](testnisa-lab-preview.md)：部署副本来源、迁移范围、安全边界和验收状态。
 
-## 4. 历史设计与数据库资料
+## 4. 历史设计、数据库资料与归档
 
-- [早期数据库认证设计（V1–V9 历史档案）](database_auth_design_document.md)：保留历史设计演进；不是当前产品或认证实现的权威说明。当前状态请以产品规范、技术手册及相关专项文档为准。
-- [Supabase 数据表统一管理清单](supabase-data-table-management-inventory.md)：2026-11-30 对应 V10.73.17 的一次性数据库盘点快照，不是实时台账。
+归档文档位于 `docs/archive/`，只作历史参考，不是当前开发入口；当前状态以第 1 节核心文档和[未完成事项索引](project-management/pending-work.md)为准。
+
+- [早期数据库认证设计（V1–V9 历史档案）](archive/historical-design/database_auth_design_document.md)：保留历史设计演进；不是当前产品或认证实现的权威说明。当前状态请以产品规范、技术手册及相关专项文档为准。
+- [Supabase 数据表统一管理清单](archive/completed-projects/supabase-data-table-management-inventory.md)：2026-11-30 对应 V10.73.17 的一次性数据库盘点快照，不是实时台账。
+- [项目目录结构调查与重构建议](archive/historical-design/project-structure-assessment.md)：2026-12-02 前的目录结构评估与模块归位理由（历史）。
+- [慢慢计划代码体检与重构候选清单（2026-12-07）](archive/historical-design/code-health-check-and-refactoring-plan-2026-12-07.md)：早期代码体检依据；后续评估见深度重构评估报告。
+- [项目目录整理阶段交接（2026-12-02 快照）](archive/old-handoffs/current-handoff.md)：旧交接快照，不代表当前状态。
+- [旧版计划迁移验收（Phase 2）](archive/completed-projects/phase2_plan_migration_validation.md)：迁移验收证据。
+- [Claude Code 云端定时任务试点记录](archive/completed-projects/claude-code-scheduled-task-trial.md)：P-005 试点记录（状态：暂停，见未完成事项索引）。
+- [家庭协作与 AI 实践计划](archive/completed-projects/family-collaboration-ai-plan.md)：P-006 计划背景（状态：暂停，见未完成事项索引）。
 - [Supabase 初始化 SQL](supabase-setup.sql)。
 - 历史迁移脚本保留为独立文件；执行前必须确认目标数据库、适用版本和授权，不从文档目录索引直接推定可执行。
 

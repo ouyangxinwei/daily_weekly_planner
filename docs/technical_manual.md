@@ -50,7 +50,7 @@
 - 当前 `supabase/migrations/` 未包含上述 planner RPC 的初始创建迁移。2026-12-02 生产只读核查确认 `planner_credentials`、`planner_cloud_data` 及相关 RPC 对象存在；这不表示新环境仅执行 migrations 目录即可完整重建。新环境初始化前应核对并按目标环境适用版本评估上述 SQL，执行前确认目标项目；本记录不授权对生产执行 SQL。
 - 其他历史数据库迁移 SQL 保持为独立脚本，不要把可执行 SQL 并入 Markdown 档案。
 
-早期认证设计演进见[数据库认证历史档案](database_auth_design_document.md)（V1–V9）；当前实现以本节、`docs/supabase-setup.sql`、相关迁移脚本及 P-010 只读核查记录为准。
+早期认证设计演进见[数据库认证历史档案](archive/historical-design/database_auth_design_document.md)（V1–V9）；当前实现以本节、`docs/supabase-setup.sql`、相关迁移脚本及 P-010 只读核查记录为准。
 
 ## 4. 外语学习工作区
 

@@ -34,7 +34,7 @@
 - 浏览器只配置项目 URL 和公开 publishable/anon key。
 - 不要在网页中填写或提交 `service_role` key。
 - 确认项目 URL 与公开 key 来自同一个 Supabase 项目。
-- 账号验证和云端数据读写使用项目既有 RPC，具体见 [数据库认证设计](database_auth_design_document.md)。
+- 账号验证和云端数据读写使用项目既有 RPC，具体见 [数据库认证设计](archive/historical-design/database_auth_design_document.md)。
 
 ## 5. 公司网站服务
 

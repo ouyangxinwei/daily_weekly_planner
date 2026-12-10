@@ -1,5 +1,7 @@
 # 慢慢计划网页设计文档
 
+> **已归档（2026-12-10）**：本文件按[文档瘦身盘点](../../document-cleanup-inventory-2026-12-10.md)移入 `docs/archive/`，只作历史参考，不是当前开发入口；当前状态见[文档中心](../../README.md)和[未完成事项索引](../../project-management/pending-work.md)。
+
 **版本：** V9 · database_auth  
 **目标：** 在 V4 基础版上增加按当前计划标签批量清空功能。
 

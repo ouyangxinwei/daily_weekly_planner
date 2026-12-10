@@ -1,5 +1,7 @@
 # 慢慢计划代码体检与重构候选清单
 
+> **已归档（2026-12-10）**：本文件按[文档瘦身盘点](../../document-cleanup-inventory-2026-12-10.md)移入 `docs/archive/`，只作历史参考，不是当前开发入口；当前状态见[文档中心](../../README.md)和[未完成事项索引](../../project-management/pending-work.md)。
+
 - 日期：2026-12-07
 - 仓库：`ouyangxinwei/daily_weekly_planner`
 - 检查分支：`main`
@@ -20,7 +22,7 @@
 此前的目录结构整理已将多个业务模块归入 `src/` 下独立目录，并提取了 Planner 核心脚本。历史记录见：
 
 - [项目结构调查与重构建议](./project-structure-assessment.md)
-- [项目目录整理阶段交接](./current-handoff.md)
+- [项目目录整理阶段交接](../old-handoffs/current-handoff.md)
 
 2026-12-02 的历史决定是：保留 `src/planner/planner-core.js` 当前 IIFE 结构，暂不继续拆分。未来恢复时，先分析函数调用、共享状态、DOM 依赖和模块边界，再提出方案；不能仅按文件大小直接拆分。
 

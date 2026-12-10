@@ -1,5 +1,7 @@
 # Supabase 数据表统一管理清单
 
+> **已归档（2026-12-10）**：本文件按[文档瘦身盘点](../../document-cleanup-inventory-2026-12-10.md)移入 `docs/archive/`，只作历史参考，不是当前开发入口；当前状态见[文档中心](../../README.md)和[未完成事项索引](../../project-management/pending-work.md)。
+
 > **文档性质：** 阶段性盘点 / 补充参考，不是最终数据库设计规范。  
 > **盘点日期：** 2026-11-30  
 > **对应应用版本：** `daily_weekly_planner V10.73.17`（以仓库根目录 `VERSION` 为准）  

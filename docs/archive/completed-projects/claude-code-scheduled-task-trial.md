@@ -1,5 +1,7 @@
 # Claude Code 云端定时任务试点记录
 
+> **已归档（2026-12-10）**：本文件按[文档瘦身盘点](../../document-cleanup-inventory-2026-12-10.md)移入 `docs/archive/`，只作历史参考，不是当前开发入口；当前状态见[文档中心](../../README.md)和[未完成事项索引](../../project-management/pending-work.md)。
+
 - **状态**：暂停，待重新决策
 - **所属范围**：外部工具试点（Claude / GitHub）；试点仓库为 `ouyangxinwei/daily_weekly_planner`
 - **记录日期**：2026-11-29

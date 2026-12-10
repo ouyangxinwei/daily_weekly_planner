@@ -193,7 +193,7 @@
 | 天气缓存 | 独立本地缓存 | 不上传 Supabase |
 | 运行日志 | 独立本地诊断存储 | 仅当前设备保存，不上传云端 |
 
-账号校验与同步机制的当前实现细节见[技术手册](technical_manual.md)和[数据库认证设计](database_auth_design_document.md)；跨语言安全与业务原则见[产品功能与业务规范](product-specification.md)。
+账号校验与同步机制的当前实现细节见[技术手册](technical_manual.md)和[数据库认证设计](archive/historical-design/database_auth_design_document.md)；跨语言安全与业务原则见[产品功能与业务规范](product-specification.md)。
 
 ## 9. AI 工作管理
 

@@ -5,7 +5,7 @@
 > 盘点分支：`main`  
 > 盘点基准提交：`a0de59f054ae12ff6b360a928cb08750a45da8b8`  
 > 当前范围：仓库内全部 Markdown 文档（不含代码、配置、图片及其他非 Markdown 文件）  
-> 状态：**只读盘点与建议；尚未执行任何文档删除、移动、合并或改写。**
+> 状态：**第一轮已执行（2026-12-10）：8 份历史文档移入 `docs/archive/`；未删除、未合并任何文档。** 逐项结果见第 14 节。
 
 ## 1. 盘点目的
 
@@ -344,3 +344,52 @@ daily_weekly_planner/
 本次盘点是第一轮结构级检查。部分文件的内容重叠判断来自文件路径、标题、目录和内容摘要；真正合并前还需逐份检查全文、交叉链接、代码引用和自动化使用情况。
 
 **当前状态：盘点文档已整理；尚未执行仓库瘦身。**
+
+## 14. 执行记录：第一轮（2026-12-10，仅归档）
+
+> 执行分支：`main`；执行前基准提交：`fc6f691`。经用户确认，本轮只做「索引修正 + 归档移动 + 链接修复」，不删除、不合并、不改写正文；其余条目跳过或延后，原因如下。
+
+### 14.1 已归档（`git mv`，内容不变，仅在标题下加一行归档说明）
+
+| 原路径 | 新路径 | 说明 |
+|---|---|---|
+| `docs/database_auth_design_document.md` | `docs/archive/historical-design/database_auth_design_document.md` | 早期设计档案 |
+| `docs/project-structure-assessment.md` | `docs/archive/historical-design/project-structure-assessment.md` | 阶段性结构评估 |
+| `docs/code-health-check-and-refactoring-plan-2026-12-07.md` | `docs/archive/historical-design/code-health-check-and-refactoring-plan-2026-12-07.md` | 早期体检，已被深度重构评估接续 |
+| `docs/current-handoff.md` | `docs/archive/old-handoffs/current-handoff.md` | 2026-12-02 暂停点快照，已不代表当前状态 |
+| `docs/phase2_plan_migration_validation.md` | `docs/archive/completed-projects/phase2_plan_migration_validation.md` | 迁移验收证据 |
+| `docs/supabase-data-table-management-inventory.md` | `docs/archive/completed-projects/supabase-data-table-management-inventory.md` | V10.73.17 快照 |
+| `docs/project-management/claude-code-scheduled-task-trial.md` | `docs/archive/completed-projects/claude-code-scheduled-task-trial.md` | P-005 状态仍为「暂停」，状态以 `pending-work.md` 为准 |
+| `docs/project-management/family-collaboration-ai-plan.md` | `docs/archive/completed-projects/family-collaboration-ai-plan.md` | P-006 状态仍为「暂停」，状态以 `pending-work.md` 为准 |
+
+### 14.2 同步修正的入口和链接
+
+- `README.md`：「当前开发状态」改指 `pending-work.md` 与 Planner Domain 专项交接；结构评估与旧交接改为归档路径。
+- `docs/README.md`：第 1 节「当前进度」入口改指 `pending-work.md` 与 Planner Domain 专项交接；第 4 节改为「历史设计、数据库资料与归档」并列出全部 8 份归档文档；本清单条目改为已执行第一轮。
+- 链接路径修正：`docs/deployment_and_troubleshooting.md`、`docs/feature_and_system_guide.md`、`docs/technical_manual.md`、`docs/ai_collaboration_guide.md`、`docs/learning-meetings.md`、`docs/project-management/pending-work.md`，以及两份归档文档之间的互链。
+- 代码、脚本、`sw.js`、`index.html` 中均无对这 8 份文档的引用（`git grep` 确认）。
+- 历史正文中以代码格式书写的旧路径（如 `doc-code-gap-list.md` 中的 `` `docs/current-handoff.md` ``）属于当时的审计记录，按「历史记录不回写」保留原文，不是链接。
+
+### 14.3 跳过或延后的条目
+
+| 条目 | 处理 | 原因 |
+|---|---|---|
+| 第二批：Company Website 31 份合并为 5 份 | 延后 | 大量正文迁移，需逐份核对数据库、API、安全和验收事实，单独一轮执行 |
+| 第三批：Engineering 6 份收敛为 2 份 | 延后 | 目标文件名和位置（`docs/standards-governance.md` 与 `docs/engineering/`）待确认，需逐条核对外部规范链接 |
+| 第四批：天气、股票、学习会议、角色入口并入功能说明；`ai_collaboration_guide.md` 合并 | 延后 | 需内容迁移；合并目标未定 |
+| 外语学习工作区三语文档 | 跳过 | `scripts/validate-v10.34.mjs` 按路径读取这三份文件，合并或移动会使校验失效；本轮不改代码 |
+| `PLAN.md`、`docs/agent-workflow.md` | 保留 | 被 `run-plan.ps1` 及 `tests/agent-workflow/test-run-plan.ps1` 引用 |
+| `docs/github-repository-export-prompt.md` | 保留 | 被 `index.html`、`sw.js`、`scripts/validate-v10.70.mjs` 引用 |
+| 「或」型条目：`ai-agent-system`、`standards-map`、`doc-code-gap-list`、`version-and-technical-docs-review`、`development-diary`、`testnisa-lab/wiki/WIKI-002-NOTES.md` | 延后 | 需逐项做出单一决定 |
+| 「精简」条目：`README.md`、`REVIEW.md`、`project-overview`、`technical_manual`、`nightly-e2e-testing`、`repository-management`、`scripts/README.md`、`pending-work`、`company-website/README.md` 等 | 跳过 | 清单未给出具体删减内容 |
+| `CLAUDE.md`「精简、更新」 | 跳过 | 已与 `git-branching-workflow.md` 的 main-only 规则一致；属 AI 指令文件，本轮不改 |
+| `deep-refactoring-assessment`、Planner Domain 交接与过程记录 | 保留 | 清单建议「阶段结束后归档」，当前阶段未结束；测试结果和验收清单未改动 |
+| 第六批：测试文件盘点 | 跳过 | 属代码盘点，不在文档瘦身范围 |
+| 统计数字 | 记录差异 | 清单写 `docs/` 根目录 35 份，按表格实际为 36 份；执行前仓库共 88 份 Markdown（含本清单） |
+
+### 14.4 链接检查结果
+
+- 检查方式：Python 脚本扫描全部 Markdown（排除代码块），解析 `[]()` 与引用式链接中的相对路径并检查目标是否存在。
+- 执行前（移动后、修正前）：18 处断链，其中 17 处由本次移动产生。
+- 执行后：88 份 Markdown、296 个相对链接，**1 处断链，且为既有问题**：`docs/development-history.md:2745` 链接 `docs/git-branching-workflow.md`（相对 `docs/` 目录应为 `git-branching-workflow.md`），本轮之前即已存在。因属历史档案正文且不在清单范围，本轮未改，标记为「未完成」待后续确认是否修正。
+- 未执行：页面验证、Playwright、静态校验脚本（纯文档移动，无代码改动，代码侧无引用）。

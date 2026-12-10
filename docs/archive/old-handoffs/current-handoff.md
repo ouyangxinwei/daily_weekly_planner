@@ -1,12 +1,14 @@
 # 项目目录整理阶段交接 — 2026-12-02（暂停点）
 
+> **已归档（2026-12-10）**：本文件按[文档瘦身盘点](../../document-cleanup-inventory-2026-12-10.md)移入 `docs/archive/`，只作历史参考，不是当前开发入口；当前状态见[文档中心](../../README.md)和[未完成事项索引](../../project-management/pending-work.md)。
+
 ## 当前决定
 
 用户决定暂时停止目录整理的下一阶段工作。当前不继续拆分 src/planner/planner-core.js，不做业务代码重构；后续如恢复，先分析依赖和边界，再单独提出方案。
 
 ## 已完成内容
 
-- src/ 下 10 个独立业务模块已归位，详见 [项目目录结构调查与重构建议](project-structure-assessment.md)。
+- src/ 下 10 个独立业务模块已归位，详见 [项目目录结构调查与重构建议](../historical-design/project-structure-assessment.md)。
 - 已完成第一轮遗漏检查和模块依赖关系盘点。
 - 原 index.html 中约 117 KB、455 行的 Planner 核心内联 JavaScript 已整体提取至 src/planner/planner-core.js。
 - 提取保持原有 IIFE、共享状态及经典同步脚本加载方式；原脚本与提取后的文件已逐字节核对一致。

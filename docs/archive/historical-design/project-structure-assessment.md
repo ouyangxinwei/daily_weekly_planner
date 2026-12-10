@@ -1,5 +1,7 @@
 # 项目目录结构调查与重构建议
 
+> **已归档（2026-12-10）**：本文件按[文档瘦身盘点](../../document-cleanup-inventory-2026-12-10.md)移入 `docs/archive/`，只作历史参考，不是当前开发入口；当前状态见[文档中心](../../README.md)和[未完成事项索引](../../project-management/pending-work.md)。
+
 - 调查对象：`ouyangxinwei/daily_weekly_planner`
 - 调查分支：`main`
 - 调查基准 Commit：`f04625cda75346c33c4c2739afd6da3c3e408c9c`
