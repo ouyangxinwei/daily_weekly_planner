@@ -3,7 +3,7 @@
 - 仓库：`ouyangxinwei/daily_weekly_planner`
 - 当前分支：`main`
 - 当前基准 Commit：第五批第二步完成后的提交（见 GitHub main 最新记录）
-- 任务状态：**第 4 节 A/B/C 已于 2026-12-10 完成盘点并按批实施（A-1、A-2、C-1、B-1），最终验收报告见[后续盘点 §10](./document-cleanup-followup-inventory-2026-12-10.md)；只剩 B-2（测试合并和退役）待用户授权。**
+- 任务状态：**已完成（2026-12-10）。** 第 4 节 A/B/C 已盘点并按批实施（A-1、A-2、C-1、B-1），最终验收报告见[后续盘点 §10](./document-cleanup-followup-inventory-2026-12-10.md)；B-2（测试合并和退役）按用户决定跳过。P-012 已关闭。
 - 本文用途：供其他接手人快速恢复上下文；完整文件级盘点仍以[文档瘦身盘点与整理建议](./document-cleanup-inventory-2026-12-10.md)为准。
 
 ## 1. 工作目标
