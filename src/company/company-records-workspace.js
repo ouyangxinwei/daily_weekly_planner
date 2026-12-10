@@ -8,6 +8,9 @@ import {
   validateUploadCandidate
 } from './company-records-rules.js';
 
+// Started by src/company/company-module.js through the module registry (batch 10a);
+// this file no longer boots itself. startRecords keeps the original init() inside the IIFE.
+let startRecords = null;
 (() => {
   'use strict';
   const API = 'company-api';
@@ -579,6 +582,7 @@ import {
     window.addEventListener('planner-language-change', () => { updateLabels(); if (state.tab === 'cashflowTrends') renderCashflowTrends(); else if (state.tab) render(); });
     window.addEventListener('planner-auth-change', () => { state.customers = []; state.projects = []; state.transactions = []; state.documents = []; state.cashflowTransactions = []; state.filesByParent = {}; });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();
+  startRecords = init;
   window.CompanyRecords = Object.freeze({ version: '1.1.0', reload: load, openAttachments, maxFileBytes: FILE_MAX_BYTES });
 })();
+export function init(ctx) { startRecords(ctx); }

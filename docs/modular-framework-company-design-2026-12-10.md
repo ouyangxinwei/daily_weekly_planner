@@ -1,6 +1,6 @@
 # 模块化框架：Company 模块接入设计方案（2026-12-10）
 
-- 状态：**设计待用户审阅；本文不改代码**
+- 状态：**设计已批准；第 10a 批（启动方式）已实施，待页面验收；第 10b 批未开始**
 - 前置：第 1～9 批（含 3a、3b）均已通过用户页面验收，已有 8 个模块接入注册表。见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md) 第 10～17 节
 - 核对对象：`main` @ `49f04f5`，只做了静态阅读
 
@@ -147,6 +147,43 @@ else init();
 | 文档相对链接检查 | 通过（0 个断链） |
 | E2E 和页面验证 | 未执行（只做了设计） |
 | GitHub Actions 和 Pages | 未检查 |
+
+## 8. 第 10a 批实施记录（2026-12-10）
+
+用户回复“开始 10a”。第 6 节的第 1、2 项按建议执行：Company 作为一个模块接入，挂载点用方案 A。第 3 项按分批处理，先做 10a。第 4 项（E2E 由谁运行）用户没有答复，本地按惯例不运行，标记为未执行。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `src/company/company-module.js`（新增） | 唯一入口：import 三个部分的 `init`，按 website → business → records 的顺序调用；通过 `PlannerModules.register({ id: 'company', mount: '#company-workspace-root', init })` 注册。没有注册表时，按原方式在 DOM 就绪后启动 |
+| `src/company/company-website.js` | 删除末尾的 `readyState` 自启动语句，改为把 IIFE 内的 `init` 保存到模块变量 `startWebsite`，并 `export function init(ctx)`。`createRoot()` 改为：挂载点已有内容就直接返回；挂载点为空（静态挂载点）就填充内容；不存在时才创建并插入到 `.top` 之后（回退）。业务代码和 `window.CompanyWebsite` 都没改 |
+| `src/company/company-business.js`、`src/company/company-records-workspace.js` | 同样删除自启动语句，改为 `startBusiness`/`startRecords` 加 `export function init(ctx)`。业务代码、全局对象和事件都没改 |
+| `index.html` | 三个 Company `<script type="module">` 合并为一个 `company-module.js`；在共享头部之后、外语根节点之前加静态挂载点 `<section id="company-workspace-root" class="cw-root" aria-label="个人公司网站">`。这个顺序和两者都在运行时插到 `.top` 之后时的实际顺序一致：Company 后执行，所以排在前面 |
+| `src/company/README.md`（新增） | 模块说明 |
+| `sw.js` | `APP_FILES` 加入 `./src/company/company-module.js`；`CACHE_NAME` 改为 `daily-weekly-planner-v10-73-54-company-module` |
+| `scripts/validate-module-registry.mjs` | 第 3b 批中检查“登录在使用方之前加载”的断言改为看 `company-module.js`。新增 10a 检查：<br>- `index.html` 中只有一个 Company 脚本；<br>- 静态挂载点的位置；<br>- 注册调用；<br>- 三个部分的启动顺序；<br>- 三个文件都导出 `init` 且不再自启动；<br>- SW 缓存清单；<br>- website 的挂载点回退逻辑；<br>- 三个全局对象保留 |
+| `scripts/validate-v10.56.mjs` | 原断言“`index.html` 中 business 脚本在 records 之前”改为检查 `company-module.js` 中 `initBusiness` 先于 `initRecords` 调用 |
+| `.github/workflows/validate-v10.13.yml` | 新增 `node --check src/company/company-module.js` |
+
+**时机变化：**
+- 原来每个文件执行完立即调用自己的 `init`，所以 business 的 `init` 运行时，records 文件还没加载，`window.CompanyRecords` 也还不存在。
+- 现在三个文件都加载完、全局对象都定义好之后，才由入口依次调用 `init`。按代码检查，`init` 期间只在事件处理器里调用其他部分的全局对象，所以这个变化不会影响行为；如果有影响，也只会让依赖更可靠。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 91/91 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| Node 加载冒烟（临时脚本，未提交） | 通过：用最小的 window/document 桩在 Node 中 import `company-module.js`。import 依赖全部能解析，三个文件加载时没有报错，三个全局对象都已定义，注册表收到 `company @ #company-workspace-root`。**没有**调用 `init`，也没有验证 DOM 行为 |
+| E2E：`company-website`、`company-business`、`company-records`、`company-task-due-date`、`company-navigation` | **未执行**。`company-navigation` 会在下一次夜间工作流中运行，结果未检查 |
+| 页面验收 | **待用户完成**：<br>1. 进入公司工作区后，客户列表正常；<br>2. 业务各标签（概览、待办、项目、趋势、决策、贡献、客户健康、交付）都能切换并显示；<br>3. 交易、单据、附件、现金流正常；<br>4. 新增和编辑客户、项目、跟进、任务、交易都正常；<br>5. 退出再登录后数据重新加载；<br>6. 切换语言后文字跟着变；<br>7. 外语工作区仍然正常（两者的根节点相邻）；<br>8. 在控制台执行 `PlannerModules.list()`，`company` 的状态为 `started` |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及数据。
+
+**接入进度：** 9 个模块已接入，只剩 Planner。10b（Company 改用 `ctx`）还没做。
 
 ---
 最后更新：2026-12-10

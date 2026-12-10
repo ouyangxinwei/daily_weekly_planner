@@ -6,7 +6,8 @@
 // Learning Meetings registered with ctx.i18n (batch 6)
 // Repository Management registered with ctx.i18n / ctx.auth (batch 7)
 // Language Learning (ES module) registered with ctx.workspace on a static mount (batch 8)
-// and Agent registered without shared context (batch 9).
+// Agent registered without shared context (batch 9)
+// and Company registered as one module through company-module.js (batch 10a).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -148,7 +149,7 @@ const authSource = fs.readFileSync('auth-context.js', 'utf8');
 const core = fs.readFileSync('src/planner/planner-core.js', 'utf8');
 const authIdx = html.indexOf('<script src="./auth-context.js"></script>');
 assert.ok(authIdx > shellIdx && authIdx < html.indexOf('<script src="./src/planner/planner-core.js"></script>'), 'auth-context.js loads after workspace-shell.js and before planner-core.js');
-assert.ok(authIdx < html.indexOf('src/company/company-website.js') && authIdx < html.indexOf('src/diary/diary.js'), 'auth-context.js loads before its consumers');
+assert.ok(authIdx < html.indexOf('src/company/company-module.js') && authIdx < html.indexOf('src/diary/diary.js'), 'auth-context.js loads before its consumers');
 assert.match(sw, /'\.\/auth-context\.js'/, 'sw.js caches auth-context.js');
 assert.ok(!/\bcloudSession\b/.test(core), 'planner-core no longer keeps its own cloudSession');
 assert.ok(!/window\.PlannerCompanyContext\s*=/.test(core), 'planner-core no longer defines PlannerCompanyContext');
@@ -276,4 +277,28 @@ assert.ok(!/PlannerCompanyContext|PlannerAuth/.test(agent), 'Agent keeps its own
 const agentInit = agent.indexOf('function init(){');
 assert.ok(agentInit > 0 && !/addEventListener/.test(agent.slice(0, agentInit)), 'no listeners before init');
 
-console.log('Module registry validation passed for all registered modules (weather, stock, ai-management, diary, learning-meetings, repository-management, language-learning, agent) and the host workspace/auth context.');
+// Batch 10a: Company is one module with a single entry that starts its three parts in an explicit order.
+const companyModule = fs.readFileSync('src/company/company-module.js', 'utf8');
+const companyParts = { website: 'src/company/company-website.js', business: 'src/company/company-business.js', records: 'src/company/company-records-workspace.js' };
+assert.equal((html.match(/src="\.\/src\/company\/[^"]+\.js"/g) || []).join(','), 'src="./src/company/company-module.js"', 'index.html loads only the Company entry');
+assert.ok(html.indexOf('<script type="module" src="./src/company/company-module.js"></script>') > authIdx, 'Company entry loads after the host scripts');
+const cwMount = html.indexOf('<section id="company-workspace-root" class="cw-root" aria-label="个人公司网站"></section>');
+assert.ok(cwMount > headerEnd && cwMount < lwMount, 'static Company mount sits right after the header and before the language mount (same order as when both were created at runtime)');
+assert.match(companyModule, /PlannerModules\.register\(\{ id: 'company'[^}]*mount: '#company-workspace-root', init \}\)/, 'Company registers through the registry');
+const order = ['initWebsite(ctx);', 'initBusiness(ctx);', 'initRecords(ctx);'].map(x => companyModule.indexOf(x));
+assert.ok(order[0] > 0 && order[0] < order[1] && order[1] < order[2], 'Company starts website -> business -> records');
+for (const [name, file] of Object.entries(companyParts)) {
+  const src = fs.readFileSync(file, 'utf8');
+  assert.ok(companyModule.includes("from './" + file.split('/').pop() + "'"), 'company-module imports ' + name);
+  assert.match(src, /\nexport function init\(ctx\) \{ start[A-Z][a-z]+\(ctx\); \}\n$/, name + ' exports init');
+  assert.ok(!/document\.readyState/.test(src), name + ' no longer boots itself');
+  assert.ok(sw.includes("'./" + file + "'"), 'sw.js caches ' + file);
+}
+assert.ok(sw.includes("'./src/company/company-module.js'"), 'sw.js caches company-module.js');
+const website = fs.readFileSync(companyParts.website, 'utf8');
+assert.ok(website.includes("const existing=$(ROOT_ID);if(existing&&existing.childElementCount)return existing;") && website.includes("if(!existing)$('app-shell')?.querySelector('.top')?.insertAdjacentElement('afterend',root);"), 'website fills the static mount and still creates it when missing');
+for (const g of ['window.CompanyWebsite=Object.freeze(', 'window.CompanyBusiness = Object.freeze(', 'window.CompanyRecords = Object.freeze(']) {
+  assert.ok(Object.values(companyParts).some(f => fs.readFileSync(f, 'utf8').includes(g)), 'kept global: ' + g);
+}
+
+console.log('Module registry validation passed for all registered modules (weather, stock, ai-management, diary, learning-meetings, repository-management, language-learning, agent, company) and the host workspace/auth context.');

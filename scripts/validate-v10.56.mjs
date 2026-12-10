@@ -127,7 +127,9 @@ assert.match(business, /if \(!\['projects','tasks','followups'\]\.includes\(stat
 assert.match(business, /button:not\(\[data-company-extension\]\)/);
 
 const html = fs.readFileSync('index.html', 'utf8');
-assert.ok(html.indexOf('company-business.js') < html.indexOf('company-records-workspace.js'), 'records module loads after company-business');
+// Batch 10a: index.html loads only company-module.js, which starts business before records explicitly.
+const companyEntry = fs.readFileSync('src/company/company-module.js', 'utf8');
+assert.ok(companyEntry.indexOf('initBusiness(ctx);') > 0 && companyEntry.indexOf('initBusiness(ctx);') < companyEntry.indexOf('initRecords(ctx);'), 'records starts after company-business');
 // Release identifiers: assert format and a minimum version instead of a pinned list (see scripts/lib/release-contract.mjs).
 assertAppVersionAtLeast(10, 58);
 const sw = fs.readFileSync('sw.js', 'utf8');

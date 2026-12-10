@@ -1,3 +1,6 @@
+// Started by src/company/company-module.js through the module registry (batch 10a);
+// this file no longer boots itself. startWebsite keeps the original init() inside the IIFE.
+let startWebsite = null;
 (() => {
   'use strict';
   const ROOT_ID = 'company-workspace-root';
@@ -41,8 +44,9 @@
     return payload?.data;
   }
   function createRoot(){
-    if($(ROOT_ID))return $(ROOT_ID);
-    const root=document.createElement('section');root.id=ROOT_ID;root.className='cw-root';root.setAttribute('aria-label','个人公司网站');
+    // index.html provides an empty static mount (batch 10a); fill it once. Create it only if missing.
+    const existing=$(ROOT_ID);if(existing&&existing.childElementCount)return existing;
+    const root=existing||document.createElement('section');root.id=ROOT_ID;root.className='cw-root';root.setAttribute('aria-label','个人公司网站');
     root.innerHTML = `
       <div class="cw-shell">
         <header class="cw-header"><div><p class="cw-eyebrow">BUSINESS WORKSPACE</p><h2>个人公司网站</h2><p class="cw-subtitle">从客户资料开始，逐步管理贸易、软件开发与电商业务。</p></div><button class="secondary" id="cw-refresh" type="button">刷新</button></header>
@@ -76,7 +80,7 @@
         <p class="cw-form-error" id="cw-form-error" role="alert"></p>
         <div class="cw-dialog-actions"><button class="secondary" id="cw-cancel" type="button">取消</button><button class="primary" id="cw-save" type="submit">保存客户</button></div>
       </form></dialog>`;
-    $('app-shell')?.querySelector('.top')?.insertAdjacentElement('afterend',root);
+    if(!existing)$('app-shell')?.querySelector('.top')?.insertAdjacentElement('afterend',root);
     return root;
   }
   function setFeedback(message='',kind=''){const host=$('cw-feedback');if(!host)return;host.textContent=message;host.className='cw-feedback'+(kind?' '+kind:'')}
@@ -233,5 +237,6 @@
   }
   function showAllCustomers(){state.query='';state.businessType='';state.status='';state.offset=0;$('cw-search').value='';$('cw-business-filter').value='';$('cw-status-filter').value='';loadCustomers()}
   window.CompanyWebsite=Object.freeze({version:'1.0.0',refresh:loadCustomers,focusCustomer,showAllCustomers});
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+  startWebsite=init;
 })();
+export function init(ctx) { startWebsite(ctx); }

@@ -224,6 +224,7 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
         <button class="secondary" id="workspace-logout" data-personal-only type="button">退出登录</button>
       </nav>
     </header>
+    <section id="company-workspace-root" class="cw-root" aria-label="个人公司网站"></section>
     <section id="language-workspace-root" aria-label="外语学习区"></section>
     <section class="top-secondary" id="top-secondary" aria-label="工作区功能">
       <div class="module-switch-row" data-personal-only role="group" aria-label="业务模块">
@@ -423,9 +424,7 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
   <script src="./src/agent/agent-workspace.js" defer></script>
   <script src="./src/ai-management/ai-management-workspace.js" defer></script>
   <script type="module" src="./src/language-learning/language-workspace.js?v=2.1.2"></script>
-  <script type="module" src="./src/company/company-website.js"></script>
-  <script type="module" src="./src/company/company-business.js"></script>
-  <script type="module" src="./src/company/company-records-workspace.js"></script>
+  <script type="module" src="./src/company/company-module.js"></script>
 <dialog id="repository-management-dialog" aria-labelledby="repository-management-title">
     <div class="rm-shell">
       <header class="rm-header">

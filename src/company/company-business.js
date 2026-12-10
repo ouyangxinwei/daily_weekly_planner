@@ -10,6 +10,9 @@ import { getProjectDeliveryAnalysis } from './company-project-delivery-analysis.
 import { formatAmountMicros } from './company-records-rules.js';
 import { createRecordCache } from './company-record-loader.js';
 
+// Started by src/company/company-module.js through the module registry (batch 10a);
+// this file no longer boots itself. startBusiness keeps the original init() inside the IIFE.
+let startBusiness = null;
 (() => {
   'use strict';
   const API = 'company-api';
@@ -1341,6 +1344,7 @@ import { createRecordCache } from './company-record-loader.js';
     window.addEventListener('planner-auth-change', () => { state.verified=''; invalidateRelations(); if (document.documentElement.dataset.workspace === 'company') refreshCurrentTab(); });
     switchTab('customers');
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once:true }); else init();
+  startBusiness = init;
   window.CompanyBusiness = Object.freeze({ refresh:loadActive, switchTab, showCustomerProjects, showCustomerFollowups, showProjectFollowups, showProjectTasks, openCustomer, openProject:openProjectById, openRelatedRecord, loadCustomerRelations, invalidateRelations, loadRecords:(type, maxAgeMs) => loadRecords(type, maxAgeMs), openActivityHistory:openStatusHistory });
 })();
+export function init(ctx) { startBusiness(ctx); }
