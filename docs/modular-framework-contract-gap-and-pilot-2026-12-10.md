@@ -29,11 +29,11 @@
 | repository-management | `#repository-management-dialog` | i18n、auth | `PlannerCompanyContext`（回退） | 未用 | `getAuth()` → Basic 认证头 | 有 |
 | ai-management | `#aiwm-app` | i18n、workspace | 回退全局 | 未用 | 无（仅 LocalStorage） | 有 |
 | stock | `#stock-dashboard` | i18n | 回退 `PlannerI18n` | 未用 | 无（公开 Edge Function） | 有（`stock-dashboard.spec.js`） |
-| weather | `#weather-dashboard` | **无**：注册为 `init:()=>init()`，ctx 被丢弃 | 无；界面文字硬编码中文（D5） | 未用 | 无（Open-Meteo 公开 API） | 有（`weather-dashboard.spec.js`） |
+| weather | `#weather-dashboard` | root、reportError（§9 推广后；原为 `init:()=>init()`，ctx 被丢弃） | 无；界面文字硬编码中文（D5） | 未用 | 无（Open-Meteo 公开 API） | 有（`weather-dashboard.spec.js`） |
 | agent | `#agent-workspace-dialog` | 无（设计如此：独立 agent-api 账号） | — | 未用 | 自有 Basic 认证 | **无** |
 
 共同点：
-- **10 个模块都没有使用 `ctx.reportError` 和 `ctx.logger`。**
+- **10 个模块都没有使用 `ctx.reportError` 和 `ctx.logger`。**（核对时状态；§7、§9 之后 Stock 和 Weather 已使用 `ctx.root` 与 `ctx.reportError`。）
 - `ctx.root` 也无人使用：各模块仍用 `getElementById` 自己查找挂载点。
 - 所有 `owner` 均为空字符串。
 
@@ -109,7 +109,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施，**待页面验收** |
+| 状态 | 已实施，**用户页面验收通过（2026-12-10）** |
 | 改动文件 | `src/stock/stock-dashboard.js`、`scripts/validate-module-registry.mjs`、`src/stock/README.md`、`sw.js`（CACHE_NAME → `v10-73-58-stock-pilot`） |
 | 代码改动 | ① 挂载点优先用 `ctx.root`，`getElementById` 只在没有注册表时使用；② 保存 `ctx.reportError`，行情请求失败时上报一次，界面行为不变；③ 没有注册表时的回退启动方式不变 |
 | 未改动 | LocalStorage key、Edge Function、界面文案、注册表、其他模块；方案 B 未做 |
@@ -127,7 +127,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施，**待页面验收** |
+| 状态 | 已实施，**用户页面验收通过（2026-12-10）** |
 | 改动文件 | `module-registry.js`、`src/stock/stock-dashboard.js`（传入动作名 `refresh`）、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-59-registry-error-reporting`）、契约文档 §5.5、Stock README |
 | 行为变化 | ① 挂载点缺失时写一条 ERROR（`Module:<id> / mount`），状态仍为 `missing-mount`；② `init` 返回的 Promise 被拒绝时，状态改为 `failed` 并写 ERROR；③ `ctx.reportError(error, action)` 支持动作名，默认 `init` |
 | 影响范围 | 当前 10 个模块的 `init` 都不返回 Promise，②暂不改变它们的行为；挂载点在当前页面上都存在，正常情况下①不会产生日志。日志只写 IndexedDB（无 AppLogger 时写 console.error），不显示在界面上 |
@@ -139,5 +139,23 @@
 1. 正常打开首页，执行 `(await AppLogger.list({ query: 'Mount element not found' })).length`，结果为 0（所有挂载点都存在）。
 2. 执行 `PlannerModules.list().filter(m => m.status !== 'started')`，结果为空数组。
 3. 个人入口、管理员入口、各模块切换照常可用。
+
+## 9. 实施记录：推广到 Weather
+
+用户在 Stock 方案 A、B 页面验收通过后，决定把同样的做法推广到 Weather（2026-12-10）。
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施，**待页面验收** |
+| 改动文件 | `src/weather/weather-dashboard.js`、`src/weather/README.md`、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-60-weather-ctx`） |
+| 代码改动 | ① 注册时直接传 `init`（原来是 `init:()=>init()`，ctx 被丢弃）；② 挂载点优先用 `ctx.root`；③ 天气请求失败时调用 `ctx.reportError(e, 'refresh')`；④ 没有注册表时的回退启动改为 `()=>init()`，避免把 DOM 事件当作 ctx 传入 |
+| 未改动 | LocalStorage key、Open-Meteo 请求、界面文字和行为；多语言（D5）不在本次范围 |
+| 检查 | 新增静态检查和假 DOM 行为测试（通过注册表启动时不按 id 查找挂载点；请求失败上报一次、动作名为 `refresh`；界面仍显示失败提示）；E2E **未执行** |
+
+页面验收清单：
+1. 首页天气卡片显示东京、横滨 7 天天气，“立即刷新”可用。
+2. 断网后点刷新：有缓存时显示“网络请求失败，已使用历史数据”，没缓存时显示“天气暂时无法获取，请稍后重试”。
+3. 断网刷新后，在控制台执行 `await AppLogger.list({ module: 'Module:weather' })`，能看到一条函数名为 `refresh` 的 ERROR。
+4. 执行 `PlannerModules.list().find(m => m.id === 'weather').status`，结果为 `started`。
 
 最后核对日期：2026-12-10

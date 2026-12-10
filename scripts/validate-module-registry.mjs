@@ -30,6 +30,34 @@ assert.match(sw, /'\.\/module-registry\.js'/, 'sw.js caches module-registry.js')
 assert.match(weather, /PlannerModules\.register\(\{id:'weather'[^}]*mount:'#weather-dashboard'/, 'Weather registers through the registry');
 assert.match(weather, /planner:weather-dashboard:v2/, 'Weather storage key is unchanged');
 
+// Weather rollout of the Stock pilot: ctx is passed to init, mount from ctx.root, failures through ctx.reportError.
+assert.match(weather, /mount:'#weather-dashboard',init\}\)/, 'Weather passes init itself, so it receives ctx');
+assert.match(weather, /function init\(ctx\)\{if\(ctx&&ctx\.root\)mountRoot=ctx\.root;if\(ctx&&typeof ctx\.reportError==='function'\)reportError=ctx\.reportError;/, 'Weather keeps ctx.root and ctx.reportError');
+assert.match(weather, /root=\(\)=>mountRoot\|\|document\.getElementById\('weather-dashboard'\)/, 'Weather keeps the id lookup only as the legacy fallback');
+assert.match(weather, /catch\(e\)\{if\(reportError\)reportError\(e,'refresh'\);/, 'Weather reports request failures as the refresh step');
+assert.match(weather, /addEventListener\('DOMContentLoaded',\(\)=>init\(\),\{once:true\}\)/, 'the legacy boot path does not pass the DOM event as ctx');
+assert.equal((weather.match(/window\.[A-Za-z0-9]+/g) || []).filter(g => g !== 'window.PlannerModules').length, 0, 'Weather reads no other globals');
+await (async () => {
+  const node = () => ({ dataset: {}, className: '', textContent: '', disabled: false, children: [], append(...c) { this.children.push(...c); }, replaceChildren() { this.children = []; }, addEventListener() {}, querySelector() { return null; } });
+  const parts = {};
+  const host = node();
+  host.querySelector = sel => (parts[sel] ||= node());
+  let lookups = 0;
+  const reported = [];
+  const document = { readyState: 'complete', getElementById() { lookups++; return null; }, createElement: () => node(), addEventListener() {} };
+  const window = { PlannerModules: { register(d) { d.init({ root: host, reportError: (e, action) => reported.push({ e, action }) }); } } };
+  const localStorage = { getItem: () => null, setItem() {} };
+  const fetch = () => Promise.reject(new Error('offline'));
+  vm.runInNewContext(weather, { window, document, localStorage, fetch, AbortController, URLSearchParams, setTimeout, clearTimeout, Intl, console });
+  await new Promise(r => setTimeout(r, 0));
+  assert.equal(lookups, 0, 'Weather started through the registry does not look up its mount by id');
+  assert.equal(host.dataset.initialized, 'true', 'Weather initialises the ctx.root element');
+  assert.equal(reported.length, 1, 'Weather reports a failed request once through ctx.reportError');
+  assert.equal(reported[0].e.message, 'offline', 'Weather reports the original error');
+  assert.equal(reported[0].action, 'refresh', 'Weather names the refresh step');
+  assert.equal(parts['[data-weather-status]'].textContent, '天气暂时无法获取，请稍后重试', 'Weather still shows the failure message');
+})();
+
 // Stock (batch 2): registered after the registry, reads the language via ctx.i18n, storage key and API unchanged.
 const stockIdx = html.indexOf('<script src="./src/stock/stock-dashboard.js"></script>');
 assert.ok(stockIdx > regIdx, 'module-registry.js loads before the Stock module');
