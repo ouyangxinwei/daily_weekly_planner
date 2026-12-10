@@ -146,7 +146,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施，**待页面验收** |
+| 状态 | 已实施，**用户页面验收通过（2026-12-10）** |
 | 改动文件 | `src/weather/weather-dashboard.js`、`src/weather/README.md`、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-60-weather-ctx`） |
 | 代码改动 | ① 注册时直接传 `init`（原来是 `init:()=>init()`，ctx 被丢弃）；② 挂载点优先用 `ctx.root`；③ 天气请求失败时调用 `ctx.reportError(e, 'refresh')`；④ 没有注册表时的回退启动改为 `()=>init()`，避免把 DOM 事件当作 ctx 传入 |
 | 未改动 | LocalStorage key、Open-Meteo 请求、界面文字和行为；多语言（D5）不在本次范围 |
@@ -157,5 +157,50 @@
 2. 断网后点刷新：有缓存时显示“网络请求失败，已使用历史数据”，没缓存时显示“天气暂时无法获取，请稍后重试”。
 3. 断网刷新后，在控制台执行 `await AppLogger.list({ module: 'Module:weather' })`，能看到一条函数名为 `refresh` 的 ERROR。
 4. 执行 `PlannerModules.list().find(m => m.id === 'weather').status`，结果为 `started`。
+
+## 10. 其余模块迁移计划（待批准）
+
+Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[项目整体交接](./project-management/project-overall-handoff-2026-12-10.md) §2.4 第 4 项，先制定其余模块的迁移计划，批准后再按批实施。**本节只是计划，没有改代码。**
+
+### 10.1 每个模块要做的事（与 Stock、Weather 相同）
+
+1. **挂载点：** 通过注册表启动时用 `ctx.root`，按 id 查找只留给没有注册表的旧启动方式。
+2. **错误上报：** 在“意外失败”处调用 `ctx.reportError(error, '<步骤名>')`，界面提示保持不变。
+3. **检查：** 在 `validate-module-registry.mjs` 加静态检查。代码小、依赖少的模块再加假 DOM 行为测试，其余靠模块已有的专用 E2E（由 GitHub Actions 手动工作流运行）。
+4. **收尾：** 更新模块 README、升 `sw.js` CACHE_NAME、在本文追加实施记录。
+
+**上报范围规则：**
+- **上报：** 本地存储读写失败、云端或网络请求失败、已保存数据无法解析。
+- **不上报：** 用户输入或用户选择的文件不合格（例如导入的 JSON 无效、超过大小），以及按设计的空状态。这类情况只给界面提示。
+- 只上报 `error` 本身（注册表只记录 message 和模块 id），不把认证信息、请求参数或用户数据放进日志。
+
+### 10.2 分批建议
+
+| 批次 | 模块 | 主要上报点（行号为核对时的 main @ `41ed1f6`） | 风险 | 理由 |
+|---|---|---|---|---|
+| R1 | ai-management | 本地数据加载、保存、导出失败（现在写 `console.error`，第 16、17、19 行）；导入文件无效不报 | 低 | 只用 LocalStorage，代码短；顺带把 4 处 `console.error` 收进 AppLogger |
+| R1 | language-learning | 本地数据读取、保存失败（第 157、176、186 行）；导入无效 JSON 不报 | 低 | 只用 LocalStorage；挂载点由 `ROOT` 常量查找，改动集中 |
+| R2 | diary | 日记加载、保存、删除失败（第 24、27、28 行） | 中 | 用云端 RPC 和 `getAuth()`；只上报错误消息，不碰认证（P-015） |
+| R2 | repository-management | 云端连接、加载、删除、清空、导入失败（第 53、76、146、151、172、178 行）；第 144、170 行是输入校验，不报 | 中 | 同上，走 `company-api` Edge Function |
+| R3 | learning-meetings | 本地存储失败（第 241、261 行，现有 `console.warn`）；导入无效不报 | 低 | 有冒烟和完整 spec 覆盖；放在 R1/R2 验收后，避免同时改动太多页面 |
+| R4 | company（三部分） | 在 `company-context.js` 增加 `reportError(error, action)`，三部分的云端加载、保存失败经它上报 | 中高 | 代码最大（`company-business.js` 1351 行），5 个 spec；单独一批 |
+| 可选 | agent | Agent API 请求失败（第 43～66 行），登录失败（用户名或密码错误）不报 | 低 | 认证模型独立；是否纳入由用户决定，且 Agent 仍没有专用 E2E |
+| 不纳入 | planner | — | — | 已有 AppLogger 动作追踪（23 个函数），再接 `reportError` 会重复记录；启动方式（`startNow`）特殊。等 Planner 11b、Domain 6～10 批验收后再评估 |
+
+每批完成后由用户做页面验收，通过后再进入下一批。
+
+### 10.3 明确不做
+
+- 不改 LocalStorage key、数据格式、云端 RPC/Edge Function 和认证（P-015 单独立项）。
+- 不改界面文字和提示方式，不加多语言。
+- 不加销毁或重复进入的生命周期（§3 第 3 项，等阶段 5 场景清单）。
+- 不填 owner（§6 第 3 项仍待用户决定）。
+
+### 10.4 需要用户确认
+
+1. 分批顺序是否按 R1 → R2 → R3 → R4？
+2. Agent 是否纳入（可选批）？
+3. Planner 暂不纳入是否同意？
+4. §10.1 的“上报 / 不上报”规则是否同意？
 
 最后核对日期：2026-12-10
