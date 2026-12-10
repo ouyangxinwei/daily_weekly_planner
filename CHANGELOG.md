@@ -342,7 +342,7 @@
 
 - 部署后 company-api 仍返回 NOT_FOUND，原因待查。学习会议暂时绕过 company-api，改为保存在当前浏览器（localStorage `planner:learning_meetings`），不需要云端即可使用。
 - 新增「导出 JSON 备份」「导入 JSON 文件」，用于换设备或备份；导入走与 AI 解析助手相同的预览，同名同日跳过。
-- 云端方案（migration、company-api 的 /learning-meetings 路由）保留在仓库中但前端不再调用，恢复方法见 docs/learning-meetings.md。
+- 云端方案（migration、company-api 的 /learning-meetings 路由）保留在仓库中但前端不再调用，恢复方法见 docs/archive/feature-guides/learning-meetings.md。
 
 # V10.71 学习会议 — 2026-11-27（直接提交 main；migration / company-api 待部署，测试待完成）
 
@@ -350,7 +350,7 @@
 - AI 解析助手：页面提供提示词，复制给 AI 后把返回的 JSON 粘贴回来，预览后批量导入；自动跳过缺少必填项或同名同日的条目。
 - 导出 .ics（单条或全部）：有时间的活动换算为 UTC，全天活动的结束日按规范加一天，包含 DTSTAMP、稳定 UID 和 75 字节折行。Google 日历导入时会忽略提醒。
 - 数据保存在独立私有表 learning_meetings_data，通过 company-api 的 GET/PUT /learning-meetings 访问，再次校验现有账号；不进入计划备份或云端快照。
-- 需要执行 migration 20261127090000_learning_meetings_cloud.sql 并重新部署 company-api。部署步骤和待测试清单见 docs/learning-meetings.md。
+- 需要执行 migration 20261127090000_learning_meetings_cloud.sql 并重新部署 company-api。部署步骤和待测试清单见 docs/archive/feature-guides/learning-meetings.md。
 
 # V10.70 仓库清单批量清空与 GitHub 全量提取 — 2026-11-26（已合并 main，Actions 与 Pages 部署成功；本地手动验收待完成）
 
@@ -365,7 +365,7 @@
 - 「账号与同步」新增「切换身份」；退出登录时清除身份，下次登录重新提示。
 - 只调整界面显示，不是权限控制；身份保存在当前浏览器（planner:user_role），不上传云端、不进入备份。
 - 页面加载前即应用身份，避免管理按钮闪现；对话框支持深色主题和中英日界面。新增 role-control.js 并加入离线缓存。
-- 本版只做了语法检查和 CI 静态校验，浏览器测试清单见 docs/user-role-mode.md。
+- 本版只做了语法检查和 CI 静态校验，浏览器测试清单见 docs/archive/feature-guides/user-role-mode.md。
 
 # V10.68 仓库管理云端化 — 2026-11-26（migration 已应用，company-api v10 已部署；Pages 已部署，浏览器验收待完成）
 
