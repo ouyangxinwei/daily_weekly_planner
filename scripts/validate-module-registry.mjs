@@ -5,7 +5,8 @@
 // Diary registered with ctx.i18n / ctx.auth (batch 5)
 // Learning Meetings registered with ctx.i18n (batch 6)
 // Repository Management registered with ctx.i18n / ctx.auth (batch 7)
-// and Language Learning (ES module) registered with ctx.workspace on a static mount (batch 8).
+// Language Learning (ES module) registered with ctx.workspace on a static mount (batch 8)
+// and Agent registered without shared context (batch 9).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -266,4 +267,13 @@ assert.match(language, /\(workspaceApi \|\| window\.PlannerWorkspace\)\?\.curren
 assert.ok(language.includes("const KEY = 'personal-language-study-workspace:v1';") && language.includes("const WORKSPACE_VERSION = '2.1.0';"), 'Language Learning storage key and data version are unchanged');
 assert.ok(language.includes("root.id = ROOT;"), 'init() still creates the mount if the host page lacks it');
 
-console.log('Module registry, Weather, Stock, workspace shell, auth context, AI Management, Diary, Learning Meetings, Repository Management and Language Learning validation passed.');
+// Batch 9: Agent starts through the registry; it keeps its own agent-api sign-in.
+const agent = fs.readFileSync('src/agent/agent-workspace.js', 'utf8');
+assert.ok(html.indexOf('src="./src/agent/agent-workspace.js"') > authIdx, 'Agent loads after the host scripts');
+assert.match(agent, /PlannerModules\.register\(\{id:"agent"[^}]*mount:"#agent-workspace-dialog",init\}\)/, 'Agent registers through the registry');
+assert.ok(agent.includes('const API="https://kopvznygsqsheibsjjvv.supabase.co/functions/v1/agent-api";'), 'Agent API is unchanged');
+assert.ok(!/PlannerCompanyContext|PlannerAuth/.test(agent), 'Agent keeps its own credentials and does not read the planner sign-in');
+const agentInit = agent.indexOf('function init(){');
+assert.ok(agentInit > 0 && !/addEventListener/.test(agent.slice(0, agentInit)), 'no listeners before init');
+
+console.log('Module registry validation passed for all registered modules (weather, stock, ai-management, diary, learning-meetings, repository-management, language-learning, agent) and the host workspace/auth context.');

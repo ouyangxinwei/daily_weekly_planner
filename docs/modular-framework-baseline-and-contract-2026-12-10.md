@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**第 1～7 批（含 3a、3b）均已通过用户页面验收；第 8 批（Language Learning）已实施，待页面验收**
+- 状态：**第 1～8 批（含 3a、3b）均已通过用户页面验收；第 9 批（Agent）已实施，待页面验收**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
@@ -391,12 +391,43 @@ Agent 没有 E2E；Company 和 Planner 规模大，建议放到后面单独评�
 | `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 90/90 通过 |
 | `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
 | E2E：`language-workspace.spec.js`、`toeic-workspace.spec.js` | **未执行**：本地按惯例不跑，CI 也没有自动运行它们的工作流 |
-| 页面验收 | **待用户完成**：<br>1. 切到外语工作区，首页正常显示；<br>2. 各个标签页（含托业题库）正常；<br>3. 新增、编辑、筛选正常，导入导出备份正常；<br>4. 刷新页面后停在外语工作区，内容正常；<br>5. 切到其他工作区时外语内容隐藏，切回后正常；<br>6. 在控制台执行 `PlannerModules.list()`，`language-learning` 的状态为 `started` |
+| 页面验收 | **用户确认通过（2026-12-10）**。验收内容：<br>1. 切到外语工作区，首页正常显示；<br>2. 各个标签页（含托业题库）正常；<br>3. 新增、编辑、筛选正常，导入导出备份正常；<br>4. 刷新页面后停在外语工作区，内容正常；<br>5. 切到其他工作区时外语内容隐藏，切回后正常；<br>6. 在控制台执行 `PlannerModules.list()`，`language-learning` 的状态为 `started` |
 | GitHub Actions（本批推送后） | 未检查 |
 
 **回滚：** 还原本批提交即可，不涉及数据。
 
 **接入进度：** 已接入 7 个模块（weather、stock、ai-management、diary、learning-meetings、repository-management、language-learning），还有 3 个未接入：Agent、Company、Planner。
+
+## 17. 第 9 批实施记录：Agent 接入注册表（2026-12-10）
+
+第 8 批页面验收通过后，用户回复“开始下一批”。剩下的 3 个模块中，Agent 规模最小（63 行），而且不依赖主系统的多语言和登录信息，所以本批先接入它。Company 和 Planner 规模大、耦合多，建议先各写一份设计方案，再分批实施。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `src/agent/agent-workspace.js` | 原来脚本顶层执行的事件绑定（第 32～63 行：入口、关闭、连接、刷新、创建任务、任务列表、执行、暂停、恢复）全部移进 `init()`。启动方式改为 `PlannerModules.register({id:"agent",mount:"#agent-workspace-dialog",init})`，没有注册表时直接调用 `init()`。API、独立登录、界面和业务逻辑都没改 |
+| `src/agent/README.md`（新增） | 模块说明；写明 Agent 使用自己的 agent-api 登录，不使用 `ctx.auth` |
+| `scripts/validate-module-registry.mjs` | 新增第 9 批检查：注册调用；API 未变；不读取主系统的登录信息；`init` 之前没有事件绑定 |
+| `sw.js` | `CACHE_NAME` 改为 `daily-weekly-planner-v10-73-53-agent-registry` |
+
+**启动时机：** 脚本带 `defer`，执行时注册表会立即调用 `init`，和原来一样。管理员子工作区的内嵌脚本会把对话框移到管理面板里，但它在 `defer` 脚本之前执行，注册表仍然能按 id 找到挂载点。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 90/90 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| E2E | **没有**：Agent 没有专用 E2E |
+| 页面验收 | **待用户完成**：<br>1. 以管理员身份进入后打开“Agent 管理”；<br>2. 输入 agent-api 账号后连接成功，任务列表正常显示；<br>3. 刷新、创建任务正常；<br>4. 查看详情、创建 Run、执行、暂停、恢复都正常（如果不想产生真实 Run，可以只验到“连接”和“任务列表”）；<br>5. 关闭对话框后会断开连接，密码被清空；<br>6. 在控制台执行 `PlannerModules.list()`，`agent` 的状态为 `started` |
+| GitHub Actions | 第 8 批推送后（`65e55b1`）的结果**未检查**：核对时 GitHub API 达到调用频率上限 |
+
+**回滚：** 还原本批提交即可，不涉及数据。
+
+**接入进度：** 已接入 8 个模块：weather、stock、ai-management、diary、learning-meetings、repository-management、language-learning、agent。还有 Company 和 Planner 两个未接入，建议先各写一份设计方案再动手：
+- **Company**：由多个 ES module 文件组成，内部通过 `window.CompanyBusiness` 等全局对象协作；
+- **Planner**：`planner-core.js` 是一整个大文件，同时负责登录界面、模块切换、云端同步，还提供 `hasCloudSession` 等对外接口。
 
 ---
 最后更新：2026-12-10

@@ -29,6 +29,9 @@ async function loadRun(id){
  $("agent-pause").hidden=!["queued","running"].includes(r.status);
  $("agent-resume").hidden=r.status!=="paused";
 }
+// All listeners are bound in init(), called by the module registry (batch 9). Agent keeps its own
+// sign-in (separate agent-api credentials), so it does not use ctx.auth.
+function init(){
 $("open-agent-workspace").addEventListener("click",()=>{dialog.showModal();if(auth)refresh().catch(e=>status(e.message,true));});
 $("agent-close").addEventListener("click",()=>dialog.close());
 dialog.addEventListener("close",()=>{auth=null;runId=null;$("agent-password").value="";$("agent-login-panel").hidden=false;$("agent-main-panel").hidden=true;$("agent-run-panel").hidden=true;status("已断开连接，密码已从页面内存清除。");});
@@ -61,4 +64,7 @@ $("agent-execute").addEventListener("click",async()=>{if(!runId)return;lock(true
  }catch(e){status(e.message,true);}finally{lock(false);}});
 $("agent-pause").addEventListener("click",async()=>{if(!runId)return;lock(true);try{await request("/agent/runs/"+encodeURIComponent(runId)+"/pause","POST",{});await loadRun(runId);status("Run 已暂停。");}catch(e){status(e.message,true);}finally{lock(false);}});
 $("agent-resume").addEventListener("click",async()=>{if(!runId)return;lock(true);try{await request("/agent/runs/"+encodeURIComponent(runId)+"/resume","POST",{});await loadRun(runId);status("Run 已恢复。");}catch(e){status(e.message,true);}finally{lock(false);}});
+}
+if(window.PlannerModules)window.PlannerModules.register({id:"agent",name:"Agent 管理",owner:"",mount:"#agent-workspace-dialog",init});
+else init();
 })();
