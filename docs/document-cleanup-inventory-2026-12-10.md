@@ -344,7 +344,7 @@ daily_weekly_planner/
 
 本次盘点是第一轮结构级检查。部分文件的内容重叠判断来自文件路径、标题、目录和内容摘要；真正合并前还需逐份检查全文、交叉链接、代码引用和自动化使用情况。
 
-**当前状态：第一轮归档与入口整理、第二批 Company Website 31 份文档收敛、第三批 Engineering 6 份规范文档收敛均已实施；原始资料均保留在归档目录。第四批已完成（2026-12-10）；第五批及以后尚未开始。**
+**当前状态（2026-12-10）：第一轮归档与入口整理、第二批 Company Website、第三批 Engineering、第四批功能与协作说明均已完成；第五批第一步项目管理文档整理、第二步历史交接/开发记录/归档分类整理已完成。第五批剩余边界复核、第六批测试文件与流程盘点、第七批总体验收仍待接手。原始资料按各批记录保留。**
 
 ## 14. 执行记录：第一轮（2026-12-10，仅归档）
 
@@ -377,8 +377,8 @@ daily_weekly_planner/
 | 条目 | 处理 | 原因 |
 |---|---|---|
 | 第二批：Company Website 31 份合并为 5 份 | **已完成（2026-12-10）** | 新建 3 份 Phase 总结；31 份原始资料复制归档；29 份阶段/修复文档从日常目录移出；更新索引和外部引用 |
-| 第三批：Engineering 6 份收敛为 2 份 | 延后 | 目标文件名和位置（`docs/standards-governance.md` 与 `docs/engineering/`）待确认，需逐条核对外部规范链接 |
-| 第四批：天气、股票、学习会议、角色入口并入功能说明；`ai_collaboration_guide.md` 合并 | 延后 | 需内容迁移；合并目标未定 |
+| 第三批：Engineering 6 份收敛为 2 份 | **已完成（2026-12-10）** | 6 份原始文件完整归档，2 份主文档承担审查与治理职责，入口和外部规范链接已按批次记录 |
+| 第四批：天气、股票、学习会议、角色入口并入功能说明；`ai_collaboration_guide.md` 合并 | **已完成（2026-12-10）** | 4 份功能说明并入功能与系统说明，AI 协作规则并入编码行为规范；5 份原始文件完整归档 |
 | 外语学习工作区三语文档 | 跳过 | `scripts/validate-v10.34.mjs` 按路径读取这三份文件，合并或移动会使校验失效；本轮不改代码 |
 | `PLAN.md`、`docs/agent-workflow.md` | 保留 | 被 `run-plan.ps1` 及 `tests/agent-workflow/test-run-plan.ps1` 引用 |
 | `docs/github-repository-export-prompt.md` | 保留 | 被 `index.html`、`sw.js`、`scripts/validate-v10.70.mjs` 引用 |
@@ -386,7 +386,7 @@ daily_weekly_planner/
 | 「精简」条目：`README.md`、`REVIEW.md`、`project-overview`、`technical_manual`、`nightly-e2e-testing`、`repository-management`、`scripts/README.md`、`pending-work`、`company-website/README.md` 等 | 跳过 | 清单未给出具体删减内容 |
 | `CLAUDE.md`「精简、更新」 | 跳过 | 已与 `git-branching-workflow.md` 的 main-only 规则一致；属 AI 指令文件，本轮不改 |
 | `deep-refactoring-assessment`、Planner Domain 交接与过程记录 | 保留 | 清单建议「阶段结束后归档」，当前阶段未结束；测试结果和验收清单未改动 |
-| 第六批：测试文件盘点 | 跳过 | 属代码盘点，不在文档瘦身范围 |
+| 第六批：测试文件与测试流程盘点 | **待接手（只读盘点）** | 与 Markdown 文档整理分开进行；先核对测试文件、脚本、workflow 的引用和覆盖，未经批准不删除或改写 |
 | 统计数字 | 记录差异 | 清单写 `docs/` 根目录 35 份，按表格实际为 36 份；执行前仓库共 88 份 Markdown（含本清单） |
 
 ### 14.4 链接检查结果
@@ -508,3 +508,11 @@ daily_weekly_planner/
 - 更新文档中心的归档分类说明和该文件链接。
 - `archive/feature-guides/learning-meetings.md` 的原始归档正文保留不改；其旧交接链接相对路径有误，正确目标为 `../old-handoffs/current-handoff.md`，由归档索引补充勘误说明。
 - 核对归档导航入口；不移动 Planner Domain 当前交接、过程记录或 `development-history.md`，不删除历史资料。
+
+
+## 19. 后续工作交接（2026-12-10）
+
+- 当前已完成：第一轮及第二、三、四批；第五批第一步和第二步。
+- 尚待接手：第五批剩余文档条目决策；第六批测试文件/测试流程只读盘点；第七批全仓库链接、导航、脚本引用、三语 CHANGELOG 与 Tag/Release 总体验收。
+- 新接手人执行约束、顺序和验收标准见[仓库文档瘦身与整理后续工作交接](document-cleanup-handoff-2026-12-10.md)。
+- 任务已登记为项目未完成事项 P-012；当前状态以[未完成事项总表](project-management/pending-work.md)为准。
