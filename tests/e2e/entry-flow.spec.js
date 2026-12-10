@@ -17,7 +17,7 @@ test('login credentials are created on demand and removed when returning to the 
   await expect(page.locator('#gate-password')).toHaveCount(0);
 });
 
-test('startup chooser opens public admin monitor and routes personal sign-in', async ({ page }) => {
+test('startup chooser routes admin and personal sign-in', async ({ page }) => {
   await installCloudIsolation(page);
   await page.goto('/');
 
@@ -31,10 +31,11 @@ test('startup chooser opens public admin monitor and routes personal sign-in', a
   await expect(testShortcut).toHaveAttribute('href', './test-screens.html');
 
   await page.locator('#choose-admin').click();
-  await expect(page.locator('#admin-dashboard')).toBeVisible();
-  await expect(page.locator('#access-form')).toBeHidden();
+  await expect(page.locator('#access-form')).toBeVisible();
+  await expect(page.locator('#login-entry-title')).toHaveText('管理员入口');
+  await expect(page.locator('#gate-password')).toHaveCount(1);
 
-  await page.locator('#admin-back-to-entry').click();
+  await page.locator('#personal-back').click();
   await expect(page.locator('#entry-screen')).toBeVisible();
   await page.locator('#choose-personal').click();
   await expect(page.locator('#access-form')).toBeVisible();

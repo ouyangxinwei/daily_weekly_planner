@@ -229,3 +229,22 @@ A-1 后剩余批次：A-2、C-1、B-1、B-2、C-2（C-1 已于第 7 节完成）
 链接检查：100 份 Markdown、403 个相对链接（README 精简后链接减少），6 个断链，与 A-1 后相同，全部在归档原文中且已有勘误；无新增断链。
 
 未执行：页面验证、Playwright、静态校验（纯文档）。剩余批次：B-1、B-2（需另行授权）和 C-2。
+
+## 9. 执行记录：B-1（2026-12-10，经用户授权修改代码和 workflow）
+
+| 问题 | 修改 |
+|---|---|
+| `validate-v10.13.yml` 执行 `node --check /tmp/planner-inline.js`，但没有步骤生成该文件 | 删除这一行。原因：提交 `5d6fca0` 把内联脚本提取到 `src/planner/planner-core.js` 时，替换了生成步骤，但遗留了检查步骤；上一行已经检查 `planner-core.js` |
+| 同一 workflow 调用 `node tests/test-one-star-memo-migration.mjs`（文件实际在 `scripts/`） | 路径改为 `scripts/`。修正后暴露出该测试本身也失败：Domain 重构后，核心里的 `isCompleted`、`updateCompletion`、`removePlanCompletions` 来自 `PlannerDomain`，测试的 VM 上下文里没有这几个函数。已改为用 `scripts/lib/planner-domain.mjs` 注入真实的 Domain 实现 |
+| `entry-flow.spec.js` 用例 2 使用已删除的 `#admin-dashboard`、`#admin-back-to-entry` | 改为当前流程：点击「管理员入口」后显示登录表单（标题"管理员入口"），用 `#personal-back` 返回 |
+| `planner.spec.js` 用例 4 使用已删除的 `#admin-dashboard`、`#admin-open-tests` | 改为：以管理员身份登录，在"系统维护"模块点击 `#open-automation-tests` |
+| `admin-workspace-navigation.spec.js` 使用已删除的 `#choose-test-screens` | 改用 `.test-screen-shortcut`；同时修正 `toHaveURL` 正则中多余的转义 |
+| `validate-v10.67.mjs` 依赖不存在的 `data/repositories.seed.json` | 按设计，个人仓库清单不放进公开仓库。改为：本地有该文件时才校验结构；并始终断言 `index.html` 和仓库管理代码都不加载它 |
+
+### 验证结果
+
+- **已执行，通过**：`validate-v10.13.yml` validate job 的全部 84 条 node 命令（修复前 83 条，修复后多出的 memo 迁移测试也在其中）在本地逐条运行，84 通过、0 失败。另外运行 `validate-v10.13.mjs`、`validate-v10.67.mjs`，均通过；3 个修改过的 spec 均通过 `node --check`。
+- **未执行**：Playwright 浏览器 E2E。本机没有安装 Playwright 1.56.1 对应的 Chromium，运行需要先下载。按用户决定，本地不运行浏览器 E2E，规则已写入 `git-branching-workflow.md` 第 3 节、`nightly-e2e-testing.md` 和 `scripts/README.md`。尝试过程中曾用系统 Chrome 临时运行一次，但没有拿到完整结果，其中 `admin-workspace-navigation` 的"switches modules"用例（本批未修改）留下了失败记录，原因未查。以上不作为测试结论；需要时请通过手动触发的 GitHub Actions 运行 e2e。
+- **未执行**：GitHub Actions（未触发）、页面验证。
+
+剩余批次：B-2（测试合并和退役候选，需授权）、C-2（最终验收）。

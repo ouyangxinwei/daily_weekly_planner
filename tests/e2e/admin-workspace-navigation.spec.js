@@ -129,9 +129,10 @@ test('admin workspace switches modules and preserves existing action entrypoints
 test('test screens are publicly accessible from the outer entry without authentication', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#entry-screen')).toBeVisible();
-  await expect(page.locator('#choose-test-screens')).toHaveAttribute('href', './test-screens.html');
-  await page.locator('#choose-test-screens').click();
-  await expect(page).toHaveURL(/\\/test-screens\\.html$/);
+  const shortcut = page.locator('.test-screen-shortcut');
+  await expect(shortcut).toHaveAttribute('href', './test-screens.html');
+  await shortcut.click();
+  await expect(page).toHaveURL(/\/test-screens\.html$/);
   await expect(page.locator('#test-screen-list')).toBeVisible();
   await expect(page.locator('#test-screens-back')).toContainText('返回入口选择画面');
   await page.locator('#test-screens-back').click();

@@ -90,7 +90,7 @@
 | P-009 | 本阶段结束 | 两批低风险文档整理已完成；剩余事项受独立授权、功能决策或实际页面验收条件限制 | 只有出现明确重复/过时内容，或用户重新授权相关专项时才继续 |
 | P-011 | 暂停，待用户明确恢复 | 第一轮只读静态体检已形成 R-001～R-008 候选清单；其中 R-002 的 Planner 业务规则抽取部分已由 P-013 实施，其余候选未开始 | 用户明确要求恢复后，先核对 P-013 已完成范围，再从 R-001 核心依赖关系分析开始 |
 | P-012 | 实施中，未完成（前五批已完成；第五批收尾、第六批测试和第七批基线的只读盘点已完成，实施待批准） | 后续盘点已形成逐项建议；文档修正、测试/workflow 修复和最终验收均未实施 | 用户按[后续只读盘点](../document-cleanup-followup-inventory-2026-12-10.md)第 5 节逐批批准；测试和 workflow 修改需另行授权 |
-| P-013 | 实施中，未完成（第 1～10 批已提交 main；第 6～10 批页面验收待用户完成） | 规划器 Playwright 34 passed（只针对该测试文件）；真实页面验收未执行；CI workflow 中两处路径问题待核实 | 用户按过程记录第 8 节完成页面验收后，在交接文档记为"用户确认通过"，再决定是否继续拆分存储、云端、备份和渲染层 |
+| P-013 | 实施中，未完成（第 1～10 批已提交 main；第 6～10 批页面验收待用户完成） | 规划器 Playwright 34 passed（只针对该测试文件）；真实页面验收未执行；CI workflow 路径问题已在 B-1 修复 | 用户按过程记录第 8 节完成页面验收后，在交接文档记为"用户确认通过"，再决定是否继续拆分存储、云端、备份和渲染层 |
 
 当前执行边界：不运行测试、不进行页面验收、不创建 Supabase 环境、不执行 SQL/Migration、不部署后端，也不自动恢复任何暂停事项。后续有明确授权或用户安排时，只恢复对应事项的最小范围。
 
@@ -290,11 +290,11 @@
 - **未完成内容**（盘点已完成，以下均为待批准的实施）：
   1. 第五批收尾：A-1（事实/规则错误修正、P-011 归档说明、归档链接勘误）已于 2026-12-10 完成；A-2（精简、pending-work 结构调整、Planner Domain 登记为 P-013）也已于 2026-12-10 完成。
   2. 三语 CHANGELOG（C-1）：已于 2026-12-10 完成，补齐 V10.73.19 英日文，补全 V10.73.35 英日文。
-  3. 第六批：workflow 路径错误、3 个 spec 的旧选择器、v10.67 缺数据文件（B-1）；测试合并和退役候选（B-2）。涉及代码和 workflow，需另行授权，并运行受影响的测试。
+  3. 第六批：B-1（workflow 路径、3 个 spec 旧选择器、v10.67、memo 迁移测试）已于 2026-12-10 完成，node 校验 84/84 通过，浏览器 E2E 未执行；B-2（测试合并和退役候选）待授权。
   4. 第七批：最终验收报告（C-2），在以上批次之后进行。
 - **明确保护条件**：不删除有价值历史资料、Git 历史、Tag 或 Release；归档优先于删除；外语学习三语文档因固定路径校验脚本不得未经评估移动；Planner Domain 当前交接、过程记录和完整 development-history 保持原位；不擅自修改业务代码、数据库、Supabase 或部署配置。
 - **分支约束**：日常工作按既定规则在 `main`；永久备份分支 `Code_Refactoring_BK261209` 必须保持不动。
-- **下一步**：等待用户按[后续只读盘点](../document-cleanup-followup-inventory-2026-12-10.md)第 5 节逐批批准，A-1、C-1、A-2 已完成；剩余 B-1/B-2（涉及代码和 workflow，需另行授权）和最终验收 C-2。每批实施后运行链接检查，并如实报告未执行的验证。
+- **下一步**：等待用户按[后续只读盘点](../document-cleanup-followup-inventory-2026-12-10.md)第 5 节逐批批准，A-1、C-1、A-2、B-1 已完成；剩余 B-2（需另行授权）和最终验收 C-2。本地不运行浏览器 E2E（见 git-branching-workflow 第 3 节）。每批实施后运行链接检查，并如实报告未执行的验证。
 - **专题文档**：[仓库文档瘦身与整理后续工作交接](../document-cleanup-handoff-2026-12-10.md)；[完整文档盘点与整理记录](../document-cleanup-inventory-2026-12-10.md)；[后续只读盘点（第五批收尾、第六批、第七批基线）](../document-cleanup-followup-inventory-2026-12-10.md)。
 - **最后核对日期**：2026-12-10
 
@@ -305,7 +305,7 @@
 - **所属范围**：慢慢计划 Web（`src/planner/planner-domain.js`、`src/planner/planner-core.js` 及规划器测试）。
 - **共同规范关联**：[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)、[0710 风险分级测试](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0700-TESTING-AND-CI/0710-RISK-BASED-TESTING.md)。
 - **当前进度**：业务规则已分 10 批抽取为 Domain 纯函数；前五批已由用户确认测试 OK。规划器 Playwright 测试文件 34 项通过（只针对 `planner-category-normalization.spec.js`）；静态校验按过程记录与重构前基线一致。
-- **未完成内容**：第 6～10 批真实页面验收；存储、云端、备份、渲染和事件层尚未拆分。另据[文档瘦身后续盘点](../document-cleanup-followup-inventory-2026-12-10.md)第 3.2 节，`validate-v10.13.yml` 中有两处路径在 CI 上可能失败，与"CI 静态校验通过"（本机运行）的记录需要核实。
+- **未完成内容**：第 6～10 批真实页面验收；存储、云端、备份、渲染和事件层尚未拆分。另据[文档瘦身后续盘点](../document-cleanup-followup-inventory-2026-12-10.md)第 3.2 节，`validate-v10.13.yml` 中两处路径有误；已在 B-1（第 9 节）中修复，修复后 validate job 的 84 条命令在本地全部通过。
 - **与 P-011 的边界**：本事项实施了 P-011 中 R-002 的业务规则抽取部分；P-011 其余候选仍处于暂停状态。
 - **下一步**：用户按过程记录第 8 节完成页面验收，通过后在交接文档记为"用户确认通过"；之后再决定是否继续拆分其他层。
 - **专题文档**：[Planner Domain 重构专项交接](../planner-domain-refactoring-handoff-2026-12-10.md)；[Planner Domain 重构过程记录：第 7～10 批](../planner-domain-refactoring-log-2026-12-10.md)。

@@ -48,6 +48,7 @@
 
 - **优先级：** 真实页面验证优先；其他测试根据实际风险选择。
 - 不要求每次修改都运行完整测试套件、Playwright E2E 或 GitHub Actions。
+- **本地默认不运行 Playwright 浏览器 E2E。** 运行前必须先下载与当前 Playwright 版本对应的 Chromium（`npx playwright install`），下载和启动都很耗时，并且经常卡在浏览器缺失或版本不匹配上。日常本地验证以 `node scripts/*.mjs` 静态校验和 `node --check` 为主；浏览器 E2E 只在用户明确要求时运行，优先通过手动触发的 GitHub Actions（`nightly-e2e.yml`、`validate-v10.13.yml` 的 e2e job）。没有运行的浏览器测试一律记为「未执行」。
 - 低风险、局部或文档修改可采用代码审查和针对性页面检查。
 - 涉及核心业务逻辑、数据迁移、权限、安全、云端写入或高影响操作时，应选择足以覆盖风险的验证方式。
 - 不为追求绿色结果而删除有效断言、跳过失败测试或虚报通过。

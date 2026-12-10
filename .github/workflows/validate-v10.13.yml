@@ -71,7 +71,6 @@ jobs:
           node --check tests/e2e/repository-management-bulk-clear.spec.js
           node --check scripts/validate-v10.70.mjs
           node --check src/planner/planner-core.js
-          node --check /tmp/planner-inline.js
       - name: Verify V10.14 four-module isolation contract
         run: node scripts/validate-v10.14.mjs
       - name: Test legacy Plan category migration and data preservation
@@ -105,7 +104,7 @@ jobs:
           node scripts/validate-v10.70.mjs
           node scripts/validate-v10.59.mjs
           node scripts/validate-v10.58.mjs
-          node tests/test-one-star-memo-migration.mjs
+          node scripts/test-one-star-memo-migration.mjs
 
   repository-navigation-e2e:
     runs-on: ubuntu-24.04

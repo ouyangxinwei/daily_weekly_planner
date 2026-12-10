@@ -63,6 +63,8 @@
 
 ## 如何运行
 
+> 本目录的校验脚本只需要 Node.js，本地可直接运行。Playwright 浏览器 E2E（`tests/e2e/`）**本地默认不运行**：需要先下载匹配版本的 Chromium，耗时且容易卡住；只在用户明确要求时，优先用手动触发的 GitHub Actions 运行。见 [Git 分支与日常开发规则](../docs/git-branching-workflow.md) 第 3 节。
+
 ### 通过 npm 命令
 
 项目在根目录 `package.json` 中为部分验证脚本配置了快捷命令。例如：
@@ -101,7 +103,7 @@ PowerShell 冒烟测试需在 Windows PowerShell 环境中按需执行：
 
 **编写新校验时：** 不要再写“版本号必须在某个列表中”或“源码必须包含某段压缩代码”这类断言；版本用上面的 AtLeast 函数，Planner 规则用 `loadPlannerDomain()` 做行为断言。代码已迁入 `src/` 的模块，从新路径读取。
 
-**已知仍失败（不在 CI 中运行）：** `validate-v10.67.mjs`（需要仓库中不存在的 `data/repositories.seed.json`）。既有问题，待单独处理。`validate-v10.13.mjs` 已于 2026-12-10 整理并通过（不在 CI 命令列表中，可手动运行）。
+**2026-12-10 B-1 修复：** `validate-v10.67.mjs` 不再强制要求 `data/repositories.seed.json`（个人仓库清单按设计不提交到公开仓库），只有本地存在该文件时才校验其结构，并始终断言页面不会加载它，本地运行已通过。`test-one-star-memo-migration.mjs` 在 workflow 中的路径已改为 `scripts/`，并改为从 `PlannerDomain` 注入 `isCompleted` 等函数，本地运行已通过。`validate-v10.13.mjs` 已于 2026-12-10 整理并通过（不在 CI 命令列表中，可手动运行）。
 
 ## 验证范围说明
 

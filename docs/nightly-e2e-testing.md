@@ -27,6 +27,8 @@ This project is a static HTML application. The browser suite verifies real user-
 
 ## Run locally
 
+> **Not run locally by default.** Local browser runs first require downloading the Chromium build that matches the installed Playwright version (`npx playwright install chromium`), which is slow and often stalls on a missing or mismatched browser. Day-to-day local checks use the Node static validators instead; run the browser suite only when the user explicitly asks, preferably through the manually triggered GitHub Actions workflows. Report browser tests that were not run as "not run". See [Git branching and daily development rules](git-branching-workflow.md) §3.
+
 Requirements: Node.js 24, Python 3, and npm.
 
 ```bash

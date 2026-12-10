@@ -79,13 +79,13 @@ test('automation testing panel explains the nightly suite and links to its lates
     }] })
   }));
 
-  // This panel is admin-only. Re-enter through the public admin dashboard,
-  // rather than the personal login flow used by the shared beforeEach hook.
-  await page.evaluate(() => localStorage.setItem('planner:user_role', 'admin'));
-  await page.reload();
+  // This panel is admin-only: sign in through the admin entry and open it
+  // from the admin workspace's System module.
   await page.locator('#choose-admin').click();
-  await expect(page.locator('#admin-dashboard')).toBeVisible();
-  await page.locator('#admin-open-tests').click();
+  await loginToLocalTestApp(page);
+  await expect(page.locator('html')).toHaveAttribute('data-role', 'admin');
+  await page.locator('[data-admin-module="system"]').click();
+  await page.locator('#open-automation-tests').click();
   await expect(page.locator('#automation-dialog')).toBeVisible();
   await expect(page.locator('#automation-title')).toHaveText('自动化测试');
   await expect(page.locator('#automation-last-text')).toHaveText('测试通过');
