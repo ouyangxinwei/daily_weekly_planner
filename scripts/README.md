@@ -101,7 +101,7 @@ PowerShell 冒烟测试需在 Windows PowerShell 环境中按需执行：
 
 **编写新校验时：** 不要再写“版本号必须在某个列表中”或“源码必须包含某段压缩代码”这类断言；版本用上面的 AtLeast 函数，Planner 规则用 `loadPlannerDomain()` 做行为断言。代码已迁入 `src/` 的模块，从新路径读取。
 
-**已知仍失败（不在 CI 中运行）：** `validate-v10.13.mjs`（与已整理的旧校验同类，源码文本已迁移）、`validate-v10.67.mjs`（需要仓库中不存在的 `data/repositories.seed.json`）。均为既有问题，待单独处理。
+**已知仍失败（不在 CI 中运行）：** `validate-v10.67.mjs`（需要仓库中不存在的 `data/repositories.seed.json`）。既有问题，待单独处理。`validate-v10.13.mjs` 已于 2026-12-10 整理并通过（不在 CI 命令列表中，可手动运行）。
 
 ## 验证范围说明
 

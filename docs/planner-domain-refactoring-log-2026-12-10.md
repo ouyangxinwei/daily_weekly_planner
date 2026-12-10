@@ -133,7 +133,9 @@ npx playwright test -c playwright.local-chromium.config.mjs tests/e2e/planner-ca
 | 校验自身缺陷 | 36（`extract()` 循环读错变量）、33（以 `validPriority` 作切片终点，该函数迁到 Domain 后切片失效） | 修正脚本逻辑 |
 | 检查的规则已迁入 Planner Domain（含本次第 7～9 批） | 14、27、29 | 新增 `scripts/lib/planner-domain.mjs`，在 VM 中加载真实 Domain，改为**行为断言**：七模块默认分类、完成记录键、全局搜索周期顺序与匹配字段、排除归档/过期随机计划、星标统计、优先级定位、分页切片。比原来的源码文本搜索更严格 |
 
-结果：CI 中 83 条命令 **83 通过、0 失败**。不在 CI 中的 `validate-v10.13.mjs`（同类文本迁移问题）和 `validate-v10.67.mjs`（缺少 `data/repositories.seed.json`）仍失败，均为既有问题，记录在 `scripts/README.md`，待单独处理。
+结果：CI 中 83 条命令 **83 通过、0 失败**。不在 CI 中的 `validate-v10.13.mjs`（同类文本迁移问题）和 `validate-v10.67.mjs`（缺少 `data/repositories.seed.json`）当时仍失败，记录在 `scripts/README.md`。
+
+随后（同日）按用户要求整理 `validate-v10.13.mjs`：备份导入检查改为当前通用的“非计划模块只接受本模块备份”守卫；云端分区改为 `CLOUD_PARTITIONS` 中的 `organize:'organizer'`；“上传时保留整理模块云端数据”改为当前按分区循环保留的写法；整理模块默认分类和“整理模块不按周期过滤”改为通过 `loadPlannerDomain()` 做行为断言；缓存名改用 `assertCacheNameAtLeast(10, 13)`。现在 `scripts/` 下全部 `validate-v*.mjs` 中只剩 `validate-v10.67.mjs`（缺数据文件）失败。
 
 ### 6.3 未执行
 
@@ -183,6 +185,6 @@ npx playwright test -c playwright.local-chromium.config.mjs tests/e2e/planner-ca
 ## 10. 建议的下一步
 
 1. 用户完成第 6～10 批页面验收；通过后在交接文档中记为“用户确认通过”。
-2. ~~单独一批处理 24 个既有失败的旧静态校验~~ 已完成（见 6.4），CI 静态校验 83/83 通过。剩余不在 CI 中的 `validate-v10.13`、`validate-v10.67` 待处理。
+2. ~~单独一批处理 24 个既有失败的旧静态校验~~ 已完成（见 6.4），CI 静态校验 83/83 通过。`validate-v10.13` 也已整理通过；剩余 `validate-v10.67`（缺少 `data/repositories.seed.json`）待处理。
 3. 本机执行 `npx playwright install chromium` 安装与 1.56.1 匹配的浏览器，之后可直接使用 `npm run test:e2e`（需用户同意下载）。
 4. Core 剩余职责以存储、云端同步、备份导入导出、渲染和事件为主，副作用较多。若继续拆分，建议先单独评估“备份 / 快照校验”这类纯校验逻辑，并先确认 JSON 备份格式的兼容测试点。
