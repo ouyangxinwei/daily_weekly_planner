@@ -359,7 +359,7 @@ daily_weekly_planner/
 | `docs/code-health-check-and-refactoring-plan-2026-12-07.md` | `docs/archive/historical-design/code-health-check-and-refactoring-plan-2026-12-07.md` | 早期体检，已被深度重构评估接续 |
 | `docs/current-handoff.md` | `docs/archive/old-handoffs/current-handoff.md` | 2026-12-02 暂停点快照，已不代表当前状态 |
 | `docs/phase2_plan_migration_validation.md` | `docs/archive/completed-projects/phase2_plan_migration_validation.md` | 迁移验收证据 |
-| `docs/supabase-data-table-management-inventory.md` | `docs/archive/completed-projects/supabase-data-table-management-inventory.md` | V10.73.17 快照 |
+| `docs/supabase-data-table-management-inventory.md` | `docs/archive/reference-snapshots/supabase-data-table-management-inventory.md` | V10.73.17 一次性数据库盘点快照 |
 | `docs/project-management/claude-code-scheduled-task-trial.md` | `docs/archive/paused-projects/claude-code-scheduled-task-trial.md` | P-005 仍为「暂停」，归入暂停项目；状态以 `pending-work.md` 为准 |
 | `docs/project-management/family-collaboration-ai-plan.md` | `docs/archive/paused-projects/family-collaboration-ai-plan.md` | P-006 仍为「暂停」，归入暂停项目；状态以 `pending-work.md` 为准 |
 
@@ -499,3 +499,12 @@ daily_weekly_planner/
 - 原始五份文档归档副本与本批开始前 Git Blob SHA 一致。
 - 仅执行文档链接和入口引用检查；不运行应用构建、Playwright、业务测试或 Supabase 操作。
 - 未修改业务代码、版本号、数据库、Edge Function、PWA 缓存配置或生产环境。
+
+
+## 18. 第五批第二步：历史交接、开发记录与归档分类（2026-12-10）
+
+- `deep-refactoring-assessment-2026-12-09.md` 顶部补充历史基准说明；保留原始检查数据和结论，不把它当作当前代码状态。
+- 将 `supabase-data-table-management-inventory.md` 从 `archive/completed-projects/` 调整至 `archive/reference-snapshots/`。该文件是 2026-11-30 / V10.73.17 的一次性数据库快照，不是已完成项目交付物，也不是实时台账；正文不变。
+- 更新文档中心的归档分类说明和该文件链接。
+- `archive/feature-guides/learning-meetings.md` 的原始归档正文保留不改；其旧交接链接相对路径有误，正确目标为 `../old-handoffs/current-handoff.md`，由归档索引补充勘误说明。
+- 核对归档导航入口；不移动 Planner Domain 当前交接、过程记录或 `development-history.md`，不删除历史资料。
