@@ -1,73 +1,58 @@
 # 个人公司网站开发文档
 
-本目录维护「慢慢计划」内个人公司网站模块的需求、架构决定、实施记录、整体路线和验收结果。跨语言的客户、项目和跟进业务语义以[产品功能与业务规范](../product-specification.md)为总基线；本目录保留公司子系统的技术设计和阶段证据。
+本目录是「慢慢计划」个人公司网站模块的日常文档入口。跨语言的客户、项目和跟进业务语义以[产品功能与业务规范](../product-specification.md)为总基线；本目录维护当前状态、阶段总结和技术接续信息。
 
-## 当前前端文件结构
+## 当前技术结构
 
-公司业务前端的客户、项目、任务、跟进、收支、附件及分析模块整体位于 `src/company/`。入口为 `company-website.js`、`company-business.js`、`company-records-workspace.js`；规则、完整分页加载器和分析模块与入口同目录，原有相对导入关系保持不变。样式文件为 `company-website.css`、`company-business.css`。
+- 公司业务前端位于 `src/company/`。
+- 主要入口：`company-website.js`、`company-business.js`、`company-records-workspace.js`。
+- 规则模块、完整分页加载器和分析模块与入口同目录，原有相对导入关系保持不变。
+- 样式文件：`company-website.css`、`company-business.css`。
+- 数据主表：`public.company_records`；附件保存在私有 Storage Bucket `company-documents`。
+- 生产 Edge Function：`company-api`；当前生产版本以 Supabase 实际状态为准。路线文档最近记录为 v10 ACTIVE。
+- 公司业务数据与计划模块 LocalStorage、`planner_cloud_data` 快照分离。
 
-## 当前状态
+## 当前状态（以 main 为准）
 
-- **当前 main 应用版本：V10.73.35。** 当前 main 已包含 Phase 3-B-B 至 Phase 3-D-A 的前端功能代码；本文件中的阶段状态与各专项文档分别维护。
-- **最新已完成功能阶段：Phase 3-D-A——项目计划进度与实际进度偏差分析（V10.66.0，PR #92 已合并；PR 验证 Run #505、main 验证 Run #511 成功）。** Pages 部署需按对应提交的部署记录核对；用户真实浏览器验收尚未确认。
-- **Phase 3-C（A/B/C）已全部完成代码合并与专项自动化验证。** 3-C-A PR #81 / Run #467；3-C-B PR #83 / Run #474；3-C-C PR #85 / Run #478。各阶段无数据库/API 变更，Pages 部署及真实浏览器验收分别确认。
-- **Phase 3-B-C 状态变更历史（V10.61.0）：** PR #76 已合并，数据库 migration 已应用，company-api v8 ACTIVE；真实浏览器验收和对应 Pages 记录需单独核实。
-- **Phase 3-B-D 业务活动时间线（V10.62.0）：** PR #78 已合并，五个 migration 已应用，company-api v9 ACTIVE；真实浏览器验收和对应 Pages 记录需单独核实。
-- **Phase 3-B-B 月度收支趋势（V10.60.0）：** PR #74 已合并，验证 Run #427 成功；Pages 部署与真实浏览器验收未在本次复核中确认。
-- Phase 3-B-A 客户、项目、任务与跟进附件入口（V10.59.0，PR #72）已合并；用户实际浏览器验收暂缓，不阻断后续独立开发。
-- Phase 3-A 交易收支、业务文档和私有附件（V10.56.0）已通过 2026-11-21 生产真实浏览器验收；V10.58.0 数据完整读取修复已合并并部署。
-- Phase 2 的 2-A 至 2-D 已全部完成部署并通过用户真实浏览器验收；Phase 2 正式关闭。
-- Phase 1 当前定义的 13 个核心工作项均已完成并通过阶段验收。
-- 生产 company-api 最近记录为 v10 ACTIVE；具体路由和部署事实以部署记录为准。私有附件 Bucket company-documents 已部署，public=false，附件通过短时签名 URL 访问。
+- 当前 main 应用版本：**V10.73.35**（根目录 `VERSION`）。
+- Phase 1：当前定义的 13 个核心工作项已完成并通过阶段验收。
+- Phase 2：2-A 至 2-D 已合并、部署并通过用户真实浏览器验收，阶段关闭。
+- Phase 3-A：交易收支、业务文档和私有附件已部署并通过用户真实浏览器验收；V10.58 完整读取修复已合并并部署。
+- Phase 3-B-A 至 3-D-A：代码合并和专项验证已按阶段记录；其中多个阶段的 Pages 部署和真实浏览器验收仍待确认/暂缓，不能因合并或自动化验证成功推定已部署/验收。
+- Phase 3-D-A：PR #92 已合并，专项验证 Run #505、Pages Run #362 成功；真实浏览器验收待用户确认。
+- Phase 3-D-B/C/D 尚未实施，范围见路线图与 Phase 3 总结。
 
-## 首要接续文档
+## 从这里开始
 
-- [个人公司网站整体进度与后续路线](./overall-progress-roadmap.md)：重新进入项目时先读这里，了解整体阶段、已完成步骤、下一步和剩余工作估算。
+重新进入项目时，按以下顺序阅读：
 
-## 阶段文档
+1. [整体进度与后续路线](./overall-progress-roadmap.md)：当前版本、阶段状态、下一步和接续规则。
+2. [Phase 1 历史总结](./phase-1-history.md)：数据模型、数据库/RPC 安全、客户/项目/任务/跟进、进度和筛选规则。
+3. [Phase 2 历史总结](./phase-2-history.md)：业务总览、待办、项目客户概况、趋势统计口径。
+4. [Phase 3 历史总结](./phase-3-history.md)：交易、私有附件、审计历史、经营分析、交付分析和后续规划。
+5. [原始文档归档索引](../archive/company-website/ARCHIVE-INDEX.md)：收敛前 31 份文档的原文快照。
 
-- [Phase 3-D：项目交付与资源规划](./phase-3d-delivery-planning.md)
-- [Phase 3-D-A：项目计划进度与实际进度偏差分析](./phase-3d-a-project-delivery-analysis.md)
+## 文档职责
 
-- [Phase 3-C-C：客户关系健康度与跟进机会](./phase-3c-c-customer-relationship-health.md)
-- [Phase 3-C-B：客户与项目收支贡献分析](./phase-3c-b-customer-project-contributions.md)
-- [Phase 3-C-A：统一经营决策台](./phase-3c-a-business-decision-center.md)
-- [Phase 3-B-D：业务活动时间线](./phase-3b-d-business-activity.md)
-- [Phase 3-B-C：业务状态变更历史](./phase-3b-c-status-history.md)
-- [Phase 3-B-B：按币种的月度收支趋势](./phase-3b-b-monthly-cashflow.md)
-- [Phase 2 路线与阶段规划](./phase-2-overview-workbench.md)
-- [阶段 2-A：业务总览首页](./phase-2a-business-overview.md)
-- [阶段 2-B：待办事项中心](./phase-2b-todo-center.md)
+| 文件 | 唯一职责 |
+|---|---|
+| `README.md` | 文档入口、当前状态摘要、阅读顺序 |
+| `overall-progress-roadmap.md` | 当前进度、阶段状态、下一步和重新接续规则 |
+| `phase-1-history.md` | Phase 1 基础业务和技术历史 |
+| `phase-2-history.md` | Phase 2 工作台功能与指标历史 |
+| `phase-3-history.md` | Phase 3 交易、附件、分析和交付历史 |
 
-- [阶段 1-A：数据库、RPC 认证与私有文件存储设计](./phase-1a-design.md)
-- [阶段 1-B：数据库最小实现](./phase-1b-database.md)
-- [阶段 1-C：company-api Edge Function](./phase-1c-edge-api.md)
-- [阶段 1-D：客户管理前端工作区](./phase-1d-customer-workspace.md)
-- [阶段 1-E：项目管理与业务跟进](./phase-1e-project-follow-up.md)
-- [阶段 1-F：项目详情与进度管理](./phase-1f-project-details-progress.md)
-- [阶段 1-G：项目任务管理](./phase-1g-project-task-management.md)
-- [阶段 1-H：项目任务与进度联动](./phase-1h-project-task-progress.md)
-- [阶段 1-I-A：跨模块导航](./phase-1i-a-cross-module-navigation.md)
-- [阶段 1-I-B：关联信息展示优化](./phase-1i-b-related-information.md)
-- [阶段 1-I-C：关联筛选状态提示与快捷清除](./phase-1i-c-relationship-filter-context.md)
-- [阶段 1-I-D：关联记录快捷打开与编辑](./phase-1i-d-related-record-shortcuts.md)
-- [阶段 1-I-E：任务截止日期快速筛选](./phase-1i-e-task-due-date-filters.md)
+不要在 README 重复详细字段、算法、Migration 或每个 PR 的全部证据；这些内容放在对应阶段总结。不要在阶段总结中维护“当前生产版本”这种易过期信息，当前状态集中在 roadmap。
 
-- [Phase 2：业务总览与工作台](./phase-2-overview-workbench.md)
-- [阶段 2-A：业务总览首页](./phase-2a-business-overview.md)
-- [阶段 2-B：待办事项中心](./phase-2b-todo-center.md)
-- [阶段 2-C：项目与客户业务概况](./phase-2c-project-customer-overview.md)
-- [阶段 2-D：业务趋势与周期复盘](./phase-2d-business-trends.md)
-- [阶段 3-A：交易收支、业务文档与私有附件](./phase-3a-transactions-documents-files.md)
-- [阶段 3-B-A：客户、项目、任务与跟进附件管理](./phase-3b-a-entity-attachments.md)
-- [阶段 3-B-B：按币种的月度收支趋势](./phase-3b-b-monthly-cashflow.md)
-- [V10.58：业务记录完整读取与限流保护（修复）](./v10-58-complete-reads.md)
+## 原始资料与恢复
+
+收敛前的 31 份原始 Markdown 已逐份复制到 `docs/archive/company-website/`，包括原 README、原 roadmap 和全部阶段/修复记录。归档保留原文件名和正文；归档快照用于追溯，不代表当前状态。发现总结遗漏时，补充新总结，不改写原始归档。
 
 ## 维护规则
 
-1. 每个阶段的关键决定、实施步骤和验收结果以 Markdown 记录。
-2. 整体路线、已完成步骤和下一步统一维护在 `overall-progress-roadmap.md`。
-3. 重要架构调整记录原因、影响范围和迁移方式。
-4. 只做与当前阶段相称的必要测试，但不能省略关键安全检查。
-5. 仅文档变更不提升应用 `VERSION`；只有实际应用功能发布时才更新应用版本及对应变更记录。
-6. 数据库迁移、Edge Function 和 Storage 变更必须记录 SQL、配置、部署状态及验证结果。
+1. 每个阶段的重要业务规则、数据口径、安全约束和验收事实更新到对应 Phase 总结。
+2. 整体路线、当前阶段、部署状态和下一步只在 `overall-progress-roadmap.md` 维护。
+3. Migration、Edge Function、Storage 的变更必须记录源文件、部署状态、权限边界和验证证据。
+4. 代码合并、专项验证、数据库/API 部署、Pages 部署、用户真实浏览器验收分别记录；没有证据不得推定完成。
+5. 纯文档变更不提升应用 `VERSION`；只有应用功能发布才更新版本和对应变更记录。
+6. 仅文档变更不运行完整 Playwright；按实际风险执行必要检查。
