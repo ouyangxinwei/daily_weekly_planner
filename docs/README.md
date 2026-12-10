@@ -30,6 +30,7 @@
 
 - [未完成事项索引](project-management/pending-work.md)：长期事项状态、当前进度和恢复入口；本次文档整理后续工作登记为 P-012。
 - [项目整体未完成事项与重构遗留交接（2026-12-10）](project-management/project-overall-handoff-2026-12-10.md)：面向其他接手人，汇总模块化重构遗留、系统验收、技术债、测试体系和文档治理后续工作。
+- [模块注册契约差异表与独立性试点方案（2026-12-10）](modular-framework-contract-gap-and-pilot-2026-12-10.md)：10 个模块对注册契约的实际使用差异、契约缺口（挂载点缺失静默、异步失败不可见、无销毁生命周期、认证面过宽、owner 为空），推荐 Stock 作为独立性试点，待用户确认。
 - [深度重构评估报告（2026-12-09）](deep-refactoring-assessment-2026-12-09.md)：第一阶段仓库全面检查、架构风险、测试现状和后续重构建议。
 - [Planner Domain 重构专项交接（2026-12-10）](planner-domain-refactoring-handoff-2026-12-10.md)：Planner Domain 已完成批次、最新验收状态、兼容性约束及接手后的任务顺序。
 - [Planner Domain 重构过程记录：第 7～10 批（2026-12-10）](planner-domain-refactoring-log-2026-12-10.md)：从接手交接文档到第 7～10 批完成的完整流程、统一测试结果（Playwright 34 passed、静态校验与基线一致）和页面验收清单。

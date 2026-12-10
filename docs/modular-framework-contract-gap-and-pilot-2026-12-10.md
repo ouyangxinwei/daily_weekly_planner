@@ -1,0 +1,108 @@
+# 模块注册契约差异表与独立性试点方案（2026-12-10）
+
+- 依据：[项目整体交接](./project-management/project-overall-handoff-2026-12-10.md) §2.4 第 2～3 项；契约原文见[基线与契约](./modular-framework-baseline-and-contract-2026-12-10.md) §5。
+- 核对基准：`main` @ `2e8cc4b`，只读核对源代码，**本文不改代码**。
+- 性质：差异盘点 + 试点建议。试点实施须用户批准后另行分批。
+- 前置状态：Planner 11b 与 Domain 第 6～10 批页面验收仍待用户完成；11c 按用户决定不做。P-014 新 E2E 工作流 Run #219 全部通过（smoke 回归 105 passed，含 Weather、Stock 专用 spec）。
+
+## 1. 当前契约（`module-registry.js`）实际提供什么
+
+| 契约点 | 现状 |
+|---|---|
+| 注册 | `PlannerModules.register({id,name,owner,mount,init,startNow?})`；id、mount、init 必填，重复 id 抛错 |
+| 启动 | DOM 就绪后、mount 存在时调用一次 `init(ctx)`；`startNow` 仅 Planner 使用 |
+| ctx | `id`、`root`、`i18n`、`logger`、`workspace`、`auth{getAuth,isSignedIn}`、`reportError` |
+| 错误隔离 | 只捕获 `init` **同步**抛出的异常，状态记为 `failed` 并写 AppLogger |
+| 查询 | `PlannerModules.list()` 返回 id/name/owner/mount/status |
+
+## 2. 各模块差异表
+
+“回退全局”指 ctx 缺失时仍读 `window.*`，为兼容保留，不算缺陷。
+
+| 模块 | mount | 实际使用的 ctx 字段 | 仍直接使用的全局 | reportError / logger | 认证 | 专用 E2E |
+|---|---|---|---|---|---|---|
+| planner | `#app-shell`（startNow） | 无（`startPlanner(ctx)` 传入，`boot()` 不接收） | `PlannerI18n`×48、`AppLogger`×22、`PlannerAuth`×7、`PlannerDomain` 等 | 未用（自带 AppLogger 追踪） | `PlannerAuth` | 有（多个） |
+| company | `#company-workspace-root` | auth、i18n、workspace（经 `company-context.js`） | 仅作回退；内部 `window.Company*` 按设计保留 | 未用 | `ctx.auth.getAuth()`（含明文密码） | 有（5 个） |
+| language-learning | `#language-workspace-root` | workspace | `PlannerWorkspace`（回退）；CSS 由 JS 注入（D4） | 未用 | 无 | 有 |
+| learning-meetings | `#learning-meetings-workspace` | i18n | `PlannerLearningMeetings` 自身导出 | 未用 | 无 | 有（含冒烟） |
+| diary | `#development-diary` | i18n、auth | `PlannerCompanyContext`（回退） | 未用 | `getAuth()` → RPC 传 `p_username/p_password` | 有 |
+| repository-management | `#repository-management-dialog` | i18n、auth | `PlannerCompanyContext`（回退） | 未用 | `getAuth()` → Basic 认证头 | 有 |
+| ai-management | `#aiwm-app` | i18n、workspace | 回退全局 | 未用 | 无（仅 LocalStorage） | 有 |
+| stock | `#stock-dashboard` | i18n | 回退 `PlannerI18n` | 未用 | 无（公开 Edge Function） | 有（`stock-dashboard.spec.js`） |
+| weather | `#weather-dashboard` | **无**：注册为 `init:()=>init()`，ctx 被丢弃 | 无；界面文字硬编码中文（D5） | 未用 | 无（Open-Meteo 公开 API） | 有（`weather-dashboard.spec.js`） |
+| agent | `#agent-workspace-dialog` | 无（设计如此：独立 agent-api 账号） | — | 未用 | 自有 Basic 认证 | **无** |
+
+共同点：
+- **10 个模块都没有使用 `ctx.reportError` 和 `ctx.logger`。**
+- `ctx.root` 也无人使用：各模块仍用 `getElementById` 自己查找挂载点。
+- 所有 `owner` 均为空字符串。
+
+## 3. 契约本身的缺口
+
+1. **挂载点缺失时静默。** mount 不存在时只把状态记为 `missing-mount`，不报错、不写日志。
+   - 实例：`#agent-workspace-dialog` 标记在 `5d6fca0` 中被误删，到 `015b246` 才恢复。这期间 Agent 一直没有启动，只有 E2E 能发现。
+2. **异步失败不可见。** `init` 返回的 Promise 不被等待，异步失败时状态仍是 `started`。Company（ES module）、Stock、Weather 的首次加载都是异步的。
+3. **没有生命周期的后半段。** 只有 `init`，没有 `destroy`，也没有处理重复进入。
+   - 模块切换靠各模块自己监听 `PlannerWorkspace` 事件或 CSS 类，阶段 5 的“重复进入”验收无契约可依。
+4. **认证面过宽（P-015）。** `ctx.auth.getAuth()` 向所有模块返回明文用户名和密码，但只有 company、diary、repository-management 需要。处理边界见 P-015，本文不提出修改。
+5. **owner 机制未落地。** 字段存在但全部为空，需要用户指定负责人（可写“用户本人”或 AI 接手角色）。
+
+## 4. 试点模块比较：Weather vs Stock
+
+| 维度 | Weather | Stock |
+|---|---|---|
+| 代码量 | 14 行（压缩写法，单行很长） | 210 行，可读 |
+| 外部依赖 | Open-Meteo 公开 API，无认证 | 本项目 Supabase Edge Function `stock-market-api`，无认证 |
+| ctx 现状 | 完全未用 | 已用 i18n |
+| i18n | 无，硬编码中文 | 已接入 |
+| 数据 | LocalStorage `planner:weather-dashboard:v2`（10 分钟缓存） | LocalStorage 缓存 |
+| 测试 | 专用 E2E + validate-v10.39 等静态校验 | 专用 E2E（`npm run test:e2e:smoke` 含此 spec，P-014 Run #219 通过） |
+| 改动风险 | 低，但压缩代码的 diff 不易审阅 | 低，代码清晰 |
+
+**推荐：Stock 作为独立性试点。**
+
+理由：
+- Stock 已有 ctx 基础和 i18n，代码可读，试点改动能清楚展示“完整契约”长什么样。
+- 新写的 E2E 已在 P-014 中通过，有回归基线（Run #219）。
+- Weather 的差距主要是“没传 ctx”和“没有 i18n”，属于补齐，不是验证契约；它可以作为试点之后的第一个推广对象。
+
+## 5. Stock 最小试点方案（待批准）
+
+试点目标是证明一个模块可以只通过 ctx 获取宿主能力，并且可以被单独验证。
+
+**拟改文件：**
+- `src/stock/stock-dashboard.js`
+- `src/stock/README.md`
+- `scripts/validate-module-registry.mjs`
+- `sw.js`（只升 CACHE_NAME）
+- 视方案 B 决定是否改 `module-registry.js`
+
+**方案 A（只改模块，推荐先做）：**
+1. 挂载点改用 `ctx.root`（现为 `getElementById`）；全局只保留 `PlannerI18n` 回退和 `planner-language-change` 事件监听。
+2. 请求失败时，除了界面提示，再调用 `ctx.reportError(error)`，让失败进入 AppLogger。
+3. 在 README 写明模块的输入（ctx 字段）、输出（无全局导出）、数据（LocalStorage key、Edge Function）和测试入口，作为独立交付说明的样板。
+4. validator 增加断言：Stock 不读取 `window.Planner*`（回退除外）、使用 `ctx.root` 和 `ctx.reportError`。
+
+**方案 B（契约补强，影响全部模块，需单独批准）：**
+- `missing-mount` 时调用 `reportError`，写一条日志。
+- 若 `init` 返回 Promise，失败时把状态改为 `failed` 并上报。
+- 两项都不改变模块代码；但会让日志里出现以前静默的问题，需要用户接受这一行为变化。
+
+**验证：**
+- `node --check`，全部 `validate-*.mjs` / `test-*.mjs`，`validate-v10.13.yml` 的本地命令。
+- `stock-dashboard.spec.js` 由用户在 GitHub Actions 手动工作流中运行；本地不跑浏览器 E2E。
+- 页面验收：美股卡片显示、刷新、切换语言、断网时的提示，以及控制台的 AppLogger 记录。
+
+**不做：**
+- 不改 Edge Function、Supabase 或 LocalStorage key/格式。
+- 不加 destroy 生命周期（等阶段 5 场景清单确定后再设计）。
+- 不动其他模块。
+
+## 6. 需要用户确认
+
+1. 试点模块选 **Stock**（推荐），还是 Weather？
+2. 先做方案 A，方案 B 之后单独批？还是 A、B 一起做？
+3. 模块 owner 怎么填：统一写仓库所有者、写 AI 接手角色，还是暂时保持空并在文档注明？
+4. 试点开始前，是否要先完成 Planner 11b 和 Domain 第 6～10 批页面验收（交接文档 §2.4 建议先验收）？
+
+最后核对日期：2026-12-10
