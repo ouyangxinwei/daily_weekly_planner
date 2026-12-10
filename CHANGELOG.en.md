@@ -5,8 +5,13 @@
 - Preserve all five original documents unchanged under docs/archive/feature-guides/.
 - Update README and documentation navigation only; no application code, version, database, or deployment configuration is changed.
 
-# V10.73.35 Workspace Return Flow Regression Fix — 2026-12-03
+# V10.73.35 Test Screens Entry as a Helper Link and Workspace Return Fix — 2026-12-03
 
+- The start page keeps only two primary entry cards: Personal Entry and Admin Entry.
+- Test Screens moves from a third card to a short text link in the lower-right corner of the entry page; clicking it still opens `test-screens.html` directly.
+- The version number stays in the lower-left corner; the Test Screens link and the version number are fixed to the lower-right and lower-left corners respectively.
+- Update the entry-routing documentation, README, and entry E2E test. Authentication, role control, the Personal/Admin workspaces, and the test page logic are unchanged.
+- Update the version to 10.73.35 and refresh the Service Worker cache key.
 - Fix the shared logout handler so it safely clears password inputs only when the dynamically managed fields exist. This preserves the Firefox password-prompt fix while restoring return-to-entry behavior for both Personal and Admin workspaces.
 - Add Playwright regression tests that log into each role, click its actual return control, and verify that the outer entry is restored and dynamic password fields are removed.
 - No authentication request, role policy, local planner data, cloud data schema, or sync API is changed.
@@ -140,6 +145,14 @@
 - Preserve manual CRUD, filters, AI-assisted import, JSON import/export, and .ics export. The local storage key, data format, and cloud-sync boundaries remain unchanged.
 - Update version, Service Worker cache key, and project documentation.
 - Source structure reviewed; Playwright and real-browser acceptance were not run. Confirm Pages deployment from the Actions run for this main commit.
+
+# V10.73.19 Development Diary Navigation Scroll Fix — 2026-11-30
+
+- Fix the page automatically scrolling down to the diary content area after selecting Development Diary.
+- Remove `scrollIntoView()` from the module click handler. Diary module activation, state switching, the second-row "+ Add Entry" button, and the existing diary form and data flow are preserved.
+- Other module navigation, diary business logic, data structures, Supabase APIs, and sync behavior are unchanged.
+- Update the runtime version, Service Worker cache key, and development handoff document.
+- Static code review completed; Playwright and real-browser acceptance were not run. Confirm Pages deployment from the Actions run for this main commit.
 
 # V10.73.18 Module Navigation and Action Row Separation — 2026-11-30
 
