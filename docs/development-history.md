@@ -206,7 +206,7 @@
 
 - 现象：执行 migration 并部署 company-api 后，打开「学习会议」仍显示 `NOT_FOUND`。
 - 分析：company-api 先验证账号再匹配路由，NOT_FOUND 只会出现在路由未匹配时，说明线上运行的函数仍不含 /learning-meetings（可能部署到了其他函数名/项目，或部署的不是 main 最新代码）。**原因待查。**
-- 处理：按用户要求绕过 company-api，前端改为 localStorage 保存，并增加 JSON 导出/导入。云端代码保留不删。详见 [docs/learning-meetings.md](learning-meetings.md)。
+- 处理：按用户要求绕过 company-api，前端改为 localStorage 保存，并增加 JSON 导出/导入。云端代码保留不删。详见 [归档的学习会议原始说明](archive/feature-guides/learning-meetings.md)。
 - 验证：语法检查；浏览器测试未执行。
 - 追加需求（学习会议需求设计文档 V1.0，2026-11-26）：存储确认为「仅本地 + JSON 备份」；AI 解析助手改为指定月份 + 独立活动信息输入框，删除模糊日期说明，导入时按月份过滤；列表增加形式/费用/地域筛选，新增 `feeType` 字段。网页本身不调用 AI，「解析」仍由用户把提示词交给外部 AI 完成。验证：语法检查和一次 Node 冒烟检查（月份过滤、费用判断、提示词），浏览器测试未执行。
 - 修复（2026-11-27）：JSON 错误提示原先写在对话框共用的消息区，预览失败后返回列表仍会显示；改为只在 AI 解析助手粘贴框下方（#parse-error-area）显示，切换页面时清除。本地数据读取失败改为只写控制台。新增「清空已导入」按钮（二次确认）和条数显示。验证：语法检查，浏览器测试未执行。
@@ -214,7 +214,7 @@
 # V10.71 学习会议（2026-11-27，main）
 
 - 需求：学习会议实施方案（手动录入 + AI 提示词辅助、Supabase 独立表、独立模块、导出 .ics、Asia/Tokyo）。按评审调整：沿用 V10.68 仓库管理的账号校验与快照模式（不使用 Supabase Auth），只做 GET/PUT 两个接口，地区/形式改为英文代码，状态按日期计算，修正 .ics 全天结束日、时间格式、时区、DTSTAMP、UID 和折行。
-- 实现、部署步骤与待测试清单：[docs/learning-meetings.md](learning-meetings.md)。
+- 实现、部署步骤与待测试清单：[归档的学习会议原始说明](archive/feature-guides/learning-meetings.md)。
 - 验证：语法检查与 CI 静态校验通过；.ics 输出人工核对一次。浏览器测试、migration 执行与 company-api 部署由其他人负责。
 
 # V10.70 仓库清单批量清空与 GitHub 全量提取 — 2026-11-26（development，待验证）
@@ -229,7 +229,7 @@
 # V10.69 界面模式（使用身份）选择（2026-11-26，main）
 
 - 需求：《用户角色区分功能设计文档 V1.0》；与用户确认的调整：定位为界面模式而非权限控制；`<html data-role>` + CSS 隐藏；登录后弹 `<dialog>`；「账号与同步」切换；退出登录清除；未选择时按完整界面。
-- 实现与待测试清单：[docs/user-role-mode.md](user-role-mode.md)。
+- 实现与待测试清单：[归档的入口模式原始说明](archive/feature-guides/user-role-mode.md)。
 - 验证：仅语法检查与 CI 静态校验（validate-v10.25～v10.68 全部通过）；浏览器测试未执行。
 - 交付：按用户要求直接提交并推送 `main`，同步 `development`；合并后的部署验证由其他人负责。
 
