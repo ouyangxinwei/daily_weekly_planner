@@ -31,23 +31,14 @@
 
 [产品功能与业务规范](product-specification.md)是跨语言的产品基线，记录产品目标、各工作区职责、业务规则、核心概念、数据生命周期、数据隔离和功能状态。未来更换开发语言时，应以该规范保持业务行为一致。
 
-其他文档按职责维护：
-- [功能与系统说明](feature_and_system_guide.md)：当前功能摘要。
-- [技术手册](technical_manual.md)：当前 JavaScript/Supabase 参考实现的技术细节。
-- [开发历史与历史交付档案](development-history.md)：历史需求、影响分析、验收和交付记录。
-- [专项文档](company-website/README.md)：独立子系统的详细设计与阶段记录。
+其他文档的职责分工见[文档中心](README.md)。
 
 当前功能状态以产品规范和对应专项文档为准；代码合并、自动化测试、真实浏览器验证和线上部署是不同的状态，不能相互替代。
 
-## GitHub 仓库管理
+## GitHub 仓库管理与公司业务
 
-仓库管理使用独立云端表 `public.repository_cloud_data`，由 `company-api` 的 `GET/PUT /repositories` 接口读写，并复用现有账号认证。该数据不使用仓库专用 LocalStorage，不参与计划工作区七模块整体 JSON 备份或 `planner_cloud_data` 快照。删除管理条目不会删除 GitHub 上的真实仓库。
-
-当前 `main` 包含管理界面、云端访问代码及相应 migration 文件。生产数据库迁移、Edge Function 和 Pages 部署状态应分别核对对应部署记录；真实浏览器登录、导入、刷新读取和 CRUD 验收仍需单独确认。
-
-## 公司业务分析与交付能力
-
-公司业务工作区除客户、项目、任务、跟进、交易、文档和附件外，还包含 Phase 3-B-B 月度收支趋势、3-B-C 状态变更历史、3-B-D 活动时间线、3-C-A 经营决策台、3-C-B 客户/项目收支贡献、3-C-C 客户关系健康度，以及 3-D-A 项目计划进度与实际进度偏差分析。各阶段的统计口径、数据边界、PR/验证和部署状态以[公司网站阶段文档](company-website/README.md)及对应阶段说明为准；代码合并、数据库/API 部署、Pages 部署和用户浏览器验收不得互相推定。
+- **GitHub 仓库管理**：独立云端表 `public.repository_cloud_data`，经 `company-api` 的 `GET/PUT /repositories` 读写；删除管理条目不会删除 GitHub 上的真实仓库。数据结构、部署状态和验收边界见[仓库管理说明](repository-management.md)。
+- **公司业务**：在客户、项目、任务、跟进、交易、文档和附件之外，还有收支趋势、状态历史、活动时间线、经营决策、收支贡献、客户关系健康度和项目交付分析。统计口径、PR/验证和部署状态见[公司网站开发文档](company-website/README.md)；代码合并、数据库/API 部署、Pages 部署和浏览器验收不得互相推定。
 
 ## 核心数据边界
 
@@ -74,8 +65,6 @@
 ## 重要边界
 
 - 不要把 Supabase `service_role` 密钥、真实密码或 Token 写入仓库。
-- 不要把公司业务记录、AI 工具资料或 GitHub 仓库清单混入计划模块七模块快照。
-- 不要把运行日志、天气缓存或独立外语学习工作区数据误认为七模块云端快照的一部分。
 - GitHub 提交或构建成功不等于已部署；部署结论必须以对应 Actions / Pages deployment 成功记录为准。
 
 ## 文档导航

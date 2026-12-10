@@ -30,7 +30,7 @@
 - [工程规范治理与审查](engineering/standards-governance.md) · [AI 编码行为基线审查记录](engineering/ai-coding-standard-audit.md)：共同规范映射/同步/反馈，以及固定代码基准审查证据。
 - [AI 编码行为七项基本规定](ai-coding-behavior-standard.md)：编码前必读，包含项目协作、数据安全和交付验证约定。
 - [Agent 工作流实施指南](agent-workflow.md)：当前单 Agent 自动化实践及多 Agent 规划。
-- [AI Agent 系统设计](ai-agent-system.md)：独立 Agent 执行器和调度架构规划。
+- [AI Agent 系统设计](ai-agent-system.md)：独立 Agent 执行器和调度架构；2026-11-28 起暂停，agent-api 与 3 张表已部署，恢复入口见该文 §10。
 - [夜间 E2E 测试说明](nightly-e2e-testing.md)：现有自动化测试运行说明。
 - [登录入口诊断说明](login-entry-diagnostics.md)：入口登录诊断日志及排查方式。
 

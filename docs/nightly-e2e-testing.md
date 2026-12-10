@@ -51,7 +51,7 @@ STABILITY_DURATION_MINUTES=2 npm run test:stability
 
 ### Current operating decision
 
-- **Manual only.** The automatic schedule has been removed from the workflow YAML to conserve Actions minutes; `.github/workflows/nightly-e2e.yml` now defines only `workflow_dispatch`. It does not run on a schedule, on pushes, or on pull requests.
+- **Manual only.** The automatic schedule has been removed from the workflow YAML to conserve Actions minutes; `.github/workflows/nightly-e2e.yml` now defines only `workflow_dispatch`. It does not run on a schedule, on pushes, or on pull requests. It previously ran daily at 02:00 JST (`0 17 * * *` UTC); restoring that requires adding a `schedule` trigger back to the YAML, which is a workflow change that needs explicit approval.
 - A manual run executes the focused company navigation spec and then the complete Playwright E2E suite, including the stability soak test (duration from the `stability_minutes` input, default 10 minutes).
 - Separately, GitHub Actions can also disable a workflow in its settings; that state is not a Git commit. Other workflows are unaffected by either setting.
 - Disabling a workflow does **not** reliably cancel a run that is already in progress. Open that run and use **Cancel workflow** separately if it should stop.
@@ -79,7 +79,6 @@ STABILITY_DURATION_MINUTES=2 npm run test:stability
 3. Select the branch and stability duration, then start the run.
 4. Inspect the focused company navigation step and the full browser regression step separately in the run summary.
 
-The workflow previously ran daily at 02:00 JST (`0 17 * * *` UTC); that schedule has been removed. Restoring it requires adding a `schedule` trigger back to the YAML, which is a workflow change that needs explicit approval. GitHub's disabled/enabled state is managed in the Actions UI and is not represented by a Git commit.
 
 ## Interpreting results
 

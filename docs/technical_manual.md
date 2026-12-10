@@ -73,10 +73,7 @@
 - 交易（`transaction`）：`amount`/`currency` 原值、`record_date`、`data.direction`（income/expense）；文档（`document`）：`data.document_type`、`data.document_number`、`record_date`、`due_date`。两者的 `parent_record_id` 为关联项目或客户，与业务跟进相同。
 - 附件（`file`）：元数据在 `company_records`（`parent_record_id` 指向所属记录，`data.file` 保存 bucket/path/fileName/mimeType/fileSize/uploadedAt），内容在私有 Bucket `company-documents`。只能通过 `company-api` 的 `/files` 端点管理：`POST /files/upload-url`、`POST /files`、`GET /files?parent_record_id=`、`GET /files/:id/download-url`、`DELETE /files/:id`；`/records` 不能创建、修改或删除 file 记录。
 - 签名下载 URL 有效期 300 秒，属于短期凭据，不得写入日志、LocalStorage 或业务记录。
-- `supabase/migrations/20261124223326` 至 `20261124224743`：Phase 3-B-D 业务活动审计。最终表 `company_record_activity_history` 记录客户/项目/任务/跟进的创建、普通字段变更（仅字段名）和删除；项目/任务/跟进状态沿用 `company_record_status_history`，客户状态变化记录为字段名；查询时合并。RLS 开启、客户端直接权限撤销；`company_list_activity_history` 由 company-api v10 认证后调用。活动不存储字段值，自动进度派生字段不产生活动噪声。
-- `supabase/migrations/20261124120058_company_record_status_history_phase_3b_c.sql`：为 project/task/follow_up 创建状态历史审计表；数据库触发器记录初始状态和每次实际状态变化，时间由 PostgreSQL 生成。历史表启用 RLS 并撤销客户端角色直接权限；`company_list_status_history` RPC 仅授予 service_role，且在函数内验证现有账号密码与 owner。company-api 提供认证后的 `/status-history` 读取入口。V10.61.0 起业务趋势按真实进入 completed 状态的事件时间统计；此前历史不回填。
-- `supabase/migrations/20261121090000_company_documents_storage_stage_3a.sql`：创建私有 Bucket（10 MB、MIME 允许列表），不创建 `storage.objects` 客户端策略。
-- `supabase/migrations/20261120065100_company_project_progress_linkage_stage_1h.sql`：增加项目进度同步触发器；触发器使用 SECURITY DEFINER、空 search_path、按 owner/project 过滤并撤销普通角色直接执行权限。
+- 数据库审计、状态历史、私有附件 Bucket 和项目进度联动触发器的迁移文件与安全设置（RLS、SECURITY DEFINER、空 search_path、撤销客户端直接权限）见 [Phase 1 历史总结](company-website/phase-1-history.md) 和 [Phase 3 历史总结](company-website/phase-3-history.md)。
 
 专项设计、数据库和 API 说明见 [公司网站开发文档](company-website/README.md)。
 
@@ -109,11 +106,8 @@
 ## 10. AI 工作管理模块
 
 - 前端入口与实现：`src/ai-management/ai-management-workspace.js` 及 `src/ai-management/ai-management-workspace.css`。
-- 数据键：`planner:ai-work-management:v1`；当前 `schemaVersion: 2`，顶层为 `schemaVersion`、`updatedAt`、`categories`、`tools`，不再包含 `accounts`。
-- 工具记录包括名称缩写、完整名称、官网 URL、主要功能、分类、语音支持、备注、综合评分、显示状态、点击次数和最近点击时间。
-- 综合评分为 1～5 星，未评价为 `null`；支持评分筛选、排序和统计。
-- 支持 JSON 导入/导出；旧 schema v1 本地数据可迁移至 v2，旧账号资料在迁移和导入时不保留。
-- 账号管理、账号类型、模型账号关联、限流状态和恢复时间不属于当前前端实现。当前数据策略已明确为独立 LocalStorage + JSON 导入/导出，不提供 Supabase 云端同步；历史表、RPC、Edge Function 与旧兼容代码仅作为遗留资源保留，不属于当前功能路径。详见 [AI 工作管理专项说明](ai-work-management.md)。
+- 数据键 `planner:ai-work-management:v1`（`schemaVersion: 2`）；只使用独立 LocalStorage 和 JSON 导入/导出，不提供 Supabase 云端同步，历史表、RPC 和 Edge Function 仅作遗留资源保留。
+- 字段、评分、v1→v2 迁移和已移除的账号管理见 [AI 工作管理设计](ai-work-management.md)。
 
 ## 11. GitHub 仓库管理模块
 
@@ -121,11 +115,8 @@
 - 实现文件：`src/repository-management/repository-management.js`、`src/repository-management/repository-management.css`；初始 16 条数据由用户本地 JSON 文件导入；私有仓库清单不得提交到公开应用仓库。
 - 云端持久化：`public.repository_cloud_data`，由 `company-api` 的 `/repositories` GET/PUT 路由读写；前端通过 `PlannerCompanyContext` 复用现有 `oooo` 登录。schema 为 `{ type: 'oooo.repository-management', version: 1, repositories: [...] }`；每条记录包含 `id`、`name`、`url`、`defaultBranch`、`category`、`techStack[]`、`status`、`priority`、`tags[]`、`notes`、`createdAt`、`updatedAt`。
 - 此模块不复用计划模块 `MODULE_KEYS`、`CLOUD_PARTITIONS`，不参与计划备份、七模块整体备份或 `planner_cloud_data` 快照。独立表启用 RLS，撤销 `public`/`anon`/`authenticated` 直接访问；RPC 仅授予 `service_role`，且在数据库函数内再次验证现有账号密码。
-- JSON 导入严格校验类型、版本、数组和 GitHub URL，检查导入文件内部重复 ID/URL；先计算新增/更新/跳过预览，只有用户确认后才写入。导入采用合并而非全量替换，文件未包含的云端条目保留。
 - 页面输出用户文本使用 DOM `textContent`，不把仓库备注或标签作为 HTML 注入。删除按钮仅删除云端仓库资料条目，不调用 GitHub 删除 API。
 - Service Worker 使用带版本号的缓存名并预缓存所需静态资源；当前缓存名以 `sw.js` 中的 `CACHE_NAME` 为准（2026-12-10 核对为 `daily-weekly-planner-v10-73-43-planner-domain-batches-7-10`）。私有仓库清单不作为公开静态资源缓存。
-- 云端首次为空时由用户导入 JSON；写入成功后才更新前端内存。旧版浏览器 LocalStorage 记录不自动迁移。
 - 迁移文件 `supabase/migrations/20261126100000_repository_management_cloud.sql` 创建独立表和认证 RPC。当前 main 包含该 migration 和对应 API 源码；生产 migration、Edge Function 与 Pages 的当前部署状态需以部署记录分别核实。真实浏览器登录与 JSON 导入/刷新验收仍待完成。
-- 初始 16 条记录只确认仓库名称、GitHub URL 和默认分支；用途分类为暂定整理标签，技术栈不猜测，状态统一为「待整理」，并标记「待核实」。
 
 详细 schema 和操作边界见 [仓库管理说明](repository-management.md)。
