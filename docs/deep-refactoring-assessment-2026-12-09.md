@@ -1,5 +1,7 @@
 # 慢慢计划深度重构评估报告
 
+> **历史评估基准（2026-12-09）**：本报告只反映检查基准 Commit `e60983bb544aaeb26f90830bf06272d579ebabee` 当时的静态检查结果，不代表当前 `main` 的代码状态。Planner Domain 后续实施与验收进展请以[2026-12-10 专项交接](planner-domain-refactoring-handoff-2026-12-10.md)和[过程记录](planner-domain-refactoring-log-2026-12-10.md)为准。以下原始评估数据和结论按当时事实保留，不回写覆盖。
+
 - 日期：2026-12-09
 - 检查分支：`main`
 - 检查基准 Commit：`e60983bb544aaeb26f90830bf06272d579ebabee`
