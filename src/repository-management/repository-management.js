@@ -3,7 +3,7 @@
 const API='/repositories';
 const PROJECT_URL='https://kopvznygsqsheibsjjvv.supabase.co';
 const $=id=>document.getElementById(id);
-const dialog=$('repository-management-dialog');
+let dialog=$('repository-management-dialog');
 if(!dialog)return;
 const dictionaries={
  zh:{title:'仓库管理',subtitle:'独立维护 GitHub 仓库信息；登录后保存到个人云端资料库。',add:'＋ 新增仓库',export:'导出 JSON',import:'导入 JSON',clearAll:'清空清单',githubPrompt:'GitHub 提取提示词',clearConfirm:'确定清空当前云端仓库清单中的 {count} 条记录吗？此操作无法在应用内撤销。不会删除 GitHub 仓库或原始 JSON 备份。建议先导出 JSON 备份。',clearDone:'已清空 {count} 条仓库管理记录。',close:'关闭',all:'全部',search:'搜索仓库名称、地址、技术栈、标签或备注',category:'全部分类',status:'全部状态',tag:'全部标记',total:'仓库总数',active:'进行中',paused:'已暂停',done:'已完成',unfinished:'未完成标记',edit:'编辑',delete:'删除',branch:'默认分支',tech:'技术栈',notes:'备注',priority:'优先级',categoryLabel:'分类',statusLabel:'状态',tags:'特殊标记（逗号分隔）',name:'仓库名称',url:'GitHub 地址',stack:'技术栈（逗号分隔）',branchLabel:'默认分支',notesHint:'卡住或尚未解决的问题可添加「未完成」标记，并在备注中记录原因和后续处理。',save:'保存',cancel:'取消',newTitle:'新增仓库',editTitle:'编辑仓库',empty:'没有符合条件的仓库。',confirmDelete:'确定删除这个仓库条目吗？这只会删除慢慢计划中的管理记录，不会删除 GitHub 仓库。',badUrl:'请输入有效的 GitHub 仓库地址。',badName:'请填写仓库名称。',saved:'已保存。',deleted:'已删除管理记录。',importTitle:'导入预览',added:'新增',updated:'更新',skipped:'跳过',confirmImport:'确认导入并合并',discard:'取消导入',importDone:'导入完成。',invalid:'JSON 格式或数据结构不正确，当前数据未改变。',noData:'暂无仓库数据。',seedFail:'初始仓库数据加载失败；可稍后重试或手动新增。',tagUnfinished:'未完成',priorityHigh:'高',priorityMedium:'中',priorityLow:'低',statusTodo:'待整理',statusDoing:'进行中',statusPaused:'已暂停',statusDone:'已完成',statusUnfinished:'未完成',records:'条记录',importSummary:'导入采用合并方式：相同仓库按 GitHub 地址或 ID 匹配，不会清空未出现在文件中的现有记录。'},
@@ -12,6 +12,9 @@ const dictionaries={
 };
 // i18n and auth come from the module registry context (batch 7); globals remain the fallback.
 let i18n=null,authApi=null;
+// Registry ctx (rollout R2): dialog becomes ctx.root and cloud failures go to ctx.reportError, once, inside cloudRequest().
+// Not reported (user or account states): not signed in, wrong project, AUTHENTICATION_FAILED, VALIDATION_ERROR.
+let reportError=null;const report=(e,step)=>{if(reportError)reportError(e,step)};
 function lang(){const api=i18n||window.PlannerI18n,l=api&&api.getLanguage?api.getLanguage():'zh';return dictionaries[l]?l:'zh'}
 function T(k){return dictionaries[lang()][k]||dictionaries.zh[k]||k}
 function applyTranslations(){dialog.querySelectorAll('[data-rm-i18n]').forEach(el=>{el.textContent=T(el.dataset.rmI18n)});dialog.querySelectorAll('[data-rm-placeholder]').forEach(el=>{el.placeholder=T(el.dataset.rmPlaceholder)});const btn=$('open-repository-management');if(btn)btn.textContent=T('title');const status=$('repository-status');if(status)Array.from(status.options).forEach(o=>{const labels={'待整理':'statusTodo','进行中':'statusDoing','已暂停':'statusPaused','已完成':'statusDone','未完成':'statusUnfinished'};if(labels[o.value])o.textContent=T(labels[o.value])});const priority=$('repository-priority');if(priority)Array.from(priority.options).forEach(o=>{const labels={'高':'priorityHigh','中':'priorityMedium','低':'priorityLow'};if(labels[o.value])o.textContent=T(labels[o.value])})}
@@ -50,13 +53,14 @@ async function cloudRequest(method,body){
  if(body!==undefined){headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
  let response;
  try{response=await fetch(a.url.replace(/\/+$/,'')+'/functions/v1/company-api'+API,options)}
- catch(e){throw new Error('云端连接失败，请检查网络后重试。')}
+ catch(e){report(e,'cloud-'+method.toLowerCase());throw new Error('云端连接失败，请检查网络后重试。')}
  let payload={};try{payload=await response.json()}catch{}
  if(!response.ok){
   if(payload.error==='AUTHENTICATION_FAILED')throw new Error('账号验证失败，请重新登录。');
-  if(payload.error==='RATE_LIMITED'||response.status===429)throw new Error('请求过于频繁，请等待约 1 分钟后重试。');
   if(payload.error==='VALIDATION_ERROR')throw new Error('云端拒绝了无效的仓库数据，请检查 JSON 内容。');
-  throw new Error('云端仓库资料读取或保存失败（'+(payload.error||response.status)+'）。');
+  const error=new Error(payload.error==='RATE_LIMITED'||response.status===429?'请求过于频繁，请等待约 1 分钟后重试。':'云端仓库资料读取或保存失败（'+(payload.error||response.status)+'）。');
+  report(error,'cloud-'+method.toLowerCase());
+  throw error;
  }
  return payload.data;
 }
@@ -71,7 +75,7 @@ async function initialize(){
  try{
   const cloud=await cloudRequest('GET');
   const list=cloud&&Array.isArray(cloud.repositories)?cloud.repositories:[];
-  records=validateEnvelope({type:'oooo.repository-management',version:1,repositories:list});
+  try{records=validateEnvelope({type:'oooo.repository-management',version:1,repositories:list})}catch(error){report(error,'load');throw error}
   initialized=true;
  }catch(error){setMessage(error.message||'云端仓库资料加载失败。',true);throw error}
 }
@@ -177,7 +181,7 @@ function exportJson(){
 }
 async function openManager(){setMessage('');initialized=false;dialog.showModal();try{await initialize();render()}catch(error){records=[];render();setMessage(error.message||'无法读取个人云端仓库资料。',true)}}
 function init(ctx){
-if(ctx){i18n=ctx.i18n||null;authApi=ctx.auth||null}
+if(ctx){i18n=ctx.i18n||null;authApi=ctx.auth||null;if(ctx.root)dialog=ctx.root;if(typeof ctx.reportError==='function')reportError=ctx.reportError}
 $('open-repository-management').addEventListener('click',openManager);
 $('repository-close').addEventListener('click',()=>dialog.close());
 $('repository-add').addEventListener('click',()=>openEditor(''));

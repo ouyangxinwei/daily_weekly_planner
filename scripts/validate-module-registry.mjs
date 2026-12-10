@@ -376,7 +376,7 @@ await (async () => {
 const diary = fs.readFileSync('src/diary/diary.js', 'utf8');
 assert.ok(html.indexOf('<script src="./src/diary/diary.js"></script>') > authIdx, 'Diary loads after the registry and auth context');
 assert.match(diary, /PlannerModules\.register\(\{id:'diary'[^}]*mount:'#development-diary',init\}\)/, 'Diary registers through the registry');
-assert.match(diary, /function init\(ctx\)\{if\(ctx\)\{i18n=ctx\.i18n\|\|null;authApi=ctx\.auth\|\|null\}/, 'Diary takes i18n and auth from ctx');
+assert.match(diary, /function init\(ctx\)\{if\(ctx\)\{i18n=ctx\.i18n\|\|null;authApi=ctx\.auth\|\|null;/, 'Diary takes i18n and auth from ctx');
 assert.match(diary, /\(authApi\|\|window\.PlannerCompanyContext\)\?\.getAuth\?\.\(\)/, 'Diary reads auth via ctx.auth with the legacy global as fallback');
 assert.match(diary, /\(i18n\|\|window\.PlannerI18n\)\?\.t\(s\)/, 'Diary translates via ctx.i18n');
 for (const rpc of ['planner_diary_create', 'planner_diary_delete', 'planner_diary_list_day', 'planner_diary_list_week', 'planner_diary_search', 'planner_diary_update']) assert.ok(diary.includes("'" + rpc + "'"), 'Diary RPC unchanged: ' + rpc);
@@ -399,6 +399,45 @@ assert.ok(!/document\.addEventListener\('DOMContentLoaded',\(\)=>\{const b=/.tes
   assert.equal(ctx.auth.getAuth().username, 'e2e-stub', 'an overwritten alias is honoured at call time');
 }
 
+// Rollout R2: Diary uses ctx.root and reports cloud failures once, inside rpc(); "not signed in" is not reported.
+assert.match(diary, /if\(ctx\.root\)mountRoot=ctx\.root;if\(typeof ctx\.reportError==='function'\)reportError=ctx\.reportError\}/, 'Diary takes root and reportError from ctx');
+assert.match(diary, /const root=\(\)=>mountRoot\|\|document\.getElementById\('development-diary'\)/, 'Diary keeps the id lookup only as the fallback');
+assert.match(diary, /catch\(e\)\{report\(e,name\);throw e\}/, 'Diary reports network failures with the RPC name');
+assert.match(diary, /if\(!r\.ok\)\{const err=Error\([^;]*\);report\(err,name\);throw err\}/, 'Diary reports failed RPC responses with the RPC name');
+assert.equal((diary.match(/report\(/g) || []).length, 4, 'Diary reports in rpc() (2), bad load data and empty save result only');
+function r2Node() {
+  const listeners = {};
+  const node = {
+    value: '', textContent: '', innerHTML: '', hidden: false, open: false, disabled: false, dataset: {}, options: [], elements: {},
+    classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+    listeners, addEventListener(type, fn) { (listeners[type] ||= []).push(fn); },
+    setAttribute() {}, appendChild() {}, append() {}, replaceChildren() {}, focus() {},
+    querySelector: () => r2Node(), querySelectorAll: () => [],
+    showModal() { node.open = true; }, close() { node.open = false; }
+  };
+  return node;
+}
+await (async () => {
+  const host = r2Node();
+  let lookups = 0;
+  const reported = [];
+  let signedIn = true, response = null;
+  const document = { getElementById: id => { if (id === 'development-diary') lookups++; return null; }, querySelectorAll: () => [], addEventListener() {}, body: { classList: { contains: () => false } } };
+  const window = { addEventListener() {}, PlannerModules: { register(d) { d.init({ i18n: null, root: host, auth: { getAuth: () => (signedIn ? { username: 'u', password: 'p', url: 'https://example.test', key: 'k' } : null) }, reportError: (e, action) => reported.push({ e, action }) }); } } };
+  const fetch = () => response();
+  vm.runInNewContext(diary, { window, document, fetch, Intl, console });
+  response = () => Promise.resolve({ ok: false, text: () => Promise.resolve('{"message":"server down"}') });
+  await window.DevelopmentDiary.refresh();
+  assert.equal(lookups, 0, 'Diary started through the registry does not look up its mount by id');
+  assert.deepEqual(reported.map(r => [r.action, r.e.message]), [['planner_diary_list_week', 'server down']], 'a failed RPC is reported once with its name');
+  response = () => Promise.reject(new Error('Failed to fetch'));
+  await window.DevelopmentDiary.refresh();
+  assert.deepEqual(reported.map(r => r.e.message), ['server down', 'Failed to fetch'], 'a network failure is reported once');
+  signedIn = false;
+  await window.DevelopmentDiary.refresh();
+  assert.equal(reported.length, 2, '"not signed in" is a user state and is not reported');
+})();
+
 // Batch 6: Learning Meetings starts through the registry; its public API stays available at load time.
 const meetings = fs.readFileSync('src/learning-meetings/learning-meetings.js', 'utf8');
 assert.ok(html.indexOf('<script src="./src/learning-meetings/learning-meetings.js"></script>') > authIdx, 'Learning Meetings loads after the host scripts');
@@ -415,12 +454,44 @@ assert.ok(!/^  (\$\(|window\.|document\.)\S*\.?addEventListener/m.test(meetings)
 const repo = fs.readFileSync('src/repository-management/repository-management.js', 'utf8');
 assert.ok(html.indexOf('src="./src/repository-management/repository-management.js"') > authIdx, 'Repository Management loads after the host scripts');
 assert.match(repo, /PlannerModules\.register\(\{id:'repository-management'[^}]*mount:'#repository-management-dialog',init\}\)/, 'Repository Management registers through the registry');
-assert.match(repo, /function init\(ctx\)\{\nif\(ctx\)\{i18n=ctx\.i18n\|\|null;authApi=ctx\.auth\|\|null\}/, 'Repository Management takes i18n and auth from ctx');
+assert.match(repo, /function init\(ctx\)\{\nif\(ctx\)\{i18n=ctx\.i18n\|\|null;authApi=ctx\.auth\|\|null;/, 'Repository Management takes i18n and auth from ctx');
 assert.match(repo, /const api=authApi\|\|window\.PlannerCompanyContext;return api&&api\.getAuth\?api\.getAuth\(\):null/, 'Repository Management reads auth via ctx.auth with the legacy global as fallback');
 assert.match(repo, /const api=i18n\|\|window\.PlannerI18n,l=/, 'Repository Management reads the language via ctx.i18n');
 assert.ok(repo.includes("const API='/repositories';") && repo.includes("'/functions/v1/company-api'+API"), 'Repository Management API is unchanged');
 const repoInit = repo.indexOf('function init(ctx){');
 assert.ok(!/^(\$\(|window\.|dialog\.|\[)[^\n]*addEventListener/m.test(repo.slice(0, repoInit)), 'no listeners before init');
+
+// Rollout R2: Repository Management uses ctx.root and reports cloud failures once, inside cloudRequest().
+assert.match(repo, /if\(ctx\.root\)dialog=ctx\.root;if\(typeof ctx\.reportError==='function'\)reportError=ctx\.reportError\}/, 'Repository Management takes root and reportError from ctx');
+assert.match(repo, /catch\(e\)\{report\(e,'cloud-'\+method\.toLowerCase\(\)\);throw new Error\('云端连接失败，请检查网络后重试。'\)\}/, 'Repository Management reports network failures and keeps the message');
+assert.match(repo, /catch\(error\)\{report\(error,'load'\);throw error\}/, 'Repository Management reports unreadable cloud data');
+await (async () => {
+  const nodes = {};
+  const byId = id => (nodes[id] ||= r2Node());
+  const ctxDialog = r2Node();
+  const reported = [];
+  let response = null;
+  const document = { getElementById: byId, createElement: () => r2Node() };
+  const window = { addEventListener() {}, confirm: () => true, PlannerModules: { register(d) { d.init({ i18n: null, root: ctxDialog, auth: { getAuth: () => ({ username: 'u', password: 'p', url: 'https://kopvznygsqsheibsjjvv.supabase.co', key: 'k' }) }, reportError: (e, action) => reported.push({ e, action }) }); } } };
+  const fetch = () => response();
+  vm.runInNewContext(repo, { window, document, fetch, TextEncoder, btoa, console });
+  const open = async () => { for (const fn of byId('open-repository-management').listeners.click) await fn(); };
+  response = () => Promise.reject(new Error('Failed to fetch'));
+  await open();
+  assert.equal(ctxDialog.open, true, 'Repository Management opens ctx.root');
+  assert.equal(byId('repository-management-dialog').open, false, 'the id lookup is not used when ctx.root is given');
+  assert.deepEqual(reported.map(r => [r.action, r.e.message]), [['cloud-get', 'Failed to fetch']], 'a network failure is reported once with the original error');
+  assert.equal(byId('repository-status-message').textContent, '云端连接失败，请检查网络后重试。', 'the user still sees the same message');
+  response = () => Promise.resolve({ ok: false, status: 401, json: () => Promise.resolve({ error: 'AUTHENTICATION_FAILED' }) });
+  await open();
+  assert.equal(reported.length, 1, 'AUTHENTICATION_FAILED is an account state and is not reported');
+  response = () => Promise.resolve({ ok: false, status: 500, json: () => Promise.resolve({ error: 'INTERNAL' }) });
+  await open();
+  assert.deepEqual(reported.map(r => r.action), ['cloud-get', 'cloud-get'], 'a server error is reported once');
+  response = () => Promise.resolve({ ok: true, json: () => Promise.resolve({ data: { repositories: [{ name: 'x', url: 'not a url' }] } }) });
+  await open();
+  assert.deepEqual(reported.map(r => r.action), ['cloud-get', 'cloud-get', 'load'], 'unreadable cloud data is reported as load');
+})();
 
 // Batch 8: Language Learning (type="module") starts through the registry on a static mount.
 const headerEnd = html.indexOf('</header>', html.indexOf('id="shared-workspace-header"'));

@@ -11,6 +11,7 @@
 | 入口 | `window.PlannerModules.register({ id: 'repository-management', mount: '#repository-management-dialog', init })`；没有注册表时直接调用 `init()` |
 | 挂载点 | `index.html` 中的 `<dialog id="repository-management-dialog">`；入口按钮是 `#open-repository-management`（管理员工具） |
 | 使用的公共能力 | 多语言：`ctx.i18n.getLanguage()`，取不到时回退到 `window.PlannerI18n`；界面文字在模块内的 `dictionaries`（zh/en/ja）里维护<br>登录信息：`ctx.auth.getAuth()`，取不到时回退到 `window.PlannerCompanyContext`<br>事件：`planner-language-change`；收到 `planner-auth-change` 时清空内存中的数据 |
+| 挂载点和错误上报（迁移 R2） | 通过注册表启动时把 `ctx.root` 作为弹窗元素。云端失败在 `cloudRequest()` 里统一上报一次（`cloud-get` / `cloud-put`）：网络失败、限流、其他服务错误；云端数据无法识别时上报 `load`。未登录、项目不匹配、`AUTHENTICATION_FAILED`、`VALIDATION_ERROR` 属于用户或账号状态，不上报。界面提示不变。见 [契约差异表与试点方案](../../docs/modular-framework-contract-gap-and-pilot-2026-12-10.md) §12 |
 | 数据归属 | 云端：Edge Function `company-api` 的 `/repositories`（GET/PUT），只连接慢慢计划自己的 Supabase 项目；本地不保存仓库数据 |
 | 后端认证 | 使用 `getAuth()` 中的用户名和密码做 Basic 认证（见下方“已知问题”） |
 

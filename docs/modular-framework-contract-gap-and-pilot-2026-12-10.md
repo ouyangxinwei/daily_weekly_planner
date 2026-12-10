@@ -207,7 +207,7 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施，**待页面验收** |
+| 状态 | 已实施，**用户页面验收通过（2026-12-10）** |
 | 改动文件 | `src/ai-management/ai-management-workspace.js`、`src/language-learning/language-workspace.js`、两个模块的 README、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-61-rollout-r1`） |
 | ai-management | 根元素改用 `ctx.root`；加载（含已保存数据无法解析）、保存、导出失败经 `ctx.reportError` 上报，动作名 `load` / `save` / `export`；没有注册表时仍写 `console.error`。导入文件不合格不上报，保持原来的 `console.error` |
 | language-learning | 新增 `rootEl()`，所有按 id 查找根元素的地方（初始化、滚动、聚焦、点击范围判断）改为优先 `ctx.root`；本地读取失败、已保存数据无法识别（`load`）、V1 迁移写回失败（`migrate`）、保存失败（`save`）上报；导入无效 JSON 不上报 |
@@ -219,5 +219,25 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 2. 外语学习区：各标签页切换、新增和编辑内容、练习、托业题库、导入导出都正常；切换标签后页面回到顶部。
 3. 正常使用后，在控制台执行 `await AppLogger.list({ module: 'Module:ai-management' })` 和 `await AppLogger.list({ module: 'Module:language-learning' })`，结果都是空数组。
 4. （可选）在 AI 工作管理中导入一个无效 JSON：界面提示文件无效，`AppLogger.list({ module: 'Module:ai-management' })` 仍为空。
+
+## 12. 实施记录：迁移 R2（diary、repository-management）
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施，**待页面验收** |
+| 改动文件 | `src/diary/diary.js`、`src/repository-management/repository-management.js`、两个模块的 README、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-62-rollout-r2`） |
+| 做法调整 | §10.2 列的是各个 catch 位置；实施时改为在**发出云端请求的一处**统一上报（diary 的 `rpc()`、仓库管理的 `cloudRequest()`），这样每次失败只记一条，不会因为多个 catch 重复记录 |
+| diary | 根元素改用 `ctx.root`；网络失败和服务返回错误上报，动作名是 RPC 名（如 `planner_diary_list_week`）；返回数据格式不对（`load`）、保存结果为空（`save`）上报；未登录不上报 |
+| repository-management | 弹窗元素改用 `ctx.root`；网络失败、限流、其他服务错误上报（`cloud-get` / `cloud-put`）；云端数据无法识别上报 `load`。未登录、项目不匹配、`AUTHENTICATION_FAILED`、`VALIDATION_ERROR` 不上报 |
+| 安全 | 只上报错误对象；注册表只记录 message 和模块 id，不含账号、密码、请求参数或用户数据。认证方式未改（P-015） |
+| 未改动 | RPC 和 Edge Function 调用、认证、数据格式、界面提示文字 |
+| 检查 | 静态检查和两个假 DOM 行为测试：服务错误、网络失败各上报一次；未登录、`AUTHENTICATION_FAILED` 不上报；云端数据无法识别记为 `load`；内容渲染到 `ctx.root`。E2E **未执行**（日记、仓库管理的 spec 由 GitHub Actions 手动工作流覆盖） |
+
+页面验收清单：
+1. 开发日记：登录后周视图、日视图、搜索、新增、编辑、删除都正常。
+2. 仓库管理：打开、新增、编辑、删除、导入预览和确认、导出、清空都正常。
+3. 正常使用后，在控制台执行 `await AppLogger.list({ module: 'Module:diary' })` 和 `await AppLogger.list({ module: 'Module:repository-management' })`，结果都是空数组。
+4. 未登录时打开开发日记和仓库管理：界面提示请先登录，第 3 项的查询结果仍为空。
+5. （可选）断网后在日记点“今天”或打开仓库管理：界面提示网络失败，日志里各有一条 ERROR（日记的函数名是 RPC 名，仓库管理是 `cloud-get`）。
 
 最后核对日期：2026-12-10
