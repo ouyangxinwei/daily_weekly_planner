@@ -11,7 +11,8 @@
 | 入口 | `planner-core.js` 末尾：`PlannerModules.register({ id: 'planner', mount: '#app-shell', startNow: true, init: startPlanner })`；没有注册表时直接调用 `startPlanner()` |
 | 启动步骤 | `startPlanner` 按原来的顺序依次调用：`bindEntryActions`（整体同步、入口登录）→ `bindModuleSwitchAndTheme` → `connectCloudConfig`（`PlannerAuth.setConfigProvider`）→ `bindCloudSyncButtons` → `restoreSortOrder` → `bindCategoryManagement` → `installActionTracing` → `bindPlanControls` → `bindCloudAccount`（含退出）→ `startReleaseAndVersionInfo` → `bindAutomationTests` → `boot`（日志初始化、读取云端设置、健康检查、读取当前子模块、`load()`、迁移、渲染、每分钟定时刷新、注册 SW）。**注意：** `installActionTracing` 会把一批操作函数替换为带 AppLogger 追踪的版本；在它之前绑定的（分类管理里的 `confirmDeleteCategory`）用的是未追踪版本，在它之后绑定的用追踪版本。调整步骤顺序会改变这一点 |
 | 启动时机 | `startNow` 让注册表在 `register()` 内同步调用 `startPlanner`，所以启动时机和原来一样：HTML 解析到这个脚本时立即执行，早于 Diary、`role-control.js`、`entry-flow.js`、Learning Meetings、Language Learning 和 Company |
-| 挂载点 | `index.html` 中的 `<main id="app-shell">`（在 `planner-core.js` 之前） |
+| 挂载点 | `index.html` 中的 `<main id="app-shell">`（在 `planner-core.js` 之前）。通过注册表启动时，`startPlanner` 先保存 `ctx.root`，退出登录隐藏主界面时用它；没有注册表时回退到按 id 查找 |
+| 错误上报 | 通过 `ctx.reportError` 上报本地存储问题：读取失败和数据无法识别记为 `load`，写入失败记为 `save`（共 5 处）。云端失败不经过它：上传、下载已各自写入 `AppLogger.error('Cloud', …)`，避免重复。没有注册表时只在页面上提示，和原来一样 |
 | 向公共能力提供 | `PlannerAuth.setConfigProvider(getCloudConfig)`（其他模块通过 `PlannerAuth.getAuth()` 取得 Supabase 配置）；`PlannerHealthCheck.init(...)`；`AppLogger.init(...)` |
 | 事件 | 登录时 `PlannerAuth.announceSignedIn()`（`planner-cloud-authenticated`），退出时 `announceSignedOut()`（`planner-auth-change`）；监听 `planner-language-change` |
 | 数据 | LocalStorage：`personal-planner:v1`、`personal-work:v1`、`personal-language:v1`、`personal-organizer:v1`、`personal-results:v1`、`personal-future:v1`、`personal-memo:v1`，以及 `personal-planner:*` 下的设置类 key；云端 RPC `planner_login`、`planner_get_data` 等 |
@@ -24,4 +25,4 @@
 ## 已知问题和后续
 
 - 第 11c 批（可选，未决定）：`window.PlannerI18n`、`window.AppLogger` 改为优先用 `ctx`。
-- Planner Domain 第 6～10 批的页面验收仍待完成，见 [Planner Domain 重构专项交接](../../docs/planner-domain-refactoring-handoff-2026-12-10.md)。
+- Planner Domain 第 6～10 批的页面验收已由用户确认通过（2026-12-10），见 [Planner Domain 重构专项交接](../../docs/planner-domain-refactoring-handoff-2026-12-10.md)。

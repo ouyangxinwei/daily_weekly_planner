@@ -62,7 +62,7 @@
    - 差异表、Stock 试点和其余模块迁移（R1～R4，均已页面验收）：[模块注册契约差异表与独立性试点方案](../modular-framework-contract-gap-and-pilot-2026-12-10.md)。
    - 阶段 5 场景清单（用户确认通过，2026-12-10）：[模块化框架阶段 5 系统集成验收场景](../modular-framework-stage5-integration-acceptance-2026-12-10.md)。
    - 生命周期设计（L1～L4 已实施，用户确认通过）：[模块生命周期设计](../modular-framework-lifecycle-design-2026-12-10.md)。
-4. 试点通过后再制定其余模块迁移计划；避免为了统一而引入不必要的 Domain/Application/Infrastructure 层。**（已完成：R1～R4；Planner 尚未接入 `ctx.root` / `ctx.reportError`，Agent 按用户决定不纳入）**
+4. 试点通过后再制定其余模块迁移计划；避免为了统一而引入不必要的 Domain/Application/Infrastructure 层。**（已完成：R1～R4；Planner 也已接入 `ctx.root` / `ctx.reportError`（2026-12-10），Agent 按用户决定不纳入）**
 5. 最后完成阶段 5 集成验收，并更新模块清单和交接文档。**（2026-12-10：阶段 5 由用户确认通过；模块清单已补 [§10 现状](../module-inventory-2026-12-10.md)）**
 
 参考：

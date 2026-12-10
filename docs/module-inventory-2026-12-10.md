@@ -160,7 +160,7 @@ project/
 
 | 模块 | 注册表 | `ctx.root` / `ctx.reportError` | 生命周期（`workspace` / `activate`） | 多语言 | 专用 E2E |
 |---|---|---|---|---|---|
-| Planner | 已接入（`startNow`） | 未接入（下一步候选） | 无 | 有 | `planner`、`planner-category-normalization`、`plan-user-journey` |
+| Planner | 已接入（`startNow`） | 已接入（2026-12-10；只上报本地存储失败） | 无 | 有 | `planner`、`planner-category-normalization`、`plan-user-journey` |
 | Weather | 已接入 | 已接入 | `plan`，切回时 `refresh(false)`（10 分钟缓存） | 中 / 英 / 日（D5） | `weather-dashboard` |
 | Stock | 已接入 | 已接入 | `plan`，切回时 `refresh(false)`（15 分钟缓存） | 中 / 英 / 日 | `stock-dashboard` |
 | AI 工作管理 | 已接入 | 已接入（R1） | `ai`，切回时重绘 | 有 | `ai-management-workspace` |
@@ -183,7 +183,6 @@ project/
 - 认证方式：密码随每次请求发送、Planner / 日记 RPC 无限流（P-015，保持现状）。
 - 模块 owner 字段全部为空（保持现状）。
 - 没有 `destroy`：模块生命周期等于页面生命周期（见[模块生命周期设计](modular-framework-lifecycle-design-2026-12-10.md) §1）。
-- Planner 尚未接入 `ctx.root` / `ctx.reportError`。
 
 ---
 最后更新：2026-12-10

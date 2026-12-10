@@ -750,8 +750,17 @@ assert.ok(html.indexOf('src="./module-registry.js"') < html.indexOf('src="./src/
 assert.ok(registrySource.includes("if (d.startNow === true && document.querySelector(entry.mount)) start(entry);"), 'registry implements startNow');
 
 // Batch 11b: the former top-level statements run from named functions, in the original order, before boot.
+const PLANNER_CTX_LINE = "if(ctx&&ctx.root)plannerRoot=ctx.root;if(ctx&&typeof ctx.reportError==='function')reportError=ctx.reportError;";
 const plannerSteps = ['bindEntryActions', 'bindModuleSwitchAndTheme', 'connectCloudConfig', 'bindCloudSyncButtons', 'restoreSortOrder', 'bindCategoryManagement', 'installActionTracing', 'bindPlanControls', 'bindCloudAccount', 'startReleaseAndVersionInfo', 'bindAutomationTests'];
-assert.ok(core.includes('    function startPlanner(ctx){\n      ' + plannerSteps.map(n => n + '();').join('') + '\n      boot(ctx);\n    }\n'), 'startPlanner runs the steps in the original order, then boot');
+assert.ok(core.includes('    function startPlanner(ctx){\n      ' + PLANNER_CTX_LINE + '\n      ' + plannerSteps.map(n => n + '();').join('') + '\n      boot(ctx);\n    }\n'), 'startPlanner keeps ctx first, then runs the steps in the original order, then boot');
+// Planner rollout: ctx.root for #app-shell, ctx.reportError for local storage failures only (cloud failures stay on AppLogger 'Cloud').
+assert.match(core, /let plannerRoot=null,reportError=null;\n    const report=\(error,step\)=>\{if\(reportError\)reportError\(error,step\)\};/, 'Planner keeps ctx.reportError behind a report() helper that does nothing without ctx');
+assert.ok(core.includes("appShell=()=>plannerRoot||$('app-shell')") && core.includes('appShell().hidden=true;') && !/appShell\.hidden/.test(core), 'Planner reads #app-shell from ctx.root, the id lookup is only the fallback');
+assert.equal((core.match(/report\(new Error\('Unrecognised local data: '\+(activeModule|module)\),'load'\)/g) || []).length, 2, 'unrecognised stored data is reported as load (load and loadModuleState)');
+assert.equal((core.match(/report\((e|error),'load'\)/g) || []).length, 2, 'local storage read failures are reported as load');
+assert.equal((core.match(/report\(e,'save'\)/g) || []).length, 1, 'local storage write failures are reported as save');
+assert.equal((core.match(/\breport\(/g) || []).length, 5, 'Planner reports only these five storage failures');
+for (const step of ['uploadCloudState', 'downloadCloudState', 'uploadAllCloudState', 'downloadAllCloudState']) assert.ok(core.includes("window.AppLogger.error('Cloud','" + step + "'"), step + ' keeps its single AppLogger report');
 const stepBody = name => { const i = core.indexOf('    function ' + name + '(){\n'); assert.ok(i > 0, name + ' is defined'); return core.slice(i, core.indexOf('\n    }\n', i)); };
 for (const [name, marker] of [
   ['bindEntryActions', "$('access-form')?.addEventListener('submit'"],

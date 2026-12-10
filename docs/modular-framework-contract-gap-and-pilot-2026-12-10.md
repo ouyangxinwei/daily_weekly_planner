@@ -310,4 +310,18 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 | 检查 | `validate-module-registry.mjs` 新增：样式表只引入一次、位于 `</head>` 前、模块不再插入；D3 检查继续确认它在 `APP_FILES` 中。E2E **未执行** |
 | 页面验收 | 打开外语学习，样式与之前一致（卡片、按钮、移动端布局） |
 
+## 18. 实施记录：Planner 接入 ctx.root / ctx.reportError
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施（2026-12-10，用户要求）；页面验收和 E2E 未执行 |
+| 改动 | `planner-core.js`：`startPlanner` 先保存 `ctx.root` 和 `ctx.reportError`；退出登录时隐藏的主界面改为 `ctx.root`（没有 ctx 时按 id 查找）；本地存储 5 处失败调用 `report()`：`load`（读取失败、数据无法识别，各 2 处）、`save`（写入失败 1 处）。`sw.js` CACHE_NAME → `v10-73-70-planner-ctx` |
+| 不上报 | 云端上传 / 下载失败：已各自写入 `AppLogger.error('Cloud', …)`，按“只报一次”规则不再重复；登录失败、导入文件无效属于用户操作，不报 |
+| 未改动 | 其他 `document.getElementById` 查找（登录框、对话框等在 `#app-shell` 之外，换成 `ctx.root` 没有意义）；`PlannerI18n`、`AppLogger` 的直接使用（即 11c，未做）；LocalStorage key、云端 RPC |
+| 检查 | `validate-module-registry.mjs` 增加静态检查：`startPlanner` 第一行保存 ctx、主界面改用 `ctx.root`、5 处上报的位置和步骤名、4 个云端日志保持原样。故意删掉 `save` 上报、或把主界面改回只按 id 查找，均被发现。Planner 代码与页面耦合较深，没有做假 DOM 行为测试 |
+
+页面验收清单：
+1. 正常登录、切换各子模块、退出登录，界面正常。
+2. （可选）在控制台把 `personal-planner:v1` 改成无效 JSON 后刷新：页面提示数据无法读取；运行日志里出现 `Module:planner` / `load` 一条。
+
 最后核对日期：2026-12-10
