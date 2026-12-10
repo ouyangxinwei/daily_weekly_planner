@@ -161,54 +161,54 @@
 
 | 文件 | 当前用途/现状 | 重复或关联关系 | 建议操作 | 保留理由 |
 |---|---|---|---|---|
-| `docs/company-website/README.md` | 公司业务文档导航 | 与 docs 总索引交叉 | **保留、精简** | 公司业务子系统入口 |
-| `docs/company-website/overall-progress-roadmap.md` | 整体路线和阶段进度 | 与各 Phase 文档交叉 | **保留、更新** | 未来路线和当前进度总览 |
+| `docs/company-website/README.md` | 公司业务文档导航 | 与 docs 总索引交叉 | **已精简** | 作为五份日常维护文档的入口 |
+| `docs/company-website/overall-progress-roadmap.md` | 整体路线和阶段进度 | 与 Phase 总结交叉 | **已更新** | 集中维护当前状态和下一步 |
 
 ### 6.2 Phase 1：基础业务模块
 
 | 文件 | 当前用途/主题 | 重复或关联关系 | 建议操作 | 保留理由 |
 |---|---|---|---|---|
-| `phase-1a-design.md` | 数据库、RPC、存储设计 | 与 1B、1C 关联 | **合并至 Phase 1 总结** | 保留设计与实际实现差异 |
-| `phase-1b-database.md` | 数据库实现 | 与 1A、1C 关联 | **合并至 Phase 1 总结** | 保留 Migration 和验证证据 |
-| `phase-1c-edge-api.md` | Edge API | 与数据库和工作区关联 | **合并至 Phase 1 总结** | 保留接口、安全和部署细节 |
-| `phase-1d-customer-workspace.md` | 客户工作区 | 与项目跟进关联 | **合并至 Phase 1 总结** | 保留客户模块规则 |
-| `phase-1e-project-follow-up.md` | 项目跟进 | 与客户工作区、项目详情关联 | **合并至 Phase 1 总结** | 保留业务关系和字段 |
-| `phase-1f-project-details-progress.md` | 项目详情和进度 | 与任务管理、任务进度关联 | **合并至 Phase 1 总结** | 保留进度规则 |
-| `phase-1g-project-task-management.md` | 项目任务管理 | 与 1H 关联 | **合并至 Phase 1 总结** | 保留任务模型和操作 |
-| `phase-1h-project-task-progress.md` | 任务与项目进度联动 | 与 1F、1G 关联 | **合并至 Phase 1 总结** | 保留进度计算和联动规则 |
-| `phase-1i-a-cross-module-navigation.md` | 跨模块导航 | 与 1I-B、1I-D 关联 | **合并至 Phase 1 总结** | 保留模块跳转行为 |
-| `phase-1i-b-related-information.md` | 关联信息展示 | 与 1I-A、1I-D 关联 | **合并至 Phase 1 总结** | 保留关联记录展示 |
-| `phase-1i-c-relationship-filter-context.md` | 关联筛选上下文 | 与 1I-A、1I-D 关联 | **合并至 Phase 1 总结** | 保留筛选状态规则 |
-| `phase-1i-d-related-record-shortcuts.md` | 关联记录快捷操作 | 与 1I-B 关联 | **合并至 Phase 1 总结** | 保留快捷操作 |
-| `phase-1i-e-task-due-date-filters.md` | 任务截止日期筛选 | 与任务列表和待办中心关联 | **合并至 Phase 1 总结** | 保留日期筛选口径 |
-| `v10-58-complete-reads.md` | 完整读取和分页修复记录 | 与数据读取实现有关 | **合并至 Phase 1 技术历史或开发历史** | 保留修复原因和验证证据 |
+| `phase-1a-design.md` | 数据库、RPC、存储设计 | 与 1B、1C 关联 | **已合并至 phase-1-history.md；原文已归档** | 保留设计与实际实现差异 |
+| `phase-1b-database.md` | 数据库实现 | 与 1A、1C 关联 | **已合并至 phase-1-history.md；原文已归档** | 保留 Migration 和验证证据 |
+| `phase-1c-edge-api.md` | Edge API | 与数据库和工作区关联 | **已合并至 phase-1-history.md；原文已归档** | 保留接口、安全和部署细节 |
+| `phase-1d-customer-workspace.md` | 客户工作区 | 与项目跟进关联 | **已合并至 phase-1-history.md；原文已归档** | 保留客户模块规则 |
+| `phase-1e-project-follow-up.md` | 项目跟进 | 与客户工作区、项目详情关联 | **已合并至 phase-1-history.md；原文已归档** | 保留业务关系和字段 |
+| `phase-1f-project-details-progress.md` | 项目详情和进度 | 与任务管理、任务进度关联 | **已合并至 phase-1-history.md；原文已归档** | 保留进度规则 |
+| `phase-1g-project-task-management.md` | 项目任务管理 | 与 1H 关联 | **已合并至 phase-1-history.md；原文已归档** | 保留任务模型和操作 |
+| `phase-1h-project-task-progress.md` | 任务与项目进度联动 | 与 1F、1G 关联 | **已合并至 phase-1-history.md；原文已归档** | 保留进度计算和联动规则 |
+| `phase-1i-a-cross-module-navigation.md` | 跨模块导航 | 与 1I-B、1I-D 关联 | **已合并至 phase-1-history.md；原文已归档** | 保留模块跳转行为 |
+| `phase-1i-b-related-information.md` | 关联信息展示 | 与 1I-A、1I-D 关联 | **已合并至 phase-1-history.md；原文已归档** | 保留关联记录展示 |
+| `phase-1i-c-relationship-filter-context.md` | 关联筛选上下文 | 与 1I-A、1I-D 关联 | **已合并至 phase-1-history.md；原文已归档** | 保留筛选状态规则 |
+| `phase-1i-d-related-record-shortcuts.md` | 关联记录快捷操作 | 与 1I-B 关联 | **已合并至 phase-1-history.md；原文已归档** | 保留快捷操作 |
+| `phase-1i-e-task-due-date-filters.md` | 任务截止日期筛选 | 与任务列表和待办中心关联 | **已合并至 phase-1-history.md；原文已归档** | 保留日期筛选口径 |
+| `v10-58-complete-reads.md` | 完整读取和分页修复记录 | 与数据读取实现有关 | **已合并至 phase-1-history.md；原文已归档** | 保留修复原因和验证证据 |
 
 ### 6.3 Phase 2：业务总览与工作台
 
 | 文件 | 当前用途/主题 | 重复或关联关系 | 建议操作 | 保留理由 |
 |---|---|---|---|---|
-| `phase-2-overview-workbench.md` | Phase 2 总体设计 | 与 2A–2D 关联 | **合并为 Phase 2 总结** | 作为阶段背景和总览 |
-| `phase-2a-business-overview.md` | 业务总览首页 | 与 2C、2D 关联 | **合并为 Phase 2 总结** | 保留 KPI 和总览规则 |
-| `phase-2b-todo-center.md` | 待办中心 | 与任务截止日期筛选关联 | **合并为 Phase 2 总结** | 保留待办规则 |
-| `phase-2c-project-customer-overview.md` | 项目和客户概况 | 与 2A、2D 关联 | **合并为 Phase 2 总结** | 保留组合统计口径 |
-| `phase-2d-business-trends.md` | 业务趋势 | 与 2A、2C 关联 | **合并为 Phase 2 总结** | 保留趋势时间和统计口径 |
+| `phase-2-overview-workbench.md` | Phase 2 总体设计 | 与 2A–2D 关联 | **已合并至 phase-2-history.md；原文已归档** | 作为阶段背景和总览 |
+| `phase-2a-business-overview.md` | 业务总览首页 | 与 2C、2D 关联 | **已合并至 phase-2-history.md；原文已归档** | 保留 KPI 和总览规则 |
+| `phase-2b-todo-center.md` | 待办中心 | 与任务截止日期筛选关联 | **已合并至 phase-2-history.md；原文已归档** | 保留待办规则 |
+| `phase-2c-project-customer-overview.md` | 项目和客户概况 | 与 2A、2D 关联 | **已合并至 phase-2-history.md；原文已归档** | 保留组合统计口径 |
+| `phase-2d-business-trends.md` | 业务趋势 | 与 2A、2C 关联 | **已合并至 phase-2-history.md；原文已归档** | 保留趋势时间和统计口径 |
 
 ### 6.4 Phase 3：经营分析与交付管理
 
 | 文件 | 当前用途/主题 | 重复或关联关系 | 建议操作 | 保留理由 |
 |---|---|---|---|---|
-| `phase-3a-transactions-documents-files.md` | 收支、文档和附件 | 与 3B-A、3B-B 关联 | **合并为 Phase 3 总结** | 保留数据结构和存储规则 |
-| `phase-3b-a-entity-attachments.md` | 实体附件 | 与 3A 关联 | **合并为 Phase 3 总结** | 保留附件适用范围 |
-| `phase-3b-b-monthly-cashflow.md` | 月度现金流 | 与 3C-B 关联 | **合并为 Phase 3 总结** | 保留币种和统计口径 |
-| `phase-3b-c-status-history.md` | 状态历史 | 与 3B-D 活动时间线关联 | **合并为 Phase 3 总结** | 保留状态事件规则 |
-| `phase-3b-d-business-activity.md` | 业务活动时间线 | 与 3B-C 关联 | **合并为 Phase 3 总结** | 保留活动记录规则 |
-| `phase-3c-a-business-decision-center.md` | 经营决策中心 | 与 3C-B、3C-C 关联 | **合并为 Phase 3 总结** | 保留决策指标和规则 |
-| `phase-3c-b-customer-project-contributions.md` | 客户和项目贡献分析 | 与 3B-B、3C-A 关联 | **合并为 Phase 3 总结** | 保留贡献统计口径 |
-| `phase-3c-c-customer-relationship-health.md` | 客户关系健康度 | 与 3C-A 关联 | **合并为 Phase 3 总结** | 保留客户关系判断规则 |
-| `phase-3d-a-project-delivery-analysis.md` | 项目交付分析 | 与 3D 规划关联 | **合并为 Phase 3 总结** | 保留分析指标和计算口径 |
-| `phase-3d-delivery-planning.md` | 交付规划 | 与 3D-A 关联 | **合并为 Phase 3 总结** | 保留未实施规划和后续事项 |
+| `phase-3a-transactions-documents-files.md` | 收支、文档和附件 | 与 3B-A、3B-B 关联 | **已合并至 phase-3-history.md；原文已归档** | 保留数据结构和存储规则 |
+| `phase-3b-a-entity-attachments.md` | 实体附件 | 与 3A 关联 | **已合并至 phase-3-history.md；原文已归档** | 保留附件适用范围 |
+| `phase-3b-b-monthly-cashflow.md` | 月度现金流 | 与 3C-B 关联 | **已合并至 phase-3-history.md；原文已归档** | 保留币种和统计口径 |
+| `phase-3b-c-status-history.md` | 状态历史 | 与 3B-D 活动时间线关联 | **已合并至 phase-3-history.md；原文已归档** | 保留状态事件规则 |
+| `phase-3b-d-business-activity.md` | 业务活动时间线 | 与 3B-C 关联 | **已合并至 phase-3-history.md；原文已归档** | 保留活动记录规则 |
+| `phase-3c-a-business-decision-center.md` | 经营决策中心 | 与 3C-B、3C-C 关联 | **已合并至 phase-3-history.md；原文已归档** | 保留决策指标和规则 |
+| `phase-3c-b-customer-project-contributions.md` | 客户和项目贡献分析 | 与 3B-B、3C-A 关联 | **已合并至 phase-3-history.md；原文已归档** | 保留贡献统计口径 |
+| `phase-3c-c-customer-relationship-health.md` | 客户关系健康度 | 与 3C-A 关联 | **已合并至 phase-3-history.md；原文已归档** | 保留客户关系判断规则 |
+| `phase-3d-a-project-delivery-analysis.md` | 项目交付分析 | 与 3D 规划关联 | **已合并至 phase-3-history.md；原文已归档** | 保留分析指标和计算口径 |
+| `phase-3d-delivery-planning.md` | 交付规划 | 与 3D-A 关联 | **已合并至 phase-3-history.md；原文已归档** | 保留未实施规划和后续事项 |
 
-建议最终在 Company Website 目录保留约五份主要文档：README、总体路线图、Phase 1 总结、Phase 2 总结、Phase 3 总结。合并时必须保留数据库变更、API、安全约束、字段规则、部署和验收事实；不能只保留功能介绍。
+**已实施：** Company Website 日常目录现保留五份文档：README、总体路线图、Phase 1/2/3 总结。原 31 份文件已复制到 `docs/archive/company-website/`，其中 29 份阶段/修复文档从日常目录移出；原 README 和 roadmap 也保留了整理前快照。数据库变更、API、安全约束、字段规则、部署和验收事实已迁入阶段总结。
 
 ## 7. Engineering 工程规范（6 份）
 
@@ -237,7 +237,7 @@
 
 ## 9. 建议的精简后文档结构
 
-以下是目标结构，不是本次已经创建或移动的文件清单。只有在内容迁移、引用检查和用户确认后才实施。
+以下结构已在第二批 Company Website 整理中实施；其他目录仍为后续批次规划。
 
 ```text
 daily_weekly_planner/
@@ -344,7 +344,7 @@ daily_weekly_planner/
 
 本次盘点是第一轮结构级检查。部分文件的内容重叠判断来自文件路径、标题、目录和内容摘要；真正合并前还需逐份检查全文、交叉链接、代码引用和自动化使用情况。
 
-**当前状态：第一轮归档与入口整理已完成；尚未进行实质性内容合并或精简。**
+**当前状态：第一轮归档与入口整理已完成；第二批 Company Website 的 31 份文档收敛已实施，原始资料保留在归档目录。其他批次尚未开始。**
 
 ## 14. 执行记录：第一轮（2026-12-10，仅归档）
 
@@ -368,6 +368,7 @@ daily_weekly_planner/
 - `README.md`：「当前开发状态」改指 `pending-work.md` 与 Planner Domain 专项交接；结构评估与旧交接改为归档路径。
 - `docs/README.md`：第 1 节「当前进度」入口改指 `pending-work.md` 与 Planner Domain 专项交接；第 4 节改为「历史设计、数据库资料与归档」并列出全部 8 份归档文档；本清单条目改为已执行第一轮。
 - 链接路径修正：`docs/deployment_and_troubleshooting.md`、`docs/feature_and_system_guide.md`、`docs/technical_manual.md`、`docs/ai_collaboration_guide.md`、`docs/learning-meetings.md`、`docs/project-management/pending-work.md`，以及两份归档文档之间的互链。
+- 第二批又更新 `docs/development-history.md`、`docs/engineering/ai-coding-standard-audit-progress.md`、`docs/engineering/ai-coding-standard-baseline-audit.md` 对 Company Website 阶段资料的引用。
 - 代码、脚本、`sw.js`、`index.html` 中均无对这 8 份文档的引用（`git grep` 确认）。
 - 历史正文中以代码格式书写的旧路径（如 `doc-code-gap-list.md` 中的 `` `docs/current-handoff.md` ``）属于当时的审计记录，按「历史记录不回写」保留原文，不是链接。
 
@@ -375,7 +376,7 @@ daily_weekly_planner/
 
 | 条目 | 处理 | 原因 |
 |---|---|---|
-| 第二批：Company Website 31 份合并为 5 份 | 延后 | 大量正文迁移，需逐份核对数据库、API、安全和验收事实，单独一轮执行 |
+| 第二批：Company Website 31 份合并为 5 份 | **已完成（2026-12-10）** | 新建 3 份 Phase 总结；31 份原始资料复制归档；29 份阶段/修复文档从日常目录移出；更新索引和外部引用 |
 | 第三批：Engineering 6 份收敛为 2 份 | 延后 | 目标文件名和位置（`docs/standards-governance.md` 与 `docs/engineering/`）待确认，需逐条核对外部规范链接 |
 | 第四批：天气、股票、学习会议、角色入口并入功能说明；`ai_collaboration_guide.md` 合并 | 延后 | 需内容迁移；合并目标未定 |
 | 外语学习工作区三语文档 | 跳过 | `scripts/validate-v10.34.mjs` 按路径读取这三份文件，合并或移动会使校验失效；本轮不改代码 |
@@ -395,3 +396,40 @@ daily_weekly_planner/
 - 执行后：88 份 Markdown、296 个相对链接，1 处断链，且为本轮之前即已存在的问题：`docs/development-history.md:2745` 链接 `docs/git-branching-workflow.md`（相对 `docs/` 目录应为 `git-branching-workflow.md`）。
 - 后续修正（2026-12-10，经用户确认）：只把该链接目标改为 `git-branching-workflow.md`，显示文字和历史正文不变。复查结果：88 份 Markdown、296 个相对链接，**0 处断链**。
 - 未执行：页面验证、Playwright、静态校验脚本（纯文档移动，无代码改动，代码侧无引用）。
+
+
+## 15. 执行记录：第二批 Company Website 文档收敛（2026-12-10）
+
+### 15.1 收敛结果
+
+- 收敛前基准：`a4f544c9ffe0dfff945157cf85577e0a107264f5`。
+- 收敛前 Company Website 目录：31 份 Markdown。
+- 当前日常目录：5 份 Markdown：
+  - `README.md`
+  - `overall-progress-roadmap.md`
+  - `phase-1-history.md`
+  - `phase-2-history.md`
+  - `phase-3-history.md`
+- 新建 Phase 总结：3 份。
+- 原始资料归档：31 份原始 Markdown 均保留在 `docs/archive/company-website/`；另有 `ARCHIVE-INDEX.md` 作为归档导航。
+- 29 份阶段/修复文档已从日常目录移出；原 README 和 roadmap 的整理前快照也保留。
+
+### 15.2 原文完整性
+
+- 对 29 份阶段/修复文档，比较源文件与归档文件的 Git blob SHA：29/29 完全一致。
+- 原 README 和 roadmap 快照使用收敛前基准内容（其归档 blob SHA 与执行前目录记录一致）。
+- 未改写归档原文；新总结是结构化归纳，原文仍可逐份查阅。
+- 不修改应用代码、VERSION、数据库、Storage、Edge Function 或生产业务数据。
+
+### 15.3 索引和外部引用
+
+- 更新 `docs/company-website/README.md` 和 `overall-progress-roadmap.md`，明确五份日常文档职责和阶段状态。
+- 新增 `docs/archive/company-website/ARCHIVE-INDEX.md`。
+- 更新 `docs/development-history.md`、`docs/engineering/ai-coding-standard-audit-progress.md`、`docs/engineering/ai-coding-standard-baseline-audit.md` 中指向旧阶段文档的引用，改为对应 Phase 总结。
+- 完整相对链接扫描尚未执行；本记录不声称已完成全仓库链接检查。
+
+### 15.4 验证边界
+
+- 已核验原始 29 份阶段/修复文档归档副本与源文件 blob SHA 一致。
+- 已核验 Company Website 日常目录目标为 5 份 Markdown，归档目录包含 31 份原始文档及归档索引。
+- 未运行代码测试、Playwright 或应用构建；本批仅修改 Markdown。
