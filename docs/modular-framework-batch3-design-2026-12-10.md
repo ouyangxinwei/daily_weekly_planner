@@ -1,6 +1,6 @@
 # 模块化框架第三批设计方案：把工作区切换和登录状态移回主系统（2026-12-10）
 
-- 状态：**设计待用户审阅；本文不改代码**
+- 状态：**设计已批准；第 3a 批（工作区切换）已实施，待页面验收；第 3b 批未开始**
 - 前置：第一批（Weather）和第二批（Stock）都已由用户确认页面验收通过，见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md) 第 10、11 节
 - 要解决的问题：基线文档第 2 节的 **D1**（工作区切换写在 Language Learning 模块里）和 **D2**（登录状态写在 Planner 模块里）
 - 核对对象：`main` @ `81f72d9`，只做了静态阅读
@@ -166,7 +166,7 @@ window.PlannerAuth = Object.freeze({
 4. 第 2.2 节的安全备注（明文密码交给各模块）是否要另立事项，记录到待办。
 5. 两批涉及的 E2E 测试较多。按惯例本地不跑，是否由你或 CI 运行这些 E2E，作为验收的一部分。
 
-## 8. 本次验证记录
+## 8. 设计阶段验证记录
 
 | 项目 | 结果 |
 |---|---|
@@ -174,6 +174,46 @@ window.PlannerAuth = Object.freeze({
 | 文档相对链接检查 | 通过（0 个断链） |
 | E2E 和页面验证 | 未执行，只做了设计 |
 | GitHub Actions 和 Pages | 未检查 |
+
+## 9. 第 3a 批实施记录（2026-12-10）
+
+用户回复“开始 3a”，按第 7 节的默认方案执行：
+- 文件名用 `workspace-shell.js`，沿用全局对象 `PlannerWorkspace`；
+- `set()` 默认派发 `planner-workspace-change` 事件；
+- E2E 按惯例本地不跑。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `workspace-shell.js`（新增） | 定义 `window.PlannerWorkspace = { set, current }`（冻结对象），保存位置不变：`data-workspace`、`personal-planner:active-workspace:v1`、`aria-pressed`。负责绑定四个工作区按钮；`set()` 默认派发 `planner-workspace-change`，传 `{ notify: false }` 时不派发。DOM 就绪时调用 `set(current(), { notify: false })` 同步按钮状态 |
+| `src/language-learning/language-workspace.js` | 删除 `WORKSPACE_KEY`、`currentWorkspace`、`setWorkspace`、`window.PlannerWorkspace` 的定义和四行按钮绑定。新增 `isLanguageWorkspace()`；收到切换事件时、或启动时已在外语工作区，就调用 `render()` |
+| `src/language-learning/README.md`（新增） | 模块说明，写明工作区切换由主系统负责 |
+| `module-registry.js` | `ctx` 增加 `workspace` |
+| `index.html` | 在注册表之后引入 `workspace-shell.js`；外语模块的缓存参数从 `?v=2.1.0` 改为 `?v=2.1.1`，避免浏览器缓存了旧模块，和新的主系统文件重复绑定按钮。外语数据版本 `WORKSPACE_VERSION` 仍是 2.1.0，没有改 |
+| `sw.js` | `APP_FILES` 加入 `./workspace-shell.js`；`CACHE_NAME` 改为 `daily-weekly-planner-v10-73-46-workspace-shell` |
+| `scripts/validate-module-registry.mjs` | 新增 3a 检查：<br>- 加载顺序（注册表 → 工作区切换 → 各模块，并且在外语模块之前）；<br>- SW 缓存清单；<br>- 外语模块不再定义 `PlannerWorkspace`，也不再绑定按钮；<br>- `ctx.workspace`；<br>- 在模拟 DOM 中测试：恢复工作区、启动时不派发事件、点击派发一次事件、写入存储、`plan` 时删除属性、未知值回退为 `plan`、`notify: false` |
+| `scripts/validate-v10.35.mjs` | 工作区存储 key 的断言改为检查 `workspace-shell.js` |
+| `scripts/validate-v10.38.mjs` | 缓存参数断言改为允许 `2.1.x`；数据版本仍断言为 2.1.0 |
+| `.github/workflows/validate-v10.13.yml` | 新增 `node --check workspace-shell.js` |
+
+**没做的事：**
+- AI Management 和 Company 的使用方式没改；
+- `index.html` 第 99 行的首屏启动脚本、`entry-flow.js` 都没改；
+- 登录状态（3b）没开始；
+- VERSION 和 CHANGELOG 没更新。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| CI 静态校验命令（本地逐条执行） | 87/87 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| E2E：`language-workspace`、`module-workspaces-smoke`、`company-navigation`、`weather-dashboard`、`stock-dashboard` | **未执行**：按惯例本地不跑 |
+| 页面验收 | **待用户完成**：<br>1. 计划、外语、公司、AI 四个工作区来回切换，按钮高亮正确；<br>2. 刷新页面后停在上次的工作区；<br>3. 外语工作区内容正常显示，切走再切回也正常；<br>4. 进入公司工作区会加载数据；<br>5. AI 工作区正常显示；<br>6. 用管理员入口进入后，不残留之前的工作区；<br>7. 控制台执行 `PlannerWorkspace.current()` 返回当前工作区 |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及用户数据。
 
 ---
 最后更新：2026-12-10

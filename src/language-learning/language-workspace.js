@@ -5,7 +5,6 @@
 // 独立存储，不读写计划工作区七个模块的数据，不访问 Supabase。
 const KEY = 'personal-language-study-workspace:v1';
 const BACKUP_KEY = KEY + ':pre-v2-backup';
-const WORKSPACE_KEY = 'personal-planner:active-workspace:v1';
 const ROOT = 'language-workspace-root';
 const SCHEMA = 2;
 const WORKSPACE_VERSION = '2.1.0';
@@ -870,24 +869,11 @@ function onSubmit(e) {
 }
 
 // ---------- 工作区切换 ----------
-function currentWorkspace() {
-  const current = document.documentElement.dataset.workspace;
-  return ['language', 'company', 'ai'].includes(current) ? current : 'plan';
+// Workspace switching is owned by the host (workspace-shell.js, window.PlannerWorkspace).
+// This module only re-renders when the language workspace becomes active.
+function isLanguageWorkspace() {
+  return (window.PlannerWorkspace?.current?.() || document.documentElement.dataset.workspace) === 'language';
 }
-
-function setWorkspace(ws) {
-  const next = ['language', 'company', 'ai'].includes(ws) ? ws : 'plan';
-  if (next === 'plan') delete document.documentElement.dataset.workspace;
-  else document.documentElement.dataset.workspace = next;
-  try { localStorage.setItem(WORKSPACE_KEY, next); } catch (e) {}
-  $('workspace-plan')?.setAttribute('aria-pressed', String(next === 'plan'));
-  $('workspace-language')?.setAttribute('aria-pressed', String(next === 'language'));
-  $('workspace-company')?.setAttribute('aria-pressed', String(next === 'company'));
-  $('workspace-ai')?.setAttribute('aria-pressed', String(next === 'ai'));
-  if (next === 'language') render();
-}
-
-window.PlannerWorkspace = Object.freeze({ set: setWorkspace, current: currentWorkspace });
 
 function init() {
   const app = $('app-shell'), header = app?.querySelector('.top');
@@ -914,11 +900,8 @@ function init() {
   root.addEventListener('submit', onSubmit);
   load();
   tab = TAB_IDS.includes(data.settings.activeTab) ? data.settings.activeTab : 'home';
-  $('workspace-plan')?.addEventListener('click', () => { setWorkspace('plan'); window.dispatchEvent(new CustomEvent('planner-workspace-change')); });
-  $('workspace-language')?.addEventListener('click', () => { setWorkspace('language'); window.dispatchEvent(new CustomEvent('planner-workspace-change')); });
-  $('workspace-company')?.addEventListener('click', () => { setWorkspace('company'); window.dispatchEvent(new CustomEvent('planner-workspace-change')); });
-  $('workspace-ai')?.addEventListener('click', () => { setWorkspace('ai'); window.dispatchEvent(new CustomEvent('planner-workspace-change')); });
-  setWorkspace(currentWorkspace());
+  window.addEventListener('planner-workspace-change', () => { if (isLanguageWorkspace()) render(); });
+  if (isLanguageWorkspace()) render();
 }
 
 // 供自动化测试检查迁移逻辑（不暴露写入能力）

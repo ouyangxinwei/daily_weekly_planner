@@ -25,7 +25,8 @@ assert.ok(html.includes('id="workspace-plan"') && html.includes('id="workspace-l
 assert.ok(html.includes("<script data-workspace-boot>try{const ws=localStorage.getItem('personal-planner:active-workspace:v1');if(ws==='language'||ws==='company'||ws==='ai')"));
 assert.ok(html.includes('html[data-workspace="language"] #app-shell>.top~*:not(#language-workspace-root):not(dialog){display:none!important}'));
 assert.ok(!/<script>\s*try\{if\(localStorage\.getItem\('personal-planner:active-workspace/.test(html), 'boot script must not be the first bare <script> used by CI syntax checks');
-assert.ok(js.includes("const WORKSPACE_KEY = 'personal-planner:active-workspace:v1'"));
+// Batch 3a moved workspace switching (and its storage key) to the host file workspace-shell.js.
+assert.ok(fs.readFileSync('workspace-shell.js', 'utf8').includes("const WORKSPACE_KEY = 'personal-planner:active-workspace:v1'"));
 assert.ok(!js.includes("'module-language'") && !js.includes('#module-language'), 'workspace must no longer hijack the language tasks module button');
 
 // 外语任务模块保持原存储与同步分区

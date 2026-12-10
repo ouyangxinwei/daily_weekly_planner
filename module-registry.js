@@ -29,6 +29,7 @@
       root,
       i18n: global.PlannerI18n || null,
       logger: global.AppLogger || null,
+      workspace: global.PlannerWorkspace || null,
       reportError: error => reportError(entry.id, error)
     };
     try {

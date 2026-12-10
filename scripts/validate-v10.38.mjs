@@ -18,7 +18,8 @@ assert.match(sw, /const CACHE_NAME = 'daily-weekly-planner-v10-[0-9]+-[a-z0-9-]+
 const currentVersion = fs.readFileSync('VERSION', 'utf8').trim().split('.').map(Number);
 assert.ok(currentVersion[0] > 10 || (currentVersion[0] === 10 && currentVersion[1] >= 40), 'current app version must remain at or above V10.40');
 assert.ok(zh.includes('# V10.38') && en.includes('# V10.38') && ja.includes('# V10.38'));
-assert.ok(html.includes('src="./src/language-learning/language-workspace.js?v=2.1.0"'));
+// Query string is a cache-buster; batch 3a bumped it to 2.1.1 without changing the workspace data version.
+assert.match(html, /src="\.\/src\/language-learning\/language-workspace\.js\?v=2\.1\.\d+"/);
 assert.ok(js.includes("const WORKSPACE_VERSION = '2.1.0'"));
 
 // 托业题库页

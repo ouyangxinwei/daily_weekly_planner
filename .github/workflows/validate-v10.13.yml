@@ -22,6 +22,7 @@ jobs:
           node --check runtime-logs.js
           node --check health-check.js
           node --check module-registry.js
+          node --check workspace-shell.js
           node --check src/weather/weather-dashboard.js
           node --check src/stock/stock-dashboard.js
           node --check src/language-learning/language-workspace.js

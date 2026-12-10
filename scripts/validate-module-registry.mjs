@@ -1,4 +1,5 @@
-// Validates the minimal module registry and the Weather (batch 1) and Stock (batch 2) pilot wiring.
+// Validates the minimal module registry, the Weather (batch 1) and Stock (batch 2) pilot wiring,
+// and the host-owned workspace switching in workspace-shell.js (batch 3a).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -76,4 +77,63 @@ function makeEnv(readyState) {
   assert.equal(started, 1);
 }
 
-console.log('Module registry, Weather and Stock pilot validation passed.');
+// Batch 3a: workspace switching is owned by the host.
+const shellSource = fs.readFileSync('workspace-shell.js', 'utf8');
+const language = fs.readFileSync('src/language-learning/language-workspace.js', 'utf8');
+const shellIdx = html.indexOf('<script src="./workspace-shell.js"></script>');
+assert.ok(shellIdx > regIdx && shellIdx < weatherIdx, 'workspace-shell.js loads after the registry and before the modules');
+assert.ok(shellIdx < html.indexOf('language-workspace.js?v='), 'workspace-shell.js loads before the Language Learning module');
+assert.match(sw, /'\.\/workspace-shell\.js'/, 'sw.js caches workspace-shell.js');
+assert.ok(!/window\.PlannerWorkspace\s*=/.test(language), 'Language Learning no longer defines PlannerWorkspace');
+assert.ok(!/workspace-(plan|language|company|ai)'\)\?\.addEventListener/.test(language), 'Language Learning no longer binds the workspace buttons');
+assert.match(language, /addEventListener\('planner-workspace-change', \(\) => \{ if \(isLanguageWorkspace\(\)\) render\(\); \}\)/, 'Language Learning re-renders on workspace change');
+assert.match(registrySource, /workspace: global\.PlannerWorkspace \|\| null/, 'registry ctx exposes the workspace API');
+
+function makeShellEnv(saved) {
+  const dataset = {};
+  const buttons = {};
+  for (const id of ['plan', 'language', 'company', 'ai']) {
+    const attrs = {}, handlers = {};
+    buttons[id] = { attrs, handlers, setAttribute: (k, v) => { attrs[k] = v; }, addEventListener: (t, fn) => { handlers[t] = fn; } };
+  }
+  const store = {};
+  const events = [];
+  const document = {
+    readyState: 'complete',
+    documentElement: { dataset },
+    getElementById: id => buttons[id.replace('workspace-', '')] || null,
+    addEventListener: () => {}
+  };
+  if (saved && saved !== 'plan') dataset.workspace = saved;
+  const window = { dispatchEvent: e => events.push(e.type) };
+  class CustomEvent { constructor(type) { this.type = type; } }
+  const localStorage = { setItem: (k, v) => { store[k] = v; } };
+  vm.runInNewContext(shellSource, { window, document, localStorage, CustomEvent });
+  return { api: window.PlannerWorkspace, dataset, buttons, store, events };
+}
+
+{
+  const env = makeShellEnv('company');
+  assert.ok(Object.isFrozen(env.api));
+  assert.equal(env.api.current(), 'company', 'restores the workspace set by the boot script');
+  assert.equal(env.buttons.company.attrs['aria-pressed'], 'true');
+  assert.equal(env.buttons.plan.attrs['aria-pressed'], 'false');
+  assert.deepEqual(env.events, [], 'boot sync does not dispatch planner-workspace-change');
+
+  env.buttons.language.handlers.click();
+  assert.equal(env.dataset.workspace, 'language');
+  assert.equal(env.store['personal-planner:active-workspace:v1'], 'language');
+  assert.equal(env.buttons.language.attrs['aria-pressed'], 'true');
+  assert.deepEqual(env.events, ['planner-workspace-change'], 'button click dispatches one event');
+
+  env.buttons.plan.handlers.click();
+  assert.ok(!('workspace' in env.dataset), 'plan removes data-workspace');
+  assert.equal(env.store['personal-planner:active-workspace:v1'], 'plan');
+  assert.equal(env.api.current(), 'plan');
+
+  assert.equal(env.api.set('unknown'), 'plan', 'unknown workspace falls back to plan');
+  env.api.set('ai', { notify: false });
+  assert.equal(env.events.length, 3, 'notify:false suppresses the event');
+}
+
+console.log('Module registry, Weather, Stock and workspace shell validation passed.');
