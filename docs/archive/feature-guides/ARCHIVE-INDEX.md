@@ -1,0 +1,15 @@
+# 第四批功能与协作文档归档索引
+
+归档日期：2026-12-10  
+来源分支：`main`  
+用途：保存第四批整理前的完整原始文档。以下文件不再作为日常维护入口；当前内容以对应主文档为准。
+
+| 原始文件 | 当前主文档 | 原始 Git Blob SHA |
+|---|---|---|
+| [home-weather-dashboard.md](home-weather-dashboard.md) | [功能与系统说明：天气看板](../../feature_and_system_guide.md#天气看板详细说明) | `ed19db381b779ac3985d6d8462f0379b6aaf59ef` |
+| [stock-dashboard.md](stock-dashboard.md) | [功能与系统说明：美股行情](../../feature_and_system_guide.md#美股七巨头行情看板详细说明) | `70b9b12d32a30bae034e9d307aaaad26a46feeee` |
+| [learning-meetings.md](learning-meetings.md) | [功能与系统说明：学习会议](../../feature_and_system_guide.md#学习会议详细说明) | `029b92f685c84b9fbe28705c9eda53dfb5377323` |
+| [user-role-mode.md](user-role-mode.md) | [功能与系统说明：入口模式](../../feature_and_system_guide.md#最外层入口与界面模式详细说明) | `752d343561f6f6a1e4e38043046f63bb194ff1c4` |
+| [ai_collaboration_guide.md](ai_collaboration_guide.md) | [AI 编码行为七项基本规定](../../ai-coding-behavior-standard.md#项目协作与实施约定) | `78672a8fcf41f20dea687c48dc50b6be69d355e1` |
+
+归档副本保留原始正文，不对历史记录进行回写。若需了解当前规则，请优先阅读表中主文档。

@@ -22,7 +22,7 @@
 | 技术架构、数据结构和关键实现 | [技术手册](docs/technical_manual.md) |
 | 部署、更新和故障排查 | [部署与故障排查](docs/deployment_and_troubleshooting.md) |
 | AI 编码行为（编码前必读） | [AI 编码行为七项基本规定](docs/ai-coding-behavior-standard.md) |
-| AI 协作开发约定 | [AI 协作开发指南](docs/ai_collaboration_guide.md) |
+| AI 协作开发约定 | [AI 编码行为七项基本规定](docs/ai-coding-behavior-standard.md)（含项目协作、数据安全和交付验证约定） |
 | 跨仓库统一代码审查标准 | [REVIEW.md](REVIEW.md) |
 | 日常开发规则（只使用 main） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
 | 仓库管理模块 | [仓库管理说明](docs/repository-management.md) |
@@ -44,9 +44,9 @@
 - **AI 工作管理（schema v2）：** 独立 AI 工具资料库，支持工具资料、1～5 星综合评分、搜索筛选、官网点击计数和 JSON 导入/导出；按当前决定仅使用浏览器 LocalStorage 与 JSON 文件进行备份/恢复，不提供 Supabase 云端同步。仓库中保留的旧云端表/API 仅为历史遗留，不属于当前功能路径。详见 [AI 工作管理设计](docs/ai-work-management.md)。
 - **开发日记：** 独立记录已经发生的活动，支持日/周浏览、空白日回顾、历史补记、编辑、删除、标题/详情/标签搜索（最多 50 条）和固定分类筛选；复用现有账号认证，日记数据独立于计划 JSON 备份和云端快照。详细设计与生产迁移记录见 [开发日记 V1](docs/development-diary.md)。
 - **仓库管理（V10.70.0）：** 独立维护 GitHub 仓库清单，支持手动 CRUD、分类/状态/优先级/特殊标记/备注、筛选统计、JSON 预览合并导入/导出、一键清空云端清单（二次确认，不删除 GitHub 仓库或原始备份），以及 GitHub 全量提取提示词。数据保存在 Supabase 独立私有表；本次复用既有 API，无新增 migration 或 Edge Function 部署。详见 [仓库管理说明](docs/repository-management.md)。
-- **首页天气看板：** 东京与横滨天气信息，细节见 [天气看板说明](docs/home-weather-dashboard.md)。
-- **学习会议（V10.73.20）：** 第一排「学习会议」作为正式模块入口，点击后在页面主体内切换显示，不再弹出 Popup；记录想参加的学习会议、讲座和展会；支持手动录入、AI 解析助手（选择月份并粘贴活动信息 → 复制提示词给 AI → 粘贴返回的 JSON，只导入所选月份内的活动）、按形式/费用/地域筛选和导出 `.ics`（加入 Google 日历等，时间按日本时间）。**当前为本地手动维护：** 数据保存在当前浏览器（localStorage），通过「导出 JSON 备份」「导入 JSON 文件」在设备间迁移，不经过 company-api、不进入计划备份或云端快照。云端方案（Supabase 表 `learning_meetings_data` + company-api `/learning-meetings`）保留在仓库中暂不使用。 详见 [学习会议说明](docs/learning-meetings.md)（含部署步骤和待测试清单）。
-- **启动入口与界面模式（V10.73.35）：** 启动页以「个人入口」「管理员入口」两张主卡片作为正式入口；测试画面降为页面右下角的简短辅助链接，直接打开 `test-screens.html`，无需登录，不属于管理员模块。个人/管理员身份在登录前选择，随后均使用现有数据库账号登录；管理员工作台包含数据管理、账号与同步、Agent 管理、系统维护、版本信息五个模块。个人/管理员选择只调整界面显示，不授予服务端权限。详见 [入口分流说明](docs/user-role-mode.md)。
+- **首页天气看板：** 东京与横滨天气信息，细节见[功能与系统说明](docs/feature_and_system_guide.md)中的天气看板详细说明。
+- **学习会议（V10.73.20）：** 第一排「学习会议」作为正式模块入口，点击后在页面主体内切换显示，不再弹出 Popup；记录想参加的学习会议、讲座和展会；支持手动录入、AI 解析助手（选择月份并粘贴活动信息 → 复制提示词给 AI → 粘贴返回的 JSON，只导入所选月份内的活动）、按形式/费用/地域筛选和导出 `.ics`（加入 Google 日历等，时间按日本时间）。**当前为本地手动维护：** 数据保存在当前浏览器（localStorage），通过「导出 JSON 备份」「导入 JSON 文件」在设备间迁移，不经过 company-api、不进入计划备份或云端快照。云端方案（Supabase 表 `learning_meetings_data` + company-api `/learning-meetings`）保留在仓库中暂不使用。 详见[功能与系统说明](docs/feature_and_system_guide.md)中的学习会议详细说明。
+- **启动入口与界面模式（V10.73.35）：** 启动页以「个人入口」「管理员入口」两张主卡片作为正式入口；测试画面降为页面右下角的简短辅助链接，直接打开 `test-screens.html`，无需登录，不属于管理员模块。个人/管理员身份在登录前选择，随后均使用现有数据库账号登录；管理员工作台包含数据管理、账号与同步、Agent 管理、系统维护、版本信息五个模块。个人/管理员选择只调整界面显示，不授予服务端权限。详见[功能与系统说明](docs/feature_and_system_guide.md)中的入口模式详细说明。
 - **测试画面：** 从启动入口页右下角的「测试画面」辅助链接进入测试画面列表（`test-screens.html`），无需登录或先进入管理员工作台；当前只有 `testNisa`（演练区，见 [testNisa 演练区说明](docs/testnisa-lab-preview.md)）。后续新增测试画面直接往 `test-screens.html` 的 `TEST_SCREENS` 列表配置里追加即可。
 - **运行日志与健康检查：** 在当前设备查看诊断信息；日志不作为业务数据上传云端。
 
@@ -84,7 +84,7 @@
 > - 没有特殊需求不要删除该分支，包括本地和远程；合并到 `main` 后也不按常规自动清理。
 > - 确需删除时，必须先获得仓库所有者的明确确认；AI 助手不得自行删除。
 
-- **美股七巨头行情：** 天气预报下方展示最近交易周的七只美股行情，细节见 [股票看板说明](docs/stock-dashboard.md)。
+- **美股七巨头行情：** 天气预报下方展示最近交易周的七只美股行情，细节见[功能与系统说明](docs/feature_and_system_guide.md)中的股票看板详细说明。
 
 ## GitHub 仓库管理状态
 

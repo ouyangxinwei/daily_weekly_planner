@@ -27,7 +27,7 @@
 - [Git 分支与日常开发规则](git-branching-workflow.md)：main-only 日常开发、按需验证和部署确认。
 - [AI 编码行为七项基本规定](ai-coding-behavior-standard.md)：编码前必读的项目侧入口。
 - [工程规范治理与审查](engineering/standards-governance.md) · [AI 编码行为基线审查记录](engineering/ai-coding-standard-audit.md)：共同规范映射/同步/反馈，以及固定代码基准审查证据。
-- [AI 协作开发指南](ai_collaboration_guide.md)：与 AI 协作开发的约定。
+- [AI 编码行为七项基本规定](ai-coding-behavior-standard.md)：编码前必读，包含项目协作、数据安全和交付验证约定。
 - [Agent 工作流实施指南](agent-workflow.md)：当前单 Agent 自动化实践及多 Agent 规划。
 - [AI Agent 系统设计](ai-agent-system.md)：独立 Agent 执行器和调度架构规划。
 - [夜间 E2E 测试说明](nightly-e2e-testing.md)：现有自动化测试运行说明。
@@ -35,19 +35,19 @@
 
 ## 3. 专项功能与子系统
 
+天气、股票、学习会议及个人/管理员入口的详细说明已统一收录于[功能与系统说明](feature_and_system_guide.md)，本节不再单独建立入口。
+
 - [仓库管理说明](repository-management.md)：仓库字段、私有云端存储、账号认证和 JSON 导入导出规则。
 - [AI 工作管理模块设计](ai-work-management.md)：AI 工具资料库、schema v2、本地数据与 JSON 备份/恢复。
 - [开发日记](development-diary.md)：开发日记的数据结构、认证和维护说明。
-- [学习会议](learning-meetings.md)：本地数据、JSON、日历导出及保留的云端接口说明。
-- [入口分流与界面模式](user-role-mode.md)：个人、管理员和测试画面的入口关系及权限边界。
 - [运行日志系统设计](runtime-logging.md)：日志基础设施、技术设计和阶段验收。
-- [天气看板](home-weather-dashboard.md)：天气数据来源和缓存规则。
-- [美股七巨头行情看板](stock-dashboard.md)：股票数据来源、交易周规则和缓存设计。
 - [外语学习工作区（中文）](language-learning-workspace.md) · [English](language-learning-workspace.en.md) · [日本語](language-learning-workspace.ja.md)。
 - [公司网站开发文档](company-website/README.md)：客户、项目、业务跟进、数据库、API 与阶段记录。
 - [testNisa 演练区](testnisa-lab-preview.md)：部署副本来源、迁移范围、安全边界和验收状态。
 
 ## 4. 历史设计、数据库资料与归档
+
+- [第四批功能与协作文档原始归档索引](archive/feature-guides/ARCHIVE-INDEX.md)：天气、股票、学习会议、入口模式及 AI 协作指南的原始版本。
 
 归档文档位于 `docs/archive/`，只作历史参考，不是当前开发入口；按历史设计、已完成项目、暂停项目和旧交接快照分类。暂停项目不代表已完成；当前状态以第 1 节核心文档和[未完成事项索引](project-management/pending-work.md)为准。
 

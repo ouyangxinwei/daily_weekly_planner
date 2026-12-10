@@ -1,3 +1,10 @@
+# Documentation consolidation: feature guides and AI collaboration rules — 2026-12-10
+
+- Consolidate the weather, stock, learning-meetings, and personal/admin entry guides into the feature and system guide, retaining data fields, caching, source limitations, security boundaries, historical issues, and pending tests.
+- Incorporate still-valid request templates, data compatibility, security, and verification rules from the AI collaboration guide into the AI coding standard. Obsolete project-background claims are not retained as current rules.
+- Preserve all five original documents unchanged under docs/archive/feature-guides/.
+- Update README and documentation navigation only; no application code, version, database, or deployment configuration is changed.
+
 # V10.73.35 Workspace Return Flow Regression Fix — 2026-12-03
 
 - Fix the shared logout handler so it safely clears password inputs only when the dynamically managed fields exist. This preserves the Firefox password-prompt fix while restoring return-to-entry behavior for both Personal and Admin workspaces.
