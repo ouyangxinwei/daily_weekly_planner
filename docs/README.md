@@ -12,7 +12,7 @@
 | 当前 JavaScript、数据分区、API/RPC 和关键实现 | [技术手册](technical_manual.md) | 当前实现说明，不作为未来语言的强制架构 |
 | Pages、PWA、Supabase 与服务部署排障 | [部署与故障排查](deployment_and_troubleshooting.md) | 操作和故障处理，不代替功能规格或部署证据 |
 | 历史需求、设计决策、验收与交付事实 | [开发历史档案](development-history.md) | 历史记录；历史状态不自动代表当前状态 |
-| 当前进度、未完成事项和下一步交接 | [未完成事项索引](project-management/pending-work.md) · [Planner Domain 重构专项交接](planner-domain-refactoring-handoff-2026-12-10.md) | 当前状态以此为准；2026-12-02 的旧交接快照已归档（见第 4 节） |
+| 当前进度、未完成事项和下一步交接 | [未完成事项索引](project-management/pending-work.md) · [Planner Domain 重构专项交接](planner-domain-refactoring-handoff-2026-12-10.md) | 唯一当前状态入口；专题交接补充具体实施细节 |
 
 - [仓库文档瘦身盘点与整理建议（2026-12-10）](document-cleanup-inventory-2026-12-10.md)：87 份 Markdown 文档的现状、重复关系、建议操作、保留理由和分批整理方案；第一轮已执行（8 份历史文档移入 `archive/`，未删除、未合并），执行记录见该文件第 14 节。
 
@@ -22,8 +22,8 @@
 - [深度重构评估报告（2026-12-09）](deep-refactoring-assessment-2026-12-09.md)：第一阶段仓库全面检查、架构风险、测试现状和后续重构建议。
 - [Planner Domain 重构专项交接（2026-12-10）](planner-domain-refactoring-handoff-2026-12-10.md)：Planner Domain 已完成批次、最新验收状态、兼容性约束及接手后的任务顺序。
 - [Planner Domain 重构过程记录：第 7～10 批（2026-12-10）](planner-domain-refactoring-log-2026-12-10.md)：从接手交接文档到第 7～10 批完成的完整流程、统一测试结果（Playwright 34 passed、静态校验与基线一致）和页面验收清单。
-- [设计文档与代码差异清单](project-management/doc-code-gap-list.md)：P-010 原始差异、批次处理及终态核对；历史审计基准与当前状态分开记录。
-- [版本管理与技术文档整理记录](project-management/version-and-technical-docs-review.md)：P-009 的版本决策、文档整理结果及仍保留的跨项目事项。
+- [设计文档与代码差异清单](project-management/doc-code-gap-list.md)：P-010 审计专题档案，保留原始差异、逐项复核和生产只读证据；当前状态以[未完成事项索引](project-management/pending-work.md)为准。
+- [版本管理与技术文档整理记录](project-management/version-and-technical-docs-review.md)：P-009 阶段/决策档案，保留历史版本快照、用户决策和跨项目边界；遗留事项的当前状态以[未完成事项索引](project-management/pending-work.md)为准。
 - [Git 分支与日常开发规则](git-branching-workflow.md)：main-only 日常开发、按需验证和部署确认。
 - [AI 编码行为七项基本规定](ai-coding-behavior-standard.md)：编码前必读的项目侧入口。
 - [工程规范治理与审查](engineering/standards-governance.md) · [AI 编码行为基线审查记录](engineering/ai-coding-standard-audit.md)：共同规范映射/同步/反馈，以及固定代码基准审查证据。
