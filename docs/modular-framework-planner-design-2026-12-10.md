@@ -1,6 +1,6 @@
 # 模块化框架：Planner 模块接入设计方案（2026-12-10）
 
-- 状态：**设计待用户审阅；本文不改代码**
+- 状态：**设计已批准；第 11a 批已实施，待页面验收；11b、11c 未开始**
 - 前置：第 1～10 批（含 3a、3b、10a、10b）均已通过用户页面验收，已有 9 个模块接入注册表。见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md) 和 [Company 接入设计方案](modular-framework-company-design-2026-12-10.md)
 - 核对对象：`main` @ `3726211`，只做了静态阅读
 
@@ -131,6 +131,40 @@
 | 文档相对链接检查 | 通过（0 个断链） |
 | E2E 和页面验证 | 未执行（只做了设计） |
 | GitHub Actions 和 Pages | 未检查 |
+
+## 9. 第 11a 批实施记录（2026-12-10）
+
+用户回复“开始 11a”。第 7 节的处理如下：
+- 第 1 项：不等 Planner Domain 第 6～10 批的页面验收，直接做 11a；
+- 第 2～4 项：按建议执行；
+- 第 5 项（E2E 由谁运行）：用户没有答复，本地按惯例不运行，标记为未执行。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `module-registry.js` | `register()` 增加可选项 `startNow`：当 `startNow === true` 且挂载点已经存在时，立即同步调用 `start`；否则仍然 `whenReady`。其他模块不受影响 |
+| `src/planner/planner-core.js` | 文件末尾原有的 3 行启动块（第 418～420 行）**原样**包进 `function boot(){...}`，后面加 `PlannerModules.register({id:'planner',name:'慢慢计划',owner:'',mount:'#app-shell',startNow:true,init:boot})`，没有注册表时直接 `boot()`。这一行是 IIFE 的最后一条语句，位置和原来的启动块相同。其余代码没改 |
+| `src/planner/README.md`（新增） | 模块说明 |
+| `sw.js` | `CACHE_NAME` 改为 `daily-weekly-planner-v10-73-56-planner-registry` |
+| `scripts/validate-module-registry.mjs` | 新增 11a 检查：<br>- vm 测试 `startNow`：页面仍在 `loading` 时，挂载点存在就在 `register()` 内同步启动，而且不登记 `DOMContentLoaded`；挂载点不存在时等待 DOM，之后状态为 `missing-mount`；出错时被隔离，状态为 `failed`；只有 `=== true` 才生效；<br>- `boot` 正好是原来的 3 行，顺序不变；<br>- 注册语句和挂载点；<br>- `boot()` 只在没有注册表时直接调用；<br>- `planner-core.js` 仍是普通同步脚本，`#app-shell` 和注册表都在它之前 |
+| `docs/modular-framework-baseline-and-contract-2026-12-10.md` | 契约第 5.1 节补充 `startNow` |
+
+**时机：** HTML 解析到 `planner-core.js` 时，`readyState` 是 `loading`，`#app-shell` 已经存在，所以 `startNow` 让 `boot` 在 `register()` 内立即执行，执行时机和顺序都和原来一样。唯一的区别是：如果 `boot` 抛错，原来是未捕获的异常，现在由注册表捕获，记录到 AppLogger，状态为 `failed`。`boot` 是脚本的最后一条语句，后面没有别的代码会因此少执行或多执行。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 92/92 通过 |
+| `scripts/validate-*.mjs` 和 `scripts/test-*.mjs` 全量 | 全部通过，0 失败（`test-plan-migration`、`test-one-star-memo-migration` 从 `planner-core.js` 中提取代码，也都通过） |
+| E2E：`planner`、`plan-user-journey`、`entry-flow`、`entry-flow-diagnostics`、`local-storage-fail-closed`、`module-workspaces-smoke`、`admin-workspace-navigation` 等 | **未执行** |
+| 页面验收 | **待用户完成**：见第 6 节的 7 项 |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及数据。
+
+**接入进度：** 10 个模块都已登记到注册表。Planner 分散的绑定（11b）和改用 `ctx`（11c）是否做，等 11a 验收后再决定。
 
 ---
 最后更新：2026-12-10

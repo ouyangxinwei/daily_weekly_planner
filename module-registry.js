@@ -3,6 +3,9 @@
 // A module calls window.PlannerModules.register({ id, name, owner, mount, init }).
 // The registry calls init(ctx) once after the DOM is ready and the mount element exists,
 // and isolates module errors so one failing module does not stop the others.
+// Optional startNow: true (batch 11a, used by Planner only) calls init synchronously inside
+// register() when the mount already exists, so a module that other scripts depend on keeps
+// its original timing; without the mount it waits for the DOM like every other module.
 (function (global) {
   'use strict';
   if (global.PlannerModules) return;
@@ -62,7 +65,8 @@
     if (modules.has(d.id)) throw new Error('PlannerModules: duplicate module id ' + d.id);
     const entry = { id: d.id, name: d.name || d.id, owner: d.owner || '', mount: d.mount, init: d.init, status: 'registered' };
     modules.set(d.id, entry);
-    whenReady(() => start(entry));
+    if (d.startNow === true && document.querySelector(entry.mount)) start(entry);
+    else whenReady(() => start(entry));
     return entry.id;
   }
 

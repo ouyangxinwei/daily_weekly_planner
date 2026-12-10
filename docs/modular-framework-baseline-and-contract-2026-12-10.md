@@ -1,6 +1,6 @@
 # 模块化框架重构：阶段 0 基线核对与阶段 1 最小接入契约方案（2026-12-10）
 
-- 状态：**第 1～10 批（含 3a、3b、10a、10b）均已通过用户页面验收，9 个模块已接入；Planner 接入设计待审阅，见 [Planner 接入设计方案](modular-framework-planner-design-2026-12-10.md)**
+- 状态：**第 1～10 批（含 3a、3b、10a、10b）均已通过用户页面验收；Planner 第 11a 批已实施，待页面验收，见 [Planner 接入设计方案](modular-framework-planner-design-2026-12-10.md) 第 9 节**
 - 依据：[新一轮模块化框架重构总方案与交接说明](modular-framework-refactoring-handoff-2026-12-10.md) 第 5、9 节
 - 核对对象：`main` @ `a7a3f77121fa88d9a245f6f93afd3a9b9a640bc4`
 - 用户已确认：本轮只做阶段 0 和阶段 1 方案；试点模块选 **Weather**，Planner 等第 6～10 批页面验收完成后再接入
@@ -81,6 +81,7 @@ window.PlannerModules.register({
 - 注册表只负责三件事：在挂载点存在时调用一次 `init`；捕获并报告模块错误；列出已注册模块，供健康检查和调试使用。
 - `ctx` 只暴露主系统公开的能力：`ctx.root`（挂载点元素）、`ctx.i18n`（可选，即 `PlannerI18n`）、`ctx.logger`（可选，即 `AppLogger`）、`ctx.reportError(err)`。
 - 未接入注册表的旧模块保持原样运行，以后逐个接入。
+- **可选项 `startNow: true`（第 11a 批补充）：** 挂载点已经存在时，在 `register()` 内同步调用 `init`，不等 `DOMContentLoaded`；挂载点不存在时，仍按默认规则等待。只用于“页面主体、其他脚本依赖其执行时机”的模块，目前只有 Planner 使用。其他模块不要使用，见 [Planner 接入设计方案](modular-framework-planner-design-2026-12-10.md) 第 3、4 节。
 
 ### 5.2 挂载点和显示
 

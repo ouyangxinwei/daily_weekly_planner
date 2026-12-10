@@ -8,7 +8,8 @@
 // Language Learning (ES module) registered with ctx.workspace on a static mount (batch 8)
 // Agent registered without shared context (batch 9)
 // Company registered as one module through company-module.js (batch 10a)
-// and Company reading auth, i18n and workspace through ctx with fallbacks (batch 10b).
+// Company reading auth, i18n and workspace through ctx with fallbacks (batch 10b)
+// and Planner registering its end-of-file boot block with startNow (batch 11a).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -84,6 +85,26 @@ function makeEnv(readyState) {
   assert.equal(started, 0, 'init waits for DOMContentLoaded while loading');
   env.listeners.DOMContentLoaded();
   assert.equal(started, 1);
+}
+
+// Batch 11a: startNow starts synchronously while the page is still loading when the mount exists.
+{
+  const env = makeEnv('loading');
+  const order = [];
+  env.window.PlannerModules.register({ id: 'now', mount: '#ok', startNow: true, init: () => order.push('now') });
+  order.push('after-register');
+  assert.deepEqual(order, ['now', 'after-register'], 'startNow calls init inside register()');
+  assert.equal(env.window.PlannerModules.list().find(m => m.id === 'now').status, 'started');
+  assert.equal(env.listeners.DOMContentLoaded, undefined, 'startNow with a mount does not wait for DOMContentLoaded');
+  env.window.PlannerModules.register({ id: 'now-missing', mount: '#missing', startNow: true, init: () => order.push('missing') });
+  assert.equal(typeof env.listeners.DOMContentLoaded, 'function', 'startNow without the mount waits for the DOM');
+  env.listeners.DOMContentLoaded();
+  assert.equal(env.window.PlannerModules.list().find(m => m.id === 'now-missing').status, 'missing-mount');
+  env.window.PlannerModules.register({ id: 'now-broken', mount: '#ok', startNow: true, init: () => { throw new Error('boom'); } });
+  assert.equal(env.window.PlannerModules.list().find(m => m.id === 'now-broken').status, 'failed', 'startNow errors are isolated');
+  assert.equal(env.errors.length, 1);
+  env.window.PlannerModules.register({ id: 'truthy-only', mount: '#ok', startNow: 1, init: () => order.push('truthy') });
+  assert.ok(!order.includes('truthy'), 'only startNow === true starts immediately');
 }
 
 // Batch 3a: workspace switching is owned by the host.
@@ -334,4 +355,20 @@ for (const [name, file] of Object.entries(companyParts)) {
 }
 assert.ok(companyContext.includes('export function setContext(ctx)'), 'company-context exports setContext');
 
-console.log('Module registry validation passed for all registered modules (weather, stock, ai-management, diary, learning-meetings, repository-management, language-learning, agent, company) and the host workspace/auth context.');
+// Batch 11a: Planner registers its existing boot block with startNow; timing and load order are unchanged.
+const coreLines = core.split('\n');
+const bootStart = coreLines.findIndex(l => l.trim() === 'function boot(){');
+assert.ok(bootStart > 0, 'planner-core defines boot()');
+assert.ok(coreLines[bootStart + 1].trimStart().startsWith('const loggerBootTrace='), 'boot starts with the logger init, as before');
+assert.ok(coreLines[bootStart + 2].trimStart().startsWith('readCloudSettings();if(window.PlannerHealthCheck)'), 'boot keeps cloud settings and health check second');
+assert.ok(coreLines[bootStart + 3].trimStart().startsWith("if(activeModule==='plan')expireRandomPlans();") && coreLines[bootStart + 3].includes("navigator.serviceWorker.register('./sw.js')"), 'boot ends with render, timers and SW registration');
+assert.equal(coreLines[bootStart + 4].trim(), '}', 'boot block is exactly the original three lines');
+assert.equal(coreLines[bootStart + 5].trim(), "if(window.PlannerModules)window.PlannerModules.register({id:'planner',name:'慢慢计划',owner:'',mount:'#app-shell',startNow:true,init:boot});else boot();", 'Planner registers with startNow on #app-shell');
+assert.equal(coreLines[bootStart + 6].trim(), '})();', 'registration is the last statement of planner-core');
+assert.equal((core.match(/(?<!function )\bboot\(\)/g) || []).length, 1, 'boot() is called only as the no-registry fallback');
+assert.ok(html.includes('<script src="./src/planner/planner-core.js"></script>'), 'planner-core stays a plain synchronous script');
+assert.ok(html.indexOf('id="app-shell"') < html.indexOf('src="./src/planner/planner-core.js"'), '#app-shell exists before planner-core runs');
+assert.ok(html.indexOf('src="./module-registry.js"') < html.indexOf('src="./src/planner/planner-core.js"'), 'registry loads before planner-core');
+assert.ok(registrySource.includes("if (d.startNow === true && document.querySelector(entry.mount)) start(entry);"), 'registry implements startNow');
+
+console.log('Module registry validation passed for all registered modules (weather, stock, ai-management, diary, learning-meetings, repository-management, language-learning, agent, company, planner) and the host workspace/auth context.');
