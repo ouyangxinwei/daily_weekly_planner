@@ -9,7 +9,8 @@
 // Agent registered without shared context (batch 9)
 // Company registered as one module through company-module.js (batch 10a)
 // Company reading auth, i18n and workspace through ctx with fallbacks (batch 10b)
-// and Planner registering its end-of-file boot block with startNow (batch 11a).
+// Planner registering its end-of-file boot block with startNow (batch 11a)
+// and Planner running its former top-level statements from startPlanner in the original order (batch 11b).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -363,12 +364,34 @@ assert.ok(coreLines[bootStart + 1].trimStart().startsWith('const loggerBootTrace
 assert.ok(coreLines[bootStart + 2].trimStart().startsWith('readCloudSettings();if(window.PlannerHealthCheck)'), 'boot keeps cloud settings and health check second');
 assert.ok(coreLines[bootStart + 3].trimStart().startsWith("if(activeModule==='plan')expireRandomPlans();") && coreLines[bootStart + 3].includes("navigator.serviceWorker.register('./sw.js')"), 'boot ends with render, timers and SW registration');
 assert.equal(coreLines[bootStart + 4].trim(), '}', 'boot block is exactly the original three lines');
-assert.equal(coreLines[bootStart + 5].trim(), "if(window.PlannerModules)window.PlannerModules.register({id:'planner',name:'慢慢计划',owner:'',mount:'#app-shell',startNow:true,init:boot});else boot();", 'Planner registers with startNow on #app-shell');
+assert.equal(coreLines[bootStart + 5].trim(), "if(window.PlannerModules)window.PlannerModules.register({id:'planner',name:'慢慢计划',owner:'',mount:'#app-shell',startNow:true,init:startPlanner});else startPlanner();", 'Planner registers startPlanner with startNow on #app-shell (11b)');
 assert.equal(coreLines[bootStart + 6].trim(), '})();', 'registration is the last statement of planner-core');
-assert.equal((core.match(/(?<!function )\bboot\(\)/g) || []).length, 1, 'boot() is called only as the no-registry fallback');
+assert.equal((core.match(/(?<!function )\bboot\(/g) || []).length, 1, 'boot is called only from startPlanner (11b)');
 assert.ok(html.includes('<script src="./src/planner/planner-core.js"></script>'), 'planner-core stays a plain synchronous script');
 assert.ok(html.indexOf('id="app-shell"') < html.indexOf('src="./src/planner/planner-core.js"'), '#app-shell exists before planner-core runs');
 assert.ok(html.indexOf('src="./module-registry.js"') < html.indexOf('src="./src/planner/planner-core.js"'), 'registry loads before planner-core');
 assert.ok(registrySource.includes("if (d.startNow === true && document.querySelector(entry.mount)) start(entry);"), 'registry implements startNow');
+
+// Batch 11b: the former top-level statements run from named functions, in the original order, before boot.
+const plannerSteps = ['bindEntryActions', 'bindModuleSwitchAndTheme', 'connectCloudConfig', 'bindCloudSyncButtons', 'restoreSortOrder', 'bindCategoryManagement', 'installActionTracing', 'bindPlanControls', 'bindCloudAccount', 'startReleaseAndVersionInfo', 'bindAutomationTests'];
+assert.ok(core.includes('    function startPlanner(ctx){\n      ' + plannerSteps.map(n => n + '();').join('') + '\n      boot(ctx);\n    }\n'), 'startPlanner runs the steps in the original order, then boot');
+const stepBody = name => { const i = core.indexOf('    function ' + name + '(){\n'); assert.ok(i > 0, name + ' is defined'); return core.slice(i, core.indexOf('\n    }\n', i)); };
+for (const [name, marker] of [
+  ['bindEntryActions', "$('access-form')?.addEventListener('submit'"],
+  ['bindModuleSwitchAndTheme', 'initTheme();'],
+  ['connectCloudConfig', 'window.PlannerAuth.setConfigProvider(getCloudConfig);'],
+  ['bindCloudSyncButtons', "$('sync-upload')?.addEventListener('click',uploadCloudState);"],
+  ['restoreSortOrder', "$('sort-order').value=loadSortMode();"],
+  ['bindCategoryManagement', "$('category-delete-confirm').addEventListener('click',confirmDeleteCategory);"],
+  ['installActionTracing', 'setter(__plannerTraceWrap(name,original,resolveName))'],
+  ['bindPlanControls', "$('notice-undo').addEventListener('click',undoLastAction);"],
+  ['bindCloudAccount', "$('sync-logout').addEventListener('click'"],
+  ['startReleaseAndVersionInfo', 'refreshRuntimeVersion();'],
+  ['bindAutomationTests', "$('open-automation-tests').addEventListener('click'"]
+]) {
+  assert.ok(stepBody(name).includes(marker), name + ' contains ' + marker);
+  assert.equal(core.split(marker).length, 2, marker + ' appears once');
+}
+assert.ok(core.indexOf('const __plannerTraceOriginals=') < core.indexOf('    function installActionTracing(){'), 'trace originals are captured before the tracing step is defined');
 
 console.log('Module registry validation passed for all registered modules (weather, stock, ai-management, diary, learning-meetings, repository-management, language-learning, agent, company, planner) and the host workspace/auth context.');

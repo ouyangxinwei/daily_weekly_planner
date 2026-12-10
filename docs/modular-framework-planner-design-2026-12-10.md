@@ -1,6 +1,6 @@
 # 模块化框架：Planner 模块接入设计方案（2026-12-10）
 
-- 状态：**设计已批准；第 11a 批已实施，待页面验收；11b、11c 未开始**
+- 状态：**设计已批准；第 11a 批用户验收通过；第 11b 批已实施，待页面验收；11c 未决定**
 - 前置：第 1～10 批（含 3a、3b、10a、10b）均已通过用户页面验收，已有 9 个模块接入注册表。见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md) 和 [Company 接入设计方案](modular-framework-company-design-2026-12-10.md)
 - 核对对象：`main` @ `3726211`，只做了静态阅读
 
@@ -159,12 +159,54 @@
 | `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 92/92 通过 |
 | `scripts/validate-*.mjs` 和 `scripts/test-*.mjs` 全量 | 全部通过，0 失败（`test-plan-migration`、`test-one-star-memo-migration` 从 `planner-core.js` 中提取代码，也都通过） |
 | E2E：`planner`、`plan-user-journey`、`entry-flow`、`entry-flow-diagnostics`、`local-storage-fail-closed`、`module-workspaces-smoke`、`admin-workspace-navigation` 等 | **未执行** |
-| 页面验收 | **待用户完成**：见第 6 节的 7 项 |
+| 页面验收 | **用户确认通过（2026-12-10）**：第 6 节的 7 项 |
 | GitHub Actions 和 Pages | 未检查 |
 
 **回滚：** 还原本批提交即可，不涉及数据。
 
 **接入进度：** 10 个模块都已登记到注册表。Planner 分散的绑定（11b）和改用 `ctx`（11c）是否做，等 11a 验收后再决定。
+
+## 10. 第 11b 批实施记录（2026-12-10）
+
+11a 页面验收通过后，用户回复“开始 11b”。
+
+**核对时发现的约束：** 原文件第 362～382 行的追踪代码（`installActionTracing` 的原内容）会把 `load`、`save`、`switchModule`、`openDialog`、`closeDialog`、`undoLastAction`、`exportBackup`、`confirmDeleteCategory` 等 23 个函数**替换**为带 AppLogger 追踪的版本。所以：
+- 在它之前直接传函数引用绑定的事件（分类管理中的 `confirmDeleteCategory`），用的是**未追踪**版本；
+- 在它之后绑定的，用的是追踪版本。
+
+如果把所有绑定都挪到追踪之后，分类删除确认会多出追踪日志。因此本批把追踪代码本身也作为一个步骤，放在原来的相对位置。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `src/planner/planner-core.js` | 脚本顶层原有的 72 条立即执行语句（不含声明）原样移进 11 个命名函数，加上紧挨着它们的说明注释一起移动。`startPlanner(ctx)` 按原顺序调用这 11 个函数，最后调用 `boot`：<br>`bindEntryActions` → `bindModuleSwitchAndTheme` → `connectCloudConfig` → `bindCloudSyncButtons` → `restoreSortOrder` → `bindCategoryManagement` → `installActionTracing` → `bindPlanControls` → `bindCloudAccount` → `startReleaseAndVersionInfo` → `bindAutomationTests` → `boot`。<br>注册改为 `init:startPlanner`，没有注册表时直接 `startPlanner()`。所有函数和变量声明都没改，也没有改变顺序 |
+| `src/planner/README.md` | 写明启动步骤，以及追踪步骤对顺序的约束 |
+| `sw.js` | `CACHE_NAME` 改为 `daily-weekly-planner-v10-73-57-planner-startup-steps` |
+| `scripts/validate-module-registry.mjs` | 11a 的注册断言改为 `startPlanner`。新增 11b 检查：<br>- `startPlanner` 中的调用顺序；<br>- 每个步骤包含代表性语句，而且该语句在文件中只出现一次；<br>- 追踪用的原始函数表在追踪步骤之前就已捕获 |
+
+**为什么移动后行为不变：**
+- 被移动的都是“立即执行”的语句；所有 `const`/`let` 声明和函数声明都留在原处。
+- 这些语句移到文件末尾执行时，所有声明都已经初始化，不会因为 TDZ 报错。
+- 这些语句只修改 DOM、事件、存储和计时器，不会给后面声明的初始值提供数据。
+- 所有声明的初始值也不依赖这些语句的结果：初始值只有 DOM 查询、常量、对象、`Object.create(null)` 和 `APP_VERSION` 计算，被移动的语句不改变这些值。
+- 执行时机由 `startNow` 保证，仍是 HTML 解析到该脚本时同步执行。
+- 唯一的区别和 11a 一样：如果某一步抛错，现在由注册表捕获并记录，状态为 `failed`，后续步骤不执行。原来是未捕获的异常，同样会导致脚本后续部分都不执行。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| 语法解析核对（临时脚本，未提交；用本地 `node_modules/playwright` 自带的 Babel 解析器） | 通过：<br>- 按 `startPlanner` 的调用顺序展开 11 个函数体，得到的 72 条语句和原文件顶层的 72 条语句**逐条相同、顺序相同**；<br>- 原有的 137 个顶层声明（不含新增函数）**逐条相同、顺序相同**；<br>- 顶层只剩注册这一条语句；<br>- 新函数名在原文件中都没有出现过，不会覆盖已有函数 |
+| `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 92/92 通过 |
+| `scripts/validate-*.mjs` 和 `scripts/test-*.mjs` 全量 | 全部通过，0 失败 |
+| E2E：`planner`、`plan-user-journey`、`entry-flow`、`entry-flow-diagnostics`、`local-storage-fail-closed`、`module-workspaces-smoke`、`admin-workspace-navigation` 等 | **未执行** |
+| 页面验收 | **待用户完成**：第 6 节的 7 项，另外再验一项：<br>8. 在“管理分类”里删除一个分类（确认删除），能正常删除 |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及数据。
+
+**后续：** 11c（`PlannerI18n`、`AppLogger` 改为优先用 `ctx`）是否做，等 11b 验收后再决定。
 
 ---
 最后更新：2026-12-10
