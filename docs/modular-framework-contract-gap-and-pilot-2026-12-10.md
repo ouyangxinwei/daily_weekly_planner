@@ -299,4 +299,13 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 1. 切换 English / 日本語 / 中文，天气卡片的标题、按钮、状态、城市名、天气描述、出行建议和日期都跟着变。
 2. 刷新后语言保持，天气数据正常。
 
+## 17. 实施记录：D4 外语学习样式静态引入
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施；页面验收已计入 P-016，暂不阻塞 |
+| 改动 | `index.html` 在 `<head>` 末尾加 `<link … language-workspace.css data-lw-style>`（就是原来 JS 插入的位置，层叠顺序不变）；`language-workspace.js` 删除插入代码；README、基线文档 D4 行；`sw.js` CACHE_NAME → `v10-73-66-language-css-static` |
+| 检查 | `validate-module-registry.mjs` 新增：样式表只引入一次、位于 `</head>` 前、模块不再插入；D3 检查继续确认它在 `APP_FILES` 中。E2E **未执行** |
+| 页面验收 | 打开外语学习，样式与之前一致（卡片、按钮、移动端布局） |
+
 最后核对日期：2026-12-10

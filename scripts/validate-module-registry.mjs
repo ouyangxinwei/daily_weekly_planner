@@ -712,6 +712,11 @@ for (const [name, marker] of [
 }
 assert.ok(core.indexOf('const __plannerTraceOriginals=') < core.indexOf('    function installActionTracing(){'), 'trace originals are captured before the tracing step is defined');
 
+// D4: Language Learning styles are a static <link> at the end of <head>, no longer injected by the module.
+assert.ok(/<link rel="stylesheet" href="\.\/src\/language-learning\/language-workspace\.css" data-lw-style>\n<\/head>/.test(html), 'index.html loads the Language Learning stylesheet last in <head>, where the injected link used to go');
+assert.ok(!/createElement\('link'\)/.test(language) && !language.includes('document.head.append'), 'Language Learning no longer injects its stylesheet');
+assert.equal((html.match(/language-workspace\.css/g) || []).length, 1, 'the stylesheet is linked once');
+
 // D3: sw.js APP_FILES must list every local file the page loads: <script src>/<link href> in index.html,
 // the ES modules they import, and stylesheets that modules inject at runtime. A missing entry breaks offline use.
 {

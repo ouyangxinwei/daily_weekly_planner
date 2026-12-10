@@ -891,11 +891,7 @@ function init(ctx) {
   }
   const app = $('app-shell'), header = app?.querySelector('.top');
   if (!app || !header) return;
-  if (!document.querySelector('link[data-lw-style]')) {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet'; link.href = './src/language-learning/language-workspace.css'; link.dataset.lwStyle = '';
-    document.head.append(link);
-  }
+  // D4: the stylesheet is a static <link data-lw-style> at the end of <head> in index.html.
   let root = rootEl();
   if (!root) {
     root = document.createElement('section');
