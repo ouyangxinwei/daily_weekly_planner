@@ -312,7 +312,7 @@
 
 - company-api still returned NOT_FOUND after deployment (cause under investigation). Learning meetings now bypass company-api and are stored in this browser (localStorage `planner:learning_meetings`), so no cloud is needed.
 - Adds "Export JSON backup" and "Import JSON file" for backups and moving between devices; imports use the same preview as the AI helper and skip same title + date.
-- The cloud design (migration and the company-api /learning-meetings routes) stays in the repo but is no longer called by the front end; see docs/learning-meetings.md to restore it.
+- The cloud design (migration and the company-api /learning-meetings routes) stays in the repo but is no longer called by the front end; see docs/archive/feature-guides/learning-meetings.md to restore it.
 
 # V10.71 Learning meetings — 2026-11-27 (committed directly to main; migration / company-api deployment and testing pending)
 
@@ -320,7 +320,7 @@
 - AI parsing helper: copy the provided prompt to an AI, paste the returned JSON back, preview and import in bulk; entries missing required fields or duplicating an existing title and date are skipped.
 - .ics export (single or all): timed events are converted to UTC, all-day end dates follow the exclusive-end rule, and files include DTSTAMP, stable UIDs and 75-octet line folding. Google Calendar ignores reminders on import.
 - Data is stored in the private learning_meetings_data table via company-api GET/PUT /learning-meetings with existing credential checks, separate from planner backups and snapshots.
-- Requires applying migration 20261127090000_learning_meetings_cloud.sql and redeploying company-api. Deployment steps and the test checklist are in docs/learning-meetings.md.
+- Requires applying migration 20261127090000_learning_meetings_cloud.sql and redeploying company-api. Deployment steps and the test checklist are in docs/archive/feature-guides/learning-meetings.md.
 
 # V10.70 Bulk clear repository list and GitHub full export — 2026-11-26 (merged to main; Actions and Pages deployment succeeded; local manual acceptance pending)
 
@@ -335,7 +335,7 @@
 - Account & Sync gains "Switch role"; signing out clears the role so the next sign-in asks again.
 - This only changes what is shown; it is not access control. The role is stored in this browser only (planner:user_role) and is never synced or backed up.
 - The role is applied before first paint to avoid flicker; the dialog supports the dark theme and Chinese/English/Japanese. Adds role-control.js to the offline cache.
-- Only syntax checks and CI static validators were run; the browser test checklist is in docs/user-role-mode.md.
+- Only syntax checks and CI static validators were run; the browser test checklist is in docs/archive/feature-guides/user-role-mode.md.
 
 # V10.68 Private cloud repository management — 2026-11-26 (migration applied, company-api v10 deployed; Pages deployed; browser acceptance pending)
 
