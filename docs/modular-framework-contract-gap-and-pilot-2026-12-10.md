@@ -314,7 +314,7 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施（2026-12-10，用户要求）；页面验收和 E2E 未执行 |
+| 状态 | 已实施（2026-12-10，用户要求）；**用户页面验收通过（2026-12-10）**，用户标记为已完成；E2E 本地未执行 |
 | 改动 | `planner-core.js`：`startPlanner` 先保存 `ctx.root` 和 `ctx.reportError`；退出登录时隐藏的主界面改为 `ctx.root`（没有 ctx 时按 id 查找）；本地存储 5 处失败调用 `report()`：`load`（读取失败、数据无法识别，各 2 处）、`save`（写入失败 1 处）。`sw.js` CACHE_NAME → `v10-73-70-planner-ctx` |
 | 不上报 | 云端上传 / 下载失败：已各自写入 `AppLogger.error('Cloud', …)`，按“只报一次”规则不再重复；登录失败、导入文件无效属于用户操作，不报 |
 | 未改动 | 其他 `document.getElementById` 查找（登录框、对话框等在 `#app-shell` 之外，换成 `ctx.root` 没有意义）；`PlannerI18n`、`AppLogger` 的直接使用（即 11c，未做）；LocalStorage key、云端 RPC |
