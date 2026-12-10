@@ -20,6 +20,7 @@
 
 - [主系统与独立业务模块开发规范](module-development-standard.md)：按“一个模块一个负责人”组织开发；说明主系统职责、公共资源调用、模块独立实现、测试和交付流程。
 - [现有业务模块盘点（2026-12-10）](module-inventory-2026-12-10.md)：基于 main 当前代码盘点 10 个模块、主入口、公共能力、主要耦合点、测试覆盖和后续整理顺序。
+- [新一轮模块化框架重构总方案与交接说明（2026-12-10）](modular-framework-refactoring-handoff-2026-12-10.md)：解释重构目标、最终状态、永久备份分支、接手步骤、试点流程、实施约束和验收标准，供其他开发者或 AI 接手。
 
 ## 2. 项目管理与工程规范
 
@@ -29,7 +30,7 @@
 - [Planner Domain 重构过程记录：第 7～10 批（2026-12-10）](planner-domain-refactoring-log-2026-12-10.md)：从接手交接文档到第 7～10 批完成的完整流程、统一测试结果（Playwright 34 passed、静态校验与基线一致）和页面验收清单。
 - [设计文档与代码差异清单](project-management/doc-code-gap-list.md)：P-010 审计专题档案，保留原始差异、逐项复核和生产只读证据；当前状态以[未完成事项索引](project-management/pending-work.md)为准。
 - [版本管理与技术文档整理记录](project-management/version-and-technical-docs-review.md)：P-009 阶段/决策档案，保留历史版本快照、用户决策和跨项目边界；遗留事项的当前状态以[未完成事项索引](project-management/pending-work.md)为准。
-- [Git 分支与日常开发规则](git-branching-workflow.md)：main-only 日常开发、按需验证和部署确认。
+- [Git 分支与日常开发规则](git-branching-workflow.md)：main-only 日常开发、永久备份规则、按需验证和部署确认。
 - [工程规范治理与审查](engineering/standards-governance.md) · [AI 编码行为基线审查记录](engineering/ai-coding-standard-audit.md)：共同规范映射/同步/反馈，以及固定代码基准审查证据。
 - [AI 编码行为七项基本规定](ai-coding-behavior-standard.md)：编码前必读，包含项目协作、数据安全和交付验证约定。
 - [Agent 工作流实施指南](agent-workflow.md)：当前单 Agent 自动化实践及多 Agent 规划。
@@ -73,6 +74,6 @@
 2. 产品规范维护稳定业务规则；功能说明维护当前用户可见行为；技术手册维护当前实现；历史档案记录当时事实。
 3. 专项文档只保存确有独立复杂度的子系统细节、阶段记录或验收证据。
 4. README 和项目总览只保留必要摘要与导航，不重复整份功能清单或技术说明。
-5. 文档中的当前版本、缓存标识、部署状态等易变信息，修改时对照当前代码或实际记录；历史记录保留当时版本，不回写成当前状态。
+5. 文档中的当前版本、缓存标识、部署状态等易变信息，修改时对照当前代码或实际记录；历史记录保留当时版本，不回写。
 6. 不因文档整理而删除有价值的历史记录、迁移脚本、旧设计或用户已确认的未完成事项。
 7. 纯 Markdown 整理不升级应用版本；版本发布按 [Git 分支与日常开发规则](git-branching-workflow.md)执行。
