@@ -1,6 +1,6 @@
 // Stage 3-A (V10.56): company transactions, business documents and private
 // attachments. Uses company-api only; nothing is written to planner storage.
-import { auth as hostAuth } from './company-context.js';
+import { auth as hostAuth, root as hostRoot, reportError, reportApiError } from './company-context.js';
 import {
   CURRENCIES, DOCUMENT_STATUSES, DOCUMENT_TYPES, FILE_ACCEPT_ATTRIBUTE, FILE_MAX_BYTES,
   TRANSACTION_DIRECTIONS, TRANSACTION_STATUSES, filterDocuments, filterTransactions,
@@ -100,12 +100,12 @@ let startRecords = null;
     if (body !== undefined) { headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); }
     let response;
     try { response = await fetch(baseUrl(a) + '/functions/v1/' + API + path, options); }
-    catch { throw new Error(t('failed')); }
+    catch (e) { reportError(e, 'records-' + method.toLowerCase()); throw new Error(t('failed')); }
     let payload = {}; try { payload = await response.json(); } catch {}
     if (!response.ok) {
       const code = typeof payload?.error === 'string' ? payload.error : 'INTERNAL_ERROR';
       const error = new Error(code === 'RECORD_IN_USE_OR_INVALID_RELATION' ? t('relationError') : t(ERROR_KEYS[code] || 'failed'));
-      error.code = code; throw error;
+      error.code = code; reportApiError(error, 'records-' + method.toLowerCase(), code); throw error;
     }
     return payload?.data;
   }
@@ -143,7 +143,7 @@ let startRecords = null;
   function moneyText(record) { const micros = parseAmountMicros(record.amount); return micros === null ? '—' : record.currency + ' ' + formatAmountMicros(micros, record.currency); }
 
   function install() {
-    const host = $('company-workspace-root'), nav = $('cw-business-nav');
+    const host = hostRoot(), nav = $('cw-business-nav');
     if (!host || !nav || $('cw-records-panel')) return false;
     TABS.forEach(key => {
       const tab = btn(t(key), 'cw-business-tab', () => window.CompanyBusiness?.switchTab(key));
@@ -532,8 +532,12 @@ let startRecords = null;
       try {
         // Signed upload URL: the one-time token in the URL authorizes this single object.
         response = await fetch(signed.upload_url, { method: 'PUT', headers: { apikey: a.key, 'Content-Type': check.mimeType, 'x-upsert': 'false' }, body: file, cache: 'no-store' });
-      } catch { throw new Error(t('uploadFailed')); }
-      if (!response.ok) throw new Error(response.status === 413 ? t('fileTooLarge') : t('uploadFailed'));
+      } catch (e) { reportError(e, 'records-upload'); throw new Error(t('uploadFailed')); }
+      if (!response.ok) {
+        const error = new Error(response.status === 413 ? t('fileTooLarge') : t('uploadFailed'));
+        if (response.status !== 413) reportError(error, 'records-upload');
+        throw error;
+      }
       try {
         await api('/files', 'POST', { ...descriptor, path: signed.path });
       } catch (failure) {

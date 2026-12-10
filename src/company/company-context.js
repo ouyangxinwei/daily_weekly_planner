@@ -24,3 +24,26 @@ export function isCompanyWorkspace() {
   const current = context?.workspace?.current?.() ?? document.documentElement.dataset.workspace;
   return current === 'company';
 }
+
+// Rollout R4: the Company mount (ctx.root, or the static element when the registry is absent).
+export function root() {
+  return context?.root || document.getElementById('company-workspace-root');
+}
+
+// Rollout R4: report a failure through ctx.reportError; a no-op without the registry.
+export function reportError(error, action) {
+  if (typeof context?.reportError === 'function') context.reportError(error, action);
+}
+
+// API error codes that describe the user's input or account state, not a failure of the service.
+// They are shown to the user but not reported.
+const USER_STATE_CODES = new Set([
+  'AUTHENTICATION_FAILED', 'VALIDATION_ERROR', 'INVALID_JSON', 'REQUEST_TOO_LARGE', 'RECORD_NOT_FOUND',
+  'RECORD_IN_USE_OR_INVALID_RELATION', 'FILE_TOO_LARGE', 'FILE_TYPE_NOT_ALLOWED', 'INVALID_FILE_NAME',
+  'FILE_CONTENT_MISMATCH', 'INVALID_TRANSACTION_AMOUNT'
+]);
+
+// Report a failed Company API response unless its code is a user or account state.
+export function reportApiError(error, action, code) {
+  if (!USER_STATE_CODES.has(code)) reportError(error, action);
+}

@@ -561,7 +561,7 @@ for (const [name, file] of Object.entries(companyParts)) {
 }
 assert.ok(sw.includes("'./src/company/company-module.js'"), 'sw.js caches company-module.js');
 const website = fs.readFileSync(companyParts.website, 'utf8');
-assert.ok(website.includes("const existing=$(ROOT_ID);if(existing&&existing.childElementCount)return existing;") && website.includes("if(!existing)$('app-shell')?.querySelector('.top')?.insertAdjacentElement('afterend',root);"), 'website fills the static mount and still creates it when missing');
+assert.ok(website.includes("const existing=hostRoot();if(existing&&existing.childElementCount)return existing;") && website.includes("if(!existing)$('app-shell')?.querySelector('.top')?.insertAdjacentElement('afterend',root);"), 'website fills the static mount and still creates it when missing');
 for (const g of ['window.CompanyWebsite=Object.freeze(', 'window.CompanyBusiness = Object.freeze(', 'window.CompanyRecords = Object.freeze(']) {
   assert.ok(Object.values(companyParts).some(f => fs.readFileSync(f, 'utf8').includes(g)), 'kept global: ' + g);
 }
@@ -597,6 +597,47 @@ for (const [name, file] of Object.entries(companyParts)) {
   } finally { Object.assign(globalThis, saved); }
 }
 assert.ok(companyContext.includes('export function setContext(ctx)'), 'company-context exports setContext');
+
+// Rollout R4: the Company parts find the mount through company-context root() and report cloud failures
+// through reportError / reportApiError; user and account states (AUTHENTICATION_FAILED, VALIDATION_ERROR, ...) are not reported.
+const business = fs.readFileSync(companyParts.business, 'utf8');
+const records = fs.readFileSync(companyParts.records, 'utf8');
+for (const [name, src] of [['website', website], ['business', business], ['records', records]]) {
+  assert.ok(!src.includes("$('company-workspace-root')") && !src.includes('$(ROOT_ID)'), name + ' finds the mount only through company-context root()');
+  assert.match(src, /import \{[^}]*root as hostRoot, reportError, reportApiError \} from '\.\/company-context\.js';/, name + ' imports root, reportError and reportApiError');
+}
+assert.match(website, /catch\(e\)\{reportError\(e,'website-'\+method\.toLowerCase\(\)\);throw new Error\('无法连接公司网站服务，请检查网络后重试。'\)\}/, 'website reports network failures and keeps the message');
+assert.match(website, /reportApiError\(error,'website-'\+method\.toLowerCase\(\),code\);throw error\}/, 'website reports failed API responses by code');
+assert.match(business, /catch \(e\) \{ reportError\(e, 'business-' \+ options\.method\.toLowerCase\(\)\); throw e; \}/, 'business reports network failures and rethrows the original error');
+assert.match(business, /reportApiError\(error, 'business-' \+ options\.method\.toLowerCase\(\), payload\.error\); throw error;/, 'business reports failed API responses by code');
+assert.match(records, /catch \(e\) \{ reportError\(e, 'records-' \+ method\.toLowerCase\(\)\); throw new Error\(t\('failed'\)\); \}/, 'records reports network failures');
+assert.match(records, /reportApiError\(error, 'records-' \+ method\.toLowerCase\(\), code\); throw error;/, 'records reports failed API responses by code');
+assert.match(records, /catch \(e\) \{ reportError\(e, 'records-upload'\); throw new Error\(t\('uploadFailed'\)\); \}/, 'records reports a failed file upload');
+assert.match(records, /if \(response\.status !== 413\) reportError\(error, 'records-upload'\);/, 'a file that is too large is a user error and is not reported');
+{
+  const load = new URL('../src/company/company-context.js', import.meta.url).href;
+  const saved = { window: globalThis.window, document: globalThis.document };
+  const staticMount = { id: 'company-workspace-root' };
+  globalThis.window = {};
+  globalThis.document = { documentElement: { dataset: {} }, getElementById: id => (id === 'company-workspace-root' ? staticMount : null) };
+  try {
+    const c = await import(load + '?r4=' + Date.now());
+    assert.equal(c.root(), staticMount, 'without ctx: root() falls back to the static mount');
+    c.reportError(new Error('ignored'), 'x');
+    const ctxRoot = { id: 'ctx' };
+    const reported = [];
+    c.setContext({ root: ctxRoot, reportError: (e, action) => reported.push([action, e.message]) });
+    assert.equal(c.root(), ctxRoot, 'root() prefers ctx.root');
+    c.reportError(new Error('offline'), 'business-get');
+    c.reportApiError(new Error('db down'), 'records-get', 'DATABASE_UNAVAILABLE');
+    c.reportApiError(new Error('busy'), 'website-get', 'RATE_LIMITED');
+    for (const code of ['AUTHENTICATION_FAILED', 'VALIDATION_ERROR', 'RECORD_IN_USE_OR_INVALID_RELATION', 'FILE_TOO_LARGE', 'FILE_TYPE_NOT_ALLOWED', 'INVALID_TRANSACTION_AMOUNT']) {
+      c.reportApiError(new Error(code), 'records-post', code);
+    }
+    c.reportApiError(new Error('unknown'), 'business-get', undefined);
+    assert.deepEqual(reported, [['business-get', 'offline'], ['records-get', 'db down'], ['website-get', 'busy'], ['business-get', 'unknown']], 'service failures are reported; user and account states are not');
+  } finally { Object.assign(globalThis, saved); }
+}
 
 // Batch 11a: Planner registers its existing boot block with startNow; timing and load order are unchanged.
 const coreLines = core.split('\n');

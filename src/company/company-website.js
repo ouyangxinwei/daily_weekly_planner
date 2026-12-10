@@ -1,4 +1,4 @@
-import { auth as hostAuth, isCompanyWorkspace, t as hostT } from './company-context.js';
+import { auth as hostAuth, isCompanyWorkspace, t as hostT, root as hostRoot, reportError, reportApiError } from './company-context.js';
 // Started by src/company/company-module.js through the module registry (batch 10a);
 // this file no longer boots itself. startWebsite keeps the original init() inside the IIFE.
 let startWebsite = null;
@@ -39,14 +39,14 @@ let startWebsite = null;
     if(body!==undefined){headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
     let response;
     try{response=await fetch(auth.url.replace(/\/+$/,'')+'/functions/v1/'+API_NAME+path,options)}
-    catch{throw new Error('无法连接公司网站服务，请检查网络后重试。')}
+    catch(e){reportError(e,'website-'+method.toLowerCase());throw new Error('无法连接公司网站服务，请检查网络后重试。')}
     let payload=null;try{payload=await response.json()}catch{}
-    if(!response.ok){const code=typeof payload?.error==='string'?payload.error:'INTERNAL_ERROR';const error=new Error(apiError(code));error.status=response.status;error.code=code;throw error}
+    if(!response.ok){const code=typeof payload?.error==='string'?payload.error:'INTERNAL_ERROR';const error=new Error(apiError(code));error.status=response.status;error.code=code;reportApiError(error,'website-'+method.toLowerCase(),code);throw error}
     return payload?.data;
   }
   function createRoot(){
     // index.html provides an empty static mount (batch 10a); fill it once. Create it only if missing.
-    const existing=$(ROOT_ID);if(existing&&existing.childElementCount)return existing;
+    const existing=hostRoot();if(existing&&existing.childElementCount)return existing;
     const root=existing||document.createElement('section');root.id=ROOT_ID;root.className='cw-root';root.setAttribute('aria-label','个人公司网站');
     root.innerHTML = `
       <div class="cw-shell">

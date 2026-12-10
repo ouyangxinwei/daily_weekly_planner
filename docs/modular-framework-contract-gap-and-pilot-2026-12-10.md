@@ -244,7 +244,7 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 
 | 项目 | 内容 |
 |---|---|
-| 状态 | 已实施，**待页面验收** |
+| 状态 | 已实施，**用户页面验收通过（2026-12-10）** |
 | 改动文件 | `src/learning-meetings/learning-meetings.js`、`src/learning-meetings/README.md`、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-63-rollout-r3`） |
 | 代码改动 | 工作区元素改用 `ctx.root`（打开、关闭、语言切换时判断是否可见，以及 Planner 调用的公开 `closeWorkspace()`）；本地数据无法读取（`load`）、保存失败（`save`）经 `ctx.reportError` 上报；没有注册表时读取失败仍写 `console.warn` |
 | 不上报 | 导入无效 JSON、表单校验错误、网址解析失败（用户输入） |
@@ -256,5 +256,26 @@ Stock 试点（方案 A、B）和 Weather 推广都已通过页面验收。按[�
 2. 从学习会议切换到计划、日记或其他工作区，学习会议界面正常关闭。
 3. 正常使用后，在控制台执行 `await AppLogger.list({ module: 'Module:learning-meetings' })`，结果为空数组。
 4. （可选）导入一个无效 JSON：界面提示错误，第 3 项的查询结果仍为空。
+
+## 14. 实施记录：迁移 R4（company）
+
+| 项目 | 内容 |
+|---|---|
+| 状态 | 已实施，**待页面验收** |
+| 改动文件 | `src/company/company-context.js`、`company-website.js`、`company-business.js`、`company-records-workspace.js`、`src/company/README.md`、`scripts/validate-module-registry.mjs`、`sw.js`（CACHE_NAME → `v10-73-64-rollout-r4`） |
+| company-context.js | 新增 `root()`（优先 `ctx.root`，否则按 id 查找静态挂载点）、`reportError(error, action)`（没有注册表时不做任何事）、`reportApiError(error, action, code)`（按错误码判断是否上报） |
+| 三个部分 | 按 id 查找根元素的 3 处改为 `root()`；各自的请求函数在网络失败和服务返回错误时上报一次，动作名 `website-<method>` / `business-<method>` / `records-<method>`；文件直传失败上报 `records-upload`（文件过大 413 不报）。动作名不含请求路径，因为路径里可能有搜索词 |
+| 不上报的错误码 | `AUTHENTICATION_FAILED`、`VALIDATION_ERROR`、`INVALID_JSON`、`REQUEST_TOO_LARGE`、`RECORD_NOT_FOUND`、`RECORD_IN_USE_OR_INVALID_RELATION`、`FILE_TOO_LARGE`、`FILE_TYPE_NOT_ALLOWED`、`INVALID_FILE_NAME`、`FILE_CONTENT_MISMATCH`、`INVALID_TRANSACTION_AMOUNT`；限流、数据库或存储不可用、服务器错误、未知错误码都上报 |
+| 未覆盖 | 分页读取时客户端发现条数不一致（“数据不完整”）的检查点没有单独上报；服务端返回 `LIST_INCOMPLETE` 时会上报。未登录、项目不匹配在发请求前就返回，不上报 |
+| 未改动 | `company-api` 调用、认证、数据格式、内部全局对象和事件、界面提示 |
+| 检查 | 静态检查；`company-context.js` 的行为测试（`root()` 优先 `ctx.root`、没有 ctx 时回退；服务错误上报、账号和输入类错误码不报）；Company 模块加载冒烟（注册到 `#company-workspace-root`，三个全局对象存在）。三个部分代码较大，未做假 DOM 行为测试，靠 5 个 Company E2E spec（GitHub Actions 手动工作流）覆盖；E2E **未执行** |
+
+页面验收清单：
+1. 进入个人公司：客户列表、搜索、筛选、新增、编辑、删除正常。
+2. 业务标签（项目、跟进、任务、概览、决策中心等）切换和增删改正常。
+3. 记录标签（交易、文件、现金流）正常；上传一个小文件，再删除。
+4. 正常使用后，在控制台执行 `await AppLogger.list({ module: 'Module:company' })`，结果为空数组。
+5. （可选）删除一个仍被项目关联的客户：界面提示不能删除，第 4 项的查询结果仍为空。
+6. （可选）断网后点客户页的“刷新”：界面提示网络失败，日志里有 `website-get` 的 ERROR（若业务标签同时刷新，也会有 `business-get`）。
 
 最后核对日期：2026-12-10
