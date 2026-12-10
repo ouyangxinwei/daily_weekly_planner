@@ -117,3 +117,33 @@ Run #217 的完整 E2E 阶段在 25 分钟全局超时处终止。未运行的�
    - Playwright 全局超时改为可由环境变量分别配置，回归 60 分钟、稳定性 75 分钟。
 
 **验收边界：** 已通过 GitHub 回读核对 main 当前为三个提交、九个文件变更；Agent 脚本引用的 DOM ID 均已存在；工作流定义了两个独立 job，并分别调用 smoke 与 stability 命令。当前尚未执行新工作流，因此 Playwright 修复是否通过仍未确认。由于仓库没有可用的工作流手动 dispatch 操作，本次未擅自声称测试已启动；需要在 GitHub Actions 页面手动运行 **Manual Playwright regression and stability**。
+
+
+## 8. Run #219 最终验收结果（2026-12-10）
+
+- Workflow：[Run #219](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/48511276768)
+- Run ID：`48511276768`
+- Branch：`main`
+- Commit：`210dd66f91f7094f23ff2755ec8fafd446b2b726`
+- 总体结论：两个独立 Job 均成功（`browser-regression`、`stability`）。
+
+### 8.1 Browser regression
+
+- Company Navigation focused tests：2 passed。
+- 完整常规浏览器回归（排除 `@stability`）：105 passed。
+- 报告与诊断制品：`nightly-playwright-regression-219`（Artifact ID `16386142688`）。
+
+### 8.2 Stability
+
+- 输入时长：10 分钟。
+- 稳定性测试：1 passed，实际约 10.1 分钟。
+- 报告与诊断制品：`nightly-playwright-stability-219`（Artifact ID `16386552279`）。
+
+### 8.3 验收结论与边界
+
+本次运行确认本轮 AI Management 排序、Diary 入口、Planner 管理员定位器、Repository Management 测试进入流程、Agent 工作区 HTML 补齐，以及回归/稳定性 Job 解耦后的浏览器自动化验收通过。两个 Job 分别完成并成功上传制品。
+
+该结果仅覆盖本次 GitHub Actions 环境和已配置的 Playwright 场景，不代表生产 Supabase/RLS、真实云端账号、生产数据读写、所有模块的完整系统集成或所有浏览器环境均已验收。此前记录的认证上下文凭据暴露面、模块独立性和阶段 5 系统集成等工作仍按各自事项跟踪。
+
+- P-014：本轮 E2E 定向修复与自动化验收完成，可关闭该事项。
+- 其余项目遗留工作由用户另行安排其他维护者接手；本次验收不自动批准或启动其他重构/技术债事项。
