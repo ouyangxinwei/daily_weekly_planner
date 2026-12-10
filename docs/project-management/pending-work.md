@@ -120,14 +120,14 @@
 - **状态**：已完成（最低限度映射已覆盖本索引全部未完成事项；后续按实际任务维护）
 - **所属范围**：跨仓库（daily_weekly_planner + oooo_Dev_Standard）
 - **共同规范关联**：[1650 跨仓库实践反馈试点](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1600-STANDARD-MAINTENANCE/1650-CROSS-REPOSITORY-PRACTICE-PILOT.md)、[0920 AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。
-- **当前进度**：已创建 `standards-map.md` 和 `standards-feedback.md`；已核对共同规范库 main 的 0920、0930、0940、1650，并为本索引全部未完成事项补充最低限度的规范关联或“不适用/恢复时核对”说明。
+- **当前进度**：已建立统一的 `standards-governance.md`（包含规范映射与反馈机制）；已核对共同规范库 main 的 0920、0930、0940、1650，并为本索引全部未完成事项补充最低限度的规范关联或“不适用/恢复时核对”说明。
 - **已完成内容**：映射入口、反馈分类/状态/模板及未核实领域标记已建立；本索引中 P-010、P-002、P-003、P-005、P-007、P-008、P-009 均已关联现有规范入口，P-006 标记为当前项目专属规划事项。
 - **未完成内容**：暂无本项必须继续完成的工作。后续真实开发中如发现映射遗漏或规范缺口，按反馈记录流程增量维护；不要求为现有每项未完成任务开展深度审查。
 - **下一步**：本项已完成；后续维护所有未完成事项时，按其“共同规范关联”字段查阅对应规范，未命中再定向核对。
 - **专题文档**：
-  - [慢慢计划：共同规范库关联试点](../engineering/standards-integration-pilot.md)
-  - [规范映射表](../engineering/standards-map.md)
-  - [规范反馈记录](../engineering/standards-feedback.md)
+  - [慢慢计划：共同规范库关联试点](../engineering/standards-governance.md)
+  - [规范映射表](../engineering/standards-governance.md)
+  - [规范反馈记录](../engineering/standards-governance.md)
   - [共同规范库：跨仓库实践反馈试点](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1600-STANDARD-MAINTENANCE/1650-CROSS-REPOSITORY-PRACTICE-PILOT.md)
 - **完成确认日期**：2026-12-05
 
@@ -154,8 +154,8 @@
 - **未完成内容**：公司业务模块第三个关联单元（分析计算模块及输入数据完整性）及后续模块审查；既有潜在风险仍待决策/验证；E2E 与真实 Supabase 集成验证未完成。
 - **下一步**：保持暂停。用户明确要求恢复时，先读取进度台账和审查报告，从公司业务模块第三个关联单元开始；继续使用上述固定 Commit，不得自行更新基准。
 - **专题文档**：
-  - [基线审查进度台账](../engineering/ai-coding-standard-audit-progress.md)
-  - [基线审查报告](../engineering/ai-coding-standard-baseline-audit.md)
+  - [基线审查进度台账](../engineering/ai-coding-standard-audit.md)
+  - [基线审查报告](../engineering/ai-coding-standard-audit.md)
 - **最后核对日期**：2026-11-29
 
 ### P-004：AI 工作管理 Phase 1 浏览器验收

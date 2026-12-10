@@ -344,7 +344,7 @@ daily_weekly_planner/
 
 本次盘点是第一轮结构级检查。部分文件的内容重叠判断来自文件路径、标题、目录和内容摘要；真正合并前还需逐份检查全文、交叉链接、代码引用和自动化使用情况。
 
-**当前状态：第一轮归档与入口整理已完成；第二批 Company Website 的 31 份文档收敛已实施，原始资料保留在归档目录。其他批次尚未开始。**
+**当前状态：第一轮归档与入口整理、第二批 Company Website 31 份文档收敛、第三批 Engineering 6 份规范文档收敛均已实施；原始资料均保留在归档目录。第四批及以后尚未开始。**
 
 ## 14. 执行记录：第一轮（2026-12-10，仅归档）
 
@@ -434,3 +434,41 @@ daily_weekly_planner/
 - 已核验 Company Website 日常目录目标为 5 份 Markdown，归档目录包含 31 份原始文档及归档索引。
 - 本批关键文档相对链接检查：10 份文件、0 处断链；未执行全仓库链接扫描。
 - 未运行代码测试、Playwright 或应用构建；本批仅修改 Markdown。
+
+
+## 16. 执行记录：第三批 Engineering 规范文档收敛（2026-12-10）
+
+### 16.1 收敛结果
+
+- 收敛前基准：`9864f9af42ffe7939d95d53ebc41bff1f4046dbb`。
+- 原始范围：`docs/engineering/` 下 6 份 Markdown：
+  - `ai-coding-standard-baseline-audit.md`
+  - `ai-coding-standard-audit-progress.md`
+  - `core-coding-standard-sync.md`
+  - `standards-feedback.md`
+  - `standards-integration-pilot.md`
+  - `standards-map.md`
+- 日常维护目录收敛为 2 份：
+  - `ai-coding-standard-audit.md`：审查目标/方法、固定基准、A-001～A-011 发现、证据、进度和恢复入口。
+  - `standards-governance.md`：L0/L1/L2、外部规范映射、双向同步、试点结果、反馈规则与模板。
+- 6 份原始文件完整归档到 `docs/archive/engineering/`，附归档索引；归档副本复用原 Git Blob SHA，不改写原文。
+
+### 16.2 内容保留
+
+- 审查文档保留固定代码基准 `0275fb361857c6d67ac0a271e657b7ef3dcfde1a`、基准版本 10.73.9、A-001～A-011 的分类/影响/建议，以及静态检查、mock E2E、真实 Supabase 和浏览器验证之间的边界。
+- 治理文档保留 L0 权威唯一性、L1 项目补充边界、L2 映射/反馈机制、所有已核实外部规范链接、未核实领域、试点待验证事项和反馈状态模板。
+- 未将“进行中/暂时暂停”改写为审查完成；没有把未执行测试表述为通过。
+
+### 16.3 同步更新的入口
+
+- `docs/README.md`：新增 Engineering 两份主文档入口。
+- `README.md`：共同规范库关联入口改指统一治理文档。
+- `docs/ai-coding-behavior-standard.md`：双向变更入口改指统一治理文档。
+- `docs/project-management/pending-work.md`：P-001 规范治理和 P-003 基线审查链接改指两份新主文档。
+- 本盘点文档：更新第三批执行状态与本节记录。
+
+### 16.4 验证边界
+
+- 原始 6 份文件归档使用收敛前 Git Blob SHA；归档索引记录逐份 SHA。
+- 本批仅修改 Markdown，不运行代码测试、Playwright、构建或 Supabase 操作。
+- 链接检查仅覆盖本批修改的关键 Markdown；不据此声称完成全仓库链接扫描。

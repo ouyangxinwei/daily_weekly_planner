@@ -26,6 +26,7 @@
 - [版本管理与技术文档整理记录](project-management/version-and-technical-docs-review.md)：P-009 的版本决策、文档整理结果及仍保留的跨项目事项。
 - [Git 分支与日常开发规则](git-branching-workflow.md)：main-only 日常开发、按需验证和部署确认。
 - [AI 编码行为七项基本规定](ai-coding-behavior-standard.md)：编码前必读的项目侧入口。
+- [工程规范治理与审查](engineering/standards-governance.md) · [AI 编码行为基线审查记录](engineering/ai-coding-standard-audit.md)：共同规范映射/同步/反馈，以及固定代码基准审查证据。
 - [AI 协作开发指南](ai_collaboration_guide.md)：与 AI 协作开发的约定。
 - [Agent 工作流实施指南](agent-workflow.md)：当前单 Agent 自动化实践及多 Agent 规划。
 - [AI Agent 系统设计](ai-agent-system.md)：独立 Agent 执行器和调度架构规划。

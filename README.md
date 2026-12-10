@@ -29,7 +29,7 @@
 | 当前开发状态 | [未完成事项索引](docs/project-management/pending-work.md) · [Planner Domain 重构专项交接](docs/planner-domain-refactoring-handoff-2026-12-10.md) |
 | 项目目录结构调查、模块归位和 2026-12-02 暂停点（已归档） | [项目结构评估与整理状态](docs/archive/historical-design/project-structure-assessment.md) · [旧交接快照](docs/archive/old-handoffs/current-handoff.md) |
 | 未完成事项总表 | [未完成事项与恢复入口](docs/project-management/pending-work.md) |
-| 共同规范库关联机制（L0 核心规范已记录；普通映射待实施） | [试点方案](docs/engineering/standards-integration-pilot.md) · [核心规范同步台账](docs/engineering/core-coding-standard-sync.md) |
+| 共同规范库关联机制（L0/L1/L2、映射、双向同步与反馈） | [工程规范治理](docs/engineering/standards-governance.md) · [基线审查记录](docs/engineering/ai-coding-standard-audit.md) |
 | Agent 自动化工作流（PLAN.md + run-plan.ps1） | [Agent 工作流实施指南](docs/agent-workflow.md) |
 | AI Agent 管理、独立调度与文档审查系统设计 | [AI Agent 系统设计](docs/ai-agent-system.md) |
 | 个人公司网站的设计、数据库、API 和阶段记录 | [公司网站开发文档](docs/company-website/README.md) |

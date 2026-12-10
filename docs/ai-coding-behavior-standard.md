@@ -3,7 +3,7 @@
 - 状态：**项目必读 / 编码前必读 / L0 共同核心规范**
 - 权威来源：共同规范库 [AI 编码行为七项基本规定](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。
 - 本文件是慢慢计划的执行入口摘要；通用标准以共同规范库原文为准。
-- 双向变更和冲突处理：[核心编码规范同步台账](engineering/core-coding-standard-sync.md)。
+- 双向变更和冲突处理：[工程规范治理、映射与反馈](engineering/standards-governance.md)。
 
 ## 编码前的第一步
 
