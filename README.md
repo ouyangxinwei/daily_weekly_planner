@@ -69,7 +69,7 @@
 
 ## 开发协作
 
-**日常开发直接在 `main` 进行**，不要求功能分支或 PR；`development` 暂停维护。修改后优先在真实页面验证，本地测试和 GitHub Actions 按风险决定，未执行的验证必须如实标记；只有确认目标提交对应的 GitHub Pages 部署成功，才能报告已部署。版本号、CHANGELOG、Release 和缓存版本继续按版本规范维护。详见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
+**日常开发直接在 `main` 进行**，不要求功能分支或 PR；`development` 暂停维护。**Claude（包括 Claude Code 会话）所做的代码和文档修改同样直接提交并推送到 `main`**（2026-12-10 用户确认）；旧的 `claude/update-plan` 分支不再作为 Claude 的提交目标。修改后优先在真实页面验证，本地测试和 GitHub Actions 按风险决定，未执行的验证必须如实标记；只有确认目标提交对应的 GitHub Pages 部署成功，才能报告已部署。版本号、CHANGELOG、Release 和缓存版本继续按版本规范维护。详见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
 
 > [!WARNING]
 > **Agent 测试分支 `feat/agent-plan-steps` 必须保留。**
