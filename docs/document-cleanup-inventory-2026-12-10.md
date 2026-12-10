@@ -274,6 +274,7 @@ daily_weekly_planner/
 │   └── archive/
 │       ├── historical-design/
 │       ├── completed-projects/
+│       ├── paused-projects/
 │       └── old-handoffs/
 │
 ├── scripts/
@@ -343,13 +344,13 @@ daily_weekly_planner/
 
 本次盘点是第一轮结构级检查。部分文件的内容重叠判断来自文件路径、标题、目录和内容摘要；真正合并前还需逐份检查全文、交叉链接、代码引用和自动化使用情况。
 
-**当前状态：盘点文档已整理；尚未执行仓库瘦身。**
+**当前状态：第一轮归档与入口整理已完成；尚未进行实质性内容合并或精简。**
 
 ## 14. 执行记录：第一轮（2026-12-10，仅归档）
 
 > 执行分支：`main`；执行前基准提交：`fc6f691`。经用户确认，本轮只做「索引修正 + 归档移动 + 链接修复」，不删除、不合并、不改写正文；其余条目跳过或延后，原因如下。
 
-### 14.1 已归档（`git mv`，内容不变，仅在标题下加一行归档说明）
+### 14.1 已归档（保留原始正文；增加归档说明，并按需要修正内部链接）
 
 | 原路径 | 新路径 | 说明 |
 |---|---|---|
@@ -359,8 +360,8 @@ daily_weekly_planner/
 | `docs/current-handoff.md` | `docs/archive/old-handoffs/current-handoff.md` | 2026-12-02 暂停点快照，已不代表当前状态 |
 | `docs/phase2_plan_migration_validation.md` | `docs/archive/completed-projects/phase2_plan_migration_validation.md` | 迁移验收证据 |
 | `docs/supabase-data-table-management-inventory.md` | `docs/archive/completed-projects/supabase-data-table-management-inventory.md` | V10.73.17 快照 |
-| `docs/project-management/claude-code-scheduled-task-trial.md` | `docs/archive/completed-projects/claude-code-scheduled-task-trial.md` | P-005 状态仍为「暂停」，状态以 `pending-work.md` 为准 |
-| `docs/project-management/family-collaboration-ai-plan.md` | `docs/archive/completed-projects/family-collaboration-ai-plan.md` | P-006 状态仍为「暂停」，状态以 `pending-work.md` 为准 |
+| `docs/project-management/claude-code-scheduled-task-trial.md` | `docs/archive/paused-projects/claude-code-scheduled-task-trial.md` | P-005 仍为「暂停」，归入暂停项目；状态以 `pending-work.md` 为准 |
+| `docs/project-management/family-collaboration-ai-plan.md` | `docs/archive/paused-projects/family-collaboration-ai-plan.md` | P-006 仍为「暂停」，归入暂停项目；状态以 `pending-work.md` 为准 |
 
 ### 14.2 同步修正的入口和链接
 
