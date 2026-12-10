@@ -1,5 +1,6 @@
 // Stage 3-A (V10.56): company transactions, business documents and private
 // attachments. Uses company-api only; nothing is written to planner storage.
+import { auth as hostAuth } from './company-context.js';
 import {
   CURRENCIES, DOCUMENT_STATUSES, DOCUMENT_TYPES, FILE_ACCEPT_ATTRIBUTE, FILE_MAX_BYTES,
   TRANSACTION_DIRECTIONS, TRANSACTION_STATUSES, filterDocuments, filterTransactions,
@@ -87,7 +88,7 @@ let startRecords = null;
     FILE_NOT_UPLOADED: 'uploadFailed', FILE_VERIFICATION_FAILED: 'uploadFailed', FILE_CONTENT_MISMATCH: 'fileContentMismatch', INVALID_TRANSACTION_AMOUNT: 'invalidAmount'
   };
 
-  function auth() { return window.PlannerCompanyContext?.getAuth?.() || null; }
+  function auth() { return hostAuth(); }
   function baseUrl(a) { return a.url.replace(/\/+$/, ''); }
   function token(user, pass) { const bytes = new TextEncoder().encode(user + ':' + pass); let binary = ''; bytes.forEach(b => binary += String.fromCharCode(b)); return btoa(binary); }
   async function api(path, method = 'GET', body) {

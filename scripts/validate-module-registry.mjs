@@ -7,7 +7,8 @@
 // Repository Management registered with ctx.i18n / ctx.auth (batch 7)
 // Language Learning (ES module) registered with ctx.workspace on a static mount (batch 8)
 // Agent registered without shared context (batch 9)
-// and Company registered as one module through company-module.js (batch 10a).
+// Company registered as one module through company-module.js (batch 10a)
+// and Company reading auth, i18n and workspace through ctx with fallbacks (batch 10b).
 import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
@@ -300,5 +301,37 @@ assert.ok(website.includes("const existing=$(ROOT_ID);if(existing&&existing.chil
 for (const g of ['window.CompanyWebsite=Object.freeze(', 'window.CompanyBusiness = Object.freeze(', 'window.CompanyRecords = Object.freeze(']) {
   assert.ok(Object.values(companyParts).some(f => fs.readFileSync(f, 'utf8').includes(g)), 'kept global: ' + g);
 }
+
+// Batch 10b: the Company parts read auth, i18n and workspace through company-context.js (ctx first, globals as fallback).
+const companyContext = fs.readFileSync('src/company/company-context.js', 'utf8');
+assert.ok(companyModule.indexOf('setContext(ctx);') > 0 && companyModule.indexOf('setContext(ctx);') < companyModule.indexOf('initWebsite(ctx);'), 'Company sets the context before starting its parts');
+assert.ok(sw.includes("'./src/company/company-context.js'"), 'sw.js caches company-context.js');
+for (const [name, file] of Object.entries(companyParts)) {
+  const src = fs.readFileSync(file, 'utf8');
+  assert.ok(src.includes("from './company-context.js';"), name + ' imports company-context.js');
+  assert.ok(!/PlannerCompanyContext|PlannerI18n|dataset\.workspace/.test(src), name + ' no longer reads the host globals directly');
+}
+{
+  const load = new URL('../src/company/company-context.js', import.meta.url).href;
+  const saved = { window: globalThis.window, document: globalThis.document };
+  const dataset = { workspace: 'company' };
+  globalThis.window = { PlannerCompanyContext: { getAuth: () => ({ username: 'stub' }) }, PlannerI18n: { t: s => 'G:' + s } };
+  globalThis.document = { documentElement: { dataset } };
+  try {
+    const c = await import(load + '?t=' + Date.now());
+    assert.deepEqual(c.auth(), { username: 'stub' }, 'without ctx: auth falls back to PlannerCompanyContext');
+    assert.equal(c.t('联系人：'), 'G:联系人：', 'without ctx: t falls back to PlannerI18n');
+    assert.equal(c.isCompanyWorkspace(), true, 'without ctx: workspace falls back to data-workspace');
+    c.setContext({ auth: { getAuth: () => ({ username: 'ctx' }) }, i18n: { t: s => 'C:' + s }, workspace: { current: () => 'plan' } });
+    assert.deepEqual(c.auth(), { username: 'ctx' }, 'ctx.auth is preferred');
+    assert.equal(c.t('x'), 'C:x', 'ctx.i18n is preferred');
+    assert.equal(c.isCompanyWorkspace(), false, 'ctx.workspace is preferred');
+    c.setContext({ auth: null, i18n: null, workspace: null });
+    globalThis.window = {};
+    assert.equal(c.auth(), null, 'no auth source returns null');
+    assert.equal(c.t('x'), undefined, 'no i18n returns undefined so callers keep their fallback text');
+  } finally { Object.assign(globalThis, saved); }
+}
+assert.ok(companyContext.includes('export function setContext(ctx)'), 'company-context exports setContext');
 
 console.log('Module registry validation passed for all registered modules (weather, stock, ai-management, diary, learning-meetings, repository-management, language-learning, agent, company) and the host workspace/auth context.');

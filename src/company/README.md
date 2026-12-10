@@ -1,6 +1,6 @@
 # Company 模块（个人公司）
 
-已在模块化框架第 10a 批中作为**一个**模块接入注册表。设计见 [Company 接入设计方案](../../docs/modular-framework-company-design-2026-12-10.md)。
+已在模块化框架第 10a 批中作为**一个**模块接入注册表；第 10b 批改为通过 `ctx` 使用公共能力。设计见 [Company 接入设计方案](../../docs/modular-framework-company-design-2026-12-10.md)。
 
 | 项目 | 内容 |
 |---|---|
@@ -9,11 +9,12 @@
 | 职责 | 个人公司业务：客户、项目、跟进、任务、业务概览、待办中心、趋势、决策、贡献分析、客户健康、交付分析、交易、单据、附件、现金流 |
 | 唯一入口 | `company-module.js`（`index.html` 中唯一一个 Company 的 `<script type="module">`）。它调用 `PlannerModules.register({ id: 'company', mount: '#company-workspace-root', init })`，并在 `init` 中**按固定顺序**启动三个部分 |
 | 启动顺序 | 1. `company-website.js`：填充根节点（客户管理）<br>2. `company-business.js`：依赖根节点，安装 `#cw-business-nav` 和各业务面板<br>3. `company-records-workspace.js`：依赖业务导航，加入交易、单据和现金流<br>三个文件都 `export function init(ctx)`，不再自行启动 |
+| 上下文辅助 | `company-context.js`：`setContext`、`auth`、`t`、`isCompanyWorkspace`。三个部分不再直接读取 `PlannerCompanyContext`、`PlannerI18n` 和 `data-workspace` |
 | 纯规则文件 | `company-records-rules.js`、`company-overview-metrics.js`、`company-todo-center.js`、`company-business-trends.js`、`company-decision-center.js`、`company-contribution-analysis.js`、`company-customer-health.js`、`company-project-customer-overview.js`、`company-project-delivery-analysis.js`、`company-task-date-filter.js`、`company-record-loader.js`：只通过 ES module `export` 导出，没有副作用 |
 | 挂载点 | `index.html` 共享头部之后的静态 `<section id="company-workspace-root" class="cw-root">`，排在外语学习区根节点之前；页面上没有时，`company-website.js` 仍会自己创建 |
 | 内部全局对象 | `window.CompanyWebsite`、`window.CompanyBusiness`、`window.CompanyRecords`：三个部分之间互相调用，E2E 也在用。它们在各文件加载时定义，**不供其他模块使用** |
 | 内部事件 | `company-business-tab-change`（business 派发，records 监听） |
-| 使用的公共能力 | 登录信息：`window.PlannerCompanyContext.getAuth()`；多语言：`window.PlannerI18n.t()`（只有 website 使用）；工作区：`data-workspace` 和 `planner-workspace-change`；事件：`planner-auth-change`、`planner-language-change`。第 10b 批计划改为使用 `ctx`，同时保留以上方式作为回退 |
+| 使用的公共能力 | 三个部分都通过 `company-context.js` 读取：`auth()`（`ctx.auth.getAuth()`，回退到 `window.PlannerCompanyContext`）、`t()`（`ctx.i18n`，回退到 `window.PlannerI18n`，只有 website 使用）、`isCompanyWorkspace()`（`ctx.workspace.current()`，回退到 `data-workspace`）。`company-module.js` 在启动各部分之前调用 `setContext(ctx)`。事件仍直接监听：`planner-workspace-change`、`planner-auth-change`、`planner-language-change` |
 | 后端 | Edge Function `company-api`（Basic 认证），只连接慢慢计划的 Supabase 项目 |
 | 样式 | `company-website.css`、`company-business.css`（在 `index.html` 中静态引入） |
 

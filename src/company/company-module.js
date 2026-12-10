@@ -6,11 +6,13 @@
 //   2. business - needs the root; installs #cw-business-nav and the business panels
 //   3. records  - needs the business nav; adds transactions, documents and cashflow
 // window.CompanyWebsite / CompanyBusiness / CompanyRecords are still defined when each file loads.
+import { setContext } from './company-context.js';
 import { init as initWebsite } from './company-website.js';
 import { init as initBusiness } from './company-business.js';
 import { init as initRecords } from './company-records-workspace.js';
 
 function init(ctx) {
+  setContext(ctx); // batch 10b: the parts read auth, i18n and workspace through company-context.js
   initWebsite(ctx);
   initBusiness(ctx);
   initRecords(ctx);

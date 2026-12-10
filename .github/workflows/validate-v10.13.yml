@@ -58,6 +58,7 @@ jobs:
           node --check src/company/company-records-rules.js
           node --check src/company/company-records-workspace.js
           node --check src/company/company-module.js
+          node --check src/company/company-context.js
           node --check src/company/company-record-loader.js
           node --check scripts/validate-v10.60.mjs
           node --check scripts/validate-v10.61.mjs

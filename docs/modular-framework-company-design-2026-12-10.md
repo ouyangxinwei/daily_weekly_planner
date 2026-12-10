@@ -1,6 +1,6 @@
 # 模块化框架：Company 模块接入设计方案（2026-12-10）
 
-- 状态：**设计已批准；第 10a 批（启动方式）已实施，待页面验收；第 10b 批未开始**
+- 状态：**设计已批准；第 10a 批（启动方式）用户验收通过；第 10b 批（改用 `ctx`）已实施，待页面验收**
 - 前置：第 1～9 批（含 3a、3b）均已通过用户页面验收，已有 8 个模块接入注册表。见 [基线核对与最小接入契约方案](modular-framework-baseline-and-contract-2026-12-10.md) 第 10～17 节
 - 核对对象：`main` @ `49f04f5`，只做了静态阅读
 
@@ -178,12 +178,50 @@ else init();
 | `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
 | Node 加载冒烟（临时脚本，未提交） | 通过：用最小的 window/document 桩在 Node 中 import `company-module.js`。import 依赖全部能解析，三个文件加载时没有报错，三个全局对象都已定义，注册表收到 `company @ #company-workspace-root`。**没有**调用 `init`，也没有验证 DOM 行为 |
 | E2E：`company-website`、`company-business`、`company-records`、`company-task-due-date`、`company-navigation` | **未执行**。`company-navigation` 会在下一次夜间工作流中运行，结果未检查 |
-| 页面验收 | **待用户完成**：<br>1. 进入公司工作区后，客户列表正常；<br>2. 业务各标签（概览、待办、项目、趋势、决策、贡献、客户健康、交付）都能切换并显示；<br>3. 交易、单据、附件、现金流正常；<br>4. 新增和编辑客户、项目、跟进、任务、交易都正常；<br>5. 退出再登录后数据重新加载；<br>6. 切换语言后文字跟着变；<br>7. 外语工作区仍然正常（两者的根节点相邻）；<br>8. 在控制台执行 `PlannerModules.list()`，`company` 的状态为 `started` |
+| 页面验收 | **用户确认通过（2026-12-10）**。验收内容：<br>1. 进入公司工作区后，客户列表正常；<br>2. 业务各标签（概览、待办、项目、趋势、决策、贡献、客户健康、交付）都能切换并显示；<br>3. 交易、单据、附件、现金流正常；<br>4. 新增和编辑客户、项目、跟进、任务、交易都正常；<br>5. 退出再登录后数据重新加载；<br>6. 切换语言后文字跟着变；<br>7. 外语工作区仍然正常（两者的根节点相邻）；<br>8. 在控制台执行 `PlannerModules.list()`，`company` 的状态为 `started` |
 | GitHub Actions 和 Pages | 未检查 |
 
 **回滚：** 还原本批提交即可，不涉及数据。
 
-**接入进度：** 9 个模块已接入，只剩 Planner。10b（Company 改用 `ctx`）还没做。
+**接入进度：** 9 个模块已接入，只剩 Planner。
+
+## 9. 第 10b 批实施记录（2026-12-10）
+
+10a 页面验收通过后，用户回复“开始 10b”。
+
+**变更文件**
+
+| 文件 | 改动 |
+|---|---|
+| `src/company/company-context.js`（新增） | 导出 `setContext(ctx)`、`auth()`、`t(text)`、`isCompanyWorkspace()`。每个函数都优先用 `ctx`，没有时回退到原来的全局对象：<br>- `auth()`：`ctx.auth.getAuth()`，回退到 `window.PlannerCompanyContext.getAuth()`，都没有时返回 `null`；<br>- `t()`：`ctx.i18n.t()`，回退到 `window.PlannerI18n.t()`，都没有时返回 `undefined`，调用方原有的“`|| 中文原文`”回退保持不变；<br>- `isCompanyWorkspace()`：`ctx.workspace.current()`，回退到 `data-workspace` |
+| `src/company/company-module.js` | 在启动三个部分之前调用 `setContext(ctx)` |
+| `src/company/company-website.js` | `authContext()` 改为调用 `auth()`；3 处 `window.PlannerI18n?.t(` 改为 `t(`；4 处 `data-workspace` 判断改为 `isCompanyWorkspace()` |
+| `src/company/company-business.js` | `auth()` 改为调用 `company-context`；2 处 `data-workspace` 判断改为 `isCompanyWorkspace()` |
+| `src/company/company-records-workspace.js` | `auth()` 改为调用 `company-context` |
+| `src/company/README.md` | 更新“使用的公共能力”，加入上下文辅助文件 |
+| `sw.js` | `APP_FILES` 加入 `./src/company/company-context.js`；`CACHE_NAME` 改为 `daily-weekly-planner-v10-73-55-company-context` |
+| `scripts/validate-module-registry.mjs` | 新增 10b 检查：<br>- `setContext` 在启动各部分之前调用；<br>- 三个部分都 import `company-context.js`，不再直接读取 `PlannerCompanyContext`、`PlannerI18n` 和 `dataset.workspace`；<br>- SW 缓存清单；<br>- 在 Node 中实际执行 `company-context.js`：没有 `ctx` 时回退到全局对象，有 `ctx` 时优先用 `ctx`，两者都没有时返回 `null`/`undefined` |
+| `.github/workflows/validate-v10.13.yml` | 新增 `node --check src/company/company-context.js` |
+
+**行为对照：**
+- `ctx.auth.getAuth()` 每次调用时都读取 `PlannerCompanyContext` 别名（第 5 批的做法），所以 E2E 在页面加载后覆盖别名来注入测试凭据，仍然有效。
+- `PlannerWorkspace.current()` 读的就是 `data-workspace`（`language`/`company`/`ai` 原样返回，其余都视为 `plan`），所以“是否是公司工作区”的判断结果和原来一致。
+- 事件监听（`planner-workspace-change`、`planner-auth-change`、`planner-language-change`、`company-business-tab-change`）没有改。
+
+**验证**
+
+| 项目 | 结果 |
+|---|---|
+| `validate-v10.13.yml` 中的静态命令（本地逐条执行） | 92/92 通过 |
+| `scripts/validate-*.mjs` 全量 | 全部通过，0 失败 |
+| Node 加载冒烟（第 10a 批的临时脚本，未提交） | 通过：import 依赖全部能解析，三个全局对象都已定义，注册成功。没有调用 `init` |
+| E2E：5 个 `company-*.spec.js` | **未执行** |
+| 页面验收 | **待用户完成**：<br>1. 进入公司工作区后，客户列表、业务各标签、交易和单据正常加载；<br>2. 客户卡片上的“联系人”、连接状态提示、删除客户的确认框在切换语言后会翻译；<br>3. 从其他工作区切回公司工作区时，数据会刷新；<br>4. 退出再登录后，数据会重新加载；未登录时显示“请先在计划工作区登录”；<br>5. 在控制台执行 `PlannerModules.list()`，`company` 的状态为 `started` |
+| GitHub Actions 和 Pages | 未检查 |
+
+**回滚：** 还原本批提交即可，不涉及数据。
+
+**Company 接入完成。** 剩下的只有 Planner。
 
 ---
 最后更新：2026-12-10

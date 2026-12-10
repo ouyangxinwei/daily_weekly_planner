@@ -1,3 +1,4 @@
+import { auth as hostAuth, isCompanyWorkspace, t as hostT } from './company-context.js';
 // Started by src/company/company-module.js through the module registry (batch 10a);
 // this file no longer boots itself. startWebsite keeps the original init() inside the IIFE.
 let startWebsite = null;
@@ -9,7 +10,7 @@ let startWebsite = null;
   const COMPANY_PROJECT_URL = 'https://kopvznygsqsheibsjjvv.supabase.co';
   const state = { verifiedFor:'', items:[], total:0, offset:0, query:'', businessType:'', status:'', editingId:null, busy:false, relationSummaries:{} };
   const $ = id => document.getElementById(id);
-  function authContext(){ return window.PlannerCompanyContext?.getAuth?.() ?? null; }
+  function authContext(){ return hostAuth(); }
   function basicToken(username,password){ const bytes=new TextEncoder().encode(username+':'+password);let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary); }
   function apiError(code){
     const messages={
@@ -102,7 +103,7 @@ let startWebsite = null;
         const main=document.createElement('div');main.className='cw-customer-main';addText(main,'h3','cw-customer-title',customer.title);
         const meta=document.createElement('div');meta.className='cw-customer-meta';addText(meta,'span','cw-tag',businessLabel(customer.business_type));addText(meta,'span','cw-status status-'+(customer.status||'none'),statusLabel(customer.status));
         const data=customer.data&&typeof customer.data==='object'?customer.data:{};
-        if(data.contact_name){const contactLabel=window.PlannerI18n?.t('联系人：')||'联系人：';addText(meta,'span','',contactLabel+data.contact_name)}main.append(meta);
+        if(data.contact_name){const contactLabel=hostT('联系人：')||'联系人：';addText(meta,'span','',contactLabel+data.contact_name)}main.append(meta);
         const details=document.createElement('div');details.className='cw-customer-details';
         if(data.email)addText(details,'span','',data.email);if(data.phone)addText(details,'span','',data.phone);if(data.website)addText(details,'span','',data.website);
         card.append(main,details);
@@ -161,7 +162,7 @@ let startWebsite = null;
     if(!auth){state.verifiedFor='';setSessionMessage('请先在计划工作区使用现有账号登录，再进入个人公司网站。','warning');setFeedback('公司网站使用慢慢计划现有账号，不需要重新注册。');$('cw-customer-list').replaceChildren();return false}
     if(state.verifiedFor===auth.username)return true;
     setSessionMessage('正在验证当前账号…');setFeedback('');
-    try{const result=await request('/auth/verify','POST',{});if(!result?.authenticated)throw new Error('账号验证失败，请重新登录。');state.verifiedFor=auth.username;const connectedLabel=window.PlannerI18n?.t('已连接公司业务数据库')||'已连接公司业务数据库';setSessionMessage(connectedLabel+' · '+auth.username,'success');return true}
+    try{const result=await request('/auth/verify','POST',{});if(!result?.authenticated)throw new Error('账号验证失败，请重新登录。');state.verifiedFor=auth.username;const connectedLabel=hostT('已连接公司业务数据库')||'已连接公司业务数据库';setSessionMessage(connectedLabel+' · '+auth.username,'success');return true}
     catch(error){state.verifiedFor='';setSessionMessage(error.message||'账号验证失败。','warning');return false}
   }
   async function loadCustomers(){
@@ -201,7 +202,7 @@ let startWebsite = null;
     finally{button.disabled=false}
   }
   async function deleteCustomer(customer){
-    if(!window.confirm((window.PlannerI18n?.t('确定删除客户吗？此操作无法撤销。')||'确定删除客户吗？此操作无法撤销。')+'\n'+customer.title))return;
+    if(!window.confirm((hostT('确定删除客户吗？此操作无法撤销。')||'确定删除客户吗？此操作无法撤销。')+'\n'+customer.title))return;
     try{await request('/customers/'+encodeURIComponent(customer.id),'DELETE');window.CompanyBusiness?.invalidateRelations();if(state.items.length===1&&state.offset>0)state.offset=Math.max(0,state.offset-PAGE_SIZE);await loadCustomers();setFeedback('客户已删除。','success')}
     catch(error){setFeedback(error.message||'删除失败，请稍后重试。','error')}
   }
@@ -216,13 +217,13 @@ let startWebsite = null;
     $('cw-status-filter').addEventListener('change',()=>{state.status=$('cw-status-filter').value;state.offset=0;loadCustomers()});
     $('cw-editor-form').addEventListener('submit',saveCustomer);
   }
-  function onWorkspaceChange(){if(document.documentElement.dataset.workspace!=='company')return;state.verifiedFor='';loadCustomers()}
+  function onWorkspaceChange(){if(!isCompanyWorkspace())return;state.verifiedFor='';loadCustomers()}
   function init(){
     const root=createRoot();bindEvents(root);
-    window.addEventListener('planner-auth-change',()=>{state.verifiedFor='';if(document.documentElement.dataset.workspace==='company')loadCustomers();else if(!authContext())setSessionMessage('请先在计划工作区登录。','warning')});
-    window.addEventListener('planner-language-change',()=>{if(document.documentElement.dataset.workspace==='company')renderCustomers()});
+    window.addEventListener('planner-auth-change',()=>{state.verifiedFor='';if(isCompanyWorkspace())loadCustomers();else if(!authContext())setSessionMessage('请先在计划工作区登录。','warning')});
+    window.addEventListener('planner-language-change',()=>{if(isCompanyWorkspace())renderCustomers()});
     window.addEventListener('planner-workspace-change',onWorkspaceChange);
-    if(document.documentElement.dataset.workspace==='company')loadCustomers();else setSessionMessage('选择「个人公司网站」工作区即可开始管理客户。');
+    if(isCompanyWorkspace())loadCustomers();else setSessionMessage('选择「个人公司网站」工作区即可开始管理客户。');
   }
   async function focusCustomer(id){
     try{
