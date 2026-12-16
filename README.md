@@ -32,6 +32,10 @@
 | AI Agent 管理、独立调度与文档审查系统（2026-11-28 起暂停；agent-api 与 3 张表已部署） | [AI Agent 系统设计](docs/ai-agent-system.md) |
 | 个人公司网站的设计、数据库、API 和阶段记录 | [公司网站开发文档](docs/company-website/README.md) |
 
+## 未来规划
+
+- **ooooMac 浏览器控制中心：** 规划在未来提供页面入口，用于连接个人 Mac mini 上的受控浏览器；当前仅作文档登记，未实现入口、API 对接或认证/网络配置。待 ooooMac 浏览器服务开发并验收后再启动集成。详见[浏览器控制入口未来规划](docs/browser-integration-roadmap.md)。
+
 ## 当前功能概览
 
 - **计划与工作管理：** 周期计划、工作事项、优先级、搜索筛选、分类、归档、回收站、撤销和分页。
