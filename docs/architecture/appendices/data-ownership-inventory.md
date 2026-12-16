@@ -49,15 +49,15 @@
 - `exportedAt`
 - `modules`（七分区数据）
 
-以上是字段轮廓，不是冻结的完整 JSON Schema。整体备份曾发现导出能力，未确认完整整体导入能力；R0 必须检查真实导入路径、测试样本和校验器。
+**项目所有者已决定不增加整体备份导入。** 整体备份仅作为导出/留存格式，不得作为回滚或恢复导入方案。单分区 JSON 备份仍按当前已有导入能力使用；具体字段和限制由 R0 核验。
 
 ## 3. 其他模块数据
 
 | 模块 | 本地存储/缓存 | 云端/API | 数据格式与迁移 |
 |---|---|---|---|
 | 外语学习 | `personal-language-study-workspace:v1` | 不属于 Planner 七分区云快照 | schema 2；独立 JSON 导入/导出；V1→V2 迁移；导入上限及恢复行为需核验 |
-| 学习会议 | `planner:learning_meetings`（审查发现） | company-api 中有预留/相关路由，当前模块实际是否使用需复核 | 本地会议数组；JSON/ICS 导出/迁移 |
-| AI 工作管理 | `planner:ai-work-management:v1` | 当前文档/代码状态需 R0 复核；历史实现有本地快照/云端 API 差异 | schema 2；backup format `planner-ai-work-management-backup`，formatVersion 1 |
+| 学习会议 | `planner:learning_meetings`（审查发现） | 当前模块使用本地数据；Company API 中的相关路由属于预留/待核验，不据此认定模块使用云端数据 | 本地会议数组；JSON/ICS 导出/迁移 |
+| AI 工作管理 | `planner:ai-work-management:v1` | 当前模块使用本地数据；历史云端资源如仍存在，需与当前调用区分 | schema 2；backup format `planner-ai-work-management-backup`，formatVersion 1 |
 | 开发日记 | 无独立业务 LocalStorage | Diary RPC：create/update/delete/list_day/list_week/search | 服务端业务记录；API/RPC 契约 |
 | Company | 无独立业务 LocalStorage | `company-api`、Company 业务表和私有 Storage | 业务记录与附件分离；文件 metadata 与对象存储 |
 | 仓库管理 | 无业务 LocalStorage（审查发现） | Company API `/repositories`、独立云端数据表 | schema 形态 `oooo.repository-management` version 1 |
@@ -66,6 +66,8 @@
 | Stock | `planner:stock-dashboard:v1` 缓存 | Stock Edge Function | 行情缓存，不作为业务备份 |
 
 ## 4. 平台状态与日志
+
+R0 还需从当前代码补齐外语学习、排序偏好、连接配置、备忘迁移标记等实际使用的 LocalStorage Key。当前评审材料未提供这些 Key 的准确名称，因此不得在本附件中猜写；须记录 Key、读写文件和数据用途。
 
 | 类别 | Key/存储 | 归属 | 说明 |
 |---|---|---|---|
@@ -94,7 +96,8 @@
 - 每个模块定义 `DataOwner`、`SchemaVersion`、`RepositoryAdapter` 和 `BackupAdapter`。
 - 业务层只依赖 Repository 接口；LocalStorage/IndexedDB/Supabase/REST 是 Adapter。
 - 模块数据不能通过 Main 汇总写入；跨模块查询使用只读聚合 API。
-- 导入时校验模块 ID、格式、版本、大小、必填字段、引用关系和冲突。
+- 导入时校验模块 ID、格式、版本、大小、必填字段、引用关系和冲突；不得据此扩展整体备份导入。
+- 当前多个模块未监听 `storage` 事件，多标签页并行编辑可能整块覆盖；R0 应记录风险，存储层拆分前复核并确定最小安全处理方式。
 - 迁移采用双读/单写或明确的 expand-migrate-verify-switch-contract；避免两个版本同时写入造成分叉。
 - 迁移前做可恢复备份，迁移后比对记录数、关键字段、关联关系和业务行为。
 - 对云端覆盖型同步明确“覆盖”与“合并”的语义，UI 必须显示影响范围并要求确认。

@@ -15,15 +15,15 @@
 
 V2 的目标不是简单把文件搬入不同文件夹，也不是立即微服务化，而是建立：
 
-**模块化单体平台（Modular Monolith）+ 模块独立运行能力 + 跨技术栈接入能力。**
+**模块化单体平台（Modular Monolith）+ 现有模块边界逐步清晰化 + 必要时支持跨技术栈接入。**
 
 必须同时满足：
 
 1. 完整应用模式：用户从统一入口进入，平台加载并协调各模块。
-2. 独立模块模式：模块可单独开发、启动、测试和运行，不要求先启动 Main，也不依赖 Main 的业务 DOM。
-3. 跨技术栈模式：模块可采用原生 JS、React、Vue、其他 Web 技术，未来也可由独立客户端实现；通过稳定公开契约接入，而非共享内部对象。
-4. 渐进迁移：保留现有应用、URL、用户数据、备份和云端同步能力，逐模块替换内部实现。
-5. 数据归属清晰：每个业务域明确唯一数据所有者；平台只提供通用能力，不越权读取或改写模块私有数据。
+2. 模块边界清晰：逐步明确模块的页面、数据和职责归属，优先沿用现有模块注册表、生命周期和 ctx，不为架构形式而重写。
+3. 保持现有应用、URL、用户数据、备份和云端同步能力，逐模块整理内部实现，尽量不改变用户可见行为。
+4. 跨技术栈接入作为长期能力：只有出现真实需求时，才定义相应公开契约和技术适配，不预先建设通用 SDK/RPC。
+5. 数据归属清晰：每个业务域明确唯一数据所有者；平台只提供现有共享基础能力，不越权读取或改写模块私有数据。
 
 ## 2. 非目标与约束
 
@@ -54,7 +54,7 @@ V2 的目标不是简单把文件搬入不同文件夹，也不是立即微服�
 | Agent | `src/agent/*` | Agent API、任务/运行/步骤数据 | Management |
 | Weather | `src/weather/*` | 独立缓存、Open-Meteo | Personal |
 | Stock | `src/stock/*` | 独立缓存、行情 Edge Function | Personal |
-| Company | `src/company/*` | Company API、业务表、Storage | Personal/Management 待产品确认；内部作为一个业务域 |
+| Company | `src/company/*` | Company API、业务表、Storage | Personal；内部作为一个业务域 |
 
 Personal/Management 是平台导航与授权域，不是数据表名，也不是安全边界本身。页面上隐藏入口不等于服务端授权。Company 是否对个人入口或管理入口开放，应由产品权限决策单独确定。
 
@@ -115,26 +115,26 @@ Application
 
 这是逻辑职责图，不是要求立即按此目录移动现有文件。先建立边界和契约，再按风险逐步归位。Main 只负责整体介绍、导航、工作区入口、模块发现和启动，不承载业务页面、业务规则、模块数据访问或模块间业务协调。
 
-## 5. 模块独立性标准
+## 5. 模块边界整理标准
 
-一个模块只有同时满足以下条件，才可标记为“V2 独立运行就绪”：
+当前阶段不要求业务模块具备独立 URL、独立部署或脱离 Main 单独运行。模块整理以现有应用可以稳定运行、职责和依赖清晰为目标。
 
-1. **独立入口**：有独立 URL/启动入口；不要求 Main 页面先加载。
-2. **独立页面**：页面 DOM 和样式由模块拥有，不从 Main 移动节点或依赖固定外部 DOM ID。
-3. **独立依赖**：仅依赖公开平台 SDK/契约；不读取其他模块内部全局对象或文件。
-4. **独立数据边界**：拥有自己的数据模型、存储适配器、schema 版本和迁移策略。
-5. **服务依赖显式化**：认证、日志、配置、i18n 等通过能力接口注入；独立模式可使用本地/测试适配器。
-6. **可独立测试**：可单独执行单元/集成/页面测试，不必启动整个 Main。
-7. **可集成**：通过 Manifest 被完整应用发现并加载，不能因独立运行而复制一套业务实现。
-8. **可替换**：内部实现可换技术栈，外部契约和数据兼容策略不随实现语言改变。
+一个模块达到本阶段的“边界整理就绪”标准，应满足：
 
-“独立运行”不意味着完全离线或没有外部服务；若模块依赖登录或云端 API，必须清楚声明并提供独立登录/认证适配方式。
+1. **页面归属明确**：模块页面结构、样式和脚本的归属清楚；不为搬迁而改变现有 DOM 结构和用户流程。
+2. **依赖可追踪**：优先通过现有注册表、生命周期和 ctx 获取共享能力；遗留全局对象逐步记录和收敛，不一次性替换。
+3. **数据边界明确**：模块数据的 owner、存储 Key、schema、导入导出和同步行为有记录。
+4. **跨模块调用可解释**：明确调用方、接收方和数据；优先使用已有接口或事件，不另建 Event Bus。
+5. **可单独验证**：每批整理均有针对该模块的手动操作清单和必要的自动化辅助检查。
+6. **集成行为不变**：仍由当前 Main 和注册表正常加载，现有 URL、入口和用户操作保持兼容。
+
+独立 URL、独立部署、跨技术栈实现属于未来可选能力。只有出现明确产品需求、且单独评估收益和迁移成本后，才另行立项。
 
 ## 6. 模块契约设计
 
 ### 6.1 Module Manifest
 
-每个模块提供机器可读 Manifest，建议字段：
+如现有注册表需要补充机器可读 Manifest，应以当前实际 module-registry.js、ctx 和模块入口为基础，先记录最小必要字段。Manifest 不是本轮必须新增的通用框架；示例中的入口使用相对路径，不要求独立 URL。
 
 ```json
 {
@@ -143,9 +143,8 @@ Application
   "version": "1.0.0",
   "contractVersion": "1",
   "domain": "personal",
-  "entry": "/modules/language-learning/",
-  "standalone": true,
-  "integration": ["app-shell"],
+  "entry": "./language-learning.js",
+  "integration": ["existing-app"],
   "capabilities": ["auth.optional", "storage.local", "i18n"],
   "dataSchemas": ["language-learning.v2"],
   "permissions": ["language-learning.read", "language-learning.write"]
@@ -156,46 +155,30 @@ Application
 
 ### 6.2 生命周期接口
 
-统一生命周期建议：
-
-- `register(manifest)`：登记模块元数据。
-- `createContext(services)`：创建模块运行上下文。
-- `mount(root, context)`：挂载到指定根节点。
-- `activate(context)` / `deactivate(context)`：可选的激活与停用。
-- `unmount(context)`：仅在确认资源释放、安全和现有模块兼容后启用；不能假设当前所有模块已支持销毁。
-
-每个生命周期方法必须定义输入、输出、超时、失败处理和重复调用语义。模块初始化失败不得静默吞掉，也不得阻断其他无关模块。
+当前以 module-registry.js 已有的 init/activate/deactivate、ctx 和错误隔离为基准。先把现有输入、输出、调用时机、重复调用和失败行为记录清楚；不另造 register/createContext/mount/unmount 生命周期体系。只有现有机制确实无法支持某个已批准需求时，才提出最小扩展。
 
 ### 6.3 能力接口与依赖注入
 
-模块只请求它声明需要的能力，例如：
-
-- `auth.getSession()`：获取不含密码的会话身份/短期访问凭据。
-- `auth.hasPermission(permission)`：查询授权结果；最终授权必须由后端再次验证。
-- `storage.createAdapter(namespace, schema)`：创建模块自己的存储适配器。
-- `api.request(contract, input)`：访问明确的 API 契约。
-- `events.publish/subscribe(eventType, payload)`：跨模块事件。
-- `logger.info/warn/error(event)`：结构化脱敏日志。
-- `i18n.t(key, params)`、`config.get(key)`：平台基础能力。
+优先沿用现有 ctx 已提供的能力及其真实调用方式。平台共享范围暂定为模块注册/生命周期、认证上下文、日志、多语言和工作区切换；主题等已有能力按现状记录，不借本次重构扩张 Platform。暂不新增通用 Storage SDK、API SDK、Event Bus 或配置框架。认证改造另行评估，本轮不改变登录协议。
 
 模块不得接收或保存真实账号密码、Supabase service_role、服务端密钥或长期 Token。当前认证上下文存在密码暴露面，需作为独立安全工作处理；V2 不以简单改名或包装全局对象视为解决。
 
 ### 6.4 跨技术栈通信
 
-- 默认使用同源 HTTP(S) JSON API，接口以 OpenAPI 描述。
-- 数据交换使用 JSON Schema 定义版本、必填字段、枚举、约束和迁移。
-- 事件采用版本化 envelope，例如 `{type, version, eventId, occurredAt, producer, payload}`。
-- API 错误使用稳定的 `code`、`message`、`retryable`、`details` 字段；不得把内部堆栈或密钥返回前端。
-- 不跨模块直接调用内部 JS 方法，不共享对方 LocalStorage Key，不通过 DOM 事件传递未定义对象。
-- iframe + `postMessage` 只作为隔离嵌入选项；必须验证 origin、消息 schema、请求关联 ID 和权限，不能作为默认模块 API。
+- 当前 Company API 等服务调用可能跨域，不能笼统描述为“同源 API”；以实际 endpoint、origin 和调用方式为准。
+- 现阶段只盘点真实使用的 HTTP/RPC/Edge Function 接口，不要求统一改造成 OpenAPI。
+- 现有 CustomEvent 仅 6 个，先维护事件台账（名称、发布者、接收者、payload）；不建设 Event Bus 或通用 envelope。
+- 现有跨模块调用优先保持兼容，逐批明确边界；不以禁止所有全局调用为由一次性大规模改写。
+- 不引入 iframe 通信、通用 RPC 或 SDK，除非未来存在已批准的跨技术栈集成需求。
 
-正式契约应先从现有实际使用场景抽取最小集合，不为“未来可能性”设计过度复杂的 RPC 框架。
+正式契约只从现有实际调用中提取最小必要内容，不为“未来可能性”过度设计。
 
 ## 7. 数据所有权与存储策略
 
 - 每个模块拥有自己的业务实体、schema 版本、迁移和备份规则。
 - 平台可提供 Storage Adapter、认证和 API 客户端，但不得把业务数据集中到 Main。
-- LocalStorage、IndexedDB、REST/Supabase 均属于可替换 Adapter；模块业务层不直接绑定具体存储 SDK。
+- LocalStorage、IndexedDB、REST/Supabase 的当前使用方式先按模块记录，不要求本轮全部抽象成可替换 Adapter。
+- 当前未监听 storage 事件的模块在多标签页下可能出现整块数据覆盖；在解决前，避免同一数据域同时在多个标签页编辑，并在存储层拆分前复核风险。
 - 模块间共享数据必须通过 API/事件或明确的只读投影；写入权始终归数据所有者。
 - 跨模块搜索/报表通过平台查询服务或各模块公开查询 API 聚合，不由 Planner Core 私自遍历所有模块的私有存储。
 - 导入/导出必须声明 format、schemaVersion、模块 ID、导出时间和校验规则；导入必须支持预览、冲突处理和失败回滚。
@@ -216,18 +199,9 @@ Planner 是风险最高、历史兼容面最大的业务域。当前七分区为
 - `personal-future:v1`
 - `personal-memo:v1`
 
-虽然数据 Key 分开，Planner Core 仍承担七分区搜索、记录移动、备忘迁移、整体备份和云端同步协调。V2 应按以下职责拆分，而非先拆文件名：
+虽然数据 Key 分开，Planner Core 仍承担七分区搜索、记录移动、备忘迁移、整体备份和云端同步协调。**七个分区仍属于同一个 Planner 业务域**，不能把“七个 Key”误判成“七个独立模块”。Planner Domain 已在 `src/planner/planner-domain.js` 拆出，本轮不重复拆分 Domain。
 
-1. Domain：实体、分类、周期/完成规则、归档/回收站规则。
-2. Application：用户用例与事务协调。
-3. Repository：七分区存储读写与版本迁移。
-4. Backup/Restore：单模块和整体备份格式、校验、预览、恢复。
-5. Sync：云端分区读写、时间戳和覆盖保护。
-6. Search：跨分区索引与查询接口。
-7. Navigation/Presentation：模块入口、列表、表单和 UI 状态。
-8. Platform Adapter：认证、日志、健康检查、i18n 等外部能力适配。
-
-必须保留旧数据 Key、schemaVersion、分类、完成记录、回收站、归档、周期行为、计划移动、全局搜索、单模块 JSON 备份、整体备份、云端分区和冲突保护。每一步都先加兼容层，再逐步迁移；禁止先删旧 Core 再重写。
+Planner 后续只按必要职责逐步整理：存储读写、备份导出/单分区导入、云端同步、跨分区搜索和界面协调。保留现有七个 Key、schema、业务规则和跨分区能力；不拆成七个独立模块，不增加整体备份导入。
 
 ## 9. 安全与权限
 
@@ -241,16 +215,16 @@ Planner 是风险最高、历史兼容面最大的业务域。当前七分区为
 
 ## 10. 渐进迁移策略
 
-采用 R0～R7 阶段路线，详细任务、交付物和门禁见[实施任务书](../implementation/slowly-planner-v2-refactoring-taskbook.md)。
+采用修订后的 R0～R7 阶段路线，详细任务、交付物和门禁见[实施任务书](../implementation/slowly-planner-v2-refactoring-taskbook.md)。
 
-- R0：基线核验与风险冻结。
-- R1：模块 Manifest、生命周期、API、数据、事件和错误契约。
-- R2：Main 瘦身，成为真正 App Shell。
-- R3：Weather 独立运行试点。
-- R4：低耦合模块逐个迁移。
-- R5：Planner Core 分层并逐步拆分七分区。
-- R6：跨技术栈模块试点（建议外语学习）。
-- R7：全系统兼容、权限、PWA、测试、回滚和验收。
+- R0：按最新 main 核验基线、备份/导入导出、模块 owner、事件和数据 Key。
+- R1：记录并校准现有 ctx、注册表、生命周期、6 个事件和 Planner 数据格式；不建设通用契约框架。
+- R2：取消独立阶段；Main 随模块整理逐步减少业务 DOM，不做一次性瘦身。
+- R3：Weather 内部结构归位试点，不增加独立 URL。
+- R4：低耦合模块逐个内部整理，先 Stock、AI 工作管理、学习会议和外语学习，再处理其他模块。
+- R5：B1/B2 独立修复完成后，Planner 再按存储、备份、同步等职责渐进拆分；七分区保持一个业务域。
+- R6：只整理 Planner 与 iOS 的共享数据格式契约，不以新框架重写外语学习。
+- R7：各批次持续手动验收，最后进行一次全流程回归和文档交付。
 
 阶段不要求连续无停顿执行；每阶段可在用户审阅、开发者技术意见和验收门禁处暂停。
 
@@ -259,9 +233,9 @@ Planner 是风险最高、历史兼容面最大的业务域。当前七分区为
 | ID | 决策 | 理由/限制 |
 |---|---|---|
 | ADR-01 | 采用模块化单体，不直接微服务化 | 控制部署、运维和数据迁移成本 |
-| ADR-02 | Main 只做 App Shell | 避免 Main 变成业务耦合中心 |
-| ADR-03 | 模块独立 URL 优先，iframe 非默认 | 易调试、易测试、跨技术栈更自然 |
-| ADR-04 | API/JSON Schema/OpenAPI 作为跨栈契约 | 不依赖 JS 对象和框架 |
+| ADR-02 | Main 随模块整理逐步减少业务 DOM | 避免一次性大规模迁移风险 |
+| ADR-03 | 当前不要求模块独立 URL | 独立运行是未来可选能力，不扩大本轮范围 |
+| ADR-04 | 先记录现有接口和数据格式 | 只有真实跨栈需求出现后再确定 OpenAPI/JSON Schema 范围 |
 | ADR-05 | 数据所有权归模块 | 防止共享存储造成隐性耦合 |
 | ADR-06 | Planner 渐进拆分 | 保护现有数据与业务行为 |
 | ADR-07 | 服务端授权优先于 UI 角色 | 防止客户端越权 |

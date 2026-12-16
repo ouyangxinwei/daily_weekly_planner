@@ -17,7 +17,7 @@
 | Agent | `src/agent/*` | Agent API、管理入口、凭据/执行上下文 | 中低；权限与执行环境敏感 | R4 后段 |
 | Weather | `src/weather/*` | Open-Meteo、独立缓存；仍依赖当前页面容器/主题/i18n 等 | 高潜力 | R3 试点 |
 | Stock | `src/stock/*` | 独立行情 Edge Function 和缓存；依赖平台入口 | 高潜力 | R4 前段 |
-| Company | `src/company/*` | Website/Business/Records 通过全局对象、CustomEvent 和启动顺序协作；Company API/DB/Storage | 低至中；内部耦合较强 | 先内部契约化再独立 |
+| Company | `src/company/*` | Website/Business/Records 通过全局对象、CustomEvent 和启动顺序协作；Company API/DB/Storage | 低至中；内部耦合较强 | Personal；先整理域内接口 |
 | Platform/Main | `index.html`、registry、auth 等 | Main 拥有大量业务 DOM；全局对象和管理员节点搬移；权限展示与平台能力混杂 | 当前边界不足 | R1/R2 |
 
 ## 2. 已确认的关键跨模块耦合
@@ -61,24 +61,22 @@
 - 管理员子工作区脚本会移动部分原页面弹窗节点到 `#admin-subworkspace-content`。
 - Company 内部也有跨组件全局 DOM 查询。
 
-R2 要逐块把 DOM 所有权归还模块；不能在同一批次把所有选择器机械替换为 root 查询，需先确认真实页面容器和弹窗生命周期。
+Main 的业务 DOM 随模块逐批归还，不设一次性瘦身阶段；不能在同一批次把所有选择器机械替换为 root 查询，需先确认真实页面容器和弹窗生命周期。
 
-## 3. 事件契约清理清单
+## 3. 当前 6 个自定义事件
 
-R0 应为所有 CustomEvent 建立完整清单，至少记录：
+以下为 0002 评审时开发者静态检查得到的事件台账；R0 仍须在最新 main 逐项复核发布与订阅代码，不得据此新增 Event Bus。
 
-| 字段 | 说明 |
-|---|---|
-| event type | 事件名称及版本 |
-| producer | 发布者模块 |
-| consumers | 订阅者模块 |
-| payload schema | JSON payload 结构 |
-| timing | 启动、激活、数据保存等触发时机 |
-| delivery | 同步/异步、是否允许重复 |
-| failure | 订阅者失败是否影响发布者 |
-| compatibility | 旧事件别名和弃用周期 |
+| 事件 | 发布者 | 接收者 | Payload |
+|---|---|---|---|
+| `planner-cloud-authenticated` | `auth-context.js` | `entry-flow.js` | 无 |
+| `planner-auth-change`（仅退出登录时） | `auth-context.js` | 入口、Company、Diary、学习会议、仓库管理 | 无 |
+| `planner-language-change` | `i18n.js` | 多数模块 | `language`、`locale` |
+| `planner-workspace-change` | `workspace-shell.js` | 模块注册表 | 无 |
+| `planner-workspace-entry` | `entry-flow.js` | 未发现接收者 | `role` |
+| `company-business-tab-change` | Company 内部 | Company 内部 | `tab` |
 
-不得只根据事件名称推断 payload；需从发布和订阅两端逐条核验。
+R0 补充每个事件的实际触发时机、同步/异步行为和异常处理即可；不引入通用事件总线。
 
 ## 4. 模块边界判断规则
 
@@ -86,7 +84,7 @@ R0 应为所有 CustomEvent 建立完整清单，至少记录：
 - 禁止直接 import 对方私有文件、读取对方存储 Key、查询对方 DOM。
 - 同一业务域内部可有多个子组件，但需要明确域内接口和启动顺序。
 - 平台能力不等于业务模块；日志、认证、i18n、配置、模块注册和健康检查归 Platform。
-- Personal/Management 是导航/授权域，不直接决定数据归属；Company 最终归属需产品确认。
+- Personal/Management 是导航/功能分组，不直接决定服务端授权；Company 已由项目所有者确定归属 Personal。
 
 ## 5. R0 复核状态
 

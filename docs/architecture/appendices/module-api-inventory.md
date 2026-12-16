@@ -33,27 +33,27 @@
 
 迁移期间可提供兼容 facade，但新模块不得继续新增对这些全局对象的直接依赖。全局对象实际定义和使用点须 R0 搜索确认。
 
-## 3. 事件清单要求
+## 3. 当前 6 个自定义事件
 
-现阶段不在本附件猜测所有事件名称和 payload。R0 需通过代码搜索收集 `new CustomEvent`、`dispatchEvent`、`addEventListener` 和注册表生命周期回调，生成逐事件台账：
+以下为 0002 评审时开发者静态检查得到的事件台账；R0 应按最新 main 复核，不建设 Event Bus。
 
-- event type / version；
-- producer / consumer；
-- payload JSON Schema；
-- 触发条件与时序；
-- 是否同步、是否允许重复；
-- 权限和数据敏感级别；
-- 失败隔离、重试和兼容策略；
-- 旧事件弃用时间。
+| 事件 | 发布者 | 接收者 | Payload |
+|---|---|---|---|
+| `planner-cloud-authenticated` | `auth-context.js` | `entry-flow.js` | 无 |
+| `planner-auth-change`（仅退出登录时） | `auth-context.js` | 入口、Company、Diary、学习会议、仓库管理 | 无 |
+| `planner-language-change` | `i18n.js` | 多数模块 | `language`、`locale` |
+| `planner-workspace-change` | `workspace-shell.js` | 模块注册表 | 无 |
+| `planner-workspace-entry` | `entry-flow.js` | 未发现接收者 | `role` |
+| `company-business-tab-change` | Company 内部 | Company 内部 | `tab` |
 
-事件名称中含有模块名称并不自动代表事件只在该模块内部使用；必须追踪实际订阅者。
+R0 仅需补齐触发时机、实际订阅点、同步/异步行为和错误处理；不得为了这 6 个事件引入通用事件总线。
 
 ## 4. V2 API 契约规范
 
 ### 4.1 HTTP API
 
-- 默认同源 HTTPS JSON API。
-- OpenAPI 作为接口定义来源，客户端可由不同语言生成。
+- API 可能跨域；以各接口实际 origin、method 和认证方式为准，不笼统称为同源 API。
+- 当前阶段先盘点真实 API/RPC，不要求统一生成 OpenAPI 客户端；只有 iOS/其他技术栈出现实际共享需求时，再定义所需契约。
 - API 必须明确 method/path、请求/响应 schema、权限、错误码、分页、幂等和版本。
 - 不向客户端返回内部堆栈、密码、service_role 或长期 Token。
 - 写操作应具备明确的资源 owner 和权限校验。
@@ -94,10 +94,9 @@
 
 静态审查发现现有认证上下文可能向模块提供含密码的信息（例如通过 `PlannerAuth.getAuth()` 一类接口）。R0 应逐个确认调用方和字段读取情况。V2 目标：
 
-- 模块获取 session identity、权限查询结果和必要的短期凭据，不获取原始用户密码。
-- 后端对每次敏感 API/RPC 操作验证身份和资源权限。
-- 客户端 Personal/Management 入口、隐藏菜单和 role localStorage 不作为授权依据。
-- 迁移期间不擅自更换现有登录方式；先设计兼容 adapter 和后端验证，再逐步消除密码暴露面。
+- 项目当前按单账号个人使用场景处理；Personal/Management 是界面和功能分组，不代表多租户或独立安全域。
+- Company 已确定归 Personal；客户端隐藏入口仍不能替代后端已有权限检查。
+- 登录状态、认证上下文和登录协议本轮维持现状；认证改造暂缓，任何密码暴露面另行评估并取得授权后处理。
 - 任何密钥、密码和签名 URL 不得进入日志、LocalStorage、URL 或 Git。
 
 ## 6. R0 需要补齐的精确台账
