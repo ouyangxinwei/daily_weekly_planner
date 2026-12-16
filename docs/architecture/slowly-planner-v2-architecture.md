@@ -79,41 +79,31 @@ Application
 ├── Main / App Shell
 │   ├── Landing & Navigation
 │   ├── Workspace Selector
-│   └── Module Launcher
-├── Platform
-│   ├── Module Host / Registry / Lifecycle
-│   ├── Authentication & Authorization
-│   ├── Configuration
+│   └── Existing Module Launcher
+├── Platform (existing shared capabilities)
+│   ├── Module Registry / Lifecycle / ctx
+│   ├── Authentication context
 │   ├── Logging & Diagnostics
-│   ├── i18n / Theme
-│   ├── Event Bus / Contract Validator
-│   └── Shared UI primitives (optional)
-├── Modules
+│   ├── i18n
+│   └── Workspace switching
+├── Modules (existing business boundaries)
 │   ├── Personal
 │   │   ├── Planner
 │   │   ├── Language Learning
 │   │   ├── Diary
 │   │   ├── Learning Meetings
 │   │   ├── AI Work Management
-│   │   ├── Company (pending product boundary)
+│   │   ├── Company
 │   │   ├── Weather
 │   │   └── Stock
 │   └── Management
 │       ├── Repository Management
-│       ├── Agent Management
-│       └── System / Operations modules (as separately justified)
-├── Contracts
-│   ├── Module Manifest & Lifecycle
-│   ├── API (OpenAPI)
-│   ├── Data Schemas (JSON Schema)
-│   ├── Events
-│   └── Error Model
-├── Backend Adapters / APIs
-├── Infrastructure (PWA, deployment, observability)
-└── Tests & Documentation
+│       └── Agent
+├── Existing APIs / Supabase / External Services
+└── Documentation & Tests
 ```
 
-这是逻辑职责图，不是要求立即按此目录移动现有文件。先建立边界和契约，再按风险逐步归位。Main 只负责整体介绍、导航、工作区入口、模块发现和启动，不承载业务页面、业务规则、模块数据访问或模块间业务协调。
+这是目标职责示意，不要求立即按此目录移动文件。Main 随模块逐批整理而逐步减少业务 DOM 和协调职责，不进行一次性瘦身。Platform 只承载当前已存在的共享基础能力；不因该图新增 Event Bus、SDK、配置框架或独立部署能力。
 
 ## 5. 模块边界整理标准
 
@@ -205,7 +195,7 @@ Planner 后续只按必要职责逐步整理：存储读写、备份导出/单�
 
 ## 9. 安全与权限
 
-- Personal/Management 只是产品分组，服务端授权必须按 permission/resource/action 检查。
+- 当前按单账号个人使用场景处理；Personal/Management 是界面与功能分组，不代表多租户或独立安全域。服务端仍须执行现有必要的身份与资源权限检查。
 - Main 的入口隐藏和客户端角色字段仅用于界面，不构成安全控制。
 - 模块只能获得最小必要能力；权限声明不等于授权通过。
 - API、RPC、Edge Function 必须在服务端验证会话和资源权限。

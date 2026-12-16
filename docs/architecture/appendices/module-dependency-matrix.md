@@ -20,6 +20,8 @@
 | Company | `src/company/*` | Website/Business/Records 通过全局对象、CustomEvent 和启动顺序协作；Company API/DB/Storage | 低至中；内部耦合较强 | Personal；先整理域内接口 |
 | Platform/Main | `index.html`、registry、auth 等 | Main 拥有大量业务 DOM；全局对象和管理员节点搬移；权限展示与平台能力混杂 | 当前边界不足 | R1/R2 |
 
+**模块 owner 说明：** 0002 评审发现，代码中十个模块的 owner 字段目前均为空。R0 应逐个核实并记录模块维护责任归属；本附件不自行推定具体负责人。
+
 ## 2. 已确认的关键跨模块耦合
 
 ### 2.1 Planner Core 对平台/模块的直接调用

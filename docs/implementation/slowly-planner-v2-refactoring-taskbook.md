@@ -46,6 +46,9 @@ R2 不再要求一次性清空 Main 的业务 DOM。Main 的收敛随着每个�
 - 盘点 Main 的页面 DOM、弹窗、脚本、样式、路由、管理员 DOM 搬移逻辑。
 - 追踪 Planner Core 对其他模块、平台全局对象和 DOM 的实际调用。
 - 盘点所有模块 LocalStorage/IndexedDB、schema 版本、导入导出、备份和云端快照。
+- 补充外语学习、排序偏好、连接配置、备忘迁移标记等实际存储 Key；名称须从代码核实，不得猜测。
+- 明确整体备份仅导出、不提供整体导入；不得将其列为回滚或恢复手段。
+- 记录当前多标签页存储覆盖风险，并确认涉及模块是否监听 storage 事件。
 - 盘点 REST、RPC、Edge Functions、数据库表、Storage bucket、认证方式和调用方。
 - 盘点事件名称、payload、生产者、订阅者和启动顺序。
 - 核对 PWA Service Worker 资源清单、缓存策略、Pages 部署与现有 Actions。
