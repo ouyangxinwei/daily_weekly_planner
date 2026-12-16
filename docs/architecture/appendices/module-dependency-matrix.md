@@ -1,0 +1,93 @@
+# 附件 A：模块依赖与耦合矩阵
+
+- 日期：2026-12-16
+- 对应主文档：[V2 总体架构设计书](../slowly-planner-v2-architecture.md)
+- 性质：静态代码审查基线；需 R0 按最新 main 复核。
+
+## 1. 模块清单与依赖矩阵
+
+| 模块/能力 | 主要入口 | 依赖或耦合点（当前发现） | 独立性判断 | 优先处理 |
+|---|---|---|---|---|
+| Planner | `src/planner/*` | Planner Core 同时负责七分区、搜索、跨分区移动、备份/同步；调用日志、认证配置、健康检查、学习会议关闭和凭据字段清理 | 低；业务核心与平台协调混合 | R5，先拆平台适配 |
+| Language Learning | `src/language-learning/*` | 有独立 workspace/schema，但仍依赖平台 i18n、认证/导航等全局能力 | 中 | R4/R6 |
+| Diary | `src/diary/*` | RPC 认证和账号会话依赖；数据在服务端 | 中；API 独立性较好 | R4 |
+| Learning Meetings | `src/learning-meetings/*` | 本地会议数组；预留云端路由需复核；可能与 Planner Core 关闭/工作区切换联动 | 中 | R4 |
+| AI Work Management | `src/ai-management/*` | 独立 LocalStorage/schema/JSON；平台入口和全局服务仍需适配 | 中高 | R4 |
+| Repository Management | `src/repository-management/*` | 复用 Company API/认证上下文；独立云端数据域 | 中 | R4 |
+| Agent | `src/agent/*` | Agent API、管理入口、凭据/执行上下文 | 中低；权限与执行环境敏感 | R4 后段 |
+| Weather | `src/weather/*` | Open-Meteo、独立缓存；仍依赖当前页面容器/主题/i18n 等 | 高潜力 | R3 试点 |
+| Stock | `src/stock/*` | 独立行情 Edge Function 和缓存；依赖平台入口 | 高潜力 | R4 前段 |
+| Company | `src/company/*` | Website/Business/Records 通过全局对象、CustomEvent 和启动顺序协作；Company API/DB/Storage | 低至中；内部耦合较强 | 先内部契约化再独立 |
+| Platform/Main | `index.html`、registry、auth 等 | Main 拥有大量业务 DOM；全局对象和管理员节点搬移；权限展示与平台能力混杂 | 当前边界不足 | R1/R2 |
+
+## 2. 已确认的关键跨模块耦合
+
+### 2.1 Planner Core 对平台/模块的直接调用
+
+静态审查发现 Planner Core 涉及以下外部能力调用（方法名以代码核验为准）：
+
+- `PlannerLearningMeetings.closeWorkspace()`
+- `PlannerCredentialFields.clearSyncPasswordField()`
+- `PlannerHealthCheck.init()`
+- `AppLogger`
+- `PlannerAuth.setConfigProvider()`
+
+这些调用说明 Core 不只是 Planner Domain，还承担应用级协调。R5 应将这些依赖移到 Platform Adapter 或应用层 use case，通过显式接口注入。
+
+### 2.2 Company 内部耦合
+
+- Website、Business、Records 之间通过 `window.CompanyWebsite`、`window.CompanyBusiness`、`window.CompanyRecords` 等全局对象协作。
+- `company-business-tab-change` 等自定义事件承载页面切换/上下文。
+- Records 使用 Business 的导航/事件；模块加载存在顺序依赖。
+- 目标是先把 Company 当作一个业务域，定义内部子模块 API/事件，再考虑独立运行；不能仅移动脚本文件。
+
+### 2.3 全局平台能力
+
+多个模块可能回退使用以下全局对象：
+
+- `PlannerI18n`
+- `PlannerWorkspace`
+- `PlannerAuth`
+- `AppLogger`
+- `PlannerModules`
+
+这些对象需要在 R1 明确服务接口，并按模块逐个从 global fallback 迁移到依赖注入。兼容期可保留 facade，但新代码不得新增直接全局依赖。
+
+### 2.4 DOM 与容器耦合
+
+- 多模块使用全局 `document.getElementById/querySelector`，不严格限定在模块 root。
+- `ctx.root` 已存在但未形成强制隔离边界。
+- `index.html` 承载多个模块 DOM、弹窗和管理员页面。
+- 管理员子工作区脚本会移动部分原页面弹窗节点到 `#admin-subworkspace-content`。
+- Company 内部也有跨组件全局 DOM 查询。
+
+R2 要逐块把 DOM 所有权归还模块；不能在同一批次把所有选择器机械替换为 root 查询，需先确认真实页面容器和弹窗生命周期。
+
+## 3. 事件契约清理清单
+
+R0 应为所有 CustomEvent 建立完整清单，至少记录：
+
+| 字段 | 说明 |
+|---|---|
+| event type | 事件名称及版本 |
+| producer | 发布者模块 |
+| consumers | 订阅者模块 |
+| payload schema | JSON payload 结构 |
+| timing | 启动、激活、数据保存等触发时机 |
+| delivery | 同步/异步、是否允许重复 |
+| failure | 订阅者失败是否影响发布者 |
+| compatibility | 旧事件别名和弃用周期 |
+
+不得只根据事件名称推断 payload；需从发布和订阅两端逐条核验。
+
+## 4. 模块边界判断规则
+
+- 跨模块只允许通过公开 API、事件契约或只读投影交互。
+- 禁止直接 import 对方私有文件、读取对方存储 Key、查询对方 DOM。
+- 同一业务域内部可有多个子组件，但需要明确域内接口和启动顺序。
+- 平台能力不等于业务模块；日志、认证、i18n、配置、模块注册和健康检查归 Platform。
+- Personal/Management 是导航/授权域，不直接决定数据归属；Company 最终归属需产品确认。
+
+## 5. R0 复核状态
+
+本附件列出的是 2026-12-16 静态审查发现，不是最终全量依赖图。开发者必须在 R0 对照最新 main 搜索调用点，补充文件/行号、依赖方向、是否运行时必需、可替换方案和测试覆盖。若调用已删除或重构，更新矩阵并记录证据，不保留过时断言。

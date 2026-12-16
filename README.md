@@ -17,6 +17,7 @@
 |---|---|
 | 全部项目文档、专题资料与文档职责 | [文档中心](docs/README.md) |
 | 当前项目定位、组成模块和数据边界 | [项目总览](docs/project-overview.md) |
+| **V2 总体架构目标与渐进重构路线** | [V2 架构设计书](docs/architecture/slowly-planner-v2-architecture.md) · [V2 实施任务书](docs/implementation/slowly-planner-v2-refactoring-taskbook.md) |
 | 当前各模块功能和使用行为 | [功能与系统说明](docs/feature_and_system_guide.md) |
 | 版本需求、设计、验收和交付历史 | [开发历史与历史交付档案](docs/development-history.md) |
 | 技术架构、数据结构和关键实现 | [技术手册](docs/technical_manual.md) |
@@ -25,7 +26,7 @@
 | 日常开发规则（只使用 main） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
 | 仓库管理模块 | [仓库管理说明](docs/repository-management.md) |
 | 当前开发状态与未完成事项 | [未完成事项索引](docs/project-management/pending-work.md) · [Planner Domain 重构专项交接](docs/planner-domain-refactoring-handoff-2026-12-10.md) |
-| 新一轮模块化框架重构交接 | [总方案与接手步骤](docs/modular-framework-refactoring-handoff-2026-12-10.md) |
+| 既有模块化框架重构交接（历史实施批次） | [总方案与接手步骤](docs/modular-framework-refactoring-handoff-2026-12-10.md) |
 | 项目目录结构调查、模块归位和 2026-12-02 暂停点（已归档） | [项目结构评估与整理状态](docs/archive/historical-design/project-structure-assessment.md) · [旧交接快照](docs/archive/old-handoffs/current-handoff.md) |
 | 共同规范库关联机制（L0/L1/L2、映射、双向同步与反馈） | [工程规范治理](docs/engineering/standards-governance.md) · [基线审查记录](docs/engineering/ai-coding-standard-audit.md) |
 | Agent 自动化工作流（PLAN.md + run-plan.ps1） | [Agent 工作流实施指南](docs/agent-workflow.md) |
@@ -43,7 +44,7 @@
 - **整理：** 独立资料列表，用于管理书籍、电子产品、软件/APP、网站等资料。
 - **成绩与未来：** 独立工作区入口，承载相应的个人记录与规划功能。
 - **个人公司网站：** 客户、项目、任务、业务跟进、业务工作台、经营分析与交付分析，以及交易收支、业务文档和私有附件；业务数据经 `company-api` 保存，附件在私有 Storage，与计划模块数据分离。详见 [公司网站开发文档](docs/company-website/README.md)。
-- **AI 工作管理（schema v2）：** 独立 AI 工具资料库，只使用浏览器 LocalStorage 和 JSON 文件备份/恢复，不提供云端同步。详见 [AI 工作管理设计](docs/ai-work-management.md)。
+- **AI 工作管理（schema v2）：** 独立 AI 工具资料库，维护独立数据与 JSON 备份/恢复。详见 [AI 工作管理设计](docs/ai-work-management.md)。
 - **开发日记：** 按天记录已经发生的活动、按周回顾；复用现有账号认证，数据独立于计划备份和云端快照。详见 [开发日记](docs/development-diary.md)。
 - **仓库管理：** 独立维护 GitHub 仓库清单（Supabase 独立私有表），支持 JSON 预览合并导入/导出；删除或清空只影响管理资料，不删除 GitHub 仓库。部署和验收状态见 [仓库管理说明](docs/repository-management.md)。
 - **首页天气看板与美股七巨头行情：** 东京、横滨天气，以及最近交易周的七只美股行情。
