@@ -3,105 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="仕事や日常に役立つAIツールの選び方、比較、使い方をわかりやすく紹介します。">
+  <meta name="description" content="目的に合ったAIツールを、カテゴリーやキーワードから簡単に検索。仕事・学習・創作に役立つAIサービスを日本語で紹介します。">
   <meta name="theme-color" content="#f7f8fc">
-  <title>AI Work Guide | AIを、もっと仕事に活かそう。</title>
+  <title>AI Tool Guide Japan | 目的に合ったAIツールを見つけよう</title>
   <link rel="stylesheet" href="./style.css">
+  <script src="./data/tools.js" defer></script>
   <script src="./script.js" defer></script>
 </head>
 <body>
   <header class="site-header">
-    <a class="brand" href="#top" aria-label="AI Work Guide トップ">
+    <a class="brand" href="#top" aria-label="AI Tool Guide Japan トップ">
       <span class="brand-mark" aria-hidden="true">AI</span>
-      <span>AI Work Guide</span>
+      <span>AI Tool Guide <b>Japan</b></span>
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">メニュー</button>
     <nav class="site-nav" id="site-nav" aria-label="メインナビゲーション">
-      <a href="#guides">使い方ガイド</a>
-      <a href="#categories">テーマ</a>
+      <a href="#categories">カテゴリー</a>
+      <a href="#tools">ツール一覧</a>
       <a href="#about">このサイトについて</a>
     </nav>
   </header>
 
   <main id="top">
     <section class="hero">
-      <p class="eyebrow">AI TOOLS & WORK EFFICIENCY</p>
-      <h1>AIを、もっと<br><span>仕事に活かそう。</span></h1>
-      <p class="hero-copy">自分に合うAIツールの選び方から、毎日の仕事で役立つ使い方まで。難しい専門知識がなくても始められる情報をお届けします。</p>
-      <a class="primary-link" href="#guides">ガイドを見る <span aria-hidden="true">→</span></a>
-      <div class="hero-note">ツール選びも、仕事での活用も。必要なところから少しずつ。</div>
+      <div class="hero-inner">
+        <p class="eyebrow">AI TOOL DIRECTORY</p>
+        <h1>目的に合ったAIツールを、<br><span>かんたんに見つけよう。</span></h1>
+        <p class="hero-copy">文章作成、画像生成、仕事の効率化まで。さまざまなAIツールを用途別に整理して紹介します。</p>
+        <form class="search-form" id="search-form" role="search">
+          <label class="sr-only" for="tool-search">ツール名・用途から検索</label>
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="tool-search" type="search" placeholder="ツール名・用途から検索..." autocomplete="off">
+          <button type="button" id="clear-search" class="clear-search" aria-label="検索をクリア" hidden>×</button>
+          <button type="submit" class="search-submit">検索</button>
+        </form>
+        <p class="hero-hint">例：文章作成、画像生成、議事録、翻訳</p>
+      </div>
+      <div class="hero-orbit" aria-hidden="true"><span>✦</span><i>AI</i></div>
     </section>
 
-    <section class="section" id="categories">
+    <section class="section category-section" id="categories">
       <div class="section-heading">
-        <p class="eyebrow">EXPLORE</p>
-        <h2>知りたいテーマから探す</h2>
-        <p>AIを使ってみたい方にも、仕事のやり方を見直したい方にも。</p>
+        <div><p class="eyebrow">BROWSE BY CATEGORY</p><h2>カテゴリーから探す</h2></div>
+        <p>やりたいことに近いカテゴリーを選んでください。</p>
       </div>
-      <div class="category-grid">
-        <a class="category-card" href="#guides">
-          <span class="category-number">01</span>
-          <h3>AIツール紹介</h3>
-          <p>ChatGPT、Claude、Geminiなどの特徴や、できることをわかりやすく紹介。</p>
-          <span class="card-link">ガイドを見る →</span>
-        </a>
-        <a class="category-card" href="#guides">
-          <span class="category-number">02</span>
-          <h3>ツール比較</h3>
-          <p>料金、機能、使いやすさを整理して、自分に合うサービス選びをサポート。</p>
-          <span class="card-link">比較のポイント →</span>
-        </a>
-        <a class="category-card" href="#guides">
-          <span class="category-number">03</span>
-          <h3>仕事の効率化</h3>
-          <p>メール、資料作成、会議、表計算など、身近な仕事でのAI活用方法。</p>
-          <span class="card-link">活用方法を見る →</span>
-        </a>
-        <a class="category-card" href="#guides">
-          <span class="category-number">04</span>
-          <h3>実践ガイド</h3>
-          <p>具体的な手順やプロンプト例を通して、実際の作業に取り入れる方法。</p>
-          <span class="card-link">実践ガイドを見る →</span>
-        </a>
-      </div>
+      <div class="category-grid" id="category-list" aria-label="AIツールカテゴリー"></div>
     </section>
 
-    <section class="section guide-section" id="guides">
-      <div class="section-heading">
-        <p class="eyebrow">GET STARTED</p>
-        <h2>まずは、ここから</h2>
-        <p>AIを仕事に取り入れるときの基本を、3つのポイントにまとめました。</p>
+    <section class="section tools-section" id="tools">
+      <div class="section-heading tools-heading">
+        <div><p class="eyebrow">DISCOVER AI TOOLS</p><h2>AIツール一覧</h2></div>
+        <p class="result-count" id="result-count" aria-live="polite"></p>
       </div>
-      <div class="guide-list">
-        <article class="guide-item">
-          <span class="guide-index">01</span>
-          <div><h3>小さな作業から試す</h3><p>最初から仕事全体を変えようとせず、メールの下書きや文章の要約など、やり直しやすい作業から始めましょう。</p></div>
-        </article>
-        <article class="guide-item">
-          <span class="guide-index">02</span>
-          <div><h3>目的に合わせてツールを選ぶ</h3><p>知りたいこと、作りたいもの、扱うファイルや情報によって、向いているAIツールは異なります。</p></div>
-        </article>
-        <article class="guide-item">
-          <span class="guide-index">03</span>
-          <div><h3>出力を確認してから使う</h3><p>AIの回答には誤りが含まれることがあります。数字、引用、重要な判断は必ず元情報と照らし合わせましょう。</p></div>
-        </article>
+      <div class="active-filter" id="active-filter" hidden>
+        <span id="active-filter-label"></span>
+        <button type="button" id="reset-filters">すべて表示 ×</button>
       </div>
-      <p class="content-status">記事・ツール比較コンテンツは順次追加予定です。</p>
+      <div class="tool-grid" id="tool-list"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <span aria-hidden="true">⌕</span>
+        <h3>該当するツールが見つかりませんでした。</h3>
+        <p>キーワードを変えるか、カテゴリーをリセットしてください。</p>
+        <button type="button" id="empty-reset" class="secondary-button">すべてのツールを見る</button>
+      </div>
     </section>
 
     <section class="about-section" id="about">
       <div>
-        <p class="eyebrow">ABOUT</p>
-        <h2>AIを、毎日の仕事の味方に。</h2>
+        <p class="eyebrow">ABOUT THIS SITE</p>
+        <h2>AIツール選びを、<br>もっとシンプルに。</h2>
       </div>
-      <p>このサイトは、AIツールを選ぶときや、日々の仕事に取り入れるときに役立つ情報をまとめるガイドです。公式情報を確認しながら、初心者にもわかりやすく、実務で使える内容を目指します。</p>
+      <div class="about-copy">
+        <p>AI Tool Guide Japanは、仕事・学習・創作に役立つAIツールを目的別に探せるナビゲーションサイトです。各ツールの概要を確認し、公式サイトへスムーズにアクセスできます。</p>
+        <p class="notice">掲載情報は概要です。機能、料金、無料利用の条件、提供地域などは変更される場合があります。最新情報と利用条件は必ず各サービスの公式サイトでご確認ください。</p>
+      </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">AI</span><span>AI Work Guide</span></a>
-    <p>AIツールと仕事の効率化を、わかりやすく。</p>
-    <small>© <span id="current-year"></span> AI Work Guide</small>
+    <a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">AI</span><span>AI Tool Guide <b>Japan</b></span></a>
+    <p>目的に合ったAIツールを、わかりやすく。</p>
+    <small>掲載情報は各サービスの公式情報をご確認ください。<br>© <span id="current-year"></span> AI Tool Guide Japan</small>
   </footer>
 </body>
 </html>
