@@ -70,3 +70,14 @@
 - [ ] 在部署 URL 确认后增加慢慢计划 aiTool 链接。
 
 本阶段未开发网站、未配置 Cloudflare、未运行网站构建或浏览器测试；未修改慢慢计划的个人页面入口。
+
+## 7. MVP 实施记录（2026-12-17）
+
+- 在 `99aiweb/` 新增 `index.html`、`style.css`、`script.js`，建立日语静态首页、响应式布局和移动端导航。
+- 新增 `coming-soon.html`，供慢慢计划入口在独立部署前使用。
+- 慢慢计划根目录 `index.html` 在现有四个工作区入口之后新增语义化链接 `#workspace-aitool`，并使用 `data-personal-only` 限定个人入口可见。
+- 更新 `workspace-header.css` 以容纳该独立链接；未修改 `workspace-shell.js`，未加入工作区状态、LocalStorage 或切换事件。
+- 未修改 `sw.js`、`VERSION`、`package.json`、登录/数据/API/数据库功能；未配置 Cloudflare。
+- 临时入口当前地址：`./99aiweb/coming-soon.html`。这是同一 GitHub Pages 站点中的临时页面，不是独立部署地址。
+- 后续待办：日本市场关键词调研、补充真实文章内容、完善隐私/广告披露、独立部署并将入口切换至正式 URL。
+- 验证说明：本轮通过 GitHub 文件写入完成；需要在 GitHub Pages 实际部署后做浏览器检查和四工作区回归。未将未执行的浏览器测试标记为通过。
