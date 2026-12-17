@@ -24,7 +24,7 @@
 #shared-workspace-navigation{
   grid-area:navigation;
   display:grid;
-  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-columns:minmax(0,1fr) auto auto;
   align-items:center;
   gap:10px;
   min-width:0;
@@ -63,6 +63,20 @@
   color:#fff;
   border-color:var(--brand);
 }
+#shared-workspace-navigation .aitool-entry{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:42px;
+  padding:8px 15px;
+  border-radius:9px;
+  color:var(--brand);
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+}
+#shared-workspace-navigation .aitool-entry:hover{background:var(--brand-soft);border-color:#d5d0fa}
 #shared-workspace-navigation #workspace-logout{
   flex:0 0 auto;
   white-space:nowrap;
@@ -95,6 +109,7 @@ html[data-role="admin"] #shared-workspace-navigation{display:none!important}
   }
   #shared-workspace-navigation .workspace-switch{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
   #shared-workspace-navigation .workspace-switch button{padding:7px 4px;font-size:11px;min-height:44px}
+  #shared-workspace-navigation .aitool-entry{justify-self:start;min-height:44px;font-size:12px}
   #shared-workspace-navigation #workspace-logout{justify-self:end}
   .top-secondary{margin-top:-4px}
   .top-secondary .module-switch-row{gap:5px;padding:7px}
