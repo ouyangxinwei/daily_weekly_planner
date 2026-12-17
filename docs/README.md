@@ -64,7 +64,7 @@
 - [仓库管理说明](repository-management.md)：仓库字段、私有云端存储、账号认证和 JSON 导入导出规则。
 - [GitHub 仓库全量提取提示词](github-repository-export-prompt.md)：仓库管理页「GitHub 提取提示词」按钮打开的文件；被 `index.html`、`sw.js` 和 `scripts/validate-v10.70.mjs` 按固定路径引用，不能移动或改名。
 - [AI 工作管理模块设计](ai-work-management.md)：AI 工具资料库、schema v2、本地数据与 JSON 备份/恢复。
-- [99aiweb 项目 README](../99aiweb/README.md)：面向日本市场的 AI 工具与办公效率指南网站；项目准备阶段，网站尚未开发。
+- [99aiweb 项目 README](../99aiweb/README.md)：面向日本市场的 AI 工具与办公效率指南网站；日语静态 MVP 首页已建立，独立部署和正式内容仍待完成。
 - [开发日记](development-diary.md)：开发日记的数据结构、认证和维护说明。
 - [运行日志系统设计](runtime-logging.md)：日志基础设施、技术设计和阶段验收。
 - [外语学习工作区（中文）](language-learning-workspace.md) · [English](language-learning-workspace.en.md) · [日本語](language-learning-workspace.ja.md)。
