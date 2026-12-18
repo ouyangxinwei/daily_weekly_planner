@@ -109,7 +109,7 @@ node 88WordGame/tests/remote-asset-test.cjs
 
 ### 本轮验证状态
 
-- GitHub Actions workflow run：[50317076606](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/50317076606)。
+- GitHub Actions workflow run：[#50317076606](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/50317076606)。
 - 自动化结果：成功；`browser-test` job 及 `Run browser simulation test` 步骤均为 success。
 - 用户真实手机浏览器反馈：页面明确显示“加载成功：远程素材已实际绘制到画布”，并能看到画布左上角绿色成功标识。
 - 用户浏览器报告原图尺寸：432 × 1040 px；加载耗时：1334 ms；采样模式：nearest。
@@ -122,6 +122,7 @@ node 88WordGame/tests/remote-asset-test.cjs
 用户确认采用“先验证来源和加载能力，不急着选定素材库”的策略。目标是筛选约 3 个风格接近当前 Pixel Hero 森林场景的候选素材库，分别进行独立加载测试。
 
 每个候选至少验证：
+
 1. 有明确的作者、官方来源页面和许可信息；记录固定版本或稳定文件地址。
 2. 图片能从候选托管地址通过浏览器跨域读取，记录 HTTP 状态和 MIME 类型。
 3. PixiJS 能成功加载并解码纹理，取得有效尺寸。
@@ -164,9 +165,17 @@ node 88WordGame/tests/remote-asset-test.cjs
 - GitHub Actions workflow 已加入该测试步骤。
 - 测试成功标识：`CANDIDATE 02 LOADED & RENDERED`，由 PixiJS 在纹理加入场景并执行绘制后生成。
 
-### 当前状态
+### 验证结果（2026-12-18）
 
-- 页面与自动化测试代码已提交。
-- 等待 GitHub Actions 自动化执行及 GitHub Pages 发布完成。
-- 用户手机浏览器实际加载结果待确认。
-- 在自动化和用户手机验证完成前，不标记为加载成功。
+- GitHub Actions workflow run：[#50317866691](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/50317866691)。
+- 自动化结果：成功；`browser-test` job 及 `Run browser simulation test` 步骤均为 success。
+- 用户真实手机浏览器反馈：页面显示“加载成功：候选素材已实际绘制到画布”，并能看到画布左上角绿色标识。
+- 用户手机报告原图尺寸：160 × 208 px；加载耗时：642 ms；采样模式：nearest。
+- 因此，候选 02 的 GitHub Raw 固定版本地址已通过 GitHub Actions Chromium 自动化测试和用户实际手机浏览器验证；素材已被 PixiJS 成功加载并实际绘制到画布。
+- 之前遇到的 GitHub Pages 404 已不再阻止本次验证；用户本次已成功打开并完成手机端实测。
+- 验证范围仅限当前固定 GitHub Raw 镜像和当前手机/自动化浏览器环境；尚未对镜像 PNG 与作者 itch.io 原始下载包做逐字节哈希一致性核验。
+- 素材只通过远程 URL 读取，未复制到项目；正式页面 `visual-demo.html` 和正式游戏场景均未修改，也未接入候选素材。
+
+### 下一步
+
+候选 02 的基础远程加载验证已经完成。继续按同一标准验证下一个候选素材库；等约 3 个候选完成后，再统一比较素材覆盖范围、像素风格和地图适配性，不提前锁定最终素材库。
