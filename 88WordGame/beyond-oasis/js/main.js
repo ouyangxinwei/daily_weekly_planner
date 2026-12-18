@@ -19,6 +19,7 @@ const pauseButton = document.querySelector("#pause-button");
 const restartButton = document.querySelector("#restart-button");
 const movementTestButton = document.querySelector("#movement-test-button");
 const pathTestButton = document.querySelector("#path-test-button");
+const combatTestButton = document.querySelector("#combat-test-button");
 
 const ui = {
   hp: document.querySelector("#hp-value"),
@@ -40,6 +41,12 @@ let currentPath = [];
 let pathCursor = 0;
 let pathGoal = null;
 let manualDestination = null;
+let keyCollected = false;
+let gateUnlocked = false;
+let enemyAttackTimer = 0;
+let playerInvulnerable = 0;
+let attackFlash = 0;
+let enemyFlash = 0;
 
 const route = [
   { x: 150, y: 330, label: "离开起点" },
@@ -60,6 +67,7 @@ const pathGraphic = new Graphics();
 const player = new Graphics();
 const enemy = new Graphics();
 const gate = new Graphics();
+const itemGraphic = new Graphics();
 const effects = new Graphics();
 const state = { x: route[0].x, y: route[0].y, facing: 1 };
 
@@ -248,6 +256,8 @@ function drawWorld() {
   }
   world.roundRect(610, 68, 82, 82, 10).fill(0x76643d);
   world.roundRect(610, 68, 82, 82, 10).stroke({ color: 0xe7d28d, width: 4 });
+  world.roundRect(532, 166, 34, 28, 5).fill(0x5b4931);
+  world.roundRect(532, 166, 34, 28, 5).stroke({ color: 0xb7a276, width: 2 });
 }
 function drawPlayer() {
   player.clear();
@@ -275,31 +285,51 @@ function drawEnemy() {
 function drawGate() {
   gate.clear();
   gate.roundRect(630, 84, 42, 54, 5).fill(0x293a42);
-  gate.roundRect(630, 84, 42, 54, 5).stroke({ color: completed ? 0x7be0a0 : 0xd7bd74, width: 4 });
-  gate.circle(651, 111, 7).fill(completed ? 0x7be0a0 : 0xd7bd74);
+  gate.roundRect(630, 84, 42, 54, 5).stroke({ color: gateUnlocked ? 0x7be0a0 : 0xd7bd74, width: 4 });
+  gate.circle(651, 111, 7).fill(gateUnlocked ? 0x7be0a0 : 0xd7bd74);
 }
-function draw() { drawPlayer(); drawEnemy(); drawGate(); }
+function drawItems() {
+  itemGraphic.clear();
+  if (!keyCollected) {
+    itemGraphic.circle(549, 179, 7).stroke({ color: 0xffdf70, width: 3 });
+    itemGraphic.moveTo(556, 179).lineTo(567, 179).lineTo(567, 184).stroke({ color: 0xffdf70, width: 3 });
+    itemGraphic.circle(549, 179, 2).fill(0xffdf70);
+  }
+  if (attackFlash > 0) {
+    itemGraphic.arc(state.x + state.facing * 18, state.y - 2, 27, -1.1, 1.1).stroke({ color: 0xffedaa, width: 5, alpha: 0.9 });
+  }
+  if (enemyFlash > 0 && enemyHp > 0) itemGraphic.circle(470, 225, 25).stroke({ color: 0xffffff, width: 3, alpha: 0.9 });
+}
+function draw() { drawPlayer(); drawEnemy(); drawGate(); drawItems(); }
 function updateUi() {
   ui.hp.textContent = `${playerHp} / 100`;
   ui.enemy.textContent = enemyHp > 0 ? `遗迹守卫 · ${enemyHp} HP` : "已击败";
   ui.progress.textContent = testMode === "pathfinding" ? "寻路测试" : testMode === "movement" ? "移动测试" :
-    completed ? "100%" : `${Math.min(99, Math.round((routeIndex / route.length) * 100))}%`;
-  ui.region.textContent = testMode ? "路径测试场" : "初始遗迹";
+    testMode === "combat" ? "战斗/交互测试" : completed ? "100%" : `${Math.min(99, Math.round((routeIndex / 6) * 100))}%`;
+  ui.region.textContent = testMode ? "战斗测试场" : "初始遗迹";
+  const inventory = document.querySelector("#inventory-value");
+  if (inventory) inventory.textContent = keyCollected ? "遗迹钥匙" : "空";
 }
 function resetDemo() {
   running = false;
   routeIndex = 0;
   attackElapsed = 0;
+  enemyAttackTimer = 0;
+  playerInvulnerable = 0;
+  attackFlash = 0;
+  enemyFlash = 0;
   enemyHp = 3;
   playerHp = 100;
+  keyCollected = false;
+  gateUnlocked = false;
   completed = false;
   collisionNotice = "";
   currentPath = [];
   pathCursor = 0;
   pathGoal = null;
   manualDestination = null;
-  state.x = testMode ? 150 : route[0].x;
-  state.y = testMode ? 330 : route[0].y;
+  state.x = testMode === "combat" ? 420 : testMode ? 150 : route[0].x;
+  state.y = testMode === "combat" ? 250 : testMode ? 330 : route[0].y;
   state.facing = 1;
   logEl.replaceChildren();
   if (testMode === "movement") {
@@ -310,6 +340,11 @@ function resetDemo() {
   } else if (testMode === "pathfinding") {
     log("独立 A* 寻路测试：点击地图任意可到达位置，角色将自动绕开墙体。");
     setStatus("A* 寻路测试模式", "点击地图设置目的地");
+    startButton.disabled = true;
+    pauseButton.disabled = true;
+  } else if (testMode === "combat") {
+    log("战斗/交互测试：靠近守卫按空格攻击；靠近钥匙或出口按 E 互动。");
+    setStatus("战斗/交互测试模式", "WASD 移动 · 空格攻击 · E 互动");
     startButton.disabled = true;
     pauseButton.disabled = true;
   } else {
@@ -341,53 +376,137 @@ function updateManualMovement(dt) {
     setStatus("移动/碰撞测试模式", "角色可移动，障碍物阻挡有效");
   }
 }
+
+function attack() {
+  if (enemyHp <= 0) { log("附近没有存活的敌人。"); return; }
+  const dx = 470 - state.x;
+  const dy = 226 - state.y;
+  const distance = Math.hypot(dx, dy);
+  const inFront = dx * state.facing >= -8;
+  if (distance > 62 || !inFront) {
+    setStatus("攻击未命中", "靠近敌人并面向敌人后按空格");
+    return;
+  }
+  enemyHp = Math.max(0, enemyHp - 1);
+  enemyFlash = 0.16;
+  attackFlash = 0.18;
+  log(`攻击命中！遗迹守卫剩余生命：${enemyHp}。`);
+  setStatus(enemyHp ? "攻击命中" : "敌人已击败", enemyHp ? `守卫剩余 ${enemyHp} HP` : "道路已清理");
+  if (enemyHp === 0) log("遗迹守卫倒下，钥匙与出口路线现已可用。");
+}
+function enemyAttack(dt) {
+  if (enemyHp <= 0 || completed) return;
+  const distance = Math.hypot(470 - state.x, 226 - state.y);
+  if (distance < 58) {
+    enemyAttackTimer += dt;
+    if (enemyAttackTimer >= 1.25 && playerInvulnerable <= 0) {
+      enemyAttackTimer = 0;
+      playerHp = Math.max(0, playerHp - 10);
+      playerInvulnerable = 0.75;
+      log(`守卫反击，角色损失 10 HP（剩余 ${playerHp}）。`);
+      setStatus("受到攻击", `角色生命值：${playerHp} / 100`);
+      if (playerHp === 0) {
+        running = false;
+        setStatus("角色倒下", "点击重新开始恢复测试");
+        log("角色生命值归零，测试停止。");
+      }
+    }
+  } else enemyAttackTimer = 0;
+}
+function interact() {
+  if (!keyCollected && Math.hypot(549 - state.x, 179 - state.y) < 34) {
+    keyCollected = true;
+    log("拾取遗迹钥匙，已放入背包。");
+    setStatus("获得关键道具", "遗迹钥匙已加入背包");
+    return;
+  }
+  if (Math.hypot(651 - state.x, 111 - state.y) < 58) {
+    if (!keyCollected) {
+      log("出口仍被锁住：缺少遗迹钥匙。");
+      setStatus("出口未解锁", "需要先拾取遗迹钥匙");
+      return;
+    }
+    gateUnlocked = true;
+    completed = true;
+    running = false;
+    log("使用遗迹钥匙打开出口。");
+    log("抵达出口，战斗与交互测试流程完成。");
+    setStatus("测试目标完成", "敌人、钥匙、背包与锁门条件均已触发");
+  }
+}
+function updateCombatTest(dt) {
+  updateManualMovement(dt);
+  if (keys.has(" ")) {
+    if (!updateCombatTest.lastAttack || updateCombatTest.lastAttack > 0.28) {
+      attack();
+      updateCombatTest.lastAttack = 0;
+    }
+  } else updateCombatTest.lastAttack = 1;
+  if (typeof updateCombatTest.lastAttack === "number" && updateCombatTest.lastAttack < 1) updateCombatTest.lastAttack += dt;
+  if (keys.has("e") && !updateCombatTest.interactHeld) interact();
+  updateCombatTest.interactHeld = keys.has("e");
+  enemyAttack(dt);
+  playerInvulnerable = Math.max(0, playerInvulnerable - dt);
+  attackFlash = Math.max(0, attackFlash - dt);
+  enemyFlash = Math.max(0, enemyFlash - dt);
+}
+
 function updateAutoDemo(dt) {
-  if (!running || completed) return;
+  if (!running || completed || playerHp <= 0) return;
+  playerInvulnerable = Math.max(0, playerInvulnerable - dt);
+  attackFlash = Math.max(0, attackFlash - dt);
+  enemyFlash = Math.max(0, enemyFlash - dt);
   if (routeIndex === 0) {
     routeIndex = 1;
-    if (!setPathTo(route[1], route[1].label)) { running = false; return; }
-  }
-  if (routeIndex === 1 && followPath(dt, 90)) {
+    if (!setPathTo({ x: 260, y: 330 }, "遗迹通道")) { running = false; return; }
+  } else if (routeIndex === 1 && followPath(dt, 100)) {
     routeIndex = 2;
-    setPathTo(route[2], route[2].label);
-    log("抵达遗迹通道，正在重新规划路线。");
-  } else if (routeIndex === 2 && followPath(dt, 90)) {
+    setPathTo({ x: 430, y: 230 }, "守卫附近");
+    log("抵达遗迹通道，正在接近守卫。");
+  } else if (routeIndex === 2 && followPath(dt, 100)) {
     routeIndex = 3;
     attackElapsed = 0;
     currentPath = [];
     drawPath();
     log("发现遗迹守卫，进入战斗。");
-    setStatus("战斗中", "自动攻击遗迹守卫");
+    setStatus("战斗中", "自动攻击并承受敌人反击");
   } else if (routeIndex === 3) {
     attackElapsed += dt;
-    if (attackElapsed >= 0.8) {
+    enemyAttack(dt);
+    if (attackElapsed >= 0.72) {
       attackElapsed = 0;
-      enemyHp -= 1;
-      log(`发动攻击，守卫剩余生命：${enemyHp}。`);
+      attack();
       if (enemyHp <= 0) {
         routeIndex = 4;
-        setPathTo(route[4], route[4].label);
-        log("遗迹守卫已击败，正在规划前往出口的路线。");
-        setStatus("敌人已击败", "A* 正在计算出口路线");
+        setPathTo({ x: 549, y: 179 }, "遗迹钥匙");
+        log("守卫已击败，正在前往钥匙位置。");
       }
     }
   } else if (routeIndex === 4 && followPath(dt, 105)) {
+    keyCollected = true;
     routeIndex = 5;
-    completed = true;
-    running = false;
-    currentPath = [];
-    drawPath();
-    log("抵达遗迹出口。");
-    log("第一段场景演示完成（非原作通关）。");
-    setStatus("演示目标完成", "自动寻路、移动和基础碰撞检测已运行");
-    startButton.disabled = true;
-    pauseButton.disabled = true;
+    log("自动拾取遗迹钥匙，背包状态已更新。");
+    setPathTo({ x: 651, y: 111 }, "锁定出口");
+  } else if (routeIndex === 5 && followPath(dt, 105)) {
+    if (keyCollected) {
+      gateUnlocked = true;
+      completed = true;
+      running = false;
+      currentPath = [];
+      drawPath();
+      log("使用遗迹钥匙解锁出口。");
+      log("抵达出口，战斗与交互演示完成（非原作通关）。");
+      setStatus("演示目标完成", "寻路、战斗、拾取、背包和出口条件已执行");
+      startButton.disabled = true;
+      pauseButton.disabled = true;
+    }
   }
 }
 function tick(ticker) {
   if (!initialized) return;
   const dt = Math.min(ticker.deltaMS / 1000, 0.05);
   if (testMode === "movement") updateManualMovement(dt);
+  else if (testMode === "combat") updateCombatTest(dt);
   else if (testMode === "pathfinding") {
     if (manualDestination && currentPath.length) {
       if (followPath(dt, MOVE_SPEED)) {
@@ -426,7 +545,7 @@ async function initialize() {
     app.canvas.setAttribute("aria-label", "俯视角遗迹地图，显示角色、敌人与 A* 自动寻路路径");
     app.canvas.className = "game-canvas";
     viewport.replaceChildren(app.canvas);
-    app.stage.addChild(world, pathGraphic, gate, enemy, player, effects);
+    app.stage.addChild(world, pathGraphic, gate, itemGraphic, enemy, player, effects);
     drawWorld();
     draw();
     app.canvas.addEventListener("pointerdown", handlePathTestClick);
@@ -434,15 +553,18 @@ async function initialize() {
     initialized = true;
     loadingEl?.remove();
     const modeLabel = testMode === "movement" ? "移动/碰撞测试模式" :
-      testMode === "pathfinding" ? "A* 寻路测试模式" : "游戏画面已加载";
+      testMode === "pathfinding" ? "A* 寻路测试模式" :
+      testMode === "combat" ? "战斗/交互测试模式" : "游戏画面已加载";
     setStatus(modeLabel, "PixiJS 8.6.6 · A* 八方向网格寻路");
     log("PixiJS 初始化成功，A* 寻路系统已加载。");
     log("地图障碍与角色碰撞共用同一套通行判断。");
+    if (testMode === "combat") log("测试按键：WASD 移动、空格攻击、E 拾取钥匙/开启出口。");
     startButton.disabled = Boolean(testMode);
     pauseButton.disabled = true;
     restartButton.disabled = false;
     movementTestButton.disabled = false;
     pathTestButton.disabled = false;
+    combatTestButton.disabled = false;
     updateUi();
   } catch (error) {
     console.error(error);
@@ -486,5 +608,6 @@ pauseButton.addEventListener("click", () => {
 restartButton.addEventListener("click", resetDemo);
 movementTestButton.addEventListener("click", () => { location.href = `${location.pathname}?test=movement`; });
 pathTestButton.addEventListener("click", () => { location.href = `${location.pathname}?test=pathfinding`; });
+combatTestButton.addEventListener("click", () => { location.href = `${location.pathname}?test=combat`; });
 resetDemo();
 initialize();
