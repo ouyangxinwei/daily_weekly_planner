@@ -18,7 +18,7 @@ const assert = require("node:assert/strict");
 
     const start = await page.evaluate(() => window.__artTestDebug());
     assert.equal(start.foliageWidth, 240, "Idylwild foliage atlas width should be 240px");
-    assert.equal(start.foliageHeight, 512, "Idylwild foliage atlas height should be 512px");
+    assert.equal(start.foliageHeight, 320, "Idylwild foliage atlas height should be 320px");
     assert.equal(start.heroWidth, 768, "Puny actor atlas width should be 768px");
     assert.equal(start.heroHeight, 256, "Puny actor atlas height should be 256px");
     assert.equal(start.mode, "idle", "Character should start in idle animation");
