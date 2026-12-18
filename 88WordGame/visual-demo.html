@@ -15,6 +15,8 @@ main{position:relative;flex:1;min-height:0;display:grid;place-items:center;paddi
 </section></main>
 <script>
 (function(){
+  let currentStage="页面初始化";
+  window.__pixelHeroStage=(stage)=>{currentStage=stage;const l=document.getElementById("loading");if(l&&!l.classList.contains("hide"))l.textContent="正在加载："+stage+"…";};
   const show=(title,detail)=>{
     const loading=document.getElementById("loading");
     if(!loading)return;
@@ -22,17 +24,22 @@ main{position:relative;flex:1;min-height:0;display:grid;place-items:center;paddi
     loading.innerHTML='<div style="max-width:88%;text-align:left;line-height:1.8"><strong style="color:#ffd58b">'+title+'</strong><div style="font-size:12px;color:#d8e3d2;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere">'+String(detail||"未知错误").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div><button onclick="location.reload()" style="margin-top:14px;padding:9px 16px;border:1px solid #d9c58c;border-radius:8px;background:#263f32;color:#fff">重新加载</button></div>';
   };
   window.__pixelHeroFail=show;
-  window.addEventListener("error",e=>{if(e.message||e.filename)show("游戏启动错误",[(e.message||"资源加载失败"),e.filename||"",e.lineno?"行 "+e.lineno:""].filter(Boolean).join("\\n"));});
-  window.addEventListener("unhandledrejection",e=>show("游戏模块启动失败",e.reason?.stack||e.reason?.message||String(e.reason)));
-  window.setTimeout(()=>{const l=document.getElementById("loading");if(l&&!l.classList.contains("hide"))show("加载超时","请检查网络是否可以访问 jsDelivr，以及浏览器是否支持 WebGL。若仍无法启动，请将此提示截图发回。");},20000);
+  window.addEventListener("error",e=>{if(e.message||e.filename)show("游戏启动错误","阶段："+currentStage+"\\n"+[(e.message||"资源加载失败"),e.filename||"",e.lineno?"行 "+e.lineno:""].filter(Boolean).join("\\n"));});
+  window.addEventListener("unhandledrejection",e=>show("游戏模块启动失败","阶段："+currentStage+"\\n"+(e.reason?.stack||e.reason?.message||String(e.reason))));
+  window.setTimeout(()=>{const l=document.getElementById("loading");if(l&&!l.classList.contains("hide"))show("加载超时","请检查网络是否可以访问 jsDelivr，以及浏览器是否支持 WebGL。若仍无法启动，请将此提示截图发回。");},25000);
 })();
 </script>
 <script defer src="https://cdn.jsdelivr.net/npm/howler@2.2.4/dist/howler.min.js"></script>
 <script type="module">
-import { Application, Container, Graphics, Filter } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
 try {
+window.__pixelHeroStage?.("连接 PixiJS 模块");
+const { Application, Container, Graphics, Filter } = await import("https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs");
 const $=id=>document.getElementById(id),W=1200,H=800,SAVE_KEY="pixelHero.techDemo.v02";
-const app=new Application();await app.init({background:"#527d4b",resizeTo:$("game"),antialias:false,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2),preference:"webgl"});$("game").appendChild(app.canvas);
+window.__pixelHeroStage?.("初始化 WebGL 图形环境");
+const app=new Application();
+try { await app.init({background:"#527d4b",resizeTo:$("game"),antialias:false,autoDensity:true,resolution:Math.min(window.devicePixelRatio||1,2),preference:"webgl",powerPreference:"high-performance"}); }
+catch(webglError){ throw new Error("PixiJS 无法初始化 WebGL。请更新浏览器或开启硬件加速。原始错误："+(webglError?.message||String(webglError))); }
+$("game").appendChild(app.canvas);
 const world=new Container(),ground=new Graphics(),mapLayer=new Container(),actorLayer=new Container(),fxLayer=new Container();world.addChild(ground,mapLayer,actorLayer,fxLayer);app.stage.addChild(world);
 const rand=(a,b)=>a+Math.random()*(b-a),rect=(g,x,y,w,h,c)=>g.rect(x,y,w,h).fill(c),circle=(g,x,y,r,c)=>g.circle(x,y,r).fill(c),line=(g,p,c,w=2)=>g.poly(p).stroke({color:c,width:w,cap:"round",join:"round"});
 let elapsed=0,toastTimer=0,saveTimer=0,muted=false;function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1500);}
@@ -47,7 +54,7 @@ ground.moveTo(820,-30).bezierCurveTo(730,120,930,230,805,390).bezierCurveTo(720,
 ground.moveTo(-30,550).bezierCurveTo(170,520,280,440,450,470).bezierCurveTo(600,500,650,390,790,390).stroke({color:0x8b6f4e,width:116,cap:"round"});ground.moveTo(-30,550).bezierCurveTo(170,520,280,440,450,470).bezierCurveTo(600,500,650,390,790,390).stroke({color:0xc5ad7d,width:98,cap:"round"});ground.moveTo(790,390).bezierCurveTo(870,380,895,320,930,280).stroke({color:0xc5ad7d,width:82,cap:"round"});
 rect(ground,800,350,145,82,0x60432e);for(let i=0;i<8;i++){rect(ground,805+i*17,355,13,72,i%2?0xb98a56:0xd0a16a);line(ground,[805+i*17,355,805+i*17,426],0x704b31,2);}rect(ground,797,347,151,9,0x62442e);rect(ground,797,430,151,9,0x62442e);}
 drawGround();
-async function loadTiledMap(){const r=await fetch("./assets/maps/forest-demo.json",{cache:"no-store"});if(!r.ok)throw Error("森林地图 JSON 加载失败");const data=await r.json();const layer=data.layers.find(l=>l.type==="objectgroup"&&l.name==="World Objects");for(const o of layer.objects){const x=o.x,y=o.y;switch(o.type){
+async function loadTiledMap(){window.__pixelHeroStage?.("加载森林地图数据");const r=await fetch("./assets/maps/forest-demo.json",{cache:"no-store"});if(!r.ok)throw Error("森林地图 JSON 加载失败，HTTP "+r.status+"；请检查地图文件路径");const data=await r.json();if(!data||!Array.isArray(data.layers))throw Error("森林地图 JSON 格式无效：缺少 layers");const layer=data.layers.find(l=>l.type==="objectgroup"&&l.name==="World Objects");if(!layer||!Array.isArray(layer.objects))throw Error("森林地图数据缺少 World Objects 对象图层");for(const o of layer.objects){const x=o.x,y=o.y;switch(o.type){
 case"tree":makeTree(x,y,.78+(o.id%4)*.12,o.id%3);break;case"rock":makeRock(x,y);break;case"flower":makeFlower(x,y,o.id%4);break;case"bush":makeBush(x,y);break;
 case"camp":{const g=new Graphics();circle(g,x+35,y+42,34,0x294b38);circle(g,x+35,y+42,24,0x8a704c);circle(g,x+35,y+42,15,0xe18b45);circle(g,x+35,y+42,8,0xffd17a);line(g,[x+14,y+58,x+56,y+24],0x67452e,5);line(g,[x+14,y+25,x+56,y+59],0x67452e,5);mapLayer.addChild(g);break;}
 case"shrine":{const g=new Graphics();rect(g,x+8,y+54,80,10,0x7f8b77);rect(g,x+17,y+18,12,38,0xa8ad8c);rect(g,x+66,y+18,12,38,0xa8ad8c);rect(g,x+5,y+10,86,10,0x7a8876);circle(g,x+47,y+36,10,0x9de9c1);mapLayer.addChild(g);break;}
@@ -61,6 +68,7 @@ const sword=new Graphics();rect(sword,10,-3,24,5,0xd7e2dc);rect(sword,8,-5,4,10,
 const slimes=[];for(let i=0;i<5;i++){const c=new Container();c.position.set([520,650,700,1050,570][i],[365,520,260,470,650][i]);const g=new Graphics();g.ellipse(0,7,20,8).fill({color:0x173d31,alpha:.35});g.ellipse(0,-2,17,14).fill(0x4cbb83);g.ellipse(-5,-8,8,5).fill(0x8ae2a7);circle(g,-5,-1,2,0x173e35);circle(g,5,-1,2,0x173e35);c.addChild(g);actorLayer.addChild(c);const id=i+1,hp=state.defeated.includes(id)?0:2;c.visible=hp>0;slimes.push({c,g,baseX:c.x,baseY:c.y,phase:rand(0,6),hp,id,attack:0});}
 const particles=[];for(let i=0;i<75;i++){const g=new Graphics();circle(g,0,0,rand(1,2.8),i%4?0xe2eaa5:0xffdc91);g.alpha=rand(.2,.8);fxLayer.addChild(g);particles.push({g,x:rand(0,W),y:rand(0,H),speed:rand(7,24),phase:rand(0,9)});}
 const waterGlints=[];for(let i=0;i<12;i++){const g=new Graphics();g.ellipse(0,0,rand(8,20),2).stroke({color:0xb2e5ce,width:1.4,alpha:.55});fxLayer.addChild(g);waterGlints.push({g,x:rand(830,920),y:rand(20,770),phase:rand(0,8)});}
+window.__pixelHeroStage?.("准备森林场景与视觉效果");
 let shader=null;try{shader=Filter.from({gl:{fragment:`in vec2 vTextureCoord;out vec4 finalColor;uniform sampler2D uTexture;uniform float uTime;void main(){vec2 uv=vTextureCoord;vec4 c=texture(uTexture,uv);float d=distance(uv,vec2(0.5));float vignette=1.0-smoothstep(0.36,0.82,d)*0.20;float pulse=0.985+0.015*sin(uTime*0.55+uv.y*5.0);c.rgb*=vignette*pulse;float glow=1.0-smoothstep(0.15,0.72,distance(uv,vec2(0.74,0.28)));c.rgb+=vec3(0.12,0.22,0.12)*glow*0.035;finalColor=c;}`},resources:{timeUniforms:{uTime:{value:0,type:"f32"}}}});world.filters=[shader];}catch(shaderError){console.warn("GLSL filter unavailable; continuing without shader",shaderError);}
 const keys=new Set();let attack=0,dodge=0,invuln=0,attackCooldown=0;window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(!e.repeat&&k==="j")doAttack();if(!e.repeat&&k===" ")dodge=.24;if(!e.repeat&&k==="e")interact();});window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));window.addEventListener("blur",()=>keys.clear());
 function doAttack(){if(attackCooldown>0)return;attack=.26;attackCooldown=.38;sword.visible=true;audio.play("sword");let hit=0;for(const s of slimes){if(s.hp>0&&Math.hypot(s.c.x-hero.x,s.c.y-hero.y)<62){s.hp--;s.c.alpha=.55;setTimeout(()=>s.c.alpha=1,100);hit++;if(s.hp<=0){s.c.visible=false;state.gold+=8;state.defeated.push(s.id);toast("史莱姆被击败！ +8 金币");}else toast("命中史莱姆！");}}if(!hit)toast("挥剑！");save();}
@@ -75,11 +83,12 @@ $("soundBtn").addEventListener("click",()=>{audio.setMute(!muted);if(!muted&&aud
 function blocked(x,y){return colliders.some(c=>x+9>c.x&&x-9<c.x+c.w&&y+12>c.y&&y-9<c.y+c.h);}
 function camera(){const w=$("game").clientWidth,h=$("game").clientHeight,s=Math.min(w/900,h/620);world.scale.set(s);world.position.set(w/2-hero.x*s,h/2-hero.y*s);}
 const ro=new ResizeObserver(camera);ro.observe($("game"));camera();
-app.ticker.add(t=>{const dt=Math.min(t.deltaMS/1000,.04);elapsed+=dt;saveTimer+=dt;shader.resources.timeUniforms.uniforms.uTime+=dt;
+app.ticker.add(t=>{const dt=Math.min(t.deltaMS/1000,.04);elapsed+=dt;saveTimer+=dt;if(shader?.resources?.timeUniforms?.uniforms)shader.resources.timeUniforms.uniforms.uTime+=dt;
 let dx=0,dy=0;if(keys.has("a")||keys.has("arrowleft"))dx--;if(keys.has("d")||keys.has("arrowright"))dx++;if(keys.has("w")||keys.has("arrowup"))dy--;if(keys.has("s")||keys.has("arrowdown"))dy++;const len=Math.hypot(dx,dy)||1,speed=dodge>0?470:205,nx=Math.max(22,Math.min(W-22,hero.x+dx/len*speed*dt)),ny=Math.max(80,Math.min(H-25,hero.y+dy/len*speed*dt));if((dx||dy)&&!blocked(nx,hero.y))hero.x=nx;if((dx||dy)&&!blocked(hero.x,ny))hero.y=ny;
 heroBody.y=(dx||dy)?Math.sin(elapsed*14)*2:Math.sin(elapsed*3)*1.1;hero.rotation=(dx||dy)?Math.sin(elapsed*7)*.018:0;if(dodge>0){dodge-=dt;invuln=.24;hero.alpha=.62+Math.sin(elapsed*55)*.25;}else{hero.alpha=1;if(invuln>0)invuln-=dt;}if(attack>0){attack-=dt;sword.visible=true;sword.rotation=-.8+(1-attack/.26)*1.8;}else{sword.visible=false;sword.rotation=0;}attackCooldown=Math.max(0,attackCooldown-dt);
 for(const s of slimes){if(s.hp<=0)continue;const dist=Math.hypot(hero.x-s.c.x,hero.y-s.c.y);if(dist<230){const vx=(hero.x-s.c.x)/(dist||1),vy=(hero.y-s.c.y)/(dist||1);s.c.x+=vx*35*dt;s.c.y+=vy*35*dt;}else{s.c.x=s.baseX+Math.sin(elapsed*.7+s.phase)*12;s.c.y=s.baseY+Math.sin(elapsed*2+s.phase)*5;}s.g.scale.y=1+Math.sin(elapsed*4+s.phase)*.08;if(dist<28&&invuln<=0&&s.attack<=0){state.hp=Math.max(0,state.hp-8);s.attack=.8;invuln=.65;audio.play("hit");toast("受到史莱姆攻击！");updateHud();save();}s.attack=Math.max(0,s.attack-dt);}
 particles.forEach(p=>{p.y-=p.speed*dt;if(p.y<10)p.y=H-10;p.g.position.set(p.x+Math.sin(elapsed+p.phase)*9,p.y);p.g.alpha=.2+.55*(.5+.5*Math.sin(elapsed*2+p.phase));});waterGlints.forEach(r=>{r.g.position.set(r.x+Math.sin(elapsed*.6+r.phase)*11,r.y);r.g.alpha=.18+.32*(.5+.5*Math.sin(elapsed*2+r.phase));});if(saveTimer>3){saveTimer=0;save();}camera();});
+window.__pixelHeroStage?.("完成启动并显示游戏画面");
 $("loading").classList.add("hide");toast("森林已载入：探索、战斗并寻找宝箱");save();
 }catch(startupError){console.error("Pixel Hero startup failed",startupError);window.__pixelHeroFail?.("游戏启动失败",startupError?.stack||startupError?.message||String(startupError));}
 </script></body></html>
