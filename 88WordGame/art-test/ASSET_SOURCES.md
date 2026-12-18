@@ -20,7 +20,7 @@
 - 页面列出的动画：Idle、Walk、Sword Attack、Bow Attack、Stave Attack、Throw、Hurt、Death。
 - 本地文件：`assets/puny-player.png`
 - 图集规格：768×256；24 列 × 8 行；单帧 32×32；八方向。测试场景使用 Idle 列 0–1、Walk 列 1–4、Melee 列 5–8。
-- 文件来源：从公开项目 blackopsrepl/grim-delver 的 `game/assets/shade_puny/actors/player.png` 取得。该项目的 `ASSETS.md` 记录了原始 Puny-Characters.zip 的 SHA-256：`861ad0bfcff9fcd8cb6bbc8d494783203ed148186c9252943f6841ea9f3eb66b`，并记录该角色图集的八方向动画规格。
+- 文件来源：从公开项目 blackopsrepl/grim-delver 的 `game/assets/shade_puny/actors/player.png` 取得。该项目的 `ASSETS.md` 记录了上游 `player.png` 的 SHA-256：`df8e3667acf52406a6f5ee99b13efde36b21fddd0e1eb073af8550e53b624576`，并记录该角色图集的八方向动画规格。
 - 说明：本次取得的是已切分的角色动画图集，不是原作者 ZIP；正式发布前仍建议下载原作者 ZIP 并对照校验。
 
 ## 尚未取得原始文件的候选
