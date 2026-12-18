@@ -44,6 +44,7 @@ $("game").appendChild(app.canvas);
 const world=new Container(),ground=new Graphics(),mapLayer=new Container(),actorLayer=new Container(),fxLayer=new Container();world.addChild(ground,mapLayer,actorLayer,fxLayer);app.stage.addChild(world);
 const rand=(a,b)=>a+Math.random()*(b-a),rect=(g,x,y,w,h,c)=>g.rect(x,y,w,h).fill(c),circle=(g,x,y,r,c)=>g.circle(x,y,r).fill(c),line=(g,p,c,w=2)=>g.poly(p).stroke({color:c,width:w,cap:"round",join:"round"});
 let elapsed=0,toastTimer=0,saveTimer=0,muted=false;function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").classList.remove("show"),1500);}
+if(new URLSearchParams(location.search).has("autotest")){try{localStorage.removeItem(SAVE_KEY);}catch{}}
 const state={x:390,y:470,hp:100,gold:120,opened:[],defeated:[],sound:true};try{const old=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(old&&old.version===2)Object.assign(state,old);}catch{}
 const colliders=[],chests=[],portals=[];
 function makeTree(x,y,s=1,v=0){const t=new Container();t.position.set(x,y);t.scale.set(s);const g=new Graphics();circle(g,2,18,24,0x233e2d);rect(g,-5,0,11,27,0x79563b);rect(g,-2,2,4,21,0x9b7149);circle(g,0,-10,28,v===1?0x315d42:0x397448);circle(g,-15,-15,18,v===2?0x527d4c:0x4a8550);circle(g,15,-17,18,0x568e51);circle(g,0,-27,14,0x6b9b59);circle(g,-8,-24,4,0x9fbd70);circle(g,12,-12,3,0xa6c779);t.addChild(g);mapLayer.addChild(t);colliders.push({x:x-16,y:y-4,w:32,h:25});}
@@ -67,11 +68,12 @@ const hero=new Container();hero.position.set(state.x,state.y);actorLayer.addChil
 const heroBody=new Graphics();circle(heroBody,0,-3,12,0xe9c99b);rect(heroBody,-10,0,20,20,0x477da5);rect(heroBody,-8,17,7,9,0x59483d);rect(heroBody,2,17,7,9,0x59483d);rect(heroBody,-10,12,20,3,0xe6c66c);circle(heroBody,0,-13,12,0x81573a);circle(heroBody,-1,-16,10,0xa16b43);rect(heroBody,-8,-9,16,4,0x3f765c);circle(heroBody,-4,-2,1.5,0x24342c);circle(heroBody,4,-2,1.5,0x24342c);hero.addChild(heroBody);
 const sword=new Graphics();rect(sword,10,-3,24,5,0xd7e2dc);rect(sword,8,-5,4,10,0xe2c477);rect(sword,31,-4,4,7,0x755039);sword.visible=false;hero.addChild(sword);
 const slimes=[];for(let i=0;i<5;i++){const c=new Container();c.position.set([520,650,700,1050,570][i],[365,520,260,470,650][i]);const g=new Graphics();g.ellipse(0,7,20,8).fill({color:0x173d31,alpha:.35});g.ellipse(0,-2,17,14).fill(0x4cbb83);g.ellipse(-5,-8,8,5).fill(0x8ae2a7);circle(g,-5,-1,2,0x173e35);circle(g,5,-1,2,0x173e35);c.addChild(g);actorLayer.addChild(c);const id=i+1,hp=state.defeated.includes(id)?0:2;c.visible=hp>0;slimes.push({c,g,baseX:c.x,baseY:c.y,phase:rand(0,6),hp,id,attack:0});}
+window.__pixelHeroDebug=()=>({x:hero.x,y:hero.y,hp:state.hp,gold:state.gold,autoDemo,defeated:[...state.defeated],opened:[...state.opened],livingSlimes:slimes.filter(v=>v.hp>0).length,slimes:slimes.map(v=>({id:v.id,hp:v.hp,x:v.c.x,y:v.c.y}))});
 const particles=[];for(let i=0;i<75;i++){const g=new Graphics();circle(g,0,0,rand(1,2.8),i%4?0xe2eaa5:0xffdc91);g.alpha=rand(.2,.8);fxLayer.addChild(g);particles.push({g,x:rand(0,W),y:rand(0,H),speed:rand(7,24),phase:rand(0,9)});}
 const waterGlints=[];for(let i=0;i<12;i++){const g=new Graphics();g.ellipse(0,0,rand(8,20),2).stroke({color:0xb2e5ce,width:1.4,alpha:.55});fxLayer.addChild(g);waterGlints.push({g,x:rand(830,920),y:rand(20,770),phase:rand(0,8)});}
 window.__pixelHeroStage?.("准备森林场景与视觉效果");
 let shader=null;try{shader=Filter.from({gl:{fragment:`in vec2 vTextureCoord;out vec4 finalColor;uniform sampler2D uTexture;uniform float uTime;void main(){vec2 uv=vTextureCoord;vec4 c=texture(uTexture,uv);float d=distance(uv,vec2(0.5));float vignette=1.0-smoothstep(0.36,0.82,d)*0.20;float pulse=0.985+0.015*sin(uTime*0.55+uv.y*5.0);c.rgb*=vignette*pulse;float glow=1.0-smoothstep(0.15,0.72,distance(uv,vec2(0.74,0.28)));c.rgb+=vec3(0.12,0.22,0.12)*glow*0.035;finalColor=c;}`},resources:{timeUniforms:{uTime:{value:0,type:"f32"}}}});world.filters=[shader];}catch(shaderError){console.warn("GLSL filter unavailable; continuing without shader",shaderError);}
-const keys=new Set();let touchMoveX=0,touchMoveY=0,attack=0,dodge=0,invuln=0,attackCooldown=0;let autoDemo=true,aiActionTimer=0,aiDodgeCooldown=0,aiTarget=null;const aiStatus=$("aiState"),aiButton=$("autoDemoBtn");
+const keys=new Set();let touchMoveX=0,touchMoveY=0,attack=0,dodge=0,invuln=0,attackCooldown=0;let autoDemo=true,aiActionTimer=0,aiDodgeCooldown=0,aiTarget=null,aiPath=[],aiPathTimer=0;const aiStatus=$("aiState"),aiButton=$("autoDemoBtn");
 function setAutoDemo(enabled){autoDemo=enabled;aiButton.textContent=enabled?"暂停自动演示":"开始自动演示";aiButton.classList.toggle("active",enabled);aiStatus.textContent=enabled?"自动演示运行中":"手动操作模式";if(enabled)keys.clear();}
 aiButton.addEventListener("click",()=>setAutoDemo(!autoDemo));window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();if(["a","d","w","s","arrowup","arrowdown","arrowleft","arrowright","j"," ","e"].includes(k))setAutoDemo(false);keys.add(k);if(!e.repeat&&k==="j")doAttack();if(!e.repeat&&k===" ")dodge=.24;if(!e.repeat&&k==="e")interact();});window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));window.addEventListener("blur",()=>{keys.clear();touchMoveX=0;touchMoveY=0;});
 const joyBase=$("joyBase"),joyStick=$("joyStick");let joyPointer=null;
@@ -80,8 +82,23 @@ function resetJoy(){joyPointer=null;touchMoveX=touchMoveY=0;joyStick.style.left=
 joyBase.addEventListener("pointerdown",e=>{e.preventDefault();joyPointer=e.pointerId;joyBase.setPointerCapture(e.pointerId);updateJoy(e);});joyBase.addEventListener("pointermove",e=>{if(e.pointerId===joyPointer)updateJoy(e);});joyBase.addEventListener("pointerup",e=>{if(e.pointerId===joyPointer)resetJoy();});joyBase.addEventListener("pointercancel",resetJoy);
 function bindTouchButton(id,action){const b=$(id);b.addEventListener("pointerdown",e=>{e.preventDefault();b.classList.add("active");action();});const release=()=>b.classList.remove("active");b.addEventListener("pointerup",release);b.addEventListener("pointercancel",release);b.addEventListener("pointerleave",release);}
 bindTouchButton("touchAttack",doAttack);bindTouchButton("touchDodge",()=>{if(dodge<=0)dodge=.24;});bindTouchButton("touchInteract",interact);bindTouchButton("touchSkill",()=>toast("技能将在后续战斗版本中开放"));
+function findAiWaypoint(targetX,targetY){
+  const cell=24,minX=24,minY=96,cols=49,rows=29;
+  const toCell=(x,y)=>({c:Math.max(0,Math.min(cols-1,Math.round((x-minX)/cell))),r:Math.max(0,Math.min(rows-1,Math.round((y-minY)/cell)))});
+  const start=toCell(hero.x,hero.y),queue=[start.r*cols+start.c],prev=new Int32Array(cols*rows);prev.fill(-2);prev[queue[0]]=-1;
+  const dirs=[[1,0],[-1,0],[0,1],[0,-1]];
+  let goal=-1,head=0;
+  while(head<queue.length){
+    const id=queue[head++],c=id%cols,r=Math.floor(id/cols),x=minX+c*cell,y=minY+r*cell;
+    if(Math.hypot(targetX-x,targetY-y)<49){goal=id;break;}
+    for(const [dc,dr] of dirs){const nc=c+dc,nr=r+dr;if(nc<0||nr<0||nc>=cols||nr>=rows)continue;const ni=nr*cols+nc;if(prev[ni]!==-2)continue;const nx=minX+nc*cell,ny=minY+nr*cell;if(blocked(nx,ny))continue;prev[ni]=id;queue.push(ni);}
+  }
+  if(goal<0)return null;
+  const path=[];for(let id=goal;id>=0;id=prev[id])path.push({x:minX+(id%cols)*cell,y:minY+Math.floor(id/cols)*cell});path.reverse();
+  return path.length>1?path[1]:path[0];
+}
 function updateAutoPlayer(dt){
-  aiActionTimer=Math.max(0,aiActionTimer-dt);aiDodgeCooldown=Math.max(0,aiDodgeCooldown-dt);
+  aiActionTimer=Math.max(0,aiActionTimer-dt);aiDodgeCooldown=Math.max(0,aiDodgeCooldown-dt);aiPathTimer=Math.max(0,aiPathTimer-dt);
   const living=slimes.filter(s=>s.hp>0);
   let target=null;
   if(living.length){target=living.reduce((best,s)=>Math.hypot(s.c.x-hero.x,s.c.y-hero.y)<Math.hypot(best.c.x-hero.x,best.c.y-hero.y)?s:best,living[0]);}
@@ -90,8 +107,10 @@ function updateAutoPlayer(dt){
   if(!target){if(aiActionTimer<=0){toast("森林探索完成，等待更多冒险内容");aiActionTimer=5;}return{x:0,y:0};}
   const tx=target.c?target.c.x:target.x,ty=target.c?target.c.y:target.y,dx=tx-hero.x,dy=ty-hero.y,dist=Math.hypot(dx,dy)||1;
   if(target.c){
-    if(dist<56){if(attackCooldown<=0)doAttack();if(dist<31&&aiDodgeCooldown<=0&&attackCooldown>.12){dodge=.22;aiDodgeCooldown=1.1;return{x:-dx/dist,y:-dy/dist};}return{x:0,y:0};}
-  }else if(dist<58){if(aiActionTimer<=0){interact();aiActionTimer=.8;}return{x:0,y:0};}
+    if(dist<56){aiPath=[];if(attackCooldown<=0)doAttack();if(dist<31&&aiDodgeCooldown<=0&&attackCooldown>.12){dodge=.22;aiDodgeCooldown=1.1;return{x:-dx/dist,y:-dy/dist};}return{x:0,y:0};}
+  }else if(dist<58){aiPath=[];if(aiActionTimer<=0){interact();aiActionTimer=.8;}return{x:0,y:0};}
+  if(aiPathTimer<=0||!aiPath.length){const waypoint=findAiWaypoint(tx,ty);aiPath=waypoint?[waypoint]:[];aiPathTimer=.35;}
+  const wp=aiPath[0];if(wp){const wx=wp.x-hero.x,wy=wp.y-hero.y,wd=Math.hypot(wx,wy);if(wd>9)return{x:wx/wd,y:wy/wd};aiPath=[];aiPathTimer=0;}
   return{x:dx/dist,y:dy/dist};
 }
 function doAttack(){if(attackCooldown>0||state.hp<=0)return;attack=.26;attackCooldown=.38;sword.visible=true;audio.play("sword");let hit=0;for(const s of slimes){if(s.hp>0&&Math.hypot(s.c.x-hero.x,s.c.y-hero.y)<62){s.hp--;s.c.alpha=.55;setTimeout(()=>s.c.alpha=1,100);hit++;if(s.hp<=0){s.c.visible=false;state.gold+=8;state.defeated.push(s.id);toast("史莱姆被击败！ +8 金币");}else toast("命中史莱姆！");}}if(!hit)toast("挥剑！");save();}
