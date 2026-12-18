@@ -37,6 +37,10 @@
 
 - **ooooMac 浏览器控制中心：** 规划在未来提供页面入口，用于连接个人 Mac mini 上的受控浏览器；当前仅作文档登记，未实现入口、API 对接或认证/网络配置。待 ooooMac 浏览器服务开发并验收后再启动集成。详见[浏览器控制入口未来规划](docs/browser-integration-roadmap.md)。
 
+## 独立项目
+
+- **像素勇者：英语大冒险（Pixel Hero: English Adventure）：** 独立的像素风动作游戏项目，V1.0 策划已确认，尚未开始编码。项目设计、聊天决策记录、未来源码、素材和测试统一保存在 [88WordGame/](88WordGame/README.md)。当前通过个人页面的 `aiTool` 入口进入 AI Tool Guide Japan，再从游戏项目卡片打开[游戏介绍页](88WordGame/index.html)。
+
 ## 当前功能概览
 
 - **计划与工作管理：** 周期计划、工作事项、优先级、搜索筛选、分类、归档、回收站、撤销和分页。
