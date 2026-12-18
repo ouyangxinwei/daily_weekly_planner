@@ -3,7 +3,7 @@
 **English:** Pixel Hero: English Adventure  
 **项目目录：** `88WordGame/`  
 **当前状态：** V1.0 策划基线已确认；森林技术演示已具备基础场景与交互，正在完善自动玩家演示和浏览器自动化验收；正式完整游戏仍按阶段推进。  
-**展示入口：** 慢慢计划个人页面 → wordGame → [游戏首页](https://ouyangxinwei.github.io/daily_weekly_planner/88WordGame/) → [森林技术验证版](https://ouyangxinwei.github.io/daily_weekly_planner/88WordGame/visual-demo.html)。
+**展示入口：** 慢慢计划个人页面 → wordGame → [游戏首页](https://ouyangxinwei.github.io/daily_weekly_planner/88WordGame/) → [森林技术验证版](https://ouyangxinwei.github.io/daily_weekly_planner/88WordGame/visual-demo.html) → [远程素材加载实验](https://ouyangxinwei.github.io/daily_weekly_planner/88WordGame/remote-asset-test.html)。
 
 ## 1. 项目定位
 
