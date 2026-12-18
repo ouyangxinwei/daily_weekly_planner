@@ -41,3 +41,4 @@ jobs:
           node 88WordGame/tests/art-test.cjs
           node 88WordGame/tests/remote-asset-test.cjs
           node 88WordGame/tests/remote-asset-reodesuxz-test.cjs
+          node 88WordGame/tests/remote-asset-taiga-test.cjs
