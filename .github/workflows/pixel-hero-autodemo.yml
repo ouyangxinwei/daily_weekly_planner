@@ -37,3 +37,4 @@ jobs:
           exit 1
       - name: Run browser simulation test
         run: node 88WordGame/tests/autodemo-test.cjs
+          node 88WordGame/tests/art-test.cjs
