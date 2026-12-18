@@ -23,7 +23,8 @@
 
 ## 相关资料
 
-- [GitHub 公开像素游戏素材调查记录](./github-asset-research.md)：候选素材仓库、授权注意事项、素材用途分配及后续验证步骤。
+- [GitHub 公开像素游戏素材调查记录](./github-asset-research.md)：第一轮素材来源与授权调查。
+- [像素 RPG 素材候选目录](./asset-catalog.md)：按森林地形、主角、怪物、Boss、道具、UI、音效分类的第二轮候选清单，含匹配度、授权声明和优先级。
 
 ## 当前阶段
 
