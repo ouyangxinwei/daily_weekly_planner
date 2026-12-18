@@ -19,7 +19,7 @@ a{color:#e9d49c}button{background:#536f4e;color:white;border:0;border-radius:7px
 <div class="muted">独立验证页 · PixiJS 8.6.6 · 不修改正式森林场景</div>
 <section class="panel">
 <div>素材来源：Shade / Free 16x16 Puny World Tileset（CC0 1.0）</div>
-<div><a href="https://merchant-shade.itch.io/16x16-puny-world" target="_blank" rel="noreferrer">官方素材页面</a> · <a href="https://opengameart.org/sites/default/files/punyworld-overworld-tileset_0.png" target="_blank" rel="noreferrer">原始 PNG 文件</a></div>
+<div><a href="https://merchant-shade.itch.io/16x16-puny-world" target="_blank" rel="noreferrer">作者官方素材页面（CC0）</a> · <a href="https://github.com/TheBogdichHD/procedural-generation-godot/tree/0904cdc1824e558f4f43a80144dc8a82061ff9aa/generation_2d/assets/sprites" target="_blank" rel="noreferrer">GitHub Raw 镜像所在仓库与固定版本</a></div>
 <div class="muted" id="assetUrl"></div>
 </section>
 <section class="panel">
@@ -41,7 +41,7 @@ a{color:#e9d49c}button{background:#536f4e;color:white;border:0;border-radius:7px
 <pre id="log"></pre>
 </main>
 <script type="module">
-const REMOTE_URL = "https://opengameart.org/sites/default/files/punyworld-overworld-tileset_0.png";
+const REMOTE_URL = "https://raw.githubusercontent.com/TheBogdichHD/procedural-generation-godot/0904cdc1824e558f4f43a80144dc8a82061ff9aa/generation_2d/assets/sprites/punyworld-overworld-tileset.png";
 const $ = id => document.getElementById(id);
 $("assetUrl").textContent = REMOTE_URL;
 let app;
@@ -75,6 +75,10 @@ async function run() {
     $("stage").appendChild(app.canvas);
 
     const startedAt = performance.now();
+    const preflightResponse = await fetch(REMOTE_URL, { mode: "cors", cache: "no-store" });
+    if (!preflightResponse.ok) throw new Error(`GitHub Raw HTTP ${preflightResponse.status}`);
+    const contentType = preflightResponse.headers.get("content-type") || "unknown";
+    if (!contentType.toLowerCase().includes("image/png")) throw new Error(`Unexpected content-type: ${contentType}`);
     const texture = await Assets.load({
       src: REMOTE_URL,
       data: { scaleMode: "nearest" }
@@ -122,6 +126,7 @@ async function run() {
       proofRendered: true,
       proofText: proofTitle.text,
       url: REMOTE_URL,
+      preflight: { status: preflightResponse.status, contentType },
       width,
       height,
       loadTimeMs: elapsedMs,
