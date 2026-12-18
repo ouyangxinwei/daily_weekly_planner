@@ -54,7 +54,7 @@ async function run() {
   $("details").textContent = "初始化 WebGL 渲染器。";
   $("log").textContent = "";
   try {
-    const { Application, Assets, Sprite } = await import("https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs");
+    const { Application, Assets, Sprite, Graphics, Text } = await import("https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs");
     if (app) {
       const oldCanvas = app.canvas;
       app.destroy();
@@ -95,8 +95,31 @@ async function run() {
     );
     app.stage.addChild(sprite);
 
+    // This proof banner is drawn by PixiJS only after the remote texture has loaded
+    // and has been added to the renderer's scene graph.
+    const badge = new Graphics()
+      .roundRect(12, 12, 440, 48, 8)
+      .fill({ color: 0x14532d, alpha: 0.96 })
+      .stroke({ color: 0x86efac, width: 2 });
+    const proofTitle = new Text({
+      text: "REMOTE ASSET LOADED & RENDERED",
+      style: { fontFamily: "Arial, sans-serif", fontSize: 17, fontWeight: "bold", fill: "#ffffff" }
+    });
+    proofTitle.position.set(25, 25);
+    const proofDetail = new Text({
+      text: `${width} × ${height} px  |  ${elapsedMs} ms  |  NEAREST`,
+      style: { fontFamily: "Arial, sans-serif", fontSize: 13, fontWeight: "bold", fill: "#e2fbe8" }
+    });
+    proofDetail.position.set(25, 68);
+    app.stage.addChild(badge, proofTitle, proofDetail);
+
+    // Force one render so the visible proof corresponds to an actual PixiJS draw.
+    app.renderer.render(app.stage);
+
     const result = {
       passed: true,
+      proofRendered: true,
+      proofText: proofTitle.text,
       url: REMOTE_URL,
       width,
       height,
@@ -106,7 +129,7 @@ async function run() {
       renderer: app.renderer.type
     };
     window.__remoteAssetTest = result;
-    report("加载成功：远程纹理已进入 PixiJS", `尺寸：${width} × ${height} px · 耗时：${elapsedMs} ms · 采样：nearest · 显示缩放：${scale.toFixed(2)}×`, JSON.stringify(result, null, 2));
+    report("加载成功：远程素材已实际绘制到画布", `请看下方画布左上角的绿色标识。原图：${width} × ${height} px · 耗时：${elapsedMs} ms · nearest 采样。`, JSON.stringify(result, null, 2));
   } catch (error) {
     const result = {
       passed: false,
