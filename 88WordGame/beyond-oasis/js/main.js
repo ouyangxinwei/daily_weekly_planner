@@ -9,6 +9,7 @@ const GRID_COLS = 38;
 const GRID_ROWS = 20;
 const params = new URLSearchParams(location.search);
 const testMode = params.get("test") || "";
+const checkpointId = params.get("checkpoint") || "";
 const viewport = document.querySelector("#game-viewport");
 const statusEl = document.querySelector("#runtime-status");
 const detailEl = document.querySelector("#runtime-detail");
@@ -20,6 +21,8 @@ const restartButton = document.querySelector("#restart-button");
 const movementTestButton = document.querySelector("#movement-test-button");
 const pathTestButton = document.querySelector("#path-test-button");
 const combatTestButton = document.querySelector("#combat-test-button");
+const checkpointEntryButton = document.querySelector("#checkpoint-entry-button");
+const checkpointButtons = [...document.querySelectorAll("[data-checkpoint]")];
 
 const ui = {
   hp: document.querySelector("#hp-value"),
@@ -47,6 +50,7 @@ let enemyAttackTimer = 0;
 let playerInvulnerable = 0;
 let attackFlash = 0;
 let enemyFlash = 0;
+let loadedCheckpoint = null;
 
 const route = [
   { x: 150, y: 330, label: "离开起点" },
@@ -310,6 +314,33 @@ function updateUi() {
   const inventory = document.querySelector("#inventory-value");
   if (inventory) inventory.textContent = keyCollected ? "遗迹钥匙" : "空";
 }
+
+const CHECKPOINTS = {
+  start: { label:"起点 / 新游戏", x:150,y:330,facing:1,playerHp:100,enemyHp:3,keyCollected:false,gateUnlocked:false,routeIndex:0,completed:false,status:"起点检查点",detail:"新游戏初始状态" },
+  enemy_ready: { label:"战斗前：守卫附近",x:420,y:250,facing:1,playerHp:100,enemyHp:3,keyCollected:false,gateUnlocked:false,routeIndex:3,completed:false,status:"战斗前检查点",detail:"守卫满血，角色满血" },
+  enemy_low: { label:"战斗中：守卫剩余 1 HP",x:420,y:250,facing:1,playerHp:70,enemyHp:1,keyCollected:false,gateUnlocked:false,routeIndex:3,completed:false,status:"战斗中检查点",detail:"守卫剩余 1 HP，角色剩余 70 HP" },
+  key_obtained: { label:"已取得钥匙",x:580,y:178,facing:1,playerHp:80,enemyHp:0,keyCollected:true,gateUnlocked:false,routeIndex:5,completed:false,status:"钥匙检查点",detail:"钥匙已在背包，出口仍锁定" },
+  gate_unlocked: { label:"出口已解锁",x:600,y:111,facing:1,playerHp:80,enemyHp:0,keyCollected:true,gateUnlocked:true,routeIndex:5,completed:false,status:"出口解锁检查点",detail:"持有钥匙，出口已解锁" },
+  completed: { label:"演示完成",x:651,y:111,facing:1,playerHp:80,enemyHp:0,keyCollected:true,gateUnlocked:true,routeIndex:6,completed:true,status:"演示完成检查点",detail:"终点状态已达成" }
+};
+function loadCheckpoint(id) {
+  const cp=CHECKPOINTS[id];
+  if(!cp){log(`未知检查点：${id}`);setStatus("检查点不存在",id);return false;}
+  running=false;routeIndex=cp.routeIndex;attackElapsed=0;enemyAttackTimer=0;
+  playerInvulnerable=0;attackFlash=0;enemyFlash=0;
+  playerHp=cp.playerHp;enemyHp=cp.enemyHp;keyCollected=cp.keyCollected;
+  gateUnlocked=cp.gateUnlocked;completed=cp.completed;
+  state.x=cp.x;state.y=cp.y;state.facing=cp.facing;
+  currentPath=[];pathCursor=0;pathGoal=null;manualDestination=null;collisionNotice="";
+  loadedCheckpoint=id;logEl.replaceChildren();
+  log(`已加载检查点：${cp.label}。`);
+  log("这是开发测试状态，不是玩家存档。");
+  setStatus(cp.status,cp.detail);startButton.disabled=true;pauseButton.disabled=true;
+  updateUi();drawPath();draw();
+  checkpointButtons.forEach(b=>b.classList.toggle("active-checkpoint",b.dataset.checkpoint===id));
+  return true;
+}
+
 function resetDemo() {
   running = false;
   routeIndex = 0;
@@ -345,6 +376,11 @@ function resetDemo() {
   } else if (testMode === "combat") {
     log("战斗/交互测试：靠近守卫按空格攻击；靠近钥匙或出口按 E 互动。");
     setStatus("战斗/交互测试模式", "WASD 移动 · 空格攻击 · E 互动");
+    startButton.disabled = true;
+    pauseButton.disabled = true;
+  } else if (testMode === "checkpoint") {
+    log("检查点测试模式：选择下方状态直接加载。");
+    setStatus("检查点测试模式", "可直接复现指定游戏状态");
     startButton.disabled = true;
     pauseButton.disabled = true;
   } else {
@@ -565,6 +601,8 @@ async function initialize() {
     movementTestButton.disabled = false;
     pathTestButton.disabled = false;
     combatTestButton.disabled = false;
+    checkpointButtons.forEach(button => { button.disabled = false; });
+    if (testMode === "checkpoint") loadCheckpoint(checkpointId || "start");
     updateUi();
   } catch (error) {
     console.error(error);
@@ -609,5 +647,10 @@ restartButton.addEventListener("click", resetDemo);
 movementTestButton.addEventListener("click", () => { location.href = `${location.pathname}?test=movement`; });
 pathTestButton.addEventListener("click", () => { location.href = `${location.pathname}?test=pathfinding`; });
 combatTestButton.addEventListener("click", () => { location.href = `${location.pathname}?test=combat`; });
+checkpointEntryButton.addEventListener("click", () => { location.href = `${location.pathname}?test=checkpoint`; });
+checkpointButtons.forEach(button => button.addEventListener("click", () => {
+  if (testMode !== "checkpoint") location.href = `${location.pathname}?test=checkpoint&checkpoint=${button.dataset.checkpoint}`;
+  else loadCheckpoint(button.dataset.checkpoint);
+}));
 resetDemo();
 initialize();
