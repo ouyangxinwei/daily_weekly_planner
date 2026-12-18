@@ -56,7 +56,9 @@ async function run() {
   try {
     const { Application, Assets, Sprite } = await import("https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs");
     if (app) {
-      app.destroy(true, { children: true, texture: false, textureSource: false });
+      const oldCanvas = app.canvas;
+      app.destroy();
+      oldCanvas.remove();
       app = null;
     }
     $("stage").replaceChildren();
