@@ -86,3 +86,28 @@ node 88WordGame/tests/remote-asset-test.cjs
 - 下一步对比测试素材源站的直接访问、浏览器跨域读取与替代托管地址；优先尝试稳定的 GitHub Raw / jsDelivr 固定版本地址。
 - 如改用替代地址，继续使用同一份 CC0 素材进行对照，确认 HTTP 响应、CORS、图片解码、PixiJS Texture 尺寸、nearest 采样和实际画布渲染。
 - 只有出现真实 PixiJS 渲染画面、绿色成功标识且自动化断言通过，才可将实验标记为成功。
+
+
+---
+
+## 第二轮：GitHub Raw 固定版本镜像测试（2026-12-18）
+
+### 本轮替代地址
+
+- 测试地址：`https://raw.githubusercontent.com/TheBogdichHD/procedural-generation-godot/0904cdc1824e558f4f43a80144dc8a82061ff9aa/generation_2d/assets/sprites/punyworld-overworld-tileset.png`
+- 托管方式：GitHub Raw。
+- 固定版本：仓库提交 `0904cdc1824e558f4f43a80144dc8a82061ff9aa`，避免跟随仓库后续变更。
+- 仓库中存在同名 PNG 文件；GitHub 文件读取确认它是有效 PNG 数据（文件头为 PNG 签名）。该文件尚未与 OpenGameArt 原文件做逐字节哈希比对，因此本轮记录为“同名素材镜像候选”，以页面实际画面供人工确认。
+- 原作者官方页面仍标注 CC0 1.0 Universal；素材授权依据仍以作者页面为准：https://merchant-shade.itch.io/16x16-puny-world 。
+
+### 本轮代码调整
+
+1. 独立实验页改为从上述固定版本 GitHub Raw 地址加载。
+2. 在 PixiJS Assets.load 前增加浏览器 CORS fetch 预检，要求 HTTP 200 且 Content-Type 为 image/png。
+3. 自动化测试增加断言：必须使用 raw.githubusercontent.com 固定地址、预检 HTTP 200、PNG Content-Type；并继续验证 PixiJS Texture、nearest 采样和真实画布成功标识。
+4. 正式页面 `visual-demo.html` 未修改；未把该素材接入正式森林场景。
+
+### 本轮验证状态
+
+- 代码已提交，等待 GitHub Actions 在真实 Chromium 环境执行。
+- 当前尚不能宣布 GitHub Raw 加载成功；必须以 Actions 结果和用户打开实验页后看到的实际素材画面及绿色 PixiJS 标识为准。
