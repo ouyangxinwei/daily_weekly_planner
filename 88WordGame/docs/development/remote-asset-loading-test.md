@@ -212,10 +212,16 @@ node 88WordGame/tests/remote-asset-test.cjs
 - GitHub Actions workflow 已加入候选 03 自动化测试步骤。
 - 测试成功标识：`CANDIDATE 03 LOADED & RENDERED`，由 PixiJS 在纹理加入场景并执行绘制后生成。
 
-### 当前状态
+### 验证结果（2026-12-18）
 
-- 独立测试页面和 Playwright 测试脚本已提交 main。
-- GitHub Actions 自动化测试等待执行结果。
-- GitHub Pages 发布及用户手机实际加载结果待确认。
-- 在 Actions 和用户手机验证完成前，不标记候选 03 为加载成功。
-- 正式页面 `visual-demo.html` 和正式游戏场景未修改，候选素材未接入。
+- GitHub Actions workflow run：[#50318591428](https://github.com/ouyangxinwei/daily_weekly_planner/actions/runs/50318591428)。
+- 自动化结果：成功；`browser-test` job 及 `Run browser simulation test` 步骤均为 success。
+- 用户真实手机浏览器反馈：页面显示“加载成功：候选素材已实际绘制到画布”，并能看到画布左上角绿色标识。
+- 用户手机报告原图尺寸：352 × 144 px；加载耗时：802 ms；采样模式：nearest。
+- 因此，候选 03 的 GitHub Raw 固定版本地址已通过 GitHub Actions Chromium 自动化测试和用户实际手机浏览器验证；素材已被 PixiJS 成功加载并实际绘制到画布。
+- 验证范围仅限当前固定 GitHub Raw 镜像和当前手机/自动化浏览器环境；尚未对镜像 PNG 与作者 itch.io 原始下载 ZIP 做逐字节哈希一致性核验。
+- 素材只通过远程 URL 读取，未复制到项目；正式页面 `visual-demo.html` 和正式游戏场景均未修改，也未接入候选素材。
+
+### 下一步
+
+三个候选素材库均已完成基础远程加载验证。下一步可统一比较素材覆盖范围、像素风格和地图适配性；本阶段不因此自动选定最终素材库，也不改动正式游戏场景。
