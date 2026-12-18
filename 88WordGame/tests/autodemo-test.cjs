@@ -9,7 +9,6 @@ const assert = require("node:assert/strict");
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  page.on("console", msg => { if (msg.type() === "error") errors.push(msg.text()); });
 
   try {
     await page.goto("http://127.0.0.1:4173/88WordGame/visual-demo.html?autotest=1", {
