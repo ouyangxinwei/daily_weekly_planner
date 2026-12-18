@@ -16,7 +16,7 @@ main{position:relative;flex:1;min-height:0;display:grid;place-items:center;paddi
 <script>
 (function(){
   let currentStage="页面初始化";
-  window.__pixelHeroStage=(stage)=>{currentStage=stage;const l=document.getElementById("loading");if(l&&!l.classList.contains("hide"))l.textContent="正在加载："+stage+"…";};
+  window.__pixelHeroStage=(stage)=>{currentStage=stage;window.__pixelHeroCurrentStage=stage;const l=document.getElementById("loading");if(l&&!l.classList.contains("hide"))l.textContent="正在加载："+stage+"…";};
   const show=(title,detail)=>{
     const loading=document.getElementById("loading");
     if(!loading)return;
@@ -90,5 +90,5 @@ for(const s of slimes){if(s.hp<=0)continue;const dist=Math.hypot(hero.x-s.c.x,he
 particles.forEach(p=>{p.y-=p.speed*dt;if(p.y<10)p.y=H-10;p.g.position.set(p.x+Math.sin(elapsed+p.phase)*9,p.y);p.g.alpha=.2+.55*(.5+.5*Math.sin(elapsed*2+p.phase));});waterGlints.forEach(r=>{r.g.position.set(r.x+Math.sin(elapsed*.6+r.phase)*11,r.y);r.g.alpha=.18+.32*(.5+.5*Math.sin(elapsed*2+r.phase));});if(saveTimer>3){saveTimer=0;save();}camera();});
 window.__pixelHeroStage?.("完成启动并显示游戏画面");
 $("loading").classList.add("hide");toast("森林已载入：探索、战斗并寻找宝箱");save();
-}catch(startupError){console.error("Pixel Hero startup failed",startupError);window.__pixelHeroFail?.("游戏启动失败",startupError?.stack||startupError?.message||String(startupError));}
+}catch(startupError){console.error("Pixel Hero startup failed",startupError);window.__pixelHeroFail?.("游戏启动失败","阶段："+(window.__pixelHeroCurrentStage||"未知")+"\\n"+(startupError?.stack||startupError?.message||String(startupError)));}
 </script></body></html>
