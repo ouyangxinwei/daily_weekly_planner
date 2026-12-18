@@ -3,146 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101d25">
-<title>迷失森林 · PixiJS 视觉演示 | Pixel Hero</title>
+<meta name="theme-color" content="#14251f">
+<meta name="description" content="Pixel Hero: English Adventure — 像素勇者：英语大冒险">
+<title>像素勇者：英语大冒险 | Pixel Hero</title>
 <style>
-:root{color-scheme:dark;--ink:#e9f4e8;--muted:#a5b9a7;--gold:#f5d78a}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101d25;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
-body{display:flex;flex-direction:column}.top{height:62px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 22px;border-bottom:1px solid #ffffff16;background:linear-gradient(90deg,#14252b,#1a302e)}
-.brand{display:flex;align-items:center;gap:12px}.mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:#d9b76b;color:#263329;font-size:20px;box-shadow:0 4px 18px #d9b76b33}.brand strong{font-size:14px;letter-spacing:.04em}.brand small{display:block;color:#a9bca9;font-size:10px;letter-spacing:.15em}.top a{color:#e5d8aa;text-decoration:none;font-size:12px;font-weight:700}.top a:hover{color:#fff}
-main{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at 50% 45%,#29433b 0,#152923 56%,#101d25 100%)}
-.frame{position:relative;width:min(1100px,100%);height:min(700px,100%);aspect-ratio:11/7;border:1px solid #b7d49b55;border-radius:15px;overflow:hidden;box-shadow:0 24px 80px #0009,0 0 0 5px #ffffff08;background:#203e32}
-#game{position:absolute;inset:0;width:100%;height:100%}#game canvas{display:block;width:100%;height:100%}
-.hud{position:absolute;inset:0;pointer-events:none;padding:17px;display:flex;flex-direction:column;justify-content:space-between;text-shadow:0 2px 4px #102018}
-.hudtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.panel{background:#12231edb;border:1px solid #d5d9a34f;border-radius:10px;padding:9px 12px;backdrop-filter:blur(5px);box-shadow:0 5px 18px #0003}.area{font-size:12px;font-weight:800;letter-spacing:.08em}.sub{font-size:10px;color:#b7c9ac;margin-top:2px}.stats{display:flex;gap:8px}.stat{font-size:11px;color:#f2e9ca}.hearts{color:#ff9b86;letter-spacing:2px}.hudbottom{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}.hint{font-size:10px;line-height:1.7;color:#d9e4d1}.key{display:inline-block;padding:1px 5px;border:1px solid #dce8c677;border-radius:4px;background:#ffffff12;color:#fff;font-weight:800;margin:0 2px}
-.loading{position:absolute;inset:0;display:grid;place-items:center;background:#14251f;color:#e8e2c6;font-size:13px;z-index:5}.loading.hide{display:none}.toast{position:absolute;left:50%;top:74px;transform:translateX(-50%);background:#162a22e8;border:1px solid #e6d18b77;border-radius:999px;padding:8px 14px;font-size:11px;color:#f7e6b3;opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}
-@media(max-width:600px){.top{height:54px;padding:0 13px}.brand strong{font-size:12px}.brand small{font-size:8px}.top a{font-size:10px}.frame{border-radius:9px}.hud{padding:9px}.panel{padding:6px 8px}.area{font-size:10px}.sub{font-size:8px}.stat,.hint{font-size:9px}.stats{gap:4px}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101d19;color:#edf2df;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% 0%,#34523b 0,#192d25 48%,#101d19 100%);display:flex;flex-direction:column}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100% - 1080px)/2));border-bottom:1px solid #ffffff18;background:#10221bb8}
+.brand{display:flex;align-items:center;gap:11px}.mark{width:35px;height:35px;border-radius:10px;background:#d8ba76;color:#263326;display:grid;place-items:center;font-size:20px}.brand strong{font-size:13px;letter-spacing:.04em}.brand small{display:block;font-size:9px;letter-spacing:.16em;color:#a8bd9e;margin-top:3px}
+header a{color:#e6d59f;text-decoration:none;font-size:12px}main{width:min(1080px,calc(100% - 36px));margin:auto;padding:64px 0 56px}
+.hero{position:relative;overflow:hidden;border:1px solid #d6d99a44;border-radius:22px;padding:clamp(28px,6vw,68px);background:linear-gradient(120deg,#203d2cdd,#243b2cdd),radial-gradient(circle at 85% 25%,#8aa75b66,transparent 38%);box-shadow:0 28px 90px #0006}
+.eyebrow{color:#e4ce8d;font-size:11px;letter-spacing:.22em;font-weight:800}.hero h1{font-family:Georgia,serif;font-size:clamp(36px,7vw,68px);line-height:1.06;margin:18px 0 12px;max-width:720px}.hero h1 span{color:#e8cf8b}.subtitle{font-size:15px;color:#c4d2b8;line-height:1.8;max-width:570px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:10px;text-decoration:none;font-size:13px;font-weight:800;transition:transform .18s,background .18s}.btn:hover{transform:translateY(-2px)}.primary{background:#e3c77f;color:#263425;box-shadow:0 8px 24px #d9bd7040}.secondary{border:1px solid #d5ddb477;color:#e8efdf;background:#ffffff0a}
+.note{margin-top:22px;font-size:11px;color:#aabd9f;line-height:1.8}.features{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:20px}.feature{border:1px solid #ffffff1b;border-radius:14px;background:#14271fbd;padding:19px}.feature .icon{font-size:22px}.feature h2{font-size:13px;margin:11px 0 6px}.feature p{font-size:11px;line-height:1.7;color:#aebfa8;margin:0}.status{display:inline-block;margin-top:20px;padding:6px 10px;border:1px solid #d7c27c66;border-radius:999px;color:#e8d69d;font-size:10px;letter-spacing:.06em}
+footer{text-align:center;padding:20px;color:#819582;font-size:10px}
+@media(max-width:650px){header{height:58px;padding:0 14px}.brand strong{font-size:11px}main{padding:32px 0}.features{grid-template-columns:1fr}.hero{border-radius:16px}.subtitle{font-size:13px}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><div class="mark">✦</div><div><strong>PIXEL HERO · ENGLISH ADVENTURE</strong><small>REAL-TIME PIXIJS WEBGL DEMO</small></div></div>
-  <a href="../" aria-label="返回慢慢计划入口">← 返回慢慢计划</a>
-</header>
+<header><div class="brand"><div class="mark">✦</div><div><strong>PIXEL HERO</strong><small>ENGLISH ADVENTURE</small></div></div><a href="../">← 返回慢慢计划</a></header>
 <main>
-  <section class="frame" aria-label="迷失森林游戏画面">
-    <div id="game"></div>
-    <div class="loading" id="loading">正在载入 PixiJS 森林场景…</div>
-    <div class="toast" id="toast">挥剑！</div>
-    <div class="hud">
-      <div class="hudtop">
-        <div class="panel"><div class="area">🌿 迷失森林 · 森林入口</div><div class="sub">LOST FOREST · FOREST ENTRANCE</div></div>
-        <div class="stats">
-          <div class="panel stat"><span class="hearts">♥ ♥ ♥</span><br>HP 100 / 100</div>
-          <div class="panel stat">🪙 120<br>GOLD</div>
-        </div>
-      </div>
-      <div class="hudbottom">
-        <div class="panel hint">移动 <span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> / 方向键<br>攻击 <span class="key">J</span>　闪避 <span class="key">Space</span></div>
-        <div class="panel hint" style="text-align:right">探索森林 · 寻找古老遗迹<br><span style="color:#f2d88e">这是可操作的实时渲染演示</span></div>
-      </div>
-    </div>
-  </section>
+<section class="hero">
+<div class="eyebrow">A PIXEL ART ACTION ADVENTURE</div>
+<h1>像素勇者：<br><span>英语大冒险</span></h1>
+<p class="subtitle">踏入迷失森林，探索古老遗迹，挑战被黑暗力量侵蚀的森林守护者。英语挑战完全自愿，冒险由你决定。</p>
+<div class="actions"><a class="btn primary" href="./visual-demo.html">进入森林视觉演示&nbsp; →</a><a class="btn secondary" href="./docs/game-design/V1.0-game-design.md">查看游戏设计</a></div>
+<div class="status">开发阶段 · 实时渲染技术验证</div>
+<p class="note">当前演示用于验证网页端画面渲染与操作体验，并非正式游戏版本。推荐使用支持 WebGL 的桌面浏览器。</p>
+</section>
+<section class="features">
+<article class="feature"><div class="icon">🌲</div><h2>探索迷失森林</h2><p>穿越森林入口、草地、古老遗迹与森林深处，发现隐藏道路和秘密宝箱。</p></article>
+<article class="feature"><div class="icon">⚔️</div><h2>实时动作战斗</h2><p>自由移动、挥剑攻击与闪避，面对不同习性的森林怪物。</p></article>
+<article class="feature"><div class="icon">✨</div><h2>可选英语挑战</h2><p>在冒险途中挑战单词与语法题目，获得额外奖励，不影响主线通关。</p></article>
+</section>
 </main>
-<script type="module">
-import { Application, Container, Graphics } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
-
-const W=1100,H=700, host=document.getElementById("game"), loading=document.getElementById("loading");
-const app=new Application();
-await app.init({background:"#527d4b",resizeTo:host,antialias:false,autoDensity:true,resolution:Math.min(window.devicePixelRatio||1,2), preference:"webgl"});
-host.appendChild(app.canvas);
-app.canvas.setAttribute("aria-label","PixiJS interactive forest game scene");
-const world=new Container(); app.stage.addChild(world);
-const ground=new Graphics(); world.addChild(ground);
-const decor=new Container(); world.addChild(decor);
-const actors=new Container(); world.addChild(actors);
-const fx=new Container(); world.addChild(fx);
-const rand=(a,b)=>a+Math.random()*(b-a);
-const rect=(g,x,y,w,h,c)=>g.rect(x,y,w,h).fill(c);
-const circle=(g,x,y,r,c)=>g.circle(x,y,r).fill(c);
-const line=(g,pts,c,width=2)=>g.poly(pts).stroke({color:c,width,cap:"round",join:"round"});
-const palette={deep:0x234735,grass:0x56864d,light:0x83a95a,shade:0x426d45,water:0x397f83,water2:0x68b6a5,path:0xc4ad78};
-function makeTree(x,y,s=1,variant=0){
- const t=new Container();t.position.set(x,y);t.scale.set(s);decor.addChild(t);
- const g=new Graphics();
- circle(g,3,17,22,0x294632);rect(g,-5,0,11,25,0x79563b);rect(g,-2,2,4,20,0x9a7047);
- circle(g,0,-9,25,variant?0x315f43:0x39734a);circle(g,-13,-14,16,variant?0x477d4e:0x4b8752);circle(g,13,-17,17,variant?0x3b7048:0x5a914e);circle(g,0,-25,13,variant?0x588b55:0x6c9d57);
- circle(g,-8,-23,4,0x83ae62);circle(g,10,-12,3,0x83ae62);
- t.addChild(g);return t;
-}
-function bush(x,y,s=1){const g=new Graphics();circle(g,x,y,11*s,0x376b43);circle(g,x+10*s,y-3*s,9*s,0x4b8049);circle(g,x-9*s,y-4*s,8*s,0x5a8b4b);decor.addChild(g);}
-function flower(x,y,c){const g=new Graphics();line(g,[x,y+5,x,y+13],0x3c6a3e,2);circle(g,x,y,3,c);circle(g,x-3,y,2,0xf7e8b5);decor.addChild(g);}
-function rock(x,y,s=1){const g=new Graphics();g.ellipse(x,y+5,13*s,7*s).fill(0x304c3c);g.ellipse(x,y,12*s,8*s).fill(0x89917a);g.ellipse(x-3,y-3,5*s,2*s).fill(0xb5b99a);decor.addChild(g);}
-function drawWorld(){
- rect(ground,0,0,W,H,palette.grass);
- for(let y=12;y<H;y+=38)for(let x=12;x<W;x+=42){const n=(x*13+y*7)%17;circle(ground,x+n%9,y+(n%5),1.2,n%3?0x719b57:0x91ad61);}
- // soft clearings
- ground.ellipse(380,330,270,210).fill({color:0x7ca45a,alpha:.23});
- ground.ellipse(820,160,210,130).fill({color:0x90ad65,alpha:.15});
- // winding river
- ground.moveTo(770,-20).bezierCurveTo(690,115,865,185,760,305).bezierCurveTo(690,390,800,505,710,720).lineTo(850,720).bezierCurveTo(920,515,805,420,870,315).bezierCurveTo(980,180,790,105,900,-20).closePath().fill(0x2d6f70);
- ground.moveTo(805,-10).bezierCurveTo(735,115,890,190,790,310).bezierCurveTo(730,400,835,505,755,710).stroke({color:0x76b7a0,width:5,alpha:.55});
- // river stones
- for(let i=0;i<18;i++){const y=20+i*38,x= i%2?770:855;rock(x+rand(-10,10),y,rand(.45,.8));}
- // path from entrance to bridge and north clearing
- ground.moveTo(-20,500).bezierCurveTo(160,480,230,410,370,420).bezierCurveTo(500,430,570,340,700,340).stroke({color:0x987d55,width:104,cap:"round"});
- ground.moveTo(-20,500).bezierCurveTo(160,480,230,410,370,420).bezierCurveTo(500,430,570,340,700,340).stroke({color:palette.path,width:88,cap:"round"});
- ground.moveTo(700,340).bezierCurveTo(770,330,790,290,815,260).stroke({color:palette.path,width:76,cap:"round"});
- // bridge across river
- const bridge=new Graphics();rect(bridge,748,282,126,66,0x5a3e2b);for(let i=0;i<7;i++){rect(bridge,750+i*18,286,13,58,i%2?0xb88955:0xc99a61);line(bridge,[750+i*18,286,750+i*18,344],0x65472e,2);}rect(bridge,746,278,130,8,0x65472e);rect(bridge,746,345,130,8,0x65472e);decor.addChild(bridge);
- // edge forest and clusters
- for(let x=-10;x<W+40;x+=62){makeTree(x,35+Math.sin(x)*10,rand(.85,1.15),x%3|0);makeTree(x,H-10+Math.cos(x)*8,rand(.8,1.15),1);}
- [[40,170,1.15],[120,90,1],[235,150,.9],[340,85,1.1],[470,115,.9],[585,70,1.1],[650,175,.95],[1000,100,1.1],[1030,220,1],[1010,470,1.1],[930,590,1.2],[820,620,1],[560,600,1.1],[390,590,1],[230,620,1.1],[70,590,1]].forEach((p,i)=>makeTree(...p,i%2));
- for(let i=0;i<38;i++){const x=rand(25,700),y=rand(100,640);if((x>680&&x<900)||(x<120&&y>450))continue; if(i%3===0)rock(x,y,rand(.5,1));else bush(x,y,rand(.65,1));}
- for(let i=0;i<45;i++){const x=rand(150,680),y=rand(160,610);flower(x,y,[0xf0d17b,0xe8a8a1,0xe8e5bd][i%3]);}
- // sign and camp
- const sign=new Graphics();rect(sign,135,415,8,37,0x765033);rect(sign,112,404,56,20,0xb99057);rect(sign,119,409,42,3,0x68482f);decor.addChild(sign);
- const camp=new Graphics();circle(camp,300,310,29,0x314a35);circle(camp,300,310,21,0x96744c);circle(camp,300,310,13,0xe58a45);circle(camp,300,310,7,0xffd47b);line(camp,[285,326,315,294],0x67452e,4);line(camp,[285,294,315,326],0x67452e,4);decor.addChild(camp);
- // glimmering shrine in distance
- const shrine=new Graphics();rect(shrine,480,205,86,12,0x8d9277);rect(shrine,491,168,12,40,0xaaa98a);rect(shrine,543,168,12,40,0xaaa98a);rect(shrine,484,158,78,12,0x777f6d);circle(shrine,523,183,8,0x9ce4bd);decor.addChild(shrine);
-}
-drawWorld();
-
-function makeHero(){
- const c=new Container();const shadow=new Graphics();shadow.ellipse(0,16,15,7).fill({color:0x14251b,alpha:.45});c.addChild(shadow);
- const body=new Graphics();circle(body,0,-2,12,0xe8c79a);rect(body,-10,1,20,19,0x3f76a0);rect(body,-8,15,7,9,0x59483d);rect(body,2,15,7,9,0x59483d);
- // tunic trim and belt
- rect(body,-10,12,20,3,0xe4c66e);rect(body,-2,2,4,11,0xead18c);
- // hair and hood
- circle(body,0,-11,12,0x805437);circle(body,-1,-14,10,0x9b6942);rect(body,-8,-8,16,4,0x3c6a55);
- circle(body,-4,-1,1.5,0x29352c);circle(body,4,-1,1.5,0x29352c);
- c.addChild(body);
- const sword=new Graphics();rect(sword,10,-1,19,4,0xcbd7d4);rect(sword,8,-3,4,9,0xd7b66d);rect(sword,27,-2,4,6,0x76543b);c.addChild(sword);sword.visible=false;
- c.position.set(400,460);actors.addChild(c);return {c,sword,body,shadow};
-}
-const hero=makeHero();
-function makeSlime(x,y,scale=1){
- const c=new Container();c.position.set(x,y);c.scale.set(scale);const g=new Graphics();g.ellipse(0,5,19,8).fill({color:0x173d31,alpha:.35});g.ellipse(0,-2,16,13).fill(0x4dba83);g.ellipse(-5,-8,8,5).fill(0x83e0a0);circle(g,-5,-1,2,0x173e35);circle(g,5,-1,2,0x173e35);c.addChild(g);actors.addChild(c);return {c,g,baseY:y,phase:rand(0,6)};
-}
-const slimes=[makeSlime(565,390,1),makeSlime(640,475,.85),makeSlime(920,190,1.1)];
-const motes=[];
-for(let i=0;i<36;i++){const g=new Graphics();circle(g,0,0,rand(1,2.5),i%3?0xe2e9a2:0xffdf8c);g.alpha=rand(.15,.7);fx.addChild(g);motes.push({g,x:rand(40,W-40),y:rand(60,H-60),speed:rand(5,18),phase:rand(0,8)});}
-const ripples=[];
-for(let i=0;i<5;i++){const g=new Graphics();g.ellipse(0,0,rand(9,24),3).stroke({color:0x9ed8c2,width:1.5,alpha:.55});fx.addChild(g);ripples.push({g,x:rand(760,850),y:rand(30,650),phase:rand(0,7)});}
-const keys=new Set();let attackTime=0,dodgeTime=0,elapsed=0;
-window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="j"&&!e.repeat){attackTime=.24;hero.sword.visible=true;document.getElementById("toast").classList.add("show");setTimeout(()=>document.getElementById("toast").classList.remove("show"),420);}if(k===" "&&!e.repeat)dodgeTime=.22;});
-window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
-window.addEventListener("blur",()=>keys.clear());
-function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;const s=Math.min(w/W,h/H);world.scale.set(s);world.position.set((w-W*s)/2,(h-H*s)/2);}
-const ro=new ResizeObserver(resize);ro.observe(host);resize();
-app.ticker.add((ticker)=>{
- const dt=Math.min(ticker.deltaMS/1000,.04);elapsed+=dt;
- let dx=0,dy=0;if(keys.has("a")||keys.has("arrowleft"))dx--;if(keys.has("d")||keys.has("arrowright"))dx++;if(keys.has("w")||keys.has("arrowup"))dy--;if(keys.has("s")||keys.has("arrowdown"))dy++;
- const len=Math.hypot(dx,dy)||1;const speed=dodgeTime>0?430:190;
- hero.c.x=Math.max(24,Math.min(W-24,hero.c.x+dx/len*speed*dt));hero.c.y=Math.max(75,Math.min(H-40,hero.c.y+dy/len*speed*dt));
- if(dx||dy){hero.body.y=Math.sin(elapsed*13)*2;hero.c.rotation=Math.sin(elapsed*8)*.025;}else{hero.body.y=Math.sin(elapsed*3)*1.2;hero.c.rotation=0;}
- if(dodgeTime>0){dodgeTime-=dt;hero.c.alpha=.62+Math.sin(elapsed*55)*.25;}else hero.c.alpha=1;
- if(attackTime>0){attackTime-=dt;hero.sword.visible=true;hero.sword.rotation=-.7+(1-attackTime/.24)*1.8;}else{hero.sword.visible=false;hero.sword.rotation=0;}
- slimes.forEach((s,i)=>{s.c.y=s.baseY+Math.sin(elapsed*2.5+s.phase)*4;s.c.x+=Math.sin(elapsed*.7+s.phase)*dt*5;s.g.scale.y=1+Math.sin(elapsed*4+s.phase)*.07;});
- motes.forEach(m=>{m.y-=m.speed*dt;if(m.y<55)m.y=H-30;m.g.position.set(m.x+Math.sin(elapsed+m.phase)*8,m.y);m.g.alpha=.25+.45*(.5+.5*Math.sin(elapsed*2+m.phase));});
- ripples.forEach(r=>{r.g.position.set(r.x+Math.sin(elapsed*.5+r.phase)*9,r.y);r.g.scale.set(.8+.25*Math.sin(elapsed*1.4+r.phase),1);r.g.alpha=.25+.25*(.5+.5*Math.sin(elapsed*2+r.phase));});
-});
-loading.classList.add("hide");
-</script>
+<footer>PIXEL HERO: ENGLISH ADVENTURE · LOST FOREST</footer>
 </body>
 </html>
