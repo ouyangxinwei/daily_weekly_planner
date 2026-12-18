@@ -1,6 +1,6 @@
 # 开发记录与阶段交接
 
-当前状态：**V1.0 策划完成；正在进行独立的森林美术素材选型验证，尚未进入正式游戏开发。**
+当前状态：**V1.0 策划完成；正在进行独立的森林美术素材选型与 PixiJS 接入验证，尚未进入正式游戏开发。**
 
 ## 实施顺序
 
@@ -24,8 +24,8 @@
 ## 相关资料
 
 - [GitHub 公开像素游戏素材调查记录](./github-asset-research.md)：第一轮素材来源与授权调查。
-- [像素 RPG 素材候选目录](./asset-catalog.md)：按森林地形、主角、怪物、Boss、道具、UI、音效分类的候选清单，含匹配度、授权声明和优先级。\n- [森林美术素材选型测试 0.1](../asset-preview.html)：集中查看三套森林和两套角色的公开预览，作为下一步真实素材下载与 PixiJS 组合测试的入口。
+- [像素 RPG 素材候选目录](./asset-catalog.md)：按森林地形、主角、怪物、Boss、道具、UI、音效分类的候选清单，含匹配度、授权声明和优先级。\n- [森林美术素材选型测试 0.1](../asset-preview.html)：集中查看三套森林和两套角色的公开预览。\n- [PixiJS 实际素材接入测试 0.1](../art-test/)：已接入 Idylwild foliage PNG 与 Shade Puny 角色 Sprite Sheet，可测试移动、待机、剑攻击；来源与授权记录见 [ASSET_SOURCES.md](../art-test/ASSET_SOURCES.md)。
 
 ## 当前阶段
 
-当前正在进行 P1 之前的美术可行性验证。素材选型页面目前仅展示公开预览，不代表 ZIP 已下载或素材已接入 PixiJS；正式采用前需完成原始文件、许可证、动画帧和浏览器场景验证。
+当前正在进行 P1 之前的美术可行性验证。已通过可核验的公开 CC0 来源接入一套 Idylwild foliage 图集与一套 Shade Puny 角色图集，建立 PixiJS 实际运行测试；Mini Meadow、Blind Hummingbird 与 Benchmoth 的原始包仍未取得，尚未完成五套候选的横向实测。当前接入测试尚未经过 GitHub Pages 浏览器实测，不能据此宣布最终美术选型。
