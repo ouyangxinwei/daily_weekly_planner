@@ -72,9 +72,22 @@ function makeTree(x,y,s=1,v=0){
 }
 function makeRock(x,y){const g=new Graphics();g.ellipse(x,y+6,16,8).fill(0x294333);g.ellipse(x,y,14,10).fill(0x89927a);g.ellipse(x-4,y-4,6,3).fill(0xb7bd9c);mapLayer.addChild(g);colliders.push({x:x-13,y:y-9,w:26,h:18});}
 function makeFlower(x,y,v=0){
-  if(foliageSprites.flower){const sprite=new Sprite(foliageSprites.flower);sprite.anchor.set(.5,.9);sprite.position.set(x,y+4);sprite.scale.set(.82);sprite.rotatiofunction makeBush(x,y){
-  if(foliageSprites.bush){const sprite=new Sprite(foliageSprites.bush);sprite.anchor.set(.5,.9);sprite.position.set(x,y+3);sprite.scale.set(1.12);mapLayer.addChild(sprite);}
-  else{const g=new Graphics();circle(g,x,y,12,0x356746);circle(g,x+10,y-4,10,0x4e824a);circle(g,x-10,y-3,9,0x598c4d);mapLayer.addChild(g);}
+  if(foliageSprites.flower){
+    const sprite=new Sprite(foliageSprites.flower);
+    sprite.anchor.set(.5,.9);sprite.position.set(x,y+4);sprite.scale.set(.82);
+    sprite.rotation=(v%4)*.12;mapLayer.addChild(sprite);
+  }else{
+    const g=new Graphics();line(g,[x,y+5,x,y+14],0x47734a,2);
+    circle(g,x,y,4,[0xf2d47d,0xe6a5a4,0xf2eee0,0xc5a6e8][v]);circle(g,x,y,1.5,0xfff1c2);mapLayer.addChild(g);
+  }
+}
+function makeBush(x,y){
+  if(foliageSprites.bush){
+    const sprite=new Sprite(foliageSprites.bush);sprite.anchor.set(.5,.9);
+    sprite.position.set(x,y+3);sprite.scale.set(1.12);mapLayer.addChild(sprite);
+  }else{
+    const g=new Graphics();circle(g,x,y,12,0x356746);circle(g,x+10,y-4,10,0x4e824a);circle(g,x-10,y-3,9,0x598c4d);mapLayer.addChild(g);
+  }
   colliders.push({x:x-15,y:y-12,w:30,h:22});
 }
 function drawGround(){rect(ground,0,0,W,H,0x527f4b);for(let y=8;y<H;y+=28)for(let x=8;x<W;x+=31){const n=(x*7+y*13)%19;circle(ground,x+n%7,y+n%5,1.2,n%3?0x719d59:0x91b36b);}ground.ellipse(410,390,300,240).fill({color:0x9dbd69,alpha:.16});ground.ellipse(930,220,250,180).fill({color:0x9fba6c,alpha:.12});
