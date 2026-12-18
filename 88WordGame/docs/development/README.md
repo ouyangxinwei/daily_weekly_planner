@@ -1,6 +1,6 @@
 # 开发记录与阶段交接
 
-当前状态：**V1.0 策划完成；正在进行独立的森林美术素材选型与 PixiJS 接入验证，尚未进入正式游戏开发。**
+当前状态：**V1.0 策划完成；独立森林美术选型验证已完成第一组真实素材接入与自动化浏览器测试，尚未进入正式游戏开发。**
 
 ## 实施顺序
 
@@ -28,4 +28,4 @@
 
 ## 当前阶段
 
-当前正在进行 P1 之前的美术可行性验证。已通过可核验的公开 CC0 来源接入一套 Idylwild foliage 图集与一套 Shade Puny 角色图集，建立 PixiJS 实际运行测试；Mini Meadow、Blind Hummingbird 与 Benchmoth 的原始包仍未取得，尚未完成五套候选的横向实测。当前接入测试尚未经过 GitHub Pages 浏览器实测，不能据此宣布最终美术选型。
+当前正在进行 P1 之前的美术可行性验证。已通过可核验的公开 CC0 来源接入一套 Idylwild foliage 图集与一套 Shade Puny 角色图集。GitHub Actions 的 Playwright + Chromium 自动测试已通过：确认两张本地 PNG 正常加载、角色初始待机、键盘移动及 J 键剑攻击动画均可运行，且无未处理页面错误。Mini Meadow、Blind Hummingbird 与 Benchmoth 的原始包仍未取得，尚未完成五套候选的横向实测；也尚未进行用户设备上的手动验收，不能据此宣布最终美术选型。
