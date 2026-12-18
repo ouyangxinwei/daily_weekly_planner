@@ -24,8 +24,9 @@
 1. PixiJS CDN 模块初始化和 WebGL renderer 初始化。
 2. 远程 PNG 是否成功下载和解码。
 3. PixiJS Texture 宽高是否有效。
-4. Texture source 的采样模式是否为 nearest。\n5. 画布上是否实际绘制绿色成功标识（由 PixiJS 绘制，不是 HTML 静态提示）。
-5. 页面是否有未处理的 JavaScript 错误。
+4. Texture source 的采样模式是否为 nearest。
+5. 画布上是否实际绘制绿色成功标识（由 PixiJS 绘制，不是 HTML 静态提示）。
+6. 页面是否有未处理的 JavaScript 错误。
 
 远程 PixiJS 纹理加载成功，可证明当前浏览器环境能以 PixiJS 所需方式读取该跨域图片。失败时需结合浏览器控制台和错误信息区分网络、源站不可用、CORS、WebGL 等问题；不能仅凭页面失败断言素材 URL 永久不可用。
 
