@@ -256,3 +256,12 @@ AI 深度参与下的原创同类型游戏初步估算：
 首轮筛查中，最贴近浏览器 HTML/JavaScript 路线的参考项目包括 TerraClone、browser-games、90s-games、simple-games 和 My Mario；大型系统研究可参考 Zelda3、Sunset Valley、Factorio Clone、Freeciv 等。所有完成度均为公开资料初筛，尚未逐一下载运行和审计，不能替代真实试玩验收。
 
 详细映射见 [45 款游戏 GitHub 开源项目映射表](docs/development/github-open-source-game-mapping-45.md)。该文档只用于学习与选型，不改变 Pixel Hero V1.0 基线，也不代表决定开发其中任何一款。
+
+
+## 26. 第一代《光之继承者》风格游戏资源库（2026-12-19）
+
+已建立独立资源库，收集第一代《光之继承者》（The Story of Thor / Beyond Oasis）风格原创游戏可组合使用的角色、精灵、敌人、地图、特效、Mega Drive 音乐工具、Genesis 原生开发项目及原作行为研究参考。重点资源包括 Elemental Spirits、Top-Down RPG Characters、Devolution Topdown、Tetorica FM2612、Furnace 和 Beyond Oasis Recomp。
+
+资源按精灵、角色战斗、地图环境、16 位机音乐/工具、原生开发参考和原作研究分类，并记录链接、初步评级、适用方向及许可注意事项。当前属于公开资料初步归档，尚未逐项下载、运行、适配 PixiJS 或完成许可证审查。
+
+详细清单见 [第一代《光之继承者》风格游戏资源库](docs/development/beyond-oasis-resource-library.md)。该研究仅用于原创游戏的资源筛选与技术学习，不代表复刻原作，也不改变当前 Pixel Hero V1.0 设计基线。
