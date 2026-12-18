@@ -34,7 +34,7 @@ try{
  for(let i=0;i<16;i++){const x=700+(i*31)%140,y=120+(i*23)%100;ellipse(ground,x,y,2,1,0xb1dbc0,.5);}
  function crop(x,y,w,h){return new Texture({source:foliage.source,frame:new Rectangle(x,y,w,h)});}
  function plant(x,y,frame,scale=1,anchorY=1){const s=new Sprite(frame);s.anchor.set(.5,anchorY);s.position.set(x,y);s.scale.set(scale);s.zIndex=y;decor.addChild(s);return s;}
- const treeA=crop(0,0,32,64),treeB=crop(32,0,32,64),bushA=crop(64,0,32,32),treeC=crop(0,128,32,64),bigA=crop(0,256,64,64),bigB=crop(64,256,64,64),flowerA=crop(224,0,32,32);
+ const treeA=crop(0,0,32,64),treeB=crop(32,0,32,64),bushA=crop(64,0,32,32),treeC=crop(0,128,32,64),bigA=crop(0,256,64,64),bigB=crop(64,256,64,64),flowerA=crop(208,0,32,32);
  [[90,120,1.5],[245,82,1.25],[445,110,1.4],[870,105,1.45],[900,480,1.4],[130,520,1.5],[520,520,1.3],[335,155,1.15]].forEach((p,i)=>plant(p[0],p[1],i%3===0?treeA:i%3===1?treeB:treeC,p[2],.92));
  [[190,210,1.25],[360,90,1],[610,120,1.1],[820,260,1.25],[130,370,1.15],[560,480,1.2],[730,510,1.1]].forEach(p=>plant(p[0],p[1],bushA,p[2],.9));
  [[180,275],[270,300],[430,255],[650,275],[710,430],[330,500],[520,180],[860,360]].forEach(p=>plant(p[0],p[1],flowerA,.9,.9));
