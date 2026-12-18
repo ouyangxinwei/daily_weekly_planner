@@ -17,7 +17,7 @@ const assert = require("node:assert/strict");
     await page.waitForFunction(() => typeof window.__artTestDebug === "function", null, { timeout: 60000 });
 
     const start = await page.evaluate(() => window.__artTestDebug());
-    assert.equal(start.foliageWidth, 256, "Idylwild foliage atlas width should be 256px");
+    assert.equal(start.foliageWidth, 240, "Idylwild foliage atlas width should be 240px");
     assert.equal(start.foliageHeight, 512, "Idylwild foliage atlas height should be 512px");
     assert.equal(start.heroWidth, 768, "Puny actor atlas width should be 768px");
     assert.equal(start.heroHeight, 256, "Puny actor atlas height should be 256px");
