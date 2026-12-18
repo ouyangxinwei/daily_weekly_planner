@@ -149,3 +149,8 @@
 - **整张背景插画**：可用于标题画面、菜单或不可交互的远景装饰；不能替代可行走、可碰撞、可交互的正式地图。
 
 此方案是后续正式游戏的美术与渲染基线；当前森林美术重制仍按阶段 A 执行。
+
+
+## 8. 森林美术 A2：地表 TileSet 选型
+
+A2 已完成公开素材调研：主选 reodesuxz 的 16×16 Forest and Village Tileset，备用 Shade 的 CC0 Puny World，视觉备选 Pixel Moss 的 MistRain Isle。当前仅完成选型与授权记录，素材 ZIP 尚未取得，正式地图仍未接入新 TileSet。详细记录见 [森林像素素材包调研与 A2 选型记录](docs/development/forest-tileset-research-2026-12-18.md)。

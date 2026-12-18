@@ -23,3 +23,15 @@ This directory is the single source of truth for runtime game assets used by bot
 6. Keep concept references in `concept-art/`; do not load concept art as runtime assets unless explicitly prepared for that purpose.
 
 The tiny `tilesets/upload-test-grass.png` file is an upload-pipeline test, not final game art.
+
+
+## Terrain TileSet adoption (A2)
+
+The A2 candidate evaluation is documented in `../docs/development/forest-tileset-research-2026-12-18.md`.
+
+- Preferred source: reodesuxz, Free Pixel Top-down Forest and Village Tileset (16x16).
+- CC0 fallback: Shade, Free 16x16 Puny World Tileset.
+- Visual alternative: Pixel Moss, MistRain Isle (free starter / paid full pack).
+- Do not mix packs casually. Prefer one coherent source for ground, path, water, shore, bridge and foliage.
+- Use 16x16 logical tiles, nearest-neighbor sampling, integer scaling and pixel-aligned positions.
+- The selected ZIP has not yet been downloaded or imported; no runtime asset is claimed as integrated.
