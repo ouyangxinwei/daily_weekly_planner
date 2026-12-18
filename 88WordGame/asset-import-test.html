@@ -3,131 +3,147 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101b24">
-<title>公开游戏美术资源 · 远程加载演示</title>
+<meta name="theme-color" content="#17211e">
+<title>公开游戏美术资源库 · 三站远程加载测试</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101820;color:#edf3f7;font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{padding:22px max(16px,calc((100vw - 1240px)/2));background:#182936;border-bottom:1px solid #ffffff20}
-h1{font-size:clamp(20px,3vw,29px);margin:0 0 7px;color:#f2d9a5}header p{margin:0;color:#b8c9d4;font-size:13px;max-width:850px}
-main{max-width:1240px;margin:auto;padding:20px 16px 44px}
-.note{background:#26313a;border:1px solid #758b9a55;border-radius:10px;padding:12px 14px;color:#c8d6df;font-size:12px;margin-bottom:16px}
-.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-button,.source{border:1px solid #7796a8;border-radius:8px;background:#263e4d;color:#f3f7fa;padding:10px 13px;font-size:12px;font-weight:700;cursor:pointer;text-decoration:none}
-button.active{background:#c59b5c;color:#17212a;border-color:#f0d5a2}
-button:disabled{opacity:.55;cursor:wait}
-#stage{height:min(66vh,660px);min-height:330px;background:#0b1118;border:1px solid #536b7c;border-radius:12px;overflow:hidden;position:relative}
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#111a17;color:#edf4ed;font:14px/1.55 system-ui,-apple-system,sans-serif}
+main{max-width:1280px;margin:auto}.head,.panel{background:#1b2923;border:1px solid #3c5948;border-radius:14px;padding:16px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 6px}.muted{color:#b3c4b8;font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{border:1px solid #6e9878;background:#315b3b;color:#fff;border-radius:8px;padding:10px 14px;font-weight:650;cursor:pointer}
+button:disabled{opacity:.55;cursor:wait}.source-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.source{min-width:0;background:#1b2923;border:1px solid #3c5948;border-radius:12px;overflow:hidden}
+.source h2{font-size:15px;margin:0}.source-head{padding:12px}.source-head a{color:#b9dfc0}.source-head .muted{margin-top:4px}
+#stage{width:100%;height:min(68vh,660px);min-height:380px;border:1px solid #526d5b;border-radius:12px;overflow:hidden;background:#0c1411}
 #stage canvas{display:block;width:100%;height:100%}
-.status{padding:13px 2px 5px;font-weight:700;color:#f3d79e}
-.details{font-size:12px;color:#b7c9d4;overflow-wrap:anywhere;min-height:28px}
-.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
-.card{background:#1a2b37;border:1px solid #ffffff1b;border-radius:10px;padding:13px;min-width:0}
-.card h2{font-size:14px;margin:0 0 5px;color:#f1d9aa}.card p{font-size:11px;color:#b6c8d2;margin:0 0 9px;min-height:50px}.card a{color:#b9d9ef;font-size:11px}
-.card .mini{font-size:10px;color:#91a8b7;margin-top:7px}
-footer{color:#8195a2;font-size:10px;text-align:center;padding:24px}
-@media(max-width:850px){.meta{grid-template-columns:1fr 1fr}#stage{height:56vh;min-height:290px}}
-@media(max-width:520px){.meta{grid-template-columns:1fr}header{padding-top:17px;padding-bottom:17px}}
+#status{font-weight:700;color:#f2d68e;margin-bottom:4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;color:#c2d1c6;max-height:180px;overflow:auto}
+@media(max-width:760px){body{padding:10px}.source-grid{grid-template-columns:1fr}.source-head{padding:10px}#stage{height:560px;min-height:560px}h1{font-size:19px}}
 </style>
 </head>
 <body>
-<header>
-<h1>公开游戏美术资源 · PixiJS 远程加载演示</h1>
-<p>点击下方场景按钮，网页会直接从公开 GitHub Raw 图片地址读取真实 PNG / WebP，并交给 PixiJS 8.6.6 绘制。无需下载 ZIP、无需选择本地文件；本页不修改正式游戏场景。</p>
-</header>
 <main>
-<div class="note">本轮优先选择 CC0 / Public Domain 资源。背景分层会按顺序叠加，尽量还原原作者提供的完整场景。绿色状态标记由 PixiJS 绘制，只有图片成功加载并加入画布后才会出现。</div>
-<div class="toolbar" id="toolbar">
-<button data-scene="forest" class="active">森林黄昏 · 5层视差</button>
-<button data-scene="meadow">晴日草原 · 5层视差</button>
-<button data-scene="snow">雪山 · 5层视差</button>
-<button data-scene="town">手绘城镇 · 全景图</button>
+<section class="head">
+<h1>公开游戏美术资源库 · 三站远程加载测试</h1>
+<div class="muted">独立测试页 · PixiJS 8.6.6 · 点击按钮后直接从远程 PNG/JPG 加载并绘制到下方画布，不需要下载 ZIP 或选择本地文件。</div>
+<div class="actions">
+<button id="loadAll">加载全部三个资源</button>
+<button id="clear">清空画布</button>
 </div>
-<div id="stage" aria-label="PixiJS 实际渲染画布"></div>
-<div class="status" id="status">等待加载。点击上方任意场景按钮。</div>
-<div class="details" id="details">状态将显示远程 HTTP、图片格式、实际尺寸、加载时间和 PixiJS 渲染结果。</div>
-<div class="meta">
-<section class="card"><h2>资源集 A · Parallax Backgrounds</h2><p>六套分层场景：草原、森林、沙漠、雪山、夜城、异星。每套含独立图层，可用于视差效果。</p><a href="https://github.com/zuujis-cc0/free-game-assets-backgrounds" target="_blank" rel="noreferrer">公开文件库 / 原始文件</a><div class="mini">CC0 1.0 · 商用、修改均可 · 署名可选</div></section>
-<section class="card"><h2>资源集 B · From the Ground Up</h2><p>手绘风格城镇建筑全景、建筑、人物和道具。此处先用完整城镇图检验高品质非像素美术。</p><a href="https://github.com/zuujis-cc0/free-game-assets-from-the-ground-up" target="_blank" rel="noreferrer">公开文件库 / 原始文件</a><div class="mini">CC0 1.0 · 商用、修改均可 · 署名可选</div></section>
-<section class="card"><h2>资源集 C · 2D Assets Collection</h2><p>精选 1,100+ CC0 2D 资源包，包含角色、奇幻、自然、城市、地形和 UI。作为后续拓展素材来源。</p><a href="https://github.com/Tiddybub/2d-assets" target="_blank" rel="noreferrer">打开资源目录</a><div class="mini">仓库标注 CC0；具体素材仍以各包 SOURCE / LICENSE 为准</div></section>
-<section class="card"><h2>资源集 D · Screaming Brain Studios</h2><p>大量 CC0 2D 等距场景、地牢、背景与纹理。适合探索复古等距和不同画面风格。</p><a href="https://screamingbrainstudios.com/downloads/" target="_blank" rel="noreferrer">官方资源目录</a><div class="mini">官方说明为 CC0 / Public Domain</div></section>
+</section>
+<div class="source-grid">
+<section class="source"><div class="source-head"><h2>01 · Kenney — Foliage Pack</h2><div class="muted">树叶与植被精灵图集 · CC0 · 商用、修改均可</div><a href="https://kenney.nl/assets/foliage-pack" target="_blank" rel="noreferrer">官方资源页</a></div></section>
+<section class="source"><div class="source-head"><h2>02 · OpenGameArt — Oil Painting Landscapes</h2><div class="muted">高分辨率手绘风景 · CC0 · 商用、修改均可</div><a href="https://opengameart.org/content/oil-painting-landscapes" target="_blank" rel="noreferrer">作者资源页</a></div></section>
+<section class="source"><div class="source-head"><h2>03 · Poly Haven — Mud Forest</h2><div class="muted">真实扫描森林地表材质 · CC0 · 商用、修改均可</div><a href="https://polyhaven.com/a/mud_forest" target="_blank" rel="noreferrer">官方资源页</a></div></section>
 </div>
+<section class="panel">
+<div id="status">等待加载。可分别点击下方按钮，也可以一次加载全部三个。</div>
+<div id="details" class="muted">每个区域都会显示真实的远程图片和 PixiJS 渲染结果。</div>
+<div class="actions">
+<button data-load="kenney">加载 Kenney</button>
+<button data-load="opengameart">加载 OpenGameArt</button>
+<button data-load="polyhaven">加载 Poly Haven</button>
+</div>
+</section>
+<div id="stage" aria-label="三个公开资源库的远程图片 PixiJS 渲染区域"></div>
+<section class="panel">
+<strong>测试判定</strong>
+<div class="muted">成功必须同时满足：远程 fetch 返回 HTTP 200、响应类型为 PNG/JPEG、PixiJS Assets.load 解码出有效纹理尺寸、纹理加入场景并执行渲染。绿色成功标识由 PixiJS 绘制，不是 HTML 静态文字。失败时保留实际错误，不会显示为通过。</div>
+<pre id="log">尚未开始。</pre>
+</section>
 </main>
-<footer>实验页面 · PixiJS 8.6.6 · 固定 GitHub commit 地址 · 不代表已接入正式游戏</footer>
 <script type="module">
-import { Application, Assets, Sprite, Container, Graphics, Text } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
-
-const REV_BG = "7da321bd0df748e2175efac21894ac3c89be8dd6";
-const REV_TOWN = "4895af756127268822f400935e409d4b876b480e";
-const rawBg = (scene, layer) => `https://raw.githubusercontent.com/zuujis-cc0/free-game-assets-backgrounds/${REV_BG}/${scene}/${layer}.png`;
-const scenes = {
-  forest: {name:"森林黄昏", urls:[1,2,3,4,5].map(n=>rawBg("forest-dusk",n)), format:"PNG × 5 layers"},
-  meadow: {name:"晴日草原", urls:[1,2,3,4,5].map(n=>rawBg("meadow-day",n)), format:"PNG × 5 layers"},
-  snow: {name:"雪山", urls:[1,2,3,4,5].map(n=>rawBg("snow-mountains",n)), format:"PNG × 5 layers"},
-  town: {name:"手绘城镇", urls:[`https://raw.githubusercontent.com/zuujis-cc0/free-game-assets-from-the-ground-up/${REV_TOWN}/menu/menu-hero.webp`], format:"WebP panorama"}
+const ASSETS = {
+  kenney: {
+    title: "Kenney · Foliage Pack",
+    url: "https://raw.githubusercontent.com/Tiddybub/2d-assets/e0cbe0d995554a490d4c182fe9beb8769ffbb606/nature/foliage-pack/Spritesheet/foliagePack_default.png",
+    type: "png", source: "Kenney 官方 Foliage Pack；GitHub Raw 固定版本镜像。"
+  },
+  opengameart: {
+    title: "OpenGameArt · Oil Painting Landscapes",
+    url: "https://raw.githubusercontent.com/Tiddybub/2d-assets/e0cbe0d995554a490d4c182fe9beb8769ffbb606/fantasy/oga-oil-painting-landscapes/wizardtower.png",
+    type: "png", source: "OpenGameArt CC0 资源；GitHub Raw 固定版本镜像。"
+  },
+  polyhaven: {
+    title: "Poly Haven · Mud Forest",
+    url: "https://raw.githubusercontent.com/zuujis-cc0/polyhaven-textures-ground-and-terrain-4/3adff909ed25335d6e8eaa455e9221ff6519a91e/mud_forest/1k/mud_forest_diff_1k.jpg",
+    type: "jpeg", source: "Poly Haven CC0 材质；GitHub Raw 固定版本镜像。"
+  }
 };
 const $ = id => document.getElementById(id);
-let app, currentKey = "forest", busy = false;
-const report = (status, details) => { $("status").textContent=status; $("details").textContent=details; };
-function fitSprite(sprite, width, height) {
-  const sw=sprite.texture.width, sh=sprite.texture.height;
-  const scale=Math.min(width/sw,height/sh);
-  sprite.scale.set(scale);
-  sprite.position.set((width-sw*scale)/2,(height-sh*scale)/2);
-}
+let app, pixi, slots = {};
+const report = (message, detail) => { $("status").textContent = message; $("details").textContent = detail || ""; };
 async function init() {
-  app = new Application();
-  await app.init({background:"#101820",resizeTo:$("stage"),antialias:true,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2),preference:"webgl"});
+  pixi = await import("https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs");
+  app = new pixi.Application();
+  await app.init({background:"#101915",resizeTo:$("stage"),antialias:true,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2),preference:"webgl"});
   $("stage").appendChild(app.canvas);
-  window.addEventListener("resize",()=>{ if(app && app.stage.children.length) {
-    const group=app.stage.children.find(x=>x.label==="asset-scene");
-    if(group) for(const child of group.children) fitSprite(child,app.screen.width,app.screen.height);
-  }});
+  drawSlots();
+  window.addEventListener("resize", drawSlots);
 }
-async function loadScene(key) {
-  if (busy) return;
-  busy=true; currentKey=key;
-  document.querySelectorAll("button[data-scene]").forEach(b=>{b.classList.toggle("active",b.dataset.scene===key);b.disabled=true;});
-  const scene=scenes[key], started=performance.now();
-  report("正在从公开资源地址加载："+scene.name,"正在执行 CORS 请求、图片解码和 PixiJS 纹理加载……");
-  try {
-    const responses=await Promise.all(scene.urls.map(async url=>{
-      const response=await fetch(url,{mode:"cors",cache:"force-cache"});
-      if(!response.ok) throw new Error("HTTP "+response.status+" · "+url);
-      const type=(response.headers.get("content-type")||"").toLowerCase();
-      if(!type.startsWith("image/")) throw new Error("非图片 Content-Type："+type+" · "+url);
-      return {url,type};
-    }));
-    const textures=await Promise.all(scene.urls.map(url=>Assets.load({src:url})));
-    if(textures.some(t=>!t.width||!t.height)) throw new Error("有图片返回了无效纹理尺寸。");
-    app.stage.removeChildren();
-    const group=new Container(); group.label="asset-scene"; app.stage.addChild(group);
-    textures.forEach(texture=>{
-      const sprite=new Sprite(texture);
-      fitSprite(sprite,app.screen.width,app.screen.height);
-      group.addChild(sprite);
-    });
-    const elapsed=Math.round(performance.now()-started);
-    const totalBytes=responses.length;
-    const banner=new Graphics().roundRect(12,12,Math.min(app.screen.width-24,440),54,9).fill({color:0x14532d,alpha:.94}).stroke({color:0x86efac,width:2});
-    const title=new Text({text:"REMOTE ASSETS LOADED & RENDERED",style:{fontFamily:"Arial",fontSize:Math.min(16,app.screen.width/24),fontWeight:"bold",fill:"#ffffff"}});
-    title.position.set(24,20);
-    const subtitle=new Text({text:`${scene.name} · ${textures.length} image(s) · ${elapsed} ms · PixiJS`,style:{fontFamily:"Arial",fontSize:11,fill:"#e2fbe8"}});
-    subtitle.position.set(24,42);
-    app.stage.addChild(banner,title,subtitle);
-    app.renderer.render(app.stage);
-    const dimensions=textures.map(t=>t.width+"×"+t.height).join(", ");
-    report("加载成功：真实远程图片已绘制到 PixiJS 画布",`${scene.name} | ${scene.format} | HTTP ${responses.length} 张图片成功 | 原图尺寸：${dimensions} | ${elapsed} ms。绿色标识由 PixiJS 绘制。`);
-    window.__assetImportDemo={passed:true,key,urls:scene.urls,dimensions,elapsedMs:elapsed,contentTypes:responses.map(r=>r.type),renderer:"PixiJS"};
-  } catch(error) {
-    app.stage.removeChildren();
-    report("加载失败：素材未能完成 PixiJS 绘制",error?.message||String(error));
-    window.__assetImportDemo={passed:false,key,error:error?.message||String(error)};
-    console.error(error);
-  } finally {
-    busy=false; document.querySelectorAll("button[data-scene]").forEach(b=>b.disabled=false);
+function drawSlots() {
+  if (!app) return;
+  app.renderer.resize($("stage").clientWidth, $("stage").clientHeight);
+  const w = app.renderer.width / 3, h = app.renderer.height;
+  for (let i=0;i<3;i++) {
+    if (!slots[i]) slots[i] = new pixi.Container();
+    slots[i].removeChildren();
+    const bg = new pixi.Graphics().rect(0,0,w,h).fill({color:i%2?0x17231e:0x1c2b23});
+    slots[i].addChild(bg);
+    const name = ["KENNEY","OPENGAMEART","POLY HAVEN"][i];
+    const label = new pixi.Text({text:name,style:{fontFamily:"Arial",fontSize:Math.max(12,Math.min(18,w/18)),fontWeight:"bold",fill:"#e8f4e9"}});
+    label.position.set(12,12); slots[i].addChild(label);
+    const wait = new pixi.Text({text:"点击上方按钮加载远程资源",style:{fontFamily:"Arial",fontSize:13,fill:"#a9c1af",wordWrap:true,wordWrapWidth:w-28}});
+    wait.position.set(12,48); slots[i].addChild(wait);
+    slots[i].position.set(i*w,0);
+    if (!app.stage.children.includes(slots[i])) app.stage.addChild(slots[i]);
   }
+  app.renderer.render(app.stage);
 }
-$("toolbar").addEventListener("click",e=>{const button=e.target.closest("button[data-scene]");if(button)loadScene(button.dataset.scene);});
-init().then(()=>loadScene("forest")).catch(error=>report("PixiJS 初始化失败",error?.message||String(error)));
+const index = {kenney:0,opengameart:1,polyhaven:2};
+async function loadOne(key) {
+  const cfg=ASSETS[key], i=index[key], w=app.renderer.width/3, h=app.renderer.height;
+  const btns=[...document.querySelectorAll("button")]; btns.forEach(b=>b.disabled=true);
+  try {
+    report("正在加载："+cfg.title,"直接请求固定版本远程图片地址。");
+    const start=performance.now();
+    const response=await fetch(cfg.url,{mode:"cors",cache:"no-store"});
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    const mime=(response.headers.get("content-type")||"").toLowerCase();
+    if(!mime.includes("image/")) throw new Error("响应不是图片："+mime);
+    const texture=await pixi.Assets.load({src:cfg.url,data:{scaleMode:"linear"}});
+    if(!texture.width||!texture.height) throw new Error("PixiJS 纹理尺寸无效");
+    const slot=slots[i]; slot.removeChildren();
+    slot.addChild(new pixi.Graphics().rect(0,0,w,h).fill({color:0x142019}));
+    const label=new pixi.Text({text:cfg.title,style:{fontFamily:"Arial",fontSize:Math.max(12,Math.min(17,w/18)),fontWeight:"bold",fill:"#f3f6ee",wordWrap:true,wordWrapWidth:w-24}});
+    label.position.set(12,12);slot.addChild(label);
+    const sprite=new pixi.Sprite(texture);
+    const maxW=w-24,maxH=h-116,scale=Math.min(maxW/texture.width,maxH/texture.height);
+    sprite.anchor.set(.5);sprite.position.set(w/2,h/2+10);sprite.scale.set(scale);slot.addChild(sprite);
+    const ms=Math.round(performance.now()-start);
+    const badge=new pixi.Graphics().roundRect(10,h-76,w-20,64,8).fill({color:0x14532d,alpha:.97}).stroke({color:0x86efac,width:2});
+    const proof=new pixi.Text({text:"LOADED & RENDERED",style:{fontFamily:"Arial",fontSize:14,fontWeight:"bold",fill:"#ffffff"}});
+    proof.position.set(18,h-68);slot.addChild(badge,proof);
+    const info=new pixi.Text({text:texture.width+" × "+texture.height+" px · "+ms+" ms · "+mime.split(";")[0],style:{fontFamily:"Arial",fontSize:Math.max(10,Math.min(12,w/22)),fill:"#d9fbe3",wordWrap:true,wordWrapWidth:w-32}});
+    info.position.set(18,h-43);slot.addChild(info);
+    app.renderer.render(app.stage);
+    const result={passed:true,source:cfg.title,url:cfg.url,httpStatus:response.status,contentType:mime,width:texture.width,height:texture.height,loadTimeMs:ms,rendered:true};
+    window.__assetLibraryTest=window.__assetLibraryTest||{};window.__assetLibraryTest[key]=result;
+    $("log").textContent=JSON.stringify(window.__assetLibraryTest,null,2);
+    report("加载成功："+cfg.title+" 已由 PixiJS 实际绘制", "原图 "+texture.width+" × "+texture.height+" px · "+ms+" ms · HTTP "+response.status+" · "+mime);
+  } catch(e) {
+    const result={passed:false,source:cfg.title,url:cfg.url,error:e?.message||String(e)};
+    window.__assetLibraryTest=window.__assetLibraryTest||{};window.__assetLibraryTest[key]=result;
+    $("log").textContent=JSON.stringify(window.__assetLibraryTest,null,2);
+    const slot=slots[i];slot.removeChildren();
+    slot.addChild(new pixi.Graphics().rect(0,0,w,h).fill({color:0x351b1b}));
+    const msg=new pixi.Text({text:"LOAD FAILED\n"+result.error,style:{fontFamily:"Arial",fontSize:14,fill:"#ffd1d1",wordWrap:true,wordWrapWidth:w-24}});
+    msg.position.set(12,20);slot.addChild(msg);app.renderer.render(app.stage);
+    report("加载失败："+cfg.title,result.error+"。不会把失败显示成通过。");
+  } finally {btns.forEach(b=>b.disabled=false);}
+}
+$("loadAll").addEventListener("click",async()=>{for(const key of Object.keys(ASSETS)) await loadOne(key);});
+document.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>loadOne(b.dataset.load)));
+$("clear").addEventListener("click",()=>{window.__assetLibraryTest={};$("log").textContent="已清空测试记录。";drawSlots();report("画布已清空","点击任意资源按钮重新加载。");});
+init().then(()=>report("PixiJS 初始化成功","现在可以分别测试，也可以一次加载全部三个资源。")).catch(e=>report("PixiJS 初始化失败",e?.message||String(e)));
 </script>
 </body>
 </html>
