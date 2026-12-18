@@ -3,7 +3,7 @@
 **English:** Pixel Hero: English Adventure  
 **项目目录：** `88WordGame/`  
 **当前状态：** V1.0 策划基线已确认；已建立 PixiJS 8 实时渲染视觉演示，正式游戏开发尚未开始。  
-**展示入口：** 慢慢计划个人页面 → wordGame → `88WordGame/index.html`。
+**展示入口：** 慢慢计划个人页面 → wordGame → 游戏首页 `88WordGame/index.html` → 森林视觉演示 `88WordGame/visual-demo.html`。
 
 ## 1. 项目定位
 
@@ -29,7 +29,7 @@
 
 ## 3. PixiJS 视觉演示
 
-项目入口 `index.html` 现为真实 PixiJS 浏览器渲染演示，而非静态概念图。页面通过 CDN 加载固定版本 PixiJS 8.6.6，使用 WebGL 绘制森林地形、河流、木桥、树木、营地、角色、史莱姆、萤火粒子和水面波纹；支持 WASD/方向键移动、J 攻击、Space 闪避。演示使用程序绘制的临时图形，不代表正式游戏美术素材或完整游戏玩法。打开页面需要浏览器能够访问 jsDelivr CDN，并支持 WebGL。
+项目首页 `index.html` 提供游戏介绍和演示入口；真实 PixiJS 浏览器渲染演示位于 `visual-demo.html`，而非静态概念图。页面通过 CDN 加载固定版本 PixiJS 8.6.6，使用 WebGL 绘制森林地形、河流、木桥、树木、营地、角色、史莱姆、萤火粒子和水面波纹；支持 WASD/方向键移动、J 攻击、Space 闪避。演示使用程序绘制的临时图形，不代表正式游戏美术素材或完整游戏玩法。打开页面需要浏览器能够访问 jsDelivr CDN，并支持 WebGL。
 
 ## 4. 目录结构
 
