@@ -601,6 +601,7 @@ async function initialize() {
     movementTestButton.disabled = false;
     pathTestButton.disabled = false;
     combatTestButton.disabled = false;
+    checkpointEntryButton.disabled = false;
     checkpointButtons.forEach(button => { button.disabled = false; });
     if (testMode === "checkpoint") loadCheckpoint(checkpointId || "start");
     updateUi();
