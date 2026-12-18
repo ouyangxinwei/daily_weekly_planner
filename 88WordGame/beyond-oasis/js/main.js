@@ -51,7 +51,21 @@ let playerInvulnerable = 0;
 let attackFlash = 0;
 let enemyFlash = 0;
 let loadedCheckpoint = null;
+let demoStartedAt = 0;
+let demoElapsedMs = 0;
+let demoStepId = "idle";
+let demoStepResults = [];
+let demoFailure = "";
 
+const DEMO_TARGET_MS = 5 * 60 * 1000;
+const DEMO_STEPS = [
+  { id: "initialize", label: "新游戏初始化", success: "角色满血、敌人存活、背包为空、出口锁定" },
+  { id: "travel", label: "A* 自动寻路", success: "角色抵达守卫附近，未穿越障碍" },
+  { id: "combat", label: "战斗与生命值检查", success: "守卫 HP 降为 0，角色仍存活" },
+  { id: "item", label: "拾取关键道具", success: "遗迹钥匙进入背包" },
+  { id: "gate", label: "检查并解锁出口", success: "持有钥匙且出口解锁" },
+  { id: "finish", label: "抵达终点并验收", success: "角色存活、敌人击败、钥匙持有、出口解锁、抵达终点" },
+];
 const route = [
   { x: 150, y: 330, label: "离开起点" },
   { x: 260, y: 330, label: "沿遗迹通道前进" },
@@ -305,6 +319,41 @@ function drawItems() {
   if (enemyFlash > 0 && enemyHp > 0) itemGraphic.circle(470, 225, 25).stroke({ color: 0xffffff, width: 3, alpha: 0.9 });
 }
 function draw() { drawPlayer(); drawEnemy(); drawGate(); drawItems(); }
+function updateDemoRuntime() {
+  const runtime = document.querySelector("#demo-runtime");
+  if (!runtime) return;
+  const elapsed = demoStartedAt ? Math.max(0, performance.now() - demoStartedAt) : demoElapsedMs;
+  const seconds = Math.floor(elapsed / 1000);
+  const time = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+  const step = DEMO_STEPS.find(item => item.id === demoStepId);
+  runtime.textContent = `标准范本 · ${time} / 目标 05:00 · ${demoStepResults.length}/${DEMO_STEPS.length} 项通过 · ${step ? step.label : "尚未开始"}`;
+}
+function recordDemoStep(id, detail) {
+  if (demoStepResults.some(item => item.id === id)) return;
+  demoStepResults.push({ id, detail, elapsedMs: demoStartedAt ? performance.now() - demoStartedAt : 0 });
+  demoStepId = id;
+  log(`范本步骤通过：${DEMO_STEPS.find(item => item.id === id)?.label || id}。${detail}`);
+  updateDemoRuntime();
+}
+function failDemo(reason) {
+  demoFailure = reason;
+  running = false;
+  setStatus("标准范本未通过", reason);
+  log(`范本失败：${reason}。可点击重新开始，从新游戏状态重试。`);
+  updateDemoRuntime();
+}
+function validateDemoCompletion() {
+  const atExit = Math.hypot(651 - state.x, 111 - state.y) < 58;
+  const checks = { enemyDefeated: enemyHp === 0, keyInInventory: keyCollected, gateUnlocked, playerAlive: playerHp > 0, reachedExit: atExit };
+  const failed = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
+  if (failed.length) { failDemo(`最终状态验证未通过：${failed.join("、")}`); return false; }
+  recordDemoStep("finish", "所有最终状态条件均已满足。");
+  completed = true; running = false; currentPath = []; drawPath();
+  setStatus("标准范本验收通过", "从新游戏状态完成移动、战斗、拾取、解锁和终点验证");
+  log("标准范本完成：最终状态验证全部通过。此结果仅代表当前原型演示，不代表原作通关。");
+  startButton.disabled = true; pauseButton.disabled = true; updateDemoRuntime();
+  return true;
+}
 function updateUi() {
   ui.hp.textContent = `${playerHp} / 100`;
   ui.enemy.textContent = enemyHp > 0 ? `遗迹守卫 · ${enemyHp} HP` : "已击败";
@@ -313,6 +362,7 @@ function updateUi() {
   ui.region.textContent = testMode ? "战斗测试场" : "初始遗迹";
   const inventory = document.querySelector("#inventory-value");
   if (inventory) inventory.textContent = keyCollected ? "遗迹钥匙" : "空";
+  updateDemoRuntime();
 }
 
 const CHECKPOINTS = {
@@ -332,7 +382,7 @@ function loadCheckpoint(id) {
   gateUnlocked=cp.gateUnlocked;completed=cp.completed;
   state.x=cp.x;state.y=cp.y;state.facing=cp.facing;
   currentPath=[];pathCursor=0;pathGoal=null;manualDestination=null;collisionNotice="";
-  loadedCheckpoint=id;logEl.replaceChildren();
+  loadedCheckpoint=id;demoStartedAt=0;demoElapsedMs=0;demoStepResults=[];demoStepId="idle";demoFailure="";logEl.replaceChildren();
   log(`已加载检查点：${cp.label}。`);
   log("这是开发测试状态，不是玩家存档。");
   setStatus(cp.status,cp.detail);startButton.disabled=true;pauseButton.disabled=true;
@@ -343,6 +393,7 @@ function loadCheckpoint(id) {
 
 function resetDemo() {
   running = false;
+  demoStartedAt = 0; demoElapsedMs = 0; demoStepId = "idle"; demoStepResults = []; demoFailure = "";
   routeIndex = 0;
   attackElapsed = 0;
   enemyAttackTimer = 0;
@@ -488,54 +539,51 @@ function updateCombatTest(dt) {
 }
 
 function updateAutoDemo(dt) {
-  if (!running || completed || playerHp <= 0) return;
+  if (!running || completed || playerHp <= 0 || demoFailure) return;
   playerInvulnerable = Math.max(0, playerInvulnerable - dt);
   attackFlash = Math.max(0, attackFlash - dt);
   enemyFlash = Math.max(0, enemyFlash - dt);
   if (routeIndex === 0) {
+    if (playerHp !== 100 || enemyHp !== 3 || keyCollected || gateUnlocked) { failDemo("新游戏初始状态不符合范本要求"); return; }
+    recordDemoStep("initialize", "新游戏状态确认：100 HP、守卫 3 HP、无钥匙、出口锁定。");
     routeIndex = 1;
-    if (!setPathTo({ x: 260, y: 330 }, "遗迹通道")) { running = false; return; }
+    if (!setPathTo({ x: 260, y: 330 }, "遗迹通道")) { failDemo("无法规划离开起点的路线"); return; }
+    setStatus("步骤 1/6：自动寻路", "正在离开起点并绕开地图障碍");
   } else if (routeIndex === 1 && followPath(dt, 100)) {
     routeIndex = 2;
-    setPathTo({ x: 430, y: 230 }, "守卫附近");
-    log("抵达遗迹通道，正在接近守卫。");
+    if (!setPathTo({ x: 430, y: 230 }, "守卫附近")) { failDemo("无法规划前往守卫的路线"); return; }
+    log("抵达遗迹通道，继续前往守卫。");
   } else if (routeIndex === 2 && followPath(dt, 100)) {
-    routeIndex = 3;
-    attackElapsed = 0;
-    currentPath = [];
-    drawPath();
-    log("发现遗迹守卫，进入战斗。");
-    setStatus("战斗中", "自动攻击并承受敌人反击");
+    recordDemoStep("travel", "角色通过 A* 路线抵达守卫附近。");
+    routeIndex = 3; attackElapsed = 0; enemyAttackTimer = 0; currentPath = []; drawPath();
+    log("发现遗迹守卫，进入自动战斗。");
+    setStatus("步骤 2/6：战斗", "自动攻击；同时监测角色生命值");
   } else if (routeIndex === 3) {
     attackElapsed += dt;
     enemyAttack(dt);
-    if (attackElapsed >= 0.72) {
-      attackElapsed = 0;
-      attack();
+    if (playerHp <= 0) { failDemo("战斗中角色生命值归零"); return; }
+    if (attackElapsed >= 0.62) {
+      attackElapsed = 0; attack();
       if (enemyHp <= 0) {
+        if (playerHp <= 0) { failDemo("敌人倒下时角色已失去生命"); return; }
+        recordDemoStep("combat", `守卫已击败，角色剩余 ${playerHp} HP。`);
         routeIndex = 4;
-        setPathTo({ x: 549, y: 179 }, "遗迹钥匙");
-        log("守卫已击败，正在前往钥匙位置。");
+        if (!setPathTo({ x: 549, y: 179 }, "遗迹钥匙")) { failDemo("无法规划前往钥匙的路线"); return; }
+        setStatus("步骤 3/6：拾取道具", "守卫已击败，正在前往遗迹钥匙");
       }
     }
   } else if (routeIndex === 4 && followPath(dt, 105)) {
-    keyCollected = true;
+    interact();
+    if (!keyCollected) { failDemo("抵达道具位置但未能拾取遗迹钥匙"); return; }
+    recordDemoStep("item", "遗迹钥匙已写入背包状态。");
     routeIndex = 5;
-    log("自动拾取遗迹钥匙，背包状态已更新。");
-    setPathTo({ x: 651, y: 111 }, "锁定出口");
+    if (!setPathTo({ x: 651, y: 111 }, "出口机关")) { failDemo("无法规划前往出口的路线"); return; }
+    setStatus("步骤 4/6：检查出口条件", "持有遗迹钥匙，正在前往出口");
   } else if (routeIndex === 5 && followPath(dt, 105)) {
-    if (keyCollected) {
-      gateUnlocked = true;
-      completed = true;
-      running = false;
-      currentPath = [];
-      drawPath();
-      log("使用遗迹钥匙解锁出口。");
-      log("抵达出口，战斗与交互演示完成（非原作通关）。");
-      setStatus("演示目标完成", "寻路、战斗、拾取、背包和出口条件已执行");
-      startButton.disabled = true;
-      pauseButton.disabled = true;
-    }
+    if (enemyHp !== 0 || !keyCollected || playerHp <= 0) { failDemo("出口前置条件检查失败：需要击败守卫、持有钥匙且角色存活"); return; }
+    gateUnlocked = true;
+    recordDemoStep("gate", "前置条件通过，出口机关已解锁。");
+    validateDemoCompletion();
   }
 }
 function tick(ticker) {
@@ -624,24 +672,32 @@ window.addEventListener("keyup", event => {
 window.addEventListener("blur", () => keys.clear());
 startButton.addEventListener("click", () => {
   if (!initialized || completed || testMode) return;
+  demoStartedAt = performance.now() - demoElapsedMs;
+  demoFailure = "";
   running = true;
   startButton.disabled = true;
   pauseButton.disabled = false;
   setStatus("自动运行中", "A* 正在规划路线");
-  log("开始自动演示，路径由 A* 根据地图障碍实时计算。");
+  log("开始 5 分钟标准范本：从新游戏状态执行完整演示链并逐步验证。");
+  updateDemoRuntime();
 });
 pauseButton.addEventListener("click", () => {
   if (testMode) return;
   if (!running) {
+    demoStartedAt = performance.now() - demoElapsedMs;
     running = true;
     pauseButton.textContent = "暂停";
     setStatus("自动运行中", "继续执行当前路线");
     log("继续运行。");
+    updateDemoRuntime();
   } else {
     running = false;
+    demoElapsedMs = demoStartedAt ? performance.now() - demoStartedAt : demoElapsedMs;
+    demoStartedAt = 0;
     pauseButton.textContent = "继续";
     setStatus("已暂停", "当前路径与角色状态已保留");
     log("演示已暂停。");
+    updateDemoRuntime();
   }
 });
 restartButton.addEventListener("click", resetDemo);
