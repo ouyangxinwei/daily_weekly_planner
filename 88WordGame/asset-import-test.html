@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>网页游戏 2D 背景资源导入测试</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#101a1d;color:#e9f0e9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0,#263d35,#101a1d 65%);min-height:100vh}
+header{padding:22px max(16px,calc((100vw - 1280px)/2));border-bottom:1px solid #ffffff20;background:#142522}
+h1{font-size:clamp(19px,3vw,28px);margin:0 0 8px;color:#f2dfb0}header p{margin:0;color:#b8c9bb;font-size:13px;line-height:1.65}
+main{max-width:1280px;margin:auto;padding:22px 16px 50px}
+.notice{padding:13px 15px;border:1px solid #d5b56b55;border-radius:12px;background:#322d1d;color:#e8d8a9;font-size:12px;line-height:1.7;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{min-width:0;background:#172824;border:1px solid #ffffff20;border-radius:14px;overflow:hidden;box-shadow:0 12px 32px #0004}
+.cardhead{padding:15px 15px 12px}.num{font-size:10px;color:#c7ae70;letter-spacing:.15em}.card h2{font-size:17px;margin:5px 0}.meta{font-size:11px;color:#afc1b3;line-height:1.6;min-height:38px}
+.stage{height:245px;background:#0c1515;position:relative;display:grid;place-items:center;overflow:hidden;border-block:1px solid #ffffff18}
+.stage canvas{display:block;width:100%;height:100%;object-fit:contain}
+.placeholder{padding:18px;text-align:center;color:#7f9888;font-size:12px;line-height:1.8}
+.controls{padding:13px 15px 15px;display:flex;flex-wrap:wrap;gap:8px}
+button,.link{border:1px solid #cbb57988;border-radius:8px;background:#354a3d;color:#f5e8c4;padding:9px 11px;font-size:11px;font-weight:700;text-decoration:none;cursor:pointer}
+button.primary{background:#b18a4c;color:#17251e;border-color:#d7b977}button:disabled{opacity:.5;cursor:wait}
+.status{padding:0 15px 14px;font-size:11px;color:#a9c9a8;min-height:32px;line-height:1.5}
+.instructions{margin-top:20px;padding:17px;border-radius:12px;background:#152522;border:1px solid #ffffff1a;font-size:12px;line-height:1.8;color:#bdcdbf}
+.instructions strong{color:#f1dfb4}
+footer{text-align:center;color:#71877a;font-size:10px;padding:22px}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stage{height:300px}.meta{min-height:0}}
+</style>
+</head>
+<body>
+<header><h1>2D 环境背景 · 网页导入实测</h1><p>同一个 PixiJS 8 浏览器测试画面，分别导入三个资源包。这里只验证 ZIP 解包、图片读取和 PixiJS 绘制，不修改正式游戏。</p></header>
+<main>
+<div class="notice"><strong>测试说明：</strong>由于这三个资源站的下载通常由用户主动点击、部分需要同意条款或经过下载页面，测试页不会绕过网站下载流程。先从官方页面下载 ZIP，再在对应卡片点击“导入 ZIP”；所有图片只在当前浏览器本地读取，不会上传到服务器。</div>
+<section class="grid">
+<article class="card" data-pack="craftpix">
+<div class="cardhead"><div class="num">01 · CRAFTPIX</div><h2>Forest and Trees Free Pixel Backgrounds</h2><div class="meta">8 张像素背景 · 576×324 · PNG + PSD · 分层、可做视差。官方标注免费，授权按官方页面为准。</div></div>
+<div class="stage" id="stage-craftpix"><div class="placeholder">等待导入 CraftPix ZIP<br>导入后将在这里显示真实图片</div></div>
+<div class="controls"><a class="link" href="https://craftpix.net/freebies/forest-and-trees-free-pixel-backgrounds/" target="_blank" rel="noopener">打开官方资源页 ↗</a><button class="primary" data-import="craftpix">导入 ZIP</button><input hidden type="file" accept=".zip,application/zip" id="file-craftpix"></div>
+<div class="status" id="status-craftpix">状态：尚未导入</div>
+</article>
+<article class="card" data-pack="itch">
+<div class="cardhead"><div class="num">02 · ITCH.IO / ANSIMUZ</div><h2>Parallax Forest</h2><div class="meta">可循环的像素森林背景 · 分离图层 · PSD + ZIP · 免费下载（Name your own price），CC BY 4.0。</div></div>
+<div class="stage" id="stage-itch"><div class="placeholder">等待导入 itch.io ZIP<br>导入后将在这里显示真实图片</div></div>
+<div class="controls"><a class="link" href="https://ansimuz.itch.io/parallax-forest" target="_blank" rel="noopener">打开官方资源页 ↗</a><button class="primary" data-import="itch">导入 ZIP</button><input hidden type="file" accept=".zip,application/zip" id="file-itch"></div>
+<div class="status" id="status-itch">状态：尚未导入</div>
+</article>
+<article class="card" data-pack="kenney">
+<div class="cardhead"><div class="num">03 · KENNEY</div><h2>Nature Kit</h2><div class="meta">自然环境 2D 图块与物件资源。Kenney 资源通常采用 CC0；下载后仍以该资源包内 README / 官方说明为准。</div></div>
+<div class="stage" id="stage-kenney"><div class="placeholder">等待导入 Kenney ZIP<br>导入后将在这里显示真实图片</div></div>
+<div class="controls"><a class="link" href="https://kenney.nl/assets/nature-kit" target="_blank" rel="noopener">打开官方资源页 ↗</a><button class="primary" data-import="kenney">导入 ZIP</button><input hidden type="file" accept=".zip,application/zip" id="file-kenney"></div>
+<div class="status" id="status-kenney">状态：尚未导入</div>
+</article>
+</section>
+<div class="instructions"><strong>如何测试（每套独立操作）：</strong><br>1. 点击卡片里的“打开官方资源页”，按资源站提示下载 ZIP。<br>2. 返回本页面，点击同一卡片的“导入 ZIP”，选择刚下载的压缩包。<br>3. 页面会在浏览器中解压，自动筛选 PNG / JPG / WebP / GIF / SVG 图片，并用 PixiJS 绘制缩略预览。<br>4. 状态会显示成功读取的图片数量、跳过文件数和首批图片尺寸。三套资源可以分别导入，互不覆盖。<br><br><strong>验证边界：</strong>成功显示代表“浏览器能读取并由 PixiJS 绘制”，不代表已经完成完整地图拼装、动画配置或最终游戏适配。PSD 不会在浏览器中解码；需要使用 ZIP 内提供的 PNG。若资源包不含可直接读取的图片或 ZIP 结构异常，会明确显示失败原因。</div>
+</main>
+<footer>Isolated asset import test · PixiJS 8 · No production game files changed</footer>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script type="module">
+import { Application, Assets, Container, Sprite } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs";
+const apps = new Map();
+const imageExt = /\.(png|jpe?g|webp|gif|svg)$/i;
+const ignored = /(^|\/)(__macosx|\.git)(\/|$)|(^|\/)\./i;
+const $ = id => document.getElementById(id);
+async function getApp(pack) {
+  if (apps.has(pack)) return apps.get(pack);
+  const app = new Application();
+  await app.init({ background: "#0c1515", resizeTo: $("stage-"+pack), antialias: false, autoDensity: true, resolution: Math.min(devicePixelRatio || 1, 2) });
+  $("stage-"+pack).replaceChildren(app.canvas);
+  apps.set(pack, app);
+  return app;
+}
+function setStatus(pack, message, bad=false) {
+  const el=$("status-"+pack); el.textContent=message; el.style.color=bad?"#f0a39a":"#a9c9a8";
+}
+async function drawPack(pack, file) {
+  const button=document.querySelector('[data-import="'+pack+'"]');
+  button.disabled=true; setStatus(pack,"状态：正在解压 ZIP 并检查图片……");
+  try {
+    if (!window.JSZip) throw new Error("ZIP 解压模块未加载，请刷新页面后重试。");
+    const zip=await JSZip.loadAsync(file);
+    const entries=Object.values(zip.files).filter(f=>!f.dir && imageExt.test(f.name) && !ignored.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+    if (!entries.length) throw new Error("压缩包中没有找到 PNG/JPG/WebP/GIF/SVG 图片。请确认选择的是资源 ZIP，而不是安装器或 PSD 单文件。");
+    const app=await getApp(pack); app.stage.removeChildren();
+    const stage=$("stage-"+pack), width=stage.clientWidth, height=stage.clientHeight;
+    const gap=10, cols=Math.min(3,Math.max(1,Math.ceil(Math.sqrt(entries.length*width/height))));
+    const cellW=(width-gap*(cols+1))/cols, cellH=142;
+    let loaded=0, skipped=0, firstDims="";
+    const maxShow=Math.min(entries.length,30);
+    for(let i=0;i<maxShow;i++){
+      const entry=entries[i];
+      try{
+        const blob=await entry.async("blob");
+        const mime=blob.type || (entry.name.toLowerCase().endsWith(".svg")?"image/svg+xml":"image/png");
+        const url=URL.createObjectURL(new Blob([blob],{type:mime}));
+        try{
+          const texture=await Assets.load(url);
+          const sprite=new Sprite(texture); sprite.anchor.set(.5);
+          const col=i%cols,row=Math.floor(i/cols),x=gap+col*(cellW+gap)+cellW/2,y=gap+row*(cellH+30)+cellH/2;
+          const scale=Math.min((cellW-8)/texture.width,(cellH-8)/texture.height,1);
+          sprite.scale.set(scale);sprite.position.set(x,y);app.stage.addChild(sprite);
+          const label=new (await import("https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs")).Text({text:entry.name.split("/").pop().slice(0,25),style:{fontSize:9,fill:"#d8e5d8"}});label.anchor.set(.5,0);label.position.set(x,y+cellH/2+3);app.stage.addChild(label);
+          if(!firstDims) firstDims=texture.width+"×"+texture.height;
+          loaded++;
+        } finally { URL.revokeObjectURL(url); }
+      }catch(err){skipped++;console.warn("Skip image",entry.name,err);}
+    }
+    if(!loaded) throw new Error("找到了 "+entries.length+" 个图片文件，但浏览器无法解码。");
+    setStatus(pack,"<成功> PixiJS 已绘制 "+loaded+" 张图片；另有 "+(entries.length-loaded+skipped)+" 个文件未显示。首张尺寸："+firstDims+"。"+(entries.length>maxShow?"（只预览前 "+maxShow+" 张）":""));
+  }catch(err){setStatus(pack,"导入失败："+(err?.message||String(err)),true);}
+  finally{button.disabled=false;}
+}
+for(const pack of ["craftpix","itch","kenney"]){
+  const input=$("file-"+pack),button=document.querySelector('[data-import="'+pack+'"]');
+  button.addEventListener("click",()=>input.click());
+  input.addEventListener("change",()=>{if(input.files?.[0])drawPack(pack,input.files[0]);});
+}
+</script>
+</body></html>
