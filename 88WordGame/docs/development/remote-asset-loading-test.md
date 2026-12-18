@@ -17,14 +17,14 @@
 
 `remote-asset-test.html`
 
-测试页直接从 OpenGameArt 图片地址加载 PNG，使用项目现有 PixiJS 8.6.6，通过 `Assets.load({ src, data: { scaleMode: "nearest" } })` 读取远程纹理并显示。
+测试页直接从 OpenGameArt 图片地址加载 PNG，使用项目现有 PixiJS 8.6.6，通过 `Assets.load({ src, data: { scaleMode: "nearest" } })` 读取远程纹理并显示。加载后，测试页会在 PixiJS 画布左上角绘制绿色的 `REMOTE ASSET LOADED & RENDERED` 标识及纹理尺寸、加载耗时。该标识只有在远程纹理成功加入场景并执行 PixiJS 绘制后才会出现。
 
 ## 验证项目
 
 1. PixiJS CDN 模块初始化和 WebGL renderer 初始化。
 2. 远程 PNG 是否成功下载和解码。
 3. PixiJS Texture 宽高是否有效。
-4. Texture source 的采样模式是否为 nearest。
+4. Texture source 的采样模式是否为 nearest。\n5. 画布上是否实际绘制绿色成功标识（由 PixiJS 绘制，不是 HTML 静态提示）。
 5. 页面是否有未处理的 JavaScript 错误。
 
 远程 PixiJS 纹理加载成功，可证明当前浏览器环境能以 PixiJS 所需方式读取该跨域图片。失败时需结合浏览器控制台和错误信息区分网络、源站不可用、CORS、WebGL 等问题；不能仅凭页面失败断言素材 URL 永久不可用。
