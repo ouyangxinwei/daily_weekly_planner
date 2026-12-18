@@ -40,3 +40,4 @@ jobs:
           node 88WordGame/tests/autodemo-test.cjs
           node 88WordGame/tests/art-test.cjs
           node 88WordGame/tests/remote-asset-test.cjs
+          node 88WordGame/tests/remote-asset-reodesuxz-test.cjs
