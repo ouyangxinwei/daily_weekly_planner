@@ -37,7 +37,8 @@ const assert = require("node:assert/strict");
 
     console.log(JSON.stringify({
       passed: true,
-      foliageAtlas: [result.foliageWidth, result.foliageHeight],\n      movementPixels: Number(distance.toFixed(1)),
+      foliageAtlas: [result.foliageWidth, result.foliageHeight],
+      movementPixels: Number(distance.toFixed(1)),
       defeated: result.defeated,
       livingSlimes: result.livingSlimes,
       gold: result.gold,
