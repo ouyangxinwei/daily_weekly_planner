@@ -179,3 +179,43 @@ node 88WordGame/tests/remote-asset-test.cjs
 ### 下一步
 
 候选 02 的基础远程加载验证已经完成。继续按同一标准验证下一个候选素材库；等约 3 个候选完成后，再统一比较素材覆盖范围、像素风格和地图适配性，不提前锁定最终素材库。
+
+
+---
+
+## 候选素材库 03：taiga_（Kevin's Mom's House，2026-12-18）
+
+### 官方来源与许可
+
+- 作者：Kevin's Mom's House。
+- 官方页面：https://kevins-moms-house.itch.io/taiga
+- 素材：taiga_ [16x16]，属于作者 fantasy_ 系列。
+- 官方页面明确标注 Creative Commons Zero v1.0 Universal（CC0 1.0）：允许商业使用、修改和再分发，署名可选。
+- 官方素材说明：基础 tile 为 16×16 像素；部分建筑/物件占多个 tile；动画 tile 为 4 帧，桥梁水面动画另有独立图集。
+- 本轮只验证其中的主图集 `taiga_.png`，不测试桥梁动画、其他附属图集或完整素材包。
+
+### 本轮测试资源与边界
+
+- 固定镜像仓库：`dangnq2501/UETegame`。
+- 固定提交：`e4d4446b60c358fba09827bd4a9836f825acc43b`。
+- 镜像目录：`src/fe/public/assets/game/taiga_/`。
+- 主图集文件：`taiga_.png`。
+- GitHub Raw 地址：`https://raw.githubusercontent.com/dangnq2501/UETegame/e4d4446b60c358fba09827bd4a9836f825acc43b/src/fe/public/assets/game/taiga_/taiga_.png`。
+- 镜像目录中的 `readMe_.txt` 将素材标识为 taiga_ asset pack，并说明 16×16 tile 规格及动画图集组织方式。
+- 该地址来自第三方 GitHub 仓库的固定提交，不是作者官方托管地址；尚未与 itch.io 官方下载 ZIP 做逐字节哈希比对。
+- 当前测试只通过远程 URL 读取，不把素材复制到本项目；也不将第三方镜像的存在视为作者对该镜像仓库的背书。
+
+### 测试入口与自动化
+
+- 手机测试页：`remote-asset-test-taiga.html`。
+- Playwright 测试：`tests/remote-asset-taiga-test.cjs`。
+- GitHub Actions workflow 已加入候选 03 自动化测试步骤。
+- 测试成功标识：`CANDIDATE 03 LOADED & RENDERED`，由 PixiJS 在纹理加入场景并执行绘制后生成。
+
+### 当前状态
+
+- 独立测试页面和 Playwright 测试脚本已提交 main。
+- GitHub Actions 自动化测试等待执行结果。
+- GitHub Pages 发布及用户手机实际加载结果待确认。
+- 在 Actions 和用户手机验证完成前，不标记候选 03 为加载成功。
+- 正式页面 `visual-demo.html` 和正式游戏场景未修改，候选素材未接入。
