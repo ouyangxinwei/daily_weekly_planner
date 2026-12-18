@@ -155,3 +155,53 @@
 - Kenney GitHub 镜像：https://github.com/shorepine/kenney
 - Universal LPC Generator：https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator
 - OpenGameArt CC0 镜像：https://github.com/zuujis-cc0/opengameart-2d-art-27
+
+
+## 8. 授权核查补充（2026-12-18）
+
+本节根据各项目当前可查到的仓库 LICENSE、README 或素材作者官方发布页补充。**“GitHub 仓库公开”不等于素材可以任意使用**；需要看素材本身的许可证，而不只是仓库代码的许可证。
+
+### 8.1 本轮候选授权结论
+
+| 候选来源 | 当前可确认的授权 | 个人演示能否使用 | 建议 |
+|---|---|---|---|
+| Tiddybub/2d-assets | 仓库 LICENSE 声明全部收录素材为 CC0 1.0；每个素材包提供 SOURCE.md 和 catalog 来源记录 | 按其 CC0 声明可复制、修改和使用 | **优先候选**；采用前仍保存具体素材包的 SOURCE.md、原始来源和文件 |
+| Ninja Adventure | 作者 Pixel-Boy 的 itch.io 官方素材页明确标注 CC0 1.0，并说明可用于个人及商业游戏、无需署名 | **可以** | **优先候选**；以作者素材页和下载包内许可为依据，不要仅凭 GitHub 游戏源码仓库判断 |
+| Kenney Roguelike/RPG Pack | 官方素材页/该素材包说明标注 CC0；本轮找到的该包资料也记录为 CC0 | **可以** | **优先候选**；下载后保留包内 LICENSE/README 和官方素材页链接 |
+| OpenGameArt Liberated Pixel Cup | 图片素材双授权 CC BY-SA 3.0 与 GPL 3.0 | 可以，但需要遵守所选许可条件；若走 CC BY-SA，需署名并对改编作品遵守相同方式共享要求 | 暂不作为首选，避免增加署名和再分发管理工作 |
+| Universal LPC Character Generator | 生成器项目代码仓库标 GPL-3.0；角色图片不是单一统一许可证，具体图层可能是 CC0、CC-BY、CC-BY-SA、OGA-BY、GPL 等 | 只有筛选并确认所用图层授权后才能使用 | 暂缓；若使用，必须导出/保存生成器提供的作者和许可证清单 |
+| OpenGameArt CC0 第三方镜像 | 镜像仓库声称收录 CC0 内容，但不是原始发布平台 | 不建议仅凭镜像声明直接采用 | 只用作发现线索；回到每个素材的原始页面核验 CC0 证据 |
+
+### 8.2 推荐的简单授权标准
+
+为了降低个人项目的授权管理成本，后续素材优先级统一为：
+
+1. **CC0 1.0 / Public Domain**：首选。允许复制、修改、分发和使用，通常不要求署名；最符合本项目希望“拿来就能用”的目标。
+2. **CC BY**：可作为备选。允许使用和修改，但必须按许可证要求署名、提供许可证链接，并说明是否修改。
+3. **CC BY-SA**：原则上允许使用，但改编作品需要按相同方式共享，且需履行署名等要求；当前阶段不优先。
+4. **GPL、来源不明、无明确许可证或仅写着 Free/免费**：暂不采用，除非单独确认素材授权和适用条件。
+
+注意：GPL 是软件许可证；某个 GitHub 仓库显示 GPL-3.0，并不自动说明仓库中所有图片都适合无条件放入我们的游戏。必须区分程序代码、图片/音频等素材的许可。
+
+### 8.3 对本项目的实际判断
+
+虽然当前定位是个人演示，但游戏入口和 GitHub Pages 是公开可访问的，仓库中的素材也可能随代码一起被公开下载。因此仍应按“公开展示和公开分发素材”的标准选择授权，不要因为暂时不收费就忽略许可证。
+
+后续执行规则：
+
+- 优先只从明确标注 CC0 的素材包挑选。
+- 每个实际采用的素材保留原始来源页、许可证文件和作者信息；即使 CC0 不强制署名，也建议保留来源记录，方便未来维护。
+- 不从搜索结果图片、Pinterest、Google 图片或无授权说明的仓库直接复制素材。
+- 不把整个素材聚合仓库的许可证推定为每一个文件的最终授权；保留素材包级别的来源记录。
+- 若同一张图的授权说明不清楚，先跳过，不影响其他 CC0 素材的使用。
+- 本节是项目筛选建议，不构成法律意见；具体素材以作者发布页和随包许可证为准。
+
+### 8.4 本轮核验依据
+
+- Tiddybub 仓库 LICENSE：https://github.com/Tiddybub/2d-assets/blob/main/LICENSE
+- Tiddybub 仓库说明及每包 SOURCE 机制：https://github.com/Tiddybub/2d-assets
+- Ninja Adventure 作者官方素材页（CC0 说明）：https://pixel-boy.itch.io/ninja-adventure-asset-pack
+- Kenney Roguelike/RPG Pack：https://kenney.nl/assets/roguelike-rpg-pack
+- LPC 仓库授权说明：https://github.com/OpenGameArt/LiberatedPixelCup
+- LPC CC BY-SA 3.0 文本：https://github.com/OpenGameArt/LiberatedPixelCup/blob/master/LICENSE-CC-BY-SA-3.0.txt
+- Universal LPC Generator：https://github.com/LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator
