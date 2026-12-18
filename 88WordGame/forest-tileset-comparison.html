@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14231e">
+<title>森林像素素材并排预览 · Pixel Hero</title>
+<style>
+:root{color-scheme:dark;--bg:#101b18;--panel:#1c3028;--line:#456653;--text:#edf4e8;--muted:#a9bea9;--accent:#d9c58d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:18px}
+main{max-width:1440px;margin:auto}
+h1{font-size:clamp(21px,3vw,30px);line-height:1.25;margin:0 0 8px}
+h2{font-size:18px;margin:0}
+p{margin:6px 0}
+.intro,.card,.notice{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px}
+.intro{margin:12px 0 16px}
+.muted{color:var(--muted);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.tag{font-size:11px;border:1px solid #66816a;border-radius:99px;padding:2px 8px;color:#dcebd8}
+.preview{min-height:210px;max-height:620px;overflow:auto;background:#0b1411;border:1px solid #3b5546;border-radius:8px;padding:8px;display:flex;align-items:flex-start;justify-content:center}
+.preview canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.state{font-weight:700;color:#f0d58e;margin:8px 0 3px}
+.state.ok{color:#86efac}.state.bad{color:#fca5a5}
+.meta{font-size:12px;color:var(--muted);overflow-wrap:anywhere;margin-top:7px}
+.meta a,.intro a{color:var(--accent)}
+.description{min-height:42px}
+.notice{margin-top:16px}
+@media(max-width:760px){body{padding:12px}.grid{grid-template-columns:1fr}.description{min-height:0}.preview{max-height:70vh}}
+</style>
+</head>
+<body>
+<main>
+<h1>森林像素素材 · 四套图集并排预览</h1>
+<div class="muted">Pixel Hero / 阶段 A 美术调研 · 独立预览页 · 不接入正式地图</div>
+<section class="intro">
+<strong>怎么看这页</strong>
+<p>下面展示的是各素材来源的真实 PNG 图集，不是示意图，也不是我重新绘制的效果。每张图都按原始比例显示，使用像素化缩放；可在预览框内滚动查看完整图集。</p>
+<p class="muted">重点观察：绿色与泥土的色板、像素轮廓、树冠比例、植被细节密度，以及素材之间是否像同一个游戏世界。图集内容布局不同，因此这一步比较的是原始画风与素材覆盖，不是假装它们已经拼成同一张地图。</p>
+</section>
+
+<div class="grid">
+<article class="card" data-key="shade">
+  <div class="card-head"><h2>01 · Shade — Puny World</h2><span class="tag">CC0 1.0</span></div>
+  <p class="description muted">偏经典 Overworld 的森林与地形图集；草地、地形高低、泥土路径和水系是重点。</p>
+  <div class="preview"><canvas aria-label="Shade Puny World 原始素材图集"></canvas></div>
+  <div class="state">正在加载远程图集…</div>
+  <div class="meta">作者：Shade · <a href="https://merchant-shade.itch.io/16x16-puny-world" target="_blank" rel="noreferrer">官方素材页面</a></div>
+  <div class="meta url"></div>
+</article>
+
+<article class="card" data-key="reodesuxz">
+  <div class="card-head"><h2>02 · reodesuxz — Forest & Village</h2><span class="tag">免费商用 / 不可单独再分发</span></div>
+  <p class="description muted">森林与村庄一体化图集；明确包含多种草地、路径边缘、水岸、桥梁、树木和植物。</p>
+  <div class="preview"><canvas aria-label="reodesuxz Forest and Village 原始素材图集"></canvas></div>
+  <div class="state">正在加载远程图集…</div>
+  <div class="meta">作者：reodesuxz · <a href="https://reodesuxz.itch.io/free-pixel-top-down-forest-and-village-tileset-16x16" target="_blank" rel="noreferrer">官方素材页面</a></div>
+  <div class="meta url"></div>
+</article>
+
+<article class="card" data-key="taiga">
+  <div class="card-head"><h2>03 · Kevin's Mom's House — taiga_</h2><span class="tag">CC0 1.0</span></div>
+  <p class="description muted">偏奇幻针叶林氛围；已知包含 4 帧动画图块，桥梁水面动画另有图集。</p>
+  <div class="preview"><canvas aria-label="taiga_ 原始素材图集"></canvas></div>
+  <div class="state">正在加载远程图集…</div>
+  <div class="meta">作者：Kevin's Mom's House · <a href="https://kevins-moms-house.itch.io/taiga" target="_blank" rel="noreferrer">官方素材页面</a></div>
+  <div class="meta url"></div>
+</article>
+
+<article class="card" data-key="idylwild">
+  <div class="card-head"><h2>04 · 当前游戏 — Idylwild foliage</h2><span class="tag">现有基准</span></div>
+  <p class="description muted">当前正式演示已使用的树木、灌木和花朵图集。作为新候选与现有植被是否协调的参照。</p>
+  <div class="preview"><canvas aria-label="当前游戏 Idylwild foliage 原始素材图集"></canvas></div>
+  <div class="state">正在读取项目内图集…</div>
+  <div class="meta">项目内资源：<code>assets/sprites/environment/idylwild-foliage.png</code></div>
+  <div class="meta">原图预期尺寸：240 × 320 px（以实际读取结果为准）</div>
+</article>
+</div>
+
+<section class="notice">
+<strong>本页的边界</strong>
+<ul>
+<li>只从固定版本的远程 PNG 镜像读取前三套候选；第四套读取项目当前已有的本地图集。</li>
+<li>前三套镜像 PNG 尚未全部与作者官方 ZIP 做逐字节哈希核验；最终选型前仍需检查完整 ZIP、TileSet/JSON 与切片规则。</li>
+<li>这里不会修改 <code>visual-demo.html</code>、地图、碰撞、交互或正式游戏资源，也不会把候选素材复制进项目。</li>
+<li>因为各图集排布和切片信息不同，本页暂不擅自裁切或拼造“同一张森林地图”；看完原图后再决定是否做统一场景的局部拼接对照。</li>
+</ul>
+</section>
+</main>
+<script>
+const sources = {
+  shade: "https://raw.githubusercontent.com/TheBogdichHD/procedural-generation-godot/0904cdc1824e558f4f43a80144dc8a82061ff9aa/generation_2d/assets/sprites/punyworld-overworld-tileset.png",
+  reodesuxz: "https://raw.githubusercontent.com/jamiebrn/2026-css-jam/fa4fbbc62ad8a6e57d9cd3371ea3769a2142d156/assets/TIles/Pixel_Top-down_Forest_and_Village_Tileset_v1/spritesheet.png",
+  taiga: "https://raw.githubusercontent.com/dangnq2501/UETegame/e4d4446b60c358fba09827bd4a9836f825acc43b/src/fe/public/assets/game/taiga_/taiga_.png",
+  idylwild: "./assets/sprites/environment/idylwild-foliage.png"
+};
+function loadCard(key,url){
+  const card=document.querySelector('[data-key="'+key+'"]');
+  const status=card.querySelector(".state");
+  const canvas=card.querySelector("canvas");
+  const ctx=canvas.getContext("2d");
+  if(key!=="idylwild") card.querySelector(".url").textContent="固定版本 PNG："+url;
+  const img=new Image();
+  if(key!=="idylwild") img.crossOrigin="anonymous";
+  const started=performance.now();
+  img.onload=()=>{
+    const scale=Math.max(1,Math.min(2,Math.floor(900/img.naturalWidth),Math.floor(1100/img.naturalHeight)));
+    canvas.width=img.naturalWidth*scale;
+    canvas.height=img.naturalHeight*scale;
+    ctx.imageSmoothingEnabled=false;
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    status.className="state ok";
+    status.textContent="图集已加载并绘制";
+    const meta=document.createElement("div");
+    meta.className="meta";
+    meta.textContent="实际尺寸："+img.naturalWidth+" × "+img.naturalHeight+" px · 预览倍率："+scale+"× · 加载："+Math.round(performance.now()-started)+" ms";
+    card.appendChild(meta);
+  };
+  img.onerror=()=>{
+    status.className="state bad";
+    status.textContent="加载失败：浏览器无法读取这张图集";
+  };
+  img.src=url;
+}
+Object.entries(sources).forEach(([key,url])=>loadCard(key,url));
+</script>
+</body>
+</html>
