@@ -7,7 +7,7 @@ This directory is the single source of truth for runtime game assets used by bot
 - `tilesets/` — terrain and ground tile sheets.
 - `sprites/characters/` — player and friendly character sprite sheets.
 - `sprites/monsters/` — enemy and boss sprite sheets.
-- `sprites/environment/` — trees, plants, rocks, props, and other world objects.
+- `sprites/environment/` — trees, plants, rocks, props, and other world objects.\n  - `idylwild-foliage.png` — CC0 Idylwild foliage atlas, currently used by the forest demo for tree, bush, and flower sprites (240×320).
 - `effects/` — combat, magic, hit, and environmental effect assets.
 - `maps/` — map and level data (JSON and related files).
 - `audio/` — music and sound effects.

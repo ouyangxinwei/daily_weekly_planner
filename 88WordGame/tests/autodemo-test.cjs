@@ -19,6 +19,9 @@ const assert = require("node:assert/strict");
 
     const start = await page.evaluate(() => window.__pixelHeroDebug());
     assert.equal(start.autoDemo, true, "自动演示应默认启动");
+    assert.equal(start.foliageLoaded, true, "正式森林场景应加载真实像素植被图集");
+    assert.equal(start.foliageWidth, 240, "森林植被图集宽度应为240px");
+    assert.equal(start.foliageHeight, 320, "森林植被图集高度应为320px");
     assert.equal(start.livingSlimes, 5, "测试场景应有5只存活史莱姆");
 
     await page.waitForTimeout(8000);
@@ -34,7 +37,7 @@ const assert = require("node:assert/strict");
 
     console.log(JSON.stringify({
       passed: true,
-      movementPixels: Number(distance.toFixed(1)),
+      foliageAtlas: [result.foliageWidth, result.foliageHeight],\n      movementPixels: Number(distance.toFixed(1)),
       defeated: result.defeated,
       livingSlimes: result.livingSlimes,
       gold: result.gold,
