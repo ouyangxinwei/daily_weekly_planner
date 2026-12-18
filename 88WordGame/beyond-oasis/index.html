@@ -36,7 +36,8 @@
         <button id="restart-button" disabled>重新开始</button>
         <button id="movement-test-button" disabled>进入移动/碰撞测试</button>
         <button id="path-test-button" disabled>进入 A* 寻路测试</button>
-        <span class="control-hint">自动演示使用 A* 寻路；测试入口：?test=pathfinding</span>
+        <button id="combat-test-button" disabled>进入战斗/交互测试</button>
+        <span class="control-hint">战斗测试：WASD 移动 · 空格攻击 · E 互动</span>
       </div>
     </section>
 
@@ -48,6 +49,7 @@
           <div><dt>角色生命</dt><dd id="hp-value">100 / 100</dd></div>
           <div><dt>敌人状态</dt><dd id="enemy-value">等待出现</dd></div>
           <div><dt>运行进度</dt><dd id="progress-value">0%</dd></div>
+          <div><dt>背包道具</dt><dd id="inventory-value">空</dd></div>
         </dl>
       </article>
       <article class="info-card log-card">
