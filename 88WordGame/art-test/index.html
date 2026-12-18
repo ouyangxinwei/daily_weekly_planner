@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17251b"><title>Pixel Hero · 美术接入测试</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#101a14;color:#edf3e4;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{padding:22px}main{width:min(1120px,100%);margin:auto}.head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}.eyebrow{font-size:10px;letter-spacing:.2em;color:#d9c27e;font-weight:800}.head h1{font-size:clamp(22px,4vw,32px);margin:5px 0}.head p{font-size:12px;color:#aebda8;margin:0}.head a,.foot a{color:#e7d18d;text-decoration:none;font-size:12px}.status{padding:10px 13px;border:1px solid #c8b36b55;background:#c8b36b12;border-radius:10px;color:#e9dcae;font-size:11px;margin-bottom:14px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.toolbar button{background:#263c2b;border:1px solid #809b6d66;color:#e9f1df;border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer}.toolbar button.active{background:#80663a;border-color:#e5cb82}.stage{position:relative;width:100%;height:min(66vw,620px);min-height:420px;overflow:hidden;border:1px solid #a8bd8066;border-radius:14px;background:#456c42;box-shadow:0 22px 65px #0008}#game{position:absolute;inset:0}#game canvas{display:block;width:100%;height:100%;image-rendering:pixelated}.hud{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-start;padding:14px;text-shadow:0 2px 4px #000}.panel{background:#14271de8;border:1px solid #d7dda24d;border-radius:9px;padding:9px 11px;font-size:11px;line-height:1.7;box-shadow:0 4px 16px #0004}.panel b{color:#f0d88f}.help{align-self:flex-end;max-width:360px;color:#d7e2d1}.help span{color:#f1d994;font-weight:800}.loading{position:absolute;inset:0;display:grid;place-items:center;background:#1b3021;color:#e5ddb9;z-index:5;font-size:13px}.loading.hidden{display:none}.bottom{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.info{padding:13px 14px;background:#19281e;border:1px solid #ffffff18;border-radius:10px}.info h2{font-size:13px;margin:0 0 5px;color:#ecd895}.info p{font-size:11px;color:#b8c7b1;margin:0;line-height:1.7}.foot{font-size:10px;color:#839482;margin-top:16px;line-height:1.7}@media(max-width:650px){body{padding:12px}.stage{height:70vh;min-height:390px}.bottom{grid-template-columns:1fr}.help{display:none}.hud{padding:8px}.panel{font-size:9px;padding:6px 8px}}
+</style></head><body><main>
+<div class="head"><div><div class="eyebrow">PIXEL HERO · ART INTEGRATION TEST 0.1</div><h1>🌿 森林美术接入测试</h1><p>真实素材初步接入：Idylwild Foliage + Shade Puny Characters</p></div><a href="../asset-preview.html">← 返回五套素材选型页</a></div>
+<div class="status" id="status">正在加载本地素材与 PixiJS…</div>
+<div class="toolbar"><button id="idleBtn" class="active">待机</button><button id="walkBtn">行走演示</button><button id="attackBtn">剑攻击（J）</button><button id="resetBtn">重置位置</button></div>
+<section class="stage" id="stage"><div id="game"></div><div class="loading" id="loading">正在加载本地 PNG 与 PixiJS…</div><div class="hud"><div class="panel"><b>LOST FOREST</b><br>Idylwild · 16×16 foliage<br>Shade Puny · 32×32 frames</div><div class="panel help">移动 <span>WASD / 方向键</span><br>攻击 <span>J</span>　待机 <span>松开移动键</span><br>角色动画来自真实 8 方向 Sprite Sheet</div></div></section>
+<div class="bottom"><div class="info"><h2>当前实际接入素材</h2><p>Idylwild 的透明背景植物图集，以及 Shade Puny 的 768×256 主角动画图集。角色帧为 32×32，8 个方向行；本测试按原始图集列位播放待机、行走和近战动作。</p></div><div class="info"><h2>本轮测试边界</h2><p>当前只完成一套森林素材与一套角色素材的真实接入。Mini Meadow、Blind Hummingbird、Benchmoth 的原始 ZIP 尚未取得；本页不会用宣传图假装成已接入素材。</p></div></div>
+<div class="foot">独立测试页，不修改正式游戏场景或玩法。正式采用前仍需完成另外四套候选的原始文件核验、授权文件归档、画风比较及浏览器实测。<br>素材来源与许可证见 <a href="./ASSET_SOURCES.md">ASSET_SOURCES.md</a>。</div>
+</main>
+<script type="module">
+try{
+ const {Application,Assets,Container,Graphics,Sprite,AnimatedSprite,Texture,Rectangle}=await import("https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.mjs");
+ const $=id=>document.getElementById(id),stage=$("stage"),status=$("status"),loading=$("loading");
+ const app=new Application();
+ await app.init({resizeTo:stage,background:"#4d7546",antialias:false,autoDensity:true,resolution:Math.min(devicePixelRatio||1,2),preference:"webgl",roundPixels:true});
+ $("game").appendChild(app.canvas);
+ const world=new Container();world.sortableChildren=true;app.stage.addChild(world);
+ const ground=new Graphics();world.addChild(ground);
+ const decor=new Container();decor.sortableChildren=true;world.addChild(decor);
+ const actors=new Container();actors.sortableChildren=true;world.addChild(actors);
+ const [foliage,heroSheet]=await Promise.all([Assets.load("./assets/idylwild-foliage.png"),Assets.load("./assets/puny-player.png")]);
+ const W=960,H=600;
+ const rect=(g,x,y,w,h,c,a=1)=>g.rect(x,y,w,h).fill({color:c,alpha:a});
+ const ellipse=(g,x,y,rx,ry,c,a=1)=>g.ellipse(x,y,rx,ry).fill({color:c,alpha:a});
+ rect(ground,0,0,W,H,0x638b4e);
+ for(let y=10;y<H;y+=24)for(let x=8;x<W;x+=29){const n=(x*13+y*7)%17;ellipse(ground,x+n%9,y+n%6,1.2,1.2,n%4?0x86a85e:0xa5bb72,.65);}
+ ellipse(ground,250,185,220,150,0x9bb96b,.18);ellipse(ground,680,410,230,140,0x9bb96b,.16);
+ ground.moveTo(0,470).bezierCurveTo(180,410,270,350,420,390).bezierCurveTo(570,430,640,330,800,345).stroke({color:0x8b6c48,width:92,cap:"round"});
+ ground.moveTo(0,470).bezierCurveTo(180,410,270,350,420,390).bezierCurveTo(570,430,640,330,800,345).stroke({color:0xc5a875,width:76,cap:"round"});
+ ellipse(ground,770,170,112,70,0x286f70,.96);ellipse(ground,770,166,94,53,0x4a9c8b,.9);ellipse(ground,750,150,32,10,0x9ad0ae,.42);
+ for(let i=0;i<16;i++){const x=700+(i*31)%140,y=120+(i*23)%100;ellipse(ground,x,y,2,1,0xb1dbc0,.5);}
+ function crop(x,y,w,h){return new Texture({source:foliage.source,frame:new Rectangle(x,y,w,h)});}
+ function plant(x,y,frame,scale=1,anchorY=1){const s=new Sprite(frame);s.anchor.set(.5,anchorY);s.position.set(x,y);s.scale.set(scale);s.zIndex=y;decor.addChild(s);return s;}
+ const treeA=crop(0,0,32,64),treeB=crop(32,0,32,64),bushA=crop(64,0,32,32),treeC=crop(0,128,32,64),bigA=crop(0,256,64,64),bigB=crop(64,256,64,64),flowerA=crop(224,0,32,32);
+ [[90,120,1.5],[245,82,1.25],[445,110,1.4],[870,105,1.45],[900,480,1.4],[130,520,1.5],[520,520,1.3],[335,155,1.15]].forEach((p,i)=>plant(p[0],p[1],i%3===0?treeA:i%3===1?treeB:treeC,p[2],.92));
+ [[190,210,1.25],[360,90,1],[610,120,1.1],[820,260,1.25],[130,370,1.15],[560,480,1.2],[730,510,1.1]].forEach(p=>plant(p[0],p[1],bushA,p[2],.9));
+ [[180,275],[270,300],[430,255],[650,275],[710,430],[330,500],[520,180],[860,360]].forEach(p=>plant(p[0],p[1],flowerA,.9,.9));
+ // The atlas also includes larger tree variants; use these in the far background as scale accents.
+ [[45,72,bigA,.9],[520,72,bigB,.9],[930,250,bigA,.8]].forEach(p=>plant(p[0],p[1],p[2],p[3],.9));
+ for(let i=0;i<52;i++){const x=18+(i*173)%920,y=50+(i*97)%520;const g=new Graphics();g.moveTo(x,y).lineTo(x-4,y-8).stroke({color:0x9ab96a,width:2});g.moveTo(x,y).lineTo(x+4,y-7).stroke({color:0x477b43,width:2});decor.addChild(g);}
+ const shadow=new Graphics();ellipse(shadow,0,8,17,6,0x14251b,.48);actors.addChild(shadow);
+ let px=470,py=330,mode="idle",facing=0,lastFacing=0,attackLock=false,movingNow=false,walkPreview=false;
+ const cache=new Map(),clips={idle:[0,1],walk:[1,2,3,4],attack:[5,6,7,8]};
+ function frames(name,row){const key=name+":"+row;if(!cache.has(key)){cache.set(key,clips[name].map(c=>new Texture({source:heroSheet.source,frame:new Rectangle(c*32,row*32,32,32)})));}return cache.get(key);}
+ const actor=new AnimatedSprite(frames("idle",0));actor.anchor.set(.5,.88);actor.scale.set(2.5);actor.position.set(px,py);actor.zIndex=py;actor.animationSpeed=2.5/60;actor.play();actors.addChild(actor);shadow.position.set(px,py+16);
+ function updateButtons(){["idle","walk","attack"].forEach(n=>$(n+"Btn").classList.toggle("active",mode===n));}
+ function setClip(name){mode=name;actor.textures=frames(name,facing);actor.animationSpeed=(name==="idle"?2.5:name==="walk"?9:10)/60;actor.loop=name!=="attack";actor.gotoAndPlay(0);updateButtons();if(name==="attack")actor.onComplete=()=>{attackLock=false;actor.onComplete=undefined;setClip(movingNow?"walk":walkPreview?"walk":"idle");};}
+ function direction(dx,dy){if(dy>0&&Math.abs(dy)>Math.abs(dx)*1.7)return 0;if(dx>0&&dy>0)return 1;if(dx>0&&Math.abs(dx)>Math.abs(dy)*1.7)return 2;if(dx>0&&dy<0)return 3;if(dy<0&&Math.abs(dy)>Math.abs(dx)*1.7)return 4;if(dx<0&&dy<0)return 5;if(dx<0&&Math.abs(dx)>Math.abs(dy)*1.7)return 6;return 7;}
+ function face(dx,dy){const next=direction(dx,dy);if(next!==facing){facing=next;if(!attackLock){actor.textures=frames(mode,facing);}}}
+ const keys=new Set();window.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();keys.add(k);if(k==="j"&&!attackLock){walkPreview=false;attackLock=true;setClip("attack");}});window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));window.addEventListener("blur",()=>keys.clear());
+ $("idleBtn").onclick=()=>{attackLock=false;walkPreview=false;setClip("idle");};
+ $("walkBtn").onclick=()=>{attackLock=false;walkPreview=true;setClip("walk");};
+ $("attackBtn").onclick=()=>{if(!attackLock){walkPreview=false;attackLock=true;setClip("attack");}};
+ $("resetBtn").onclick=()=>{px=470;py=330;actor.position.set(px,py);actor.zIndex=py;shadow.position.set(px,py+16);};
+ app.ticker.add(t=>{const dt=Math.min(t.deltaMS/1000,.05);let dx=0,dy=0;if(keys.has("w")||keys.has("arrowup"))dy--;if(keys.has("s")||keys.has("arrowdown"))dy++;if(keys.has("a")||keys.has("arrowleft"))dx--;if(keys.has("d")||keys.has("arrowright"))dx++;movingNow=dx!==0||dy!==0;if(movingNow){const m=Math.hypot(dx,dy);dx/=m;dy/=m;face(dx,dy);px=Math.max(35,Math.min(W-35,px+dx*185*dt));py=Math.max(50,Math.min(H-25,py+dy*185*dt));actor.position.set(Math.round(px),Math.round(py));actor.zIndex=py;shadow.position.set(Math.round(px),Math.round(py+16));walkPreview=false;if(!attackLock&&mode!=="walk")setClip("walk");}else if(!attackLock&&!walkPreview&&mode!=="idle"){setClip("idle");}});
+ function resizeWorld(){const scale=Math.min(stage.clientWidth/W,stage.clientHeight/H);world.scale.set(scale);world.position.set((stage.clientWidth-W*scale)/2,(stage.clientHeight-H*scale)/2);}
+ new ResizeObserver(resizeWorld).observe(stage);resizeWorld();
+ loading.classList.add("hidden");status.textContent="本地 PNG 已加载：Idylwild foliage atlas + Puny 8-direction actor sheet。WASD 移动，J / 按钮攻击。";
+}catch(e){const l=document.getElementById("loading");l.classList.remove("hidden");l.textContent="素材或 PixiJS 加载失败："+(e?.stack||e?.message||String(e));document.getElementById("status").textContent="加载失败，请检查浏览器控制台。";}
+</script></body></html>
