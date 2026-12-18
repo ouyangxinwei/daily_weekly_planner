@@ -189,3 +189,49 @@
 - 800 Game Sound Effects：https://untamedpixels.itch.io/gamesoundeffects
 - Kenney Assets：https://kenney.nl/assets
 - OpenGameArt：https://opengameart.org/
+
+
+## 13. 第三轮扩展筛选（2026-12-18）
+
+本轮目标：在第一、二轮基础上补齐森林自然物件、16×16 全套世界地图、主角动作、以及“单包即可搭出原型”的综合素材。以下为新发现候选，优先考虑有明确 CC0 声明且规格贴近当前项目的资源。
+
+### 13.1 新增森林与世界地图素材
+
+| 候选 | 内容与规格 | 授权声明 | 适用判断 | 优先级 |
+|---|---|---|---|---|
+| [Idylwild's Foliage Pack](https://getassetpack.com/asset/oga-idylwilds-foliage-pack) | 16×16；50+ 森林物件：8 种树、灌木、花、蘑菇、岩石、藤蔓、草丛、树桩、木箱等，含动画篝火 | 条目标记 CC0 | 补足第一轮地形包中不够丰富的独立树木/灌木/装饰物；风格需与主地面比较 | A |
+| [The Blind Hummingbird Forest Top Down TileSet](https://getassetpack.com/asset/the-blind-hummingbird-spritesheet) | 16×16；草地、水、树木、花草、岩石、木桩、指示牌；蜂鸟、昆虫、精灵、涟漪、篝火等动画 | 条目标记 CC0，原作者页面说明 CC0 | 单包环境内容较完整，动画装饰有特色；可作为森林演示的整体风格候选 | A |
+| [16×16 Puny World Tileset](https://getassetpack.com/asset/oga-16x16-puny-world-tileset) | 16×16；草地、树木、高低地形、土路、河流/海水动画、建筑、资源节点 | 条目标记 CC0；原条目声明 CC0 | 世界地图覆盖面广，适合森林以外的野外区域；视觉偏传统老式 RPG | A |
+| [Devolution Topdown Tilesets and Sprites](https://getassetpack.com/asset/oga-devolution-topdown-tilesets-and-sprites) | 16×16；野外森林、房屋、洞穴、室内、角色挥剑动画、敌人、特效、物件和 UI | 条目标记 CC0 | **综合型候选**：单包覆盖多个系统，适合做快速原型；需评估它的暗色幻想风是否适合当前 Cute 森林基调 | A |
+| [Tiny RPG Adventure（ansimuz）](https://getassetpack.com/asset/tiny-rpg-forest) | 16×16 地图、装饰物、四方向角色、树精与鼹鼠敌人、箭/金币/宝石/死亡特效；另有山地和地下城包 | 条目标记 CC0 | 内容紧凑，较适合做完整小场景；角色只有四方向，需确认与当前移动方案一致 | A |
+| [Classic RPG Tileset（Jestan）](https://jestan.itch.io/classic-rpg-tileset) | 16×16 可爱森林/山地主题地形 | 作者页面及资源条目标记 CC0 | 轻量补充，内容量较小，不单独承担完整世界地图 | B |
+
+### 13.2 新增主角与战斗角色候选
+
+| 候选 | 内容与规格 | 授权声明 | 适用判断 | 优先级 |
+|---|---|---|---|---|
+| [Hero Character Sprite Sheet（Fry）](https://getassetpack.com/asset/oga-hero-character-sprite-sheet) | 40×64 画布；俯视 RPG 角色，四方向 idle/walk；部分方向通过镜像复用 | 条目标记 CC0 | 尺寸偏小，动作有限；可做轻量 NPC 或原型占位 | B |
+| [Free 8-Directional Melee Character（Hormelz）](https://hormelz.itch.io/8-directional-melee-character) | 8 方向，38 种动作，含待机、走跑、连击、近战、火球、翻滚、受击、死亡等；画布 126×132 | 作者声明 CC0；页面声明未使用生成式 AI | 动作丰富，适合战斗动作参考；HD-2D/高细节观感与当前小比例 Cute 风格可能不统一 | B |
+| [Top Down Water Knight（Atari Boy）](https://getassetpack.com/asset/top-down-water-knight-asset) | 四方向；Idle/Walk/Attack/Hurt/Death；48×48 画布、角色约 24×24 | 条目标记 CC0；页面另限制不得转售/再分发素材本身 | 角色比例较贴近 16×16 项目，但须注意不能把素材包本身作为素材商品再分发 | A |
+| [16×16 Puny Character Sprites（Kurt Gabriel Sotelo）](https://getassetpack.com/asset/16x16-puny-characters) | 角色可放入 16×16 空间；八方向；Idle/Walk/剑/弓/法杖攻击/投掷/Hurt/Death | 条目标记 CC0；作者页面声明允许商业使用和修改 | **动作覆盖很完整且像素规格贴近项目**，值得优先查看实际预览 | A |
+| [Free Pixel Art Characters（Benchmoth）](https://benchmoth.itch.io/free-pixel-art-characters-cc0) | 16 个角色，八方向 Idle/Walk，32/64px 画布，JSON 含地面锚点 | 作者声明 CC0 | 技术数据完整，但需审查生成式/3D 转像素观感是否适合当前美术方向 | A（技术） |
+
+### 13.3 新增候选对比结论
+
+- 如果希望用**一套素材快速搭完整原型**，优先检查 Devolution Topdown 与 Tiny RPG Adventure。
+- 如果希望维持**16×16 Cute 森林美术**，优先对比 Mini Meadow、ArslanEren Nature、Idylwild Foliage、Blind Hummingbird。
+- 如果需要**角色动作齐全**，优先检查 Puny Character 与 Water Knight；若更看重八方向和大量战斗动作，再看 Hormelz。
+- 不要因为一个包覆盖内容多就把所有资源混用。尽量选择一套主素材，其余资源只补缺。
+
+## 14. 覆盖率估算口径（更新）
+
+本轮新增候选后，按“是否能找到有明确许可声明、可本地下载、技术上能转成 PixiJS 资源的免费素材”计算，素材类别覆盖度有望向 80%～85% 靠近。该数字仍是**候选发现覆盖度**，不是已验证质量，也不是游戏最终美术完成度。
+
+目前主要剩余不确定性：
+1. 主角与森林素材的美术风格是否能统一；
+2. 大型 Boss、完整攻击反馈和特殊技能是否有合适的同风格素材；
+3. 不同资源包是否允许我们在公开 GitHub Pages 项目中随代码/图片一起分发，必须看具体原始许可证条款；
+4. 需要实际下载检查 PNG、Sprite Sheet、帧数据、透明通道、切片网格和动画；
+5. 最终场景是否达到商业级品质，只能通过放进当前演示画面比较来判断。
+
+因此，本目录目前更接近“较广泛的免费候选池”，而不是“已确认可直接投入制作的 85% 成品资源库”。
