@@ -136,7 +136,7 @@ a{color:var(--accent)}
    window.__forestCompositionTest={passed:true,atlasUrl,jsonUrl,atlasWidth:atlas.naturalWidth,atlasHeight:atlas.naturalHeight,foliageWidth:foliage.naturalWidth,foliageHeight:foliage.naturalHeight,tileSize:sheet.meta.tile_size,frameCount:Object.keys(frames).length,baselinePixels:Array.from(baselinePixels),candidatePixels:Array.from(candidatePixels),canvasesRendered:$("baseline").width===480&&$("candidate").width===480,foliageReused:true};
  }catch(e){throw e;}
 })().catch(error=>{
- ["baselineState","candidateState"].forEach(id=>{$(id).className="state bad";$(id).textContent="场景绘制失败："+(error.message||String(error));});
+ ["baselineState","candidateState"].forEach(id=>{const el=document.getElementById(id);el.className="state bad";el.textContent="场景绘制失败："+(error.message||String(error));});
  window.__forestCompositionTest={passed:false,error:error.message||String(error)};
 });
 </script>
