@@ -132,3 +132,41 @@ node 88WordGame/tests/remote-asset-test.cjs
 本阶段只回答“素材是否能可靠加载并绘制”，不提前开展完整地图制作，也不要求一次性完成 TileSet 切片。待约 3 个候选均完成基础加载验证后，再比较草地、泥土道路、河流/水岸、桥梁、树木等内容覆盖度，以及像素密度、色彩和光影风格是否协调。
 
 当前已验证成功的 GitHub Raw 候选作为其中一个基准，不因此锁定为最终素材库。继续保持正式游戏页面和正式场景不变，除非用户另行确认接入。
+
+
+---
+
+## 候选素材库 02：reodesuxz Forest & Village（2026-12-18）
+
+### 官方来源与许可
+
+- 作者：reodesuxz。
+- 官方页面：https://reodesuxz.itch.io/free-pixel-top-down-forest-and-village-tileset-16x16
+- 素材：Free Pixel Top-down Forest and Village Tileset (16x16)。
+- 官方页面说明包含 129 个 16×16 像素素材：草地、泥土、沙地、石路、3 帧动画水面、岸边、桥梁、路径边缘、树木、植物、道具、村民和动物。
+- 官方页面许可说明：可用于个人和商业项目，无需署名；不得将素材文件本身作为独立素材包再销售或再分发。
+- 本次 GitHub 镜像仓库内附带 LICENSE.txt，标注版权归 reodesuxz，并列出相同的项目使用许可和禁止独立再分发条款。该镜像由第三方仓库维护，并非作者官方托管地址。
+
+### 本轮测试资源与边界
+
+- 测试文件：`spritesheet.png`。
+- 固定镜像仓库：`jamiebrn/2026-css-jam`。
+- 固定提交：`fa4fbbc62ad8a6e57d9cd3371ea3769a2142d156`。
+- GitHub Raw 地址：`https://raw.githubusercontent.com/jamiebrn/2026-css-jam/fa4fbbc62ad8a6e57d9cd3371ea3769a2142d156/assets/TIles/Pixel_Top-down_Forest_and_Village_Tileset_v1/spritesheet.png`。
+- GitHub 文件 API 返回的 PNG 文件 blob SHA：`585bbf5b0da9952509e341d777a60649693e5151`。
+- 本次只测试远程 PNG 的 CORS/HTTP、PixiJS 解码、纹理尺寸、nearest 采样和真实画布绘制；不把第三方镜像文件复制进本项目。
+- 这次验证的是 GitHub Raw 镜像的加载链路，不代表 itch.io 官方下载 ZIP 的直接加载链路已经验证，也不代表已对镜像文件与作者原始下载包进行哈希一致性核验。
+
+### 测试入口与自动化
+
+- 手机测试页：`remote-asset-test-reodesuxz.html`。
+- Playwright 测试：`tests/remote-asset-reodesuxz-test.cjs`。
+- GitHub Actions workflow 已加入该测试步骤。
+- 测试成功标识：`CANDIDATE 02 LOADED & RENDERED`，由 PixiJS 在纹理加入场景并执行绘制后生成。
+
+### 当前状态
+
+- 页面与自动化测试代码已提交。
+- 等待 GitHub Actions 自动化执行及 GitHub Pages 发布完成。
+- 用户手机浏览器实际加载结果待确认。
+- 在自动化和用户手机验证完成前，不标记为加载成功。
