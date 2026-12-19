@@ -1,6 +1,6 @@
 # Beyond Oasis 自动跑图通关模拟版
 
-**当前状态：基础运行核心与 5 分钟标准范本 V0.1 已完成，并经用户实际浏览器操作测试确认无问题。** 真实游戏区域路线、区域数据和原作完整通关流程尚未实现。
+**当前状态：基础运行核心与 5 分钟标准范本 V0.1 已完成，并经用户实际浏览器操作测试确认无问题。** 第一阶段首个真实区域（王城）已实现并通过测试；其余真实区域和原作完整通关流程尚未实现。
 
 本项目独立于现有 Pixel Hero，目标是用简化地图和占位图形，模拟第一代《光之继承者》从新游戏到最终 Boss 与结局的连续流程。重点是路线、区域、事件、道具/精灵条件和自动通关验证，不追求原作级画面或操作手感。
 
@@ -12,6 +12,8 @@
 - 独立战斗/交互测试：`index.html?test=combat`
 - 独立检查点测试：`index.html?test=checkpoint`
 - 指定检查点直达：`index.html?test=checkpoint&checkpoint=enemy_low`
+- 第一阶段真实区域（王城）：`index.html?region=royal-castle`，检查点直达：`index.html?region=royal-castle&checkpoint=before_king`
+- 区域离线测试：`node 88WordGame/beyond-oasis/tests/region-royal-castle.test.mjs`
 
 在移动测试模式中，使用方向键或 WASD 控制蓝色角色，验证墙体碰撞和沿墙滑动。在 A* 测试模式中，点击地图上的空地，角色会自动规划路线并绕开障碍物。在战斗/交互测试模式中，使用 WASD 移动、空格攻击、E 拾取钥匙或开启出口。在检查点测试模式中，可直接加载起点、战斗前、敌人低生命、取得钥匙、出口解锁或演示完成等状态。检查点只用于开发测试，不是玩家存档。
 
@@ -21,7 +23,7 @@
 
 - 第一阶段（开场、水之神殿、瀑布神殿）已启动路线研究与区域建模，开发范围、路线草案、待核实项和验收条件见 [第一阶段开发记录](stages/01-opening/README.md)。
 - 交给执行 AI 的详细任务书见 [AI-HANDOFF.md](stages/01-opening/AI-HANDOFF.md)。
-- 当前真实阶段尚未完成地图实现；简化遗迹标准范本通过不代表原作路线已实现。
+- 首个真实区域 `royal-castle`（城下町与城堡，取得水之神殿钥匙）已实现：简化示意地图、楼层切换、国王事件、自动路线和区域检查点，见 [royal-castle/README.md](stages/01-opening/royal-castle/README.md)。第一阶段其余区域（村庄、水之神殿、瀑布神殿等）尚未实现。
 
 ## 当前实现
 

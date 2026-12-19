@@ -1,4 +1,5 @@
 import { Application, Graphics } from "https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.mjs";
+import { createNavigation } from "./core/navigation.js";
 
 const WIDTH = 800;
 const HEIGHT = 440;
@@ -10,6 +11,7 @@ const GRID_ROWS = 20;
 const params = new URLSearchParams(location.search);
 const testMode = params.get("test") || "";
 const checkpointId = params.get("checkpoint") || "";
+const regionId = params.get("region") || "";
 const viewport = document.querySelector("#game-viewport");
 const statusEl = document.querySelector("#runtime-status");
 const detailEl = document.querySelector("#runtime-detail");
@@ -99,121 +101,17 @@ function setStatus(message, detail = "") {
   statusEl.textContent = message;
   detailEl.textContent = detail;
 }
-function circleHitsRect(x, y, radius, rect) {
-  const nx = Math.max(rect.x, Math.min(x, rect.x + rect.width));
-  const ny = Math.max(rect.y, Math.min(y, rect.y + rect.height));
-  return (x - nx) ** 2 + (y - ny) ** 2 < radius ** 2;
-}
-function canOccupy(x, y) {
-  if (x - PLAYER_RADIUS < worldBounds.left || x + PLAYER_RADIUS > worldBounds.right ||
-      y - PLAYER_RADIUS < worldBounds.top || y + PLAYER_RADIUS > worldBounds.bottom) return false;
-  return !obstacles.some(rect => circleHitsRect(x, y, PLAYER_RADIUS, rect));
-}
+const nav = createNavigation({
+  bounds: worldBounds, obstacles, radius: PLAYER_RADIUS,
+  gridSize: GRID_SIZE, origin: 30, cols: GRID_COLS, rows: GRID_ROWS,
+});
+const canOccupy = nav.canOccupy;
+const findPath = nav.findPath;
 function moveBy(dx, dy) {
-  let moved = false;
-  const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / 4));
-  const sx = dx / steps;
-  const sy = dy / steps;
-  for (let i = 0; i < steps; i += 1) {
-    if (sx && canOccupy(state.x + sx, state.y)) { state.x += sx; moved = true; }
-    else if (sx) collisionNotice = "横向移动被墙体阻挡";
-    if (sy && canOccupy(state.x, state.y + sy)) { state.y += sy; moved = true; }
-    else if (sy) collisionNotice = "纵向移动被墙体阻挡";
-  }
-  if (Math.abs(dx) > 0.01) state.facing = dx > 0 ? 1 : -1;
-  return moved;
-}
-
-// A* runs on a 20px grid. Every candidate cell is checked against the same
-// circle-vs-rectangle collision model used by real-time movement.
-function cellCenter(col, row) {
-  return { x: 30 + col * GRID_SIZE, y: 30 + row * GRID_SIZE };
-}
-function worldToCell(x, y) {
-  return {
-    col: Math.max(0, Math.min(GRID_COLS - 1, Math.round((x - 30) / GRID_SIZE))),
-    row: Math.max(0, Math.min(GRID_ROWS - 1, Math.round((y - 30) / GRID_SIZE))),
-  };
-}
-function cellKey(col, row) { return row * GRID_COLS + col; }
-function cellWalkable(col, row) {
-  if (col < 0 || row < 0 || col >= GRID_COLS || row >= GRID_ROWS) return false;
-  const p = cellCenter(col, row);
-  return canOccupy(p.x, p.y);
-}
-function nearestWalkableCell(cell) {
-  if (cellWalkable(cell.col, cell.row)) return cell;
-  for (let radius = 1; radius < Math.max(GRID_COLS, GRID_ROWS); radius += 1) {
-    for (let dy = -radius; dy <= radius; dy += 1) {
-      for (let dx = -radius; dx <= radius; dx += 1) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) !== radius) continue;
-        const candidate = { col: cell.col + dx, row: cell.row + dy };
-        if (cellWalkable(candidate.col, candidate.row)) return candidate;
-      }
-    }
-  }
-  return null;
-}
-function heuristic(a, b) {
-  const dx = Math.abs(a.col - b.col);
-  const dy = Math.abs(a.row - b.row);
-  return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
-}
-function findPath(startPoint, targetPoint) {
-  const start = nearestWalkableCell(worldToCell(startPoint.x, startPoint.y));
-  const goal = nearestWalkableCell(worldToCell(targetPoint.x, targetPoint.y));
-  if (!start || !goal) return null;
-  const startKey = cellKey(start.col, start.row);
-  const goalKey = cellKey(goal.col, goal.row);
-  const open = new Map([[startKey, { ...start, g: 0, f: heuristic(start, goal) }]]);
-  const cameFrom = new Map();
-  const gScore = new Map([[startKey, 0]]);
-  const closed = new Set();
-  const directions = [
-    [-1, 0], [1, 0], [0, -1], [0, 1],
-    [-1, -1], [1, -1], [-1, 1], [1, 1],
-  ];
-
-  while (open.size) {
-    let currentKey = null;
-    let current = null;
-    for (const [key, node] of open) {
-      if (!current || node.f < current.f) { current = node; currentKey = key; }
-    }
-    if (currentKey === goalKey) {
-      const cells = [current];
-      let key = currentKey;
-      while (cameFrom.has(key)) {
-        key = cameFrom.get(key);
-        const row = Math.floor(key / GRID_COLS);
-        const col = key % GRID_COLS;
-        cells.push({ col, row });
-      }
-      cells.reverse();
-      const points = cells.map(cell => cellCenter(cell.col, cell.row));
-      if (canOccupy(targetPoint.x, targetPoint.y)) points.push({ x: targetPoint.x, y: targetPoint.y });
-      return points;
-    }
-    open.delete(currentKey);
-    closed.add(currentKey);
-
-    for (const [dx, dy] of directions) {
-      const col = current.col + dx;
-      const row = current.row + dy;
-      const key = cellKey(col, row);
-      if (closed.has(key) || !cellWalkable(col, row)) continue;
-      // Prevent diagonal corner cutting between two blocked orthogonal cells.
-      if (dx && dy && (!cellWalkable(current.col + dx, current.row) ||
-                       !cellWalkable(current.col, current.row + dy))) continue;
-      const stepCost = dx && dy ? Math.SQRT2 : 1;
-      const tentative = current.g + stepCost;
-      if (tentative >= (gScore.get(key) ?? Infinity)) continue;
-      cameFrom.set(key, currentKey);
-      gScore.set(key, tentative);
-      open.set(key, { col, row, g: tentative, f: tentative + heuristic({ col, row }, goal) });
-    }
-  }
-  return null;
+  const result = nav.moveActor(state, dx, dy);
+  if (result.blocked === "x") collisionNotice = "横向移动被墙体阻挡";
+  else if (result.blocked === "y") collisionNotice = "纵向移动被墙体阻挡";
+  return result.moved;
 }
 function setPathTo(target, label = "目标") {
   currentPath = findPath(state, target) || [];
@@ -242,19 +140,7 @@ function drawPath() {
 }
 function followPath(dt, speed = MOVE_SPEED) {
   if (pathCursor >= currentPath.length) return true;
-  let remaining = speed * dt;
-  while (remaining > 0 && pathCursor < currentPath.length) {
-    const point = currentPath[pathCursor];
-    const dx = point.x - state.x;
-    const dy = point.y - state.y;
-    const distance = Math.hypot(dx, dy);
-    if (distance < 2) { pathCursor += 1; continue; }
-    const step = Math.min(distance, remaining);
-    moveBy(dx / distance * step, dy / distance * step);
-    remaining -= step;
-    if (Math.hypot(point.x - state.x, point.y - state.y) < 2) pathCursor += 1;
-    else break;
-  }
+  pathCursor = nav.stepAlongPath(state, currentPath, pathCursor, dt, speed, moveBy);
   drawPath();
   return pathCursor >= currentPath.length;
 }
@@ -671,7 +557,7 @@ window.addEventListener("keyup", event => {
 });
 window.addEventListener("blur", () => keys.clear());
 startButton.addEventListener("click", () => {
-  if (!initialized || completed || testMode) return;
+  if (regionId || !initialized || completed || testMode) return;
   demoStartedAt = performance.now() - demoElapsedMs;
   demoFailure = "";
   running = true;
@@ -682,7 +568,7 @@ startButton.addEventListener("click", () => {
   updateDemoRuntime();
 });
 pauseButton.addEventListener("click", () => {
-  if (testMode) return;
+  if (testMode || regionId) return;
   if (!running) {
     demoStartedAt = performance.now() - demoElapsedMs;
     running = true;
@@ -700,14 +586,27 @@ pauseButton.addEventListener("click", () => {
     updateDemoRuntime();
   }
 });
-restartButton.addEventListener("click", resetDemo);
+restartButton.addEventListener("click", () => { if (!regionId) resetDemo(); });
+document.querySelector("#region-entry-button")?.addEventListener("click", () => { location.href = `${location.pathname}?region=royal-castle`; });
 movementTestButton.addEventListener("click", () => { location.href = `${location.pathname}?test=movement`; });
 pathTestButton.addEventListener("click", () => { location.href = `${location.pathname}?test=pathfinding`; });
 combatTestButton.addEventListener("click", () => { location.href = `${location.pathname}?test=combat`; });
 checkpointEntryButton.addEventListener("click", () => { location.href = `${location.pathname}?test=checkpoint`; });
 checkpointButtons.forEach(button => button.addEventListener("click", () => {
+  if (regionId) return;
   if (testMode !== "checkpoint") location.href = `${location.pathname}?test=checkpoint&checkpoint=${button.dataset.checkpoint}`;
   else loadCheckpoint(button.dataset.checkpoint);
 }));
-resetDemo();
-initialize();
+// A real region replaces the standard demo on the same page entry.
+if (regionId) {
+  import("./region/region-runner.js")
+    .then(module => module.startRegion(regionId, checkpointId))
+    .catch(error => {
+      console.error(error);
+      setStatus("区域加载失败", error.message);
+      log(`区域加载失败：${error.message}`);
+    });
+} else {
+  resetDemo();
+  initialize();
+}
