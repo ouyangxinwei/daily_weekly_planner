@@ -25,6 +25,7 @@
 | 跨仓库统一代码审查标准 | [REVIEW.md](REVIEW.md) |
 | 日常开发规则（只使用 main） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
 | 仓库管理模块 | [仓库管理说明](docs/repository-management.md) |
+| 五个 Planner 参考仓库迁移评估、未执行原因与安全风险 | [迁移与安全审查记录](docs/repository-migration-and-security-review.md) |
 | 当前开发状态与未完成事项 | [未完成事项索引](docs/project-management/pending-work.md) · [Planner Domain 重构专项交接](docs/planner-domain-refactoring-handoff-2026-12-10.md) |
 | 既有模块化框架重构交接（历史实施批次） | [总方案与接手步骤](docs/modular-framework-refactoring-handoff-2026-12-10.md) |
 | 项目目录结构调查、模块归位和 2026-12-02 暂停点（已归档） | [项目结构评估与整理状态](docs/archive/historical-design/project-structure-assessment.md) · [旧交接快照](docs/archive/old-handoffs/current-handoff.md) |
