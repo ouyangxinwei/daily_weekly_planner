@@ -35,6 +35,8 @@
 - [模块化框架：Company 模块接入设计方案（2026-12-10）](modular-framework-company-design-2026-12-10.md)：把 Company 的 3 个入口作为一个模块 `company` 接入注册表，新增统一入口并显式声明启动顺序，分 10a/10b 两批实施；10a、10b 均已验收。
 - [模块化框架：Planner 模块接入设计方案（2026-12-10）](modular-framework-planner-design-2026-12-10.md)：Planner 是同步执行的页面主体，其他模块依赖它的执行时机；建议给注册表加 `startNow` 选项，先只把末尾的启动块交给注册表（11a），分散的绑定另行整理（11b）；11a 已验收，11b 已实施，待页面验收。
 
+- [五个 Planner 参考仓库迁移评估与安全审查记录](repository-migration-and-security-review.md)：记录迁移暂缓原因、源仓库可见性、已发现的 iOS 设备标识风险、其他仓库待审查风险面及未来迁移门禁；不代表迁移或完整安全审计已完成。
+
 ## 2. 项目管理与工程规范
 
 - [iOS 原生版完整开发路线图与交接计划（2026-12-10）](ios-development-roadmap-2026-12-10.md)：针对 `daily_weekly_planner_IOS` 的 14 阶段开发计划，记录当前代码基线、约 100～130 个子任务、只开发不测试的执行规则、跨仓库职责和下一批启动指令。
