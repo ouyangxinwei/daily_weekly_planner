@@ -98,7 +98,7 @@ R0 补充每个事件的实际触发时机、同步/异步行为和异常处理�
 本节的当前事实以[真实代码基线报告](../architecture-baseline-2026-12-23.md)为准；原矩阵属于 2026-12-16 设计前静态盘点，不能单独作为当前代码事实。
 
 - 当前 main 仍注册 10 个模块：Planner、Weather、Stock、Diary、Learning Meetings、Language Learning、AI Management、Company、Repository Management、Agent。
-- 10 个注册调用的 `owner` 字段当前均为空；模块 README 也有“负责人：待指定”，R0 G0 的责任归属门禁未通过。
+- 当前 10 个注册调用的 `owner` 字段统一为 `项目所有者`；10 个模块 README 的负责人也已统一登记为 `项目所有者`。平台公共能力的责任范围见[责任归属登记表](../ownership-register.md)。
 - 注册表当前提供 `init`、可选 `activate/deactivate`、mount 检查、错误隔离和 ctx（root/i18n/logger/workspace/auth/reportError）；部分模块仍保留 window 全局回退。
 - 已复核 6 个唯一事件：`planner-cloud-authenticated`、`planner-auth-change`、`planner-language-change`、`planner-workspace-change`、`planner-workspace-entry`、`company-business-tab-change`。其中 `planner-workspace-entry` 当前未发现接收者。
 - 当前主要直接耦合包括 Planner Core 调用 `PlannerLearningMeetings.closeWorkspace()`；Company 的 Website/Business/Records 通过内部全局对象和 `company-business-tab-change` 协作；Diary/Company/Repository Management 通过认证上下文读取用户名/密码。
