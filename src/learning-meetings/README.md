@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `learning-meetings` |
-| 负责人 | 待指定 |
+| 负责人 | 项目所有者 |
 | 职责 | 记录想参加的学习会议、讲座和展会，可以导出 .ics。支持 AI 辅助按月导入，以及按形式、费用、地区筛选 |
 | 文件 | `learning-meetings.js`、`learning-meetings.css` |
 | 入口 | `window.PlannerModules.register({ id: 'learning-meetings', mount: '#learning-meetings-workspace', init })`；页面没有注册表时直接调用 `init()` |
