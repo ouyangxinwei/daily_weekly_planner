@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `diary` |
-| 负责人 | 待指定 |
+| 负责人 | 项目所有者 |
 | 职责 | 记录开发日记，提供周视图、日视图、关键词和分类搜索，支持新增、编辑、删除 |
 | 文件 | `diary.js`、`diary.css` |
 | 入口 | `window.PlannerModules.register({ id: 'diary', mount: '#development-diary', init })`；注册表不存在时，改在 `DOMContentLoaded` 后调用 `init()` |
