@@ -114,3 +114,36 @@ R0 还需从当前代码补齐外语学习、排序偏好、连接配置、备�
 - 所有 schema 的实际版本、迁移入口和向后兼容窗口。
 
 本附件中的任何历史状态均不能单独作为生产写操作授权。
+
+
+## R0 最新数据核验补充（2026-12-23）
+
+本节的实时数据库快照和当前代码事实以[真实代码基线报告](../architecture-baseline-2026-12-23.md)为准。
+
+### 本地数据 Key 复核
+
+除 Planner 七个业务分区外，当前代码还使用以下关键本地状态：
+
+- Planner/平台：`personal-planner:memo-migration:v1`、`personal-planner:active-module:v1`、`personal-planner:theme:v1`、`personal-planner:sync-meta:v1`、`personal-planner:sort-mode:v1`、`personal-planner:supabase-config:v1`、`personal-planner:language:v1`、`personal-planner:active-workspace:v1`、`planner:user_role`、`personal-planner:runtime-log-settings:v1`。
+- 外语学习：`personal-language-study-workspace:v1`、`personal-language-study-workspace:v1:pre-v2-backup`。
+- 学习会议：`planner:learning_meetings`。
+- AI 工作管理：`planner:ai-work-management:v1`（schema 2）。
+- Weather/Stock：`planner:weather-dashboard:v2`、`planner:stock-dashboard:v1`。
+- Planner Core 声明 `personal-planner:supabase-session:v1` 常量，但当前未发现对应读写调用，需确认是否为遗留常量。
+
+运行日志使用 IndexedDB：`manman-planner-runtime-logs` / `entries`。当前代码中明确发现 AI 工作管理监听 `storage` 事件；不能推断所有模块都有跨标签页同步。
+
+### 生产只读快照
+
+- Supabase 项目 `kopvznygsqsheibsjjvv`：ACTIVE_HEALTHY，Postgres 17.11.0.003。
+- public schema 当前 14 张表，均启用 RLS；仅 `planner_sync` 有 4 条 authenticated own-row policies，其余 13 张表当前没有直接 RLS policy。
+- 当前已应用 Migration 17 条，最新 `20261129130520`。
+- `company-documents` bucket 为 private，单文件限制 10 MB。
+- 当前各表行数、Migration 名称、RLS/函数权限和待确认的遗留数据域，详见 R0 报告 §4。
+
+### 备份格式保护
+
+- Planner 单分区 JSON 含 `moduleType`、`appVersion`、`exportedAt`。
+- Planner 整体 JSON 是七分区导出格式；当前没有整体导入。
+- 外语学习、AI 工作管理、学习会议各自有独立 JSON/ICS 迁移方式，不属于 Planner 七分区。
+- 学习会议、AI 工作管理的云端表/接口虽存在于仓库或 Supabase，但当前 Web 客户端使用本地数据；不得据此擅自启用云同步或清理遗留资源。
