@@ -63,6 +63,6 @@ load();render();
 }
 // Lifecycle L2 (pilot): re-entering the AI workspace re-renders through the registry's activate hook.
 // The legacy path without the registry keeps its own workspace listener.
-if(window.PlannerModules)window.PlannerModules.register({id:'ai-management',name:'AI 工作管理',owner:'',mount:'#aiwm-app',workspace:'ai',init,activate:()=>render()});
+if(window.PlannerModules)window.PlannerModules.register({id:'ai-management',name:'AI 工作管理',owner:'项目所有者',mount:'#aiwm-app',workspace:'ai',init,activate:()=>render()});
 else{init();window.addEventListener('planner-workspace-change',()=>{if((workspace||window.PlannerWorkspace)?.current()==='ai')render();});}
 })();
