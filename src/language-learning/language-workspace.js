@@ -922,7 +922,7 @@ function legacyInit() {
   init();
   window.addEventListener('planner-workspace-change', () => { if (isLanguageWorkspace()) render(); });
 }
-if (window.PlannerModules) window.PlannerModules.register({ id: 'language-learning', name: '外语学习区', owner: '', mount: '#' + ROOT, workspace: 'language', init, activate: () => render() });
+if (window.PlannerModules) window.PlannerModules.register({ id: 'language-learning', name: '外语学习区', owner: '项目所有者', mount: '#' + ROOT, workspace: 'language', init, activate: () => render() });
 else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', legacyInit, { once: true });
 else legacyInit();
 })();
