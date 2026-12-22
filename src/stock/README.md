@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `stock` |
-| 负责人 | 待指定 |
+| 负责人 | 项目所有者 |
 | 职责 | 显示 AAPL、MSFT、NVDA、AMZN、GOOGL、META、TSLA 最近一个交易周的行情；15 分钟缓存；请求失败时显示离线缓存 |
 | 文件 | `stock-dashboard.js`、`stock-dashboard.css` |
 | 入口 | `window.PlannerModules.register({ id: 'stock', mount: '#stock-dashboard', init })`。没有注册表时，回退到原来的 `DOMContentLoaded` 启动方式 |
