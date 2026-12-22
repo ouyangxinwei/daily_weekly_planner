@@ -662,6 +662,6 @@
   // Public API stays defined at script load: planner-core calls closeWorkspace() when switching modules.
   window.PlannerLearningMeetings = Object.freeze({ toIcs, normalize, parseImport, aiPrompt, closeWorkspace });
 
-  if (window.PlannerModules) window.PlannerModules.register({ id: 'learning-meetings', name: '学习会议', owner: '', mount: '#learning-meetings-workspace', init });
+  if (window.PlannerModules) window.PlannerModules.register({ id: 'learning-meetings', name: '学习会议', owner: '项目所有者', mount: '#learning-meetings-workspace', init });
   else init();
 })();
