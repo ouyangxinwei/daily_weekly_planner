@@ -65,6 +65,6 @@ $("agent-execute").addEventListener("click",async()=>{if(!runId)return;lock(true
 $("agent-pause").addEventListener("click",async()=>{if(!runId)return;lock(true);try{await request("/agent/runs/"+encodeURIComponent(runId)+"/pause","POST",{});await loadRun(runId);status("Run 已暂停。");}catch(e){status(e.message,true);}finally{lock(false);}});
 $("agent-resume").addEventListener("click",async()=>{if(!runId)return;lock(true);try{await request("/agent/runs/"+encodeURIComponent(runId)+"/resume","POST",{});await loadRun(runId);status("Run 已恢复。");}catch(e){status(e.message,true);}finally{lock(false);}});
 }
-if(window.PlannerModules)window.PlannerModules.register({id:"agent",name:"Agent 管理",owner:"",mount:"#agent-workspace-dialog",init});
+if(window.PlannerModules)window.PlannerModules.register({id:"agent",name:"Agent 管理",owner:"项目所有者",mount:"#agent-workspace-dialog",init});
 else init();
 })();
