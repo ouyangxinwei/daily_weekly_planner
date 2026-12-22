@@ -114,3 +114,33 @@ R0 仅需补齐触发时机、实际订阅点、同步/异步行为和错误处�
 ## 7. 当前状态说明
 
 本附件不声称当前所有 API 已部署，也不声称仓库源码与生产版本一致。API 源码存在、数据库对象存在、生产部署成功是三个不同事实；必须分别验证并记录证据。
+
+
+## R0 线上 API 与 RPC 核验补充（2026-12-23）
+
+本节线上状态以[真实代码基线报告](../architecture-baseline-2026-12-23.md)为准。仓库源码、数据库对象和线上 Edge Function 部署版本是不同证据，不能相互替代。
+
+### Edge Function 部署状态
+
+| Function | 线上状态/版本 | 当前调用说明 |
+|---|---|---|
+| `company-api` | ACTIVE / v10 / verify_jwt=false | Company 与 Repository Management 的 Basic 认证 API |
+| `agent-api` | ACTIVE / v2 / verify_jwt=false | Agent 独立 Basic 认证 |
+| `stock-market-api` | ACTIVE / v1 / verify_jwt=false | 公开行情查询 |
+| `ai-work-management-api` | ACTIVE / v2 / verify_jwt=false | 当前 Web AI 工作管理模块未发现调用；外部/iOS 是否使用待确认 |
+
+Agent、Stock、AI Work Management 三个线上入口文件与当前 main 对应文件内容一致。
+
+### 已确认部署差异
+
+- 当前 main 的 `supabase/functions/company-api/index.ts` 与线上 company-api v10 的入口源码不一致。
+- main 源码额外包含 `GET/PUT /learning-meetings` 路由；线上 v10 未包含这些路由。
+- Learning Meetings Web 当前只使用 LocalStorage/JSON/ICS，数据库 `learning_meetings_data` 当前为 0 行；不应将仓库源码路由误报为已部署服务。
+- AI Work Management 当前 Web 端本地存储，但线上 AI Work Management Function 和数据库表仍存在；需先确认外部调用方，不得擅自删除。
+
+### 数据库权限观察
+
+- Planner/Diary 当前有 9 个 SECURITY DEFINER RPC 可由 anon 和 authenticated 执行；函数要求用户名/密码参数，抽查定义会进行密码校验，但 Supabase Linter 对公开可执行 SECURITY DEFINER 函数发出 warning。
+- Supabase Auth leaked password protection 当前关闭。
+- 13 张 public 表 RLS enabled but no policy；需结合 Edge Function/service-role 和 SECURITY DEFINER 函数实际调用链评估，不得机械补 policy。
+- 上述均为风险盘点，不构成本次权限修复授权。
