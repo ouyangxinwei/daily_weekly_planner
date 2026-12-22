@@ -23,6 +23,8 @@
 
 ### V2 架构设计附件
 
+- [V2.1 R0 真实代码基线报告（2026-12-23）](architecture/architecture-baseline-2026-12-23.md)：以当前 main、线上 Supabase 元数据和 Edge Function 部署状态为证据的只读基线；记录 G0 未通过项与重构前置风险。
+
 - [附件 A：模块依赖与耦合矩阵](architecture/appendices/module-dependency-matrix.md)：模块清单、Planner/Company 耦合、全局对象、DOM 与事件边界。
 - [附件 B：数据所有权与存储清单](architecture/appendices/data-ownership-inventory.md)：LocalStorage、IndexedDB、备份、API/数据库数据域及待核验项。
 - [附件 C：模块 API、RPC、Edge Function 与事件清单](architecture/appendices/module-api-inventory.md)：当前服务域、全局接口、认证风险与契约化要求。
