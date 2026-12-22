@@ -3,7 +3,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `language-learning`（第 8 批已接入模块注册表） |
-| 负责人 | 待指定 |
+| 负责人 | 项目所有者 |
 | 职责 | 外语学习工作区：数据维护、筛选、托业题库、导入导出 |
 | 文件 | `language-workspace.js`（`type="module"`，在 `index.html` 中带 `?v=` 缓存参数引入）、`language-workspace.css`（D4 起在 `index.html` 的 `<head>` 末尾静态引入，带 `data-lw-style`；模块不再自行插入） |
 | 入口 | `window.PlannerModules.register({ id: 'language-learning', mount: '#language-workspace-root', init })`；没有注册表时按原方式在 DOM 就绪后调用 `init()` |
