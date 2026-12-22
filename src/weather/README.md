@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `weather` |
-| 负责人 | 待指定 |
+| 负责人 | 项目所有者 |
 | 职责 | 显示东京、横滨未来 7 天天气和“适合外出”排序，10 分钟缓存，失败时回退到离线缓存 |
 | 文件 | `weather-dashboard.js`、`weather-dashboard.css` |
 | 入口 | `window.PlannerModules.register({ id: 'weather', mount: '#weather-dashboard', init })`；注册表不存在时回退为原来的 `DOMContentLoaded` 启动 |
