@@ -741,7 +741,7 @@ assert.ok(coreLines[bootStart + 1].trimStart().startsWith('const loggerBootTrace
 assert.ok(coreLines[bootStart + 2].trimStart().startsWith('readCloudSettings();if(window.PlannerHealthCheck)'), 'boot keeps cloud settings and health check second');
 assert.ok(coreLines[bootStart + 3].trimStart().startsWith("if(activeModule==='plan')expireRandomPlans();") && coreLines[bootStart + 3].includes("navigator.serviceWorker.register('./sw.js')"), 'boot ends with render, timers and SW registration');
 assert.equal(coreLines[bootStart + 4].trim(), '}', 'boot block is exactly the original three lines');
-assert.equal(coreLines[bootStart + 5].trim(), "if(window.PlannerModules)window.PlannerModules.register({id:'planner',name:'慢慢计划',owner:'',mount:'#app-shell',startNow:true,init:startPlanner});else startPlanner();", 'Planner registers startPlanner with startNow on #app-shell (11b)');
+assert.equal(coreLines[bootStart + 5].trim(), "if(window.PlannerModules)window.PlannerModules.register({id:'planner',name:'慢慢计划',owner:'项目所有者',mount:'#app-shell',startNow:true,init:startPlanner});else startPlanner();", 'Planner registers startPlanner with startNow on #app-shell (11b)');
 assert.equal(coreLines[bootStart + 6].trim(), '})();', 'registration is the last statement of planner-core');
 assert.equal((core.match(/(?<!function )\bboot\(/g) || []).length, 1, 'boot is called only from startPlanner (11b)');
 assert.ok(html.includes('<script src="./src/planner/planner-core.js"></script>'), 'planner-core stays a plain synchronous script');
