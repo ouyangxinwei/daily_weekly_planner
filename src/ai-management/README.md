@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `ai-management` |
-| 负责人 | 待指定 |
+| 负责人 | 项目所有者 |
 | 职责 | 管理 AI 工具清单：分类、1～5 星评分、显示或隐藏、搜索排序、JSON 导入导出 |
 | 文件 | `ai-management-workspace.js`（带 `defer`）、`ai-management-workspace.css` |
 | 入口 | `window.PlannerModules.register({ id: 'ai-management', mount: '#aiwm-app', init })`；页面上没有注册表时直接调用 `init()` |
