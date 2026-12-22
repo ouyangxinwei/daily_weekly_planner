@@ -212,7 +212,7 @@
   }
   if (window.PlannerModules) {
     // Lifecycle L4: returning to the plan workspace refreshes; refresh(false) keeps the 15-minute cache.
-    window.PlannerModules.register({ id: 'stock', name: 'Magnificent Seven', owner: '', mount: '#stock-dashboard', workspace: 'plan', init, activate: () => refresh(false) });
+    window.PlannerModules.register({ id: 'stock', name: 'Magnificent Seven', owner: '项目所有者', mount: '#stock-dashboard', workspace: 'plan', init, activate: () => refresh(false) });
   } else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => init(), { once: true });
   else init();
 })();
