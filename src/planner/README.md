@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `planner` |
-| 负责人 | 待指定 |
+| 负责人 | 项目所有者 |
 | 职责 | 页面主体：计划、工作、学习记录、整理、成绩、未来、备忘 7 个子模块的数据和界面；本地存储、备份导入导出、撤销；入口登录、云端同步；主题、发布说明、自动化测试状态 |
 | 文件 | `planner-core.js`（普通同步脚本，**不要**改为 `defer` 或 ES module）、`planner-domain.js`（纯规则，导出 `window.PlannerDomain`，由 Planner Domain 重构负责） |
 | 入口 | `planner-core.js` 末尾：`PlannerModules.register({ id: 'planner', mount: '#app-shell', startNow: true, init: startPlanner })`；没有注册表时直接调用 `startPlanner()` |
