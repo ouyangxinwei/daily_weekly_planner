@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `repository-management` |
-| 负责人 | 待指定 |
+| 负责人 | 项目所有者 |
 | 职责 | 在个人云端资料库中维护 GitHub 仓库信息：新增、编辑、删除、搜索、筛选、导入导出 JSON、清空 |
 | 文件 | `repository-management.js`（`defer`）、`repository-management.css` |
 | 入口 | `window.PlannerModules.register({ id: 'repository-management', mount: '#repository-management-dialog', init })`；没有注册表时直接调用 `init()` |
