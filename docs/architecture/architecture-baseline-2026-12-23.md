@@ -4,8 +4,9 @@
 - 状态：**只读审计报告已形成；R0 的 G0 门禁尚未通过**
 - 仓库：`ouyangxinwei/daily_weekly_planner`
 - 目标分支：`main`
-- 当前 `main` HEAD：[`b522656504768d85df9e48145f459fde13583640`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/b522656504768d85df9e48145f459fde13583640)
-- 当前业务代码基线：[`6df207190955c0f15856fb60bf0068bfdff796cd`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/6df207190955c0f15856fb60bf0068bfdff796cd)
+- 审计起点 `main` HEAD（报告提交前）：[`b522656504768d85df9e48145f459fde13583640`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/b522656504768d85df9e48145f459fde13583640)
+- 审计时业务代码基线：[`6df207190955c0f15856fb60bf0068bfdff796cd`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/6df207190955c0f15856fb60bf0068bfdff796cd)
+- 本报告提交：`a2257ef4070c1953033c52b6f7068e04bdd6beb6`（随后追加索引/附录更新）。
 - V2 设计依据：[V2.1 总体架构设计书](slowly-planner-v2-architecture.md) · [V2.1 重构实施任务书](../implementation/slowly-planner-v2-refactoring-taskbook.md)
 
 > 本报告记录当前仓库代码和 Supabase 项目的只读核验结果，不修改业务代码、数据、认证、权限、数据库、Edge Function 或部署。报告中的数据库行数是核验时的元数据快照，不是长期不变的事实。V2.1 仍保持 Frozen；本报告不构成 R3～R7 或 B1/B2 的开发授权。
