@@ -23,6 +23,8 @@
 
 ### V2 架构设计附件
 
+- [模块与平台公共能力责任归属登记表](architecture/ownership-register.md)：10 个模块和平台公共能力统一由“项目所有者”承担最终责任。
+
 - [V2.1 R0 真实代码基线报告（2026-12-23）](architecture/architecture-baseline-2026-12-23.md)：以当前 main、线上 Supabase 元数据和 Edge Function 部署状态为证据的只读基线；记录 G0 未通过项与重构前置风险。
 
 - [附件 A：模块依赖与耦合矩阵](architecture/appendices/module-dependency-matrix.md)：模块清单、Planner/Company 耦合、全局对象、DOM 与事件边界。
