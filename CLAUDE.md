@@ -1,68 +1,50 @@
-# 项目规定
+# 慢慢计划项目级 AI 指令
 
-## 技术栈与运行方式
-- 语言与运行时：请根据当前目录实际情况选择最轻量的方式（如 Node.js 或 Python）。
-- 根据变更风险和功能性质选择适当的验证方式；高风险业务逻辑、数据迁移、权限、安全和云端写入应有针对性自动化测试或等效验证。低风险文档修改不要求新增测试脚本。
+> 本文件是 AI / Agent 接手本仓库时的强制入口与规则索引。具体执行细则以链接的权威文档为准，不在此复制维护第二套完整规范。
 
-## 行为边界（重要）
-1. 每次修改代码前，先简述你的计划，等我确认或直接按计划执行小步修改。
-2. 严禁修改 `.env`、配置文件或删除现有目录中非本次任务的文件。
-3. 完成修改后，按 `docs/git-branching-workflow.md` 的风险分级选择并运行适当验证；未运行的测试必须明确标记为「未执行」，不得虚报通过，并给出实际执行结果。
+## 1. 开始任何任务前
 
-## Git 分支与交付规则（优先级最高）
+1. 阅读 [AI 编码行为七项基本规定](docs/ai-coding-behavior-standard.md)，并遵守其中链接的共同规范库 L0 权威正文。
+2. 阅读 [AI 通用协作与编码执行规范](docs/ai-collaboration-standard.md)，确认任务分级、授权边界、验证、交付和中断恢复要求。
+3. 根据任务读取对应的产品、架构、技术、数据、安全和模块专项文档；不得仅凭聊天摘要或历史交接推断当前实现。
+4. 检查最新 main、当前分支、工作区、目标文件和依赖；遵循 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
+5. 明确本次目标、非目标、允许修改范围和完成标准。发现重要歧义或高风险事项时先询问，不猜测授权。
 
-分支与交付的唯一权威文档是 `docs/git-branching-workflow.md`。
+## 2. 项目最高约束
 
-- 日常产品开发、修复、文档更新和版本维护统一直接在 `main` 分支完成；开始前先确认工作区基于最新的 `main`。
-- 日常开发不要求创建功能分支，也不要求创建或合并 Pull Request。
-- `development` 暂停维护、暂时保留；不作为日常开发、测试、合并或同步前置条件。
-- `main` 同时是 GitHub Pages 正式发布分支。只有确认目标提交对应的 Pages 构建和部署实际成功，才能报告已部署。
-- 发现暂时无法解决的问题，标记「未完成」，记录现象、原因（未知写原因待查）、影响和下一步；若不阻塞其他独立任务则继续开发。
-- 只维护本次变更实际影响的文档；局部代码或文档修改不自动触发三语 CHANGELOG、VERSION、Release 或完整交接文档更新。
-- 只有正式应用版本发布时，才按版本规范同步 VERSION、三语 CHANGELOG、Release 及必要的缓存版本声明。
-- 日常开发与文档维护只在 `main` 进行。`development` 暂停维护并暂时保留；`feat/agent-plan-steps` 是需特别保护的 Agent 测试留档分支，不纳入日常清理。不得以本条推断或限定仓库中其他远程分支的存在情况。
+- 用户明确决定和当前批准的权威文档优先；历史记录、提案和 AI 建议不能自动成为当前要求。
+- **V2.1 架构设计基线保持冻结。** 规范升级不代表架构开发授权；R0～R7、B1/B2 及其他开发批次均须项目所有者另行批准。
+- 不得擅自改变业务规则、模块边界、数据所有权、LocalStorage / IndexedDB Key、schema、备份格式、接口、认证或权限含义。
+- 不得擅自写入生产数据库、修改 RLS / RPC / Edge Function、部署后端、修改密钥或执行可能破坏真实数据的操作。
+- 优先复用现有代码、配置、数据和公共能力；只做任务要求的最小必要修改。
+- 不修改 .env、真实凭据或与本次任务无关的用户文件；不删除未知用途的文件和辅助脚本。
+- 用户没有回复不等于授权。高风险、不可逆、付费或对外操作必须先取得明确批准。
 
-## Agent 自动化工作流（PLAN.md 五步）
+## 3. 开发与验证
 
-**触发条件：只有用户明确要求执行 Agent PLAN 实验任务时，才使用本节工作流。普通代码生成、Bug 修复、重构和文档维护不得自动启动该脚本或套用其多步骤校验流程。** 普通任务遵循 main-only 日常开发规则和按风险选择验证的原则。
+- 修改前先简述计划；范围清楚且用户已明确授权直接执行时，可小步实施，不重复请求确认。
+- 先调查、必要时复现，再修改；发现范围扩大或设计冲突时暂停受影响部分。
+- 按变更风险选择验证，不要求每次都运行完整测试。低风险文档修改通常检查 Diff、Markdown 和链接即可。
+- 页面和交互变更按项目规则优先进行真实页面/手动验证；测试未运行必须标记“未执行”，失败必须保留真实结果。
+- 审核实际 Diff 和证据，不以 Agent 自述代替；区分测试通过、审核通过、用户验收和部署成功。
+- 报告修改文件、文档/行为变化、验证证据、未验证事项、风险及下一步。
 
-详细说明：`docs/agent-workflow.md`（唯一权威文档，修改流程时同步更新）。
+## 4. Git、发布和 Agent 实验
 
-### 结构
-- `PLAN.md`（根目录）：任务定义与完成状态。每个 Step 标题为 `### Step N：...`，唯一目标复选框为 `- [ ] **目标：** ...`，`[x]` 表示完成。
-- `run-plan.ps1`（根目录）：PowerShell 编排脚本。负责同步、选步骤、调用 Claude Code、校验 Diff、Commit、Push 到 `feat/agent-plan-steps`。
-- `tests/agent-workflow/test-run-plan.ps1`：编排脚本的离线测试。
-- Claude Code（`claude -p`）只作为 Worker 修改 `index.html` 和 `PLAN.md` 复选框；Git 操作全部由脚本执行。
+- 日常文档、代码、修复和版本维护直接在最新 main 进行；不自行创建日常功能分支或 PR。
+- 永久备份分支及受保护的 Agent 实验分支按 [Git 分支与日常开发规则](docs/git-branching-workflow.md) 保留，禁止清理或重置。
+- commit / push 不等于部署；只有核实目标提交对应的 Pages 部署成功，才能报告已部署。
+- PLAN 五步实验仅在用户明确要求执行该实验时启动；普通开发、修复、重构和文档任务不得自动运行脚本或套用实验流程。
+- PLAN 实验的命令、Worker 权限、脚本约束、恢复和实验分支规则，以 [Agent 工作流实施指南](docs/agent-workflow.md) 为唯一详细依据。
+- Master / Worker 的通用拆分、隔离、Diff 审查和最小权限要求，以 [AI 通用协作与编码执行规范](docs/ai-collaboration-standard.md) 为准。
 
-### 命令（必须在仓库根目录执行）
-```powershell
-cd <仓库根目录>   # 包含 .git、PLAN.md、run-plan.ps1 的目录
-powershell -ExecutionPolicy Bypass -File .\tests\agent-workflow\test-run-plan.ps1   # 离线测试
-powershell -ExecutionPolicy Bypass -File .\run-plan.ps1 -CheckOnly                  # 只读状态检查
-powershell -ExecutionPolicy Bypass -File .\run-plan.ps1                             # 执行 1 个待完成 Step
-```
+## 5. 规范入口
 
-### 交互式会话中的规则
-- 不得自行运行 `run-plan.ps1`（不带 `-CheckOnly`），不得自动执行 Step 1～5，除非用户明确要求。
-- 不得修改 PLAN.md 中五个 Step 的任务内容。
-- 不得自动合并、将实验分支整合到 `main` 或部署。实验结果是否整合由用户另行决定；普通日常开发仍按 main-only 规则直接在 `main` 修改，不需要 PR。本条只约束 Agent 实验工作流。
-- 不得删除 Agent 测试分支 `feat/agent-plan-steps`（本地和远程），即使已合并也不做常规清理；确需删除时必须先得到用户明确确认。
-- 该分支已全部完成，执行新的 PLAN 时用 `-WorkBranch <新分支名>` 指定新的工作分支，不要复用它。
-- 不得删除根目录本地辅助文件（`check.py`、`test_check.py`、`interactive_agent.py`、`agent_test/`、`tools/weather-cli/`、`__pycache__/` 等）。
-- 代码注释使用英文；`run-plan.ps1` 必须保持纯 ASCII（中文用 `\uXXXX` 转义），兼容 Windows PowerShell 5.1。
-- 修改 `run-plan.ps1` 后必须运行离线测试并给出真实输出，再用 `-CheckOnly` 确认五个 Step 分行显示。
-- 发现脚本问题时提供完整可替换版本，不只给零散片段。
-
-### Headless Worker 规则（由 run-plan.ps1 启动时适用）
-- 当提示词声明 "You are a headless worker agent ... started by run-plan.ps1" 时，提示词中的 STRICT REQUIREMENTS 优先于本文件其他条款：
-  - 直接执行，不等待确认（无人应答）。
-  - 不创建测试文件；本微任务按 Agent Worker 的最小改动约束执行。
-  - 只修改 `index.html`（新增一行英文 HTML 注释）和 `PLAN.md`（仅当前 Step 的目标复选框）。
-  - 不运行 Git 或 Shell 命令。
-
-### 当前进度（2026-11-25）
-- 编排脚本通过 38 项离线测试；Stage A 已用真实 Claude Code 跑通：Step 1～5 逐步执行并全部通过校验（提交 `9295d0b`…`54c058c`，位于 `feat/agent-plan-steps`）。
-- 执行记录见 `docs/agent-workflow.md` 第 15 节；如何确认五步都正确（Diff、numstat、删除新增行后哈希比对等）见第 16 节。
-- 五个 Step 的修改只在 `feat/agent-plan-steps` 上；合并进 `main` 还是放弃并删除该分支由用户决定。合并前 `main` 的 PLAN.md 仍显示五个 `[ ]`。
-- 下一步：处理 `feat/agent-plan-steps` → 进入 Stage B（基于补丁的多 Worker）。
-- 已知风险见 `docs/agent-workflow.md` 第 14 节。
+| 主题 | 权威文档 |
+|---|---|
+| L0 核心行为 | [AI 编码行为七项基本规定](docs/ai-coding-behavior-standard.md) |
+| 项目级协作、授权、Agent、恢复和交付 | [AI 通用协作与编码执行规范](docs/ai-collaboration-standard.md) |
+| 分支、验证、Actions、部署和版本 | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
+| PLAN 五步 Agent 实验 | [Agent 工作流实施指南](docs/agent-workflow.md) |
+| 规范映射与跨仓库同步 | [工程规范治理](docs/engineering/standards-governance.md) |
+| V2.1 架构基线 | [V2 总体架构设计书](docs/architecture/slowly-planner-v2-architecture.md) · [V2.1 实施任务书](docs/implementation/slowly-planner-v2-refactoring-taskbook.md) |
