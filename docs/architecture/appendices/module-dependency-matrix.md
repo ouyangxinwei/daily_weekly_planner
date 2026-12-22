@@ -91,3 +91,17 @@ R0 补充每个事件的实际触发时机、同步/异步行为和异常处理�
 ## 5. R0 复核状态
 
 本附件列出的是 2026-12-16 静态审查发现，不是最终全量依赖图。开发者必须在 R0 对照最新 main 搜索调用点，补充文件/行号、依赖方向、是否运行时必需、可替换方案和测试覆盖。若调用已删除或重构，更新矩阵并记录证据，不保留过时断言。
+
+
+## R0 最新代码核验补充（2026-12-23）
+
+本节的当前事实以[真实代码基线报告](../architecture-baseline-2026-12-23.md)为准；原矩阵属于 2026-12-16 设计前静态盘点，不能单独作为当前代码事实。
+
+- 当前 main 仍注册 10 个模块：Planner、Weather、Stock、Diary、Learning Meetings、Language Learning、AI Management、Company、Repository Management、Agent。
+- 10 个注册调用的 `owner` 字段当前均为空；模块 README 也有“负责人：待指定”，R0 G0 的责任归属门禁未通过。
+- 注册表当前提供 `init`、可选 `activate/deactivate`、mount 检查、错误隔离和 ctx（root/i18n/logger/workspace/auth/reportError）；部分模块仍保留 window 全局回退。
+- 已复核 6 个唯一事件：`planner-cloud-authenticated`、`planner-auth-change`、`planner-language-change`、`planner-workspace-change`、`planner-workspace-entry`、`company-business-tab-change`。其中 `planner-workspace-entry` 当前未发现接收者。
+- 当前主要直接耦合包括 Planner Core 调用 `PlannerLearningMeetings.closeWorkspace()`；Company 的 Website/Business/Records 通过内部全局对象和 `company-business-tab-change` 协作；Diary/Company/Repository Management 通过认证上下文读取用户名/密码。
+- 当前页面入口仍将大量 DOM 和脚本加载顺序集中在 `index.html`；Planner 以 `startNow: true` 同步启动，不能任意移动脚本顺序。
+- 实际分支列表中存在 `Code_Refactoring_BK261216`，但旧分支规则未列出；按既有用户决定保持原样，不在 R0 中修改。
+- **未完成项：** 逐模块 DOM 查询、全局读写、跨模块调用方/被调用方仍需补齐完整文件与行号台账；本补充不将概览误称为完整依赖图。
