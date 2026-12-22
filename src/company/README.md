@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `company` |
-| 负责人 | 待指定（整个模块由一人负责） |
+| 负责人 | 项目所有者（整个模块统一负责） |
 | 职责 | 个人公司业务：客户、项目、跟进、任务、业务概览、待办中心、趋势、决策、贡献分析、客户健康、交付分析、交易、单据、附件、现金流 |
 | 唯一入口 | `company-module.js`（`index.html` 中唯一一个 Company 的 `<script type="module">`）。它调用 `PlannerModules.register({ id: 'company', mount: '#company-workspace-root', init })`，并在 `init` 中**按固定顺序**启动三个部分 |
 | 启动顺序 | 1. `company-website.js`：填充根节点（客户管理）<br>2. `company-business.js`：依赖根节点，安装 `#cw-business-nav` 和各业务面板<br>3. `company-records-workspace.js`：依赖业务导航，加入交易、单据和现金流<br>三个文件都 `export function init(ctx)`，不再自行启动 |
