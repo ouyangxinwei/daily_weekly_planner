@@ -31,7 +31,7 @@ function legacyInit() {
 }
 
 if (window.PlannerModules) {
-  window.PlannerModules.register({ id: 'company', name: '个人公司', owner: '', mount: '#company-workspace-root', workspace: 'company', init, activate });
+  window.PlannerModules.register({ id: 'company', name: '个人公司', owner: '项目所有者', mount: '#company-workspace-root', workspace: 'company', init, activate });
 } else if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', legacyInit, { once: true });
 } else {
