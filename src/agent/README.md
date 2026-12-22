@@ -5,7 +5,7 @@
 | 项目 | 内容 |
 |---|---|
 | 模块 ID | `agent` |
-| 负责人 | 待指定 |
+| 负责人 | 项目所有者 |
 | 职责 | 管理 Agent 任务：创建任务、创建 Run、分步执行（每次最多 5 个 Step）、暂停和恢复、查看执行步骤和汇总报告 |
 | 文件 | `agent-workspace.js`（`defer` 加载）、`agent-workspace.css` |
 | 入口 | `window.PlannerModules.register({ id: 'agent', mount: '#agent-workspace-dialog', init })`；没有注册表时直接调用 `init()` |
