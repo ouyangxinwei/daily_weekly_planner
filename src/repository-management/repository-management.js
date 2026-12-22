@@ -198,6 +198,6 @@ window.addEventListener('planner-language-change',()=>{if(dialog.open)render();e
 window.addEventListener('planner-auth-change',()=>{initialized=false;records=[];pendingImport=null;if(dialog.open){render();setMessage('登录状态已变化，请重新打开仓库管理。',true)}});
 dialog.addEventListener('close',()=>{initialized=false;records=[];pendingImport=null});
 }
-if(window.PlannerModules)window.PlannerModules.register({id:'repository-management',name:'仓库管理',owner:'',mount:'#repository-management-dialog',init});
+if(window.PlannerModules)window.PlannerModules.register({id:'repository-management',name:'仓库管理',owner:'项目所有者',mount:'#repository-management-dialog',init});
 else init();
 })();
