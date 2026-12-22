@@ -34,7 +34,7 @@ h.addEventListener('click',e=>{const b=e.target.closest('[data-toggle]');if(b){c
 document.getElementById('diary-form').onsubmit=save;document.querySelectorAll('[data-close-diary]').forEach(b=>b.onclick=()=>document.getElementById('diary-dialog').close())}
 function activate(){if(ready)return;ready=true;bind();load()}
 function init(ctx){if(ctx){i18n=ctx.i18n||null;authApi=ctx.auth||null;if(ctx.root)mountRoot=ctx.root;if(typeof ctx.reportError==='function')reportError=ctx.reportError}const b=document.getElementById('module-diary');b?.addEventListener('click',()=>{document.body.classList.add('diary-mode');b.setAttribute('aria-pressed','true');activate()});document.querySelectorAll('[id^="module-"]:not(#module-diary),[id^="workspace-"]').forEach(x=>x.addEventListener('click',()=>{document.body.classList.remove('diary-mode');b?.setAttribute('aria-pressed','false')}));window.addEventListener('planner-language-change',render);window.addEventListener('planner-auth-change',()=>{if(document.body.classList.contains('diary-mode'))load()})}
-if(window.PlannerModules)window.PlannerModules.register({id:'diary',name:'开发日记',owner:'',mount:'#development-diary',init});
+if(window.PlannerModules)window.PlannerModules.register({id:'diary',name:'开发日记',owner:'项目所有者',mount:'#development-diary',init});
 else document.addEventListener('DOMContentLoaded',()=>init(),{once:true});
 window.DevelopmentDiary={refresh:load};
 })();
