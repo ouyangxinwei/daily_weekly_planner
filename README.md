@@ -17,7 +17,7 @@
 |---|---|
 | 全部项目文档、专题资料与文档职责 | [文档中心](docs/README.md) |
 | 当前项目定位、组成模块和数据边界 | [项目总览](docs/project-overview.md) |
-| **V2 总体架构目标与渐进重构路线** | [V2 架构设计书](docs/architecture/slowly-planner-v2-architecture.md) · [V2 实施任务书](docs/implementation/slowly-planner-v2-refactoring-taskbook.md) |
+| **V2 总体架构目标与渐进重构路线** | [V2 架构设计书](docs/architecture/slowly-planner-v2-architecture.md) · [V2 实施任务书](docs/implementation/slowly-planner-v2-refactoring-taskbook.md) · [R0 真实代码基线报告](docs/architecture/architecture-baseline-2026-12-23.md) |
 | 当前各模块功能和使用行为 | [功能与系统说明](docs/feature_and_system_guide.md) |
 | 版本需求、设计、验收和交付历史 | [开发历史与历史交付档案](docs/development-history.md) |
 | 技术架构、数据结构和关键实现 | [技术手册](docs/technical_manual.md) |
