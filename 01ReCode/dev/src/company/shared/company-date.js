@@ -16,6 +16,12 @@ export function getLocalDateKey(date = new Date()) {
   return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
 }
 
+// Value for <input type="datetime-local">, which shows and returns local time.
+export function toLocalDateTimeInput(value) {
+  const date = value ? new Date(value) : new Date();
+  return getLocalDateKey(date) + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+}
+
 export function addDays(dateKey, days) {
   const [year, month, day] = dateKey.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);

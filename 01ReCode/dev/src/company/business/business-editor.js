@@ -1,4 +1,5 @@
 // Editor for projects, tasks and follow-ups: form, payload, saving and deleting.
+import { toLocalDateTimeInput } from '../shared/company-date.js';
 import { $, el, formField, setOptions } from '../shared/company-dom.js';
 import { invalidateRecords, loadReferences, request } from './business-data.js';
 import { listFeedback, refreshCurrentTab, switchTab } from './business-nav.js';
@@ -128,8 +129,6 @@ function fillTask(record, data) {
 
 function fillFollowup(record, data) {
   const customerId = data.customer_id || record?.related_record_ids?.[0] || record?.parent_record_id || '';
-  // Known issue kept from the original: this shows UTC, but saving reads the value as local time.
-  const dateTimeInput = value => (value ? new Date(value) : new Date()).toISOString().slice(0, 16);
   add({ label: t('followupTitle') + ' *', id: 'cw-biz-title', value: record?.title, wide: true });
   const customer = add({ label: t('customer') + ' *', id: 'cw-biz-customer', type: 'select', choices: customerChoices(), value: customerId });
   const project = add({
@@ -139,7 +138,7 @@ function fillFollowup(record, data) {
   customer.addEventListener('change', () => setOptions(project, projectsOf(customer.value), project.value));
   add({ label: t('method'), id: 'cw-biz-method', type: 'select', choices: choicesOf(FOLLOWUP_METHODS), value: data.method || 'phone' });
   add({ label: t('status'), id: 'cw-biz-status', type: 'select', choices: doneChoices(FOLLOWUP_STATUSES), value: record?.status || 'pending' });
-  add({ label: t('followupDate'), id: 'cw-biz-date', type: 'datetime-local', value: dateTimeInput(record?.record_date) });
+  add({ label: t('followupDate'), id: 'cw-biz-date', type: 'datetime-local', value: toLocalDateTimeInput(record?.record_date) });
   add({ label: t('outcome'), id: 'cw-biz-outcome', type: 'textarea', value: data.outcome, wide: true });
   add({ label: t('nextDate'), id: 'cw-biz-next', type: 'date', value: data.next_follow_up_date });
   add({ label: t('notes'), id: 'cw-biz-notes', type: 'textarea', value: data.notes, wide: true });

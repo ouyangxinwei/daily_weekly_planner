@@ -52,8 +52,23 @@ export async function loadReferences(maxAgeMs = LOOKUP_MAX_AGE_MS) {
   ]);
 }
 
+export const loadStatusHistory = recordType =>
+  complete(fetchCompleteList(request, '/status-history?' + new URLSearchParams({ record_type: recordType }).toString()));
+
 export const loadActivityHistory = recordId =>
   complete(fetchCompleteList(request, '/activity-history?' + new URLSearchParams({ record_id: recordId }).toString()));
+
+// The newest changes of one record; a record deleted in the meantime has none.
+export async function loadRecentActivity(recordId, limit = 20) {
+  try {
+    const page = await request('/activity-history?' + new URLSearchParams({ record_id: recordId, limit: String(limit), offset: '0' }).toString());
+    if (!Array.isArray(page?.items)) throw new Error(t('incompleteData'));
+    return page.items;
+  } catch (error) {
+    if (error?.code === 'RECORD_NOT_FOUND') return [];
+    throw error;
+  }
+}
 
 // ---------- Relations ----------
 const time = (value, fallback = 0) => new Date(value || fallback).getTime();

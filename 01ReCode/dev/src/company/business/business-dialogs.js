@@ -142,6 +142,10 @@ function fillRelated(host, tab, records, describe) {
 
 // ---------- Activity history ----------
 const EVENT_TITLES = { created: 'activityCreated', deleted: 'activityDeleted', status_changed: 'activityStatusChanged' };
+export const eventTitle = event => t(EVENT_TITLES[event.event_type] || 'activityUpdated');
+export const statusChange = event =>
+  (event.old_status ? statusText(event.old_status) : t('statusInitial')) + ' → ' + (event.new_status ? statusText(event.new_status) : t('statusCleared'));
+
 let historyRequest = 0; // only the newest request may fill the dialog
 
 export async function openActivityHistory(record) {
@@ -166,11 +170,9 @@ export async function openActivityHistory(record) {
 
 function historyItem(event) {
   const item = el('li', 'cw-status-history-item');
-  item.append(el('p', 'cw-status-history-change', t(EVENT_TITLES[event.event_type] || 'activityUpdated')));
+  item.append(el('p', 'cw-status-history-change', eventTitle(event)));
   if (event.event_type === 'status_changed') {
-    const before = event.old_status ? statusText(event.old_status) : t('statusInitial');
-    const after = event.new_status ? statusText(event.new_status) : t('statusCleared');
-    item.append(el('p', 'cw-status-history-change', before + ' → ' + after));
+    item.append(el('p', 'cw-status-history-change', statusChange(event)));
   } else if (Array.isArray(event.changed_fields) && event.changed_fields.length) {
     item.append(el('p', 'cw-status-history-fields', t('activityFields') + ': ' + event.changed_fields.map(fieldName).join(' · ')));
   }

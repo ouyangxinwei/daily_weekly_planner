@@ -1,6 +1,6 @@
 // Single entry of the Company module. The parts start in a fixed order:
 //   1. customers  fills the mount
-//   2. business   needs the mount; adds the navigation, lists and dialogs
+//   2. business   needs the mount; adds the navigation, analysis pages, lists and dialogs
 //   3. records    needs the navigation; adds transactions, documents, cashflow
 import { setContext } from './shared/company-context.js';
 import { parts } from './shared/company-parts.js';

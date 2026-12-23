@@ -57,6 +57,11 @@ function openList(tab, filters) {
   Object.assign(state.lists[tab], { offset: 0, ...filters });
   switchTab(tab);
 }
+// Opens a list with only the given filters set.
+export function showList(tab, filters = {}) {
+  const cleared = Object.fromEntries(Object.keys(state.lists[tab]).map(key => [key, '']));
+  openList(tab, { ...cleared, offset: 0, ...filters });
+}
 export const showCustomerProjects = customerId => openList('projects', { customerId: customerId || '', due: '' });
 export const showCustomerFollowups = customerId => openList('followups', { customerId: customerId || '', projectId: '' });
 export const showProjectFollowups = projectId => openList('followups', { projectId: projectId || '', customerId: '' });
