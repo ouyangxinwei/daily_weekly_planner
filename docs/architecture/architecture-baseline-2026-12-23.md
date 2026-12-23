@@ -293,7 +293,7 @@ R0 剩余 G0 核验按[《R0 G0 剩余基线核验执行计划》](./r0-g0-compl
 
 本节记录 R0 原始审计之后的仓库变化，避免将旧审计起点误认为当前基线。
 
-- 本次文档补充后，GitHub 提交搜索显示 `main` 最新 HEAD 为 [`01c77e5`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/01c77e5248601535ede134729ae75055ca04b22a)；其中最后一个业务代码提交为 [`1f98f54`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/1f98f54cfbb1ec93989b8ee324e61ac4067a0e87)，其后的本轮提交为文档计划和导航更新。
+- 本轮复核确认的最新业务代码基线为 [`1f98f54`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/1f98f54cfbb1ec93989b8ee324e61ac4067a0e87)。其后的本轮提交只更新 R0 计划、报告、模块依赖矩阵和文档导航，没有新增业务代码变化；main 的文档提交继续按 GitHub 提交记录追踪。
 - GitHub Compare 显示从原报告审计起点 `b522656` 到业务代码提交 `1f98f54` 共前进 34 个提交。期间包含 Owner 元数据登记、R0 报告/附件补充，以及 Company 输入转义修复；因此本轮 G0 不能只沿用原报告的代码基线。
 - `1f98f54` 涉及 `src/company/company-business.js`、`scripts/validate-v10.56.mjs`、`scripts/validate-module-registry.mjs` 和 `sw.js`：Company select option 的 value/label 改为转义用户输入，增加针对恶意内容的 helper 校验，并更新 Service Worker 缓存名。该提交未显示数据 schema 或 API 契约变更。
 - 当前 10 个模块注册元数据和各自 README 的 Owner 已统一为“项目所有者”；平台公共能力责任范围见 [责任归属登记表](ownership-register.md)。
