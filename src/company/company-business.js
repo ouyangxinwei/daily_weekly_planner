@@ -102,7 +102,7 @@ let startBusiness = null, activateBusiness = null;
   }
     function node(tag, cls, value) { const el = document.createElement(tag); if (cls) el.className = cls; if (value !== undefined) el.textContent = value; return el; }
   function button(label, cls, fn) { const b = node('button', cls, label); b.type = 'button'; b.addEventListener('click', fn); return b; }
-  function selectOptions(items, selected) { return items.map(item => '<option value="' + item[0] + '"' + (item[0] === selected ? ' selected' : '') + '>' + item[1] + '</option>').join(''); }
+  function selectOptions(items, selected) { return items.map(item => '<option value="' + escape(item[0]) + '"' + (item[0] === selected ? ' selected' : '') + '>' + escape(item[1]) + '</option>').join(''); }
   function dateText(value) { if (!value) return ''; const d = new Date(value); return Number.isNaN(d.getTime()) ? String(value).slice(0, 10) : d.toLocaleDateString(locale() === 'ja' ? 'ja-JP' : locale() === 'en' ? 'en-US' : 'zh-CN'); }
   function escape(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
   function install() {

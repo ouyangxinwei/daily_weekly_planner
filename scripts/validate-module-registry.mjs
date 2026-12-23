@@ -915,6 +915,13 @@ assert.equal((html.match(/language-workspace\.css/g) || []).length, 1, 'the styl
     for (const m of src.matchAll(/(?:from |import\()'(\.\.?\/[^']+)'/g)) { const q = resolve(p, m[1]); if (!needed.has(q)) { needed.add(q); walk(q); } }
     for (const m of src.matchAll(/\.href = '(\.\/[^']+\.css)'/g)) needed.add(m[1]);
   };
+  // Standalone sites opened in a new tab are not part of the app shell. They load their own
+  // uncached assets, so caching only their HTML would give a broken offline page.
+  for (const site of ['./99aiweb/index.html', './88WordGame/index.html']) {
+    const refs = [...html.matchAll(/<[^>]*(?:src|href)="([^"?#]+)[^>]*>/g)].filter(m => m[1] === site).map(m => m[0]);
+    assert.ok(refs.length && refs.every(tag => tag.startsWith('<a ') && tag.includes('target="_blank"')), site + ' is only a new-tab link');
+    needed.delete(site);
+  }
   [...needed].forEach(walk);
   const missing = [...needed].filter(p => !appFiles.has(p));
   assert.deepEqual(missing, [], 'sw.js APP_FILES caches every file the page loads');

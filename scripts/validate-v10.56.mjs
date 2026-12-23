@@ -123,6 +123,21 @@ for (const lang of ['zh:', 'en:', 'ja:']) assert.ok(ui.includes(lang), 'UI dicti
 
 const business = fs.readFileSync('src/company/company-business.js', 'utf8');
 assert.match(business, /company-business-tab-change/);
+
+// Customer and project titles are user input: run the real helpers and make sure
+// they cannot add markup, extra options or attributes to a select list.
+const helperSource = name => {
+  const line = business.split(/\r?\n/).find(row => row.trim().startsWith(`function ${name}(`));
+  assert.ok(line, `company-business.js defines ${name}`);
+  return line;
+};
+const selectOptions = new Function(`${helperSource('escape')}\n${helperSource('selectOptions')}\nreturn selectOptions;`)();
+assert.equal(
+  selectOptions([['id-1', 'A & B</option><img src=x onerror="alert(1)">'], ['x" onclick="y', 'Safe']], 'id-1'),
+  '<option value="id-1" selected>A &amp; B&lt;/option&gt;&lt;img src=x onerror=&quot;alert(1)&quot;&gt;</option><option value="x&quot; onclick=&quot;y">Safe</option>',
+  'select option values and labels are escaped'
+);
+assert.equal(selectOptions([['', 'All'], ['a', '客户']], 'a'), '<option value="">All</option><option value="a" selected>客户</option>', 'plain options are unchanged');
 assert.match(business, /if \(!\['projects','tasks','followups'\]\.includes\(state\.tab\)\) return;/);
 assert.match(business, /button:not\(\[data-company-extension\]\)/);
 
