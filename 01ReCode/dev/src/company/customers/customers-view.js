@@ -1,6 +1,6 @@
 // Customer page markup and rendering. No requests; user actions go through `actions`.
 import { root, translate } from '../shared/company-context.js';
-import { $, button, el } from '../shared/company-dom.js';
+import { $, button, el, showMessage } from '../shared/company-dom.js';
 import { parts } from '../shared/company-parts.js';
 import { businessLabel, label, statusLabel } from './customers-text.js';
 
@@ -48,14 +48,8 @@ export function mountShell() {
   host.innerHTML = SHELL;
 }
 
-function setMessage(id, baseClass, message, kind) {
-  const host = $(id);
-  if (!host) return;
-  host.textContent = message;
-  host.className = baseClass + (kind ? ' ' + kind : '');
-}
-export const setFeedback = (message = '', kind = '') => setMessage('cw-feedback', 'cw-feedback', message, kind);
-export const setSessionMessage = (message, kind = '') => setMessage('cw-session', 'cw-session', message, kind);
+export const setFeedback = (message, kind) => showMessage('cw-feedback', message, kind);
+export const setSessionMessage = (message, kind) => showMessage('cw-session', message, kind, 'cw-session');
 export const clearCustomers = () => $('cw-customer-list').replaceChildren();
 
 const dataOf = customer => customer?.data && typeof customer.data === 'object' ? customer.data : {};

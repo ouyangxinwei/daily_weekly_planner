@@ -47,3 +47,16 @@ export function createRequest(part, messages) {
     return payload?.data;
   };
 }
+
+// ---------- Private file storage ----------
+// Signed URLs are short-lived credentials: use them once, never store or log them.
+export const isStorageUrl = url => String(url || '').startsWith(PROJECT_URL + '/storage/v1/');
+
+export function uploadToSignedUrl(url, file, mimeType, apiKey) {
+  return fetch(url, {
+    method: 'PUT',
+    headers: { apikey: apiKey, 'Content-Type': mimeType, 'x-upsert': 'false' },
+    body: file,
+    cache: 'no-store'
+  });
+}

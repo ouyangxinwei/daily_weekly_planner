@@ -19,3 +19,20 @@ export function locale() {
   const lang = (document.documentElement.lang || 'zh-CN').toLowerCase();
   return lang.startsWith('ja') ? 'ja' : lang.startsWith('en') ? 'en' : 'zh';
 }
+
+export function setOptions(select, choices, selected) {
+  select.replaceChildren(...choices.map(([value, label]) => {
+    const option = el('option', '', label);
+    option.value = value;
+    option.selected = value === selected;
+    return option;
+  }));
+}
+
+// Status line: sets the text and `<baseClass> <kind>`. Does nothing while the element is missing.
+export function showMessage(id, message = '', kind = '', baseClass = 'cw-feedback') {
+  const host = $(id);
+  if (!host) return;
+  host.textContent = message;
+  host.className = baseClass + (kind ? ' ' + kind : '');
+}
