@@ -1,8 +1,8 @@
 // Monthly cashflow of the last 12 months, one currency at a time.
-import { $, el, setOptions } from '../shared/company-dom.js';
+import { $, dateLocale, el, setOptions } from '../shared/company-dom.js';
 import { CURRENCIES, formatAmountMicros, getMonthlyCashflow } from '../rules/company-records-rules.js';
 import { state } from './records-state.js';
-import { dateLocale, t } from './records-text.js';
+import { t } from './records-text.js';
 
 const MONTHS = 12;
 

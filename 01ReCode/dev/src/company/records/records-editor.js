@@ -1,5 +1,5 @@
 // Editor form for one transaction or document. No requests: records.js saves the payload.
-import { $, el, setOptions } from '../shared/company-dom.js';
+import { $, formField, setOptions } from '../shared/company-dom.js';
 import {
   CURRENCIES, DOCUMENT_STATUSES, DOCUMENT_TYPES, TRANSACTION_DIRECTIONS, TRANSACTION_STATUSES,
   isValidAmountInput, normalizeAmountInput, recordRelations, relationPayload
@@ -11,30 +11,13 @@ const dateInput = value => (value ? String(value).slice(0, 10) : '');
 const isoDate = value => (value ? value + 'T00:00:00.000Z' : null);
 const translated = values => values.map(value => [value, t(value)]);
 
-// Appends a labelled field; `props` are set on the input itself.
-function addField(label, id, type, value = '', props = {}, wide = false) {
-  const wrap = el('div', 'field cw-field' + (wide ? ' cw-field-wide' : ''));
-  const labelNode = el('label', '', label);
-  labelNode.htmlFor = id;
-  const input = el(type === 'textarea' ? 'textarea' : 'input');
-  if (type !== 'textarea') input.type = type;
-  Object.assign(input, { id, value, ...props });
-  wrap.append(labelNode, input);
+function append(options) {
+  const { wrap, input } = formField({ className: 'field cw-field', ...options });
   $('cw-records-fields').append(wrap);
   return input;
 }
-
-function addSelect(label, id, choices, selected) {
-  const wrap = el('div', 'field cw-field');
-  const labelNode = el('label', '', label);
-  labelNode.htmlFor = id;
-  const select = el('select');
-  select.id = id;
-  setOptions(select, choices, selected);
-  wrap.append(labelNode, select);
-  $('cw-records-fields').append(wrap);
-  return select;
-}
+const addField = (label, id, type, value, props, wide) => append({ label, id, type, value, props, wide });
+const addSelect = (label, id, choices, value) => append({ label, id, type: 'select', choices, value });
 
 function projectChoices(customerId) {
   const projects = customerId ? state.projects.filter(project => project.parent_record_id === customerId) : state.projects;

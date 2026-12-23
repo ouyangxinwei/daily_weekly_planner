@@ -36,3 +36,26 @@ export function showMessage(id, message = '', kind = '', baseClass = 'cw-feedbac
   host.textContent = message;
   host.className = baseClass + (kind ? ' ' + kind : '');
 }
+
+export const dateLocale = () => ({ zh: 'zh-CN', en: 'en-US', ja: 'ja-JP' })[locale()];
+
+export function dateText(value) {
+  if (!value) return '';
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? String(value).slice(0, 10) : date.toLocaleDateString(dateLocale());
+}
+
+// Labelled form field. type: 'select' (with `choices`), 'textarea' or an <input> type.
+// `props` are set on the input itself. Returns { wrap, input }.
+export function formField({ label, id, type = 'text', value = '', choices, props = {}, wide = false, className = 'field' }) {
+  const wrap = el('div', className + (wide ? ' cw-field-wide' : ''));
+  const labelNode = el('label', '', label);
+  labelNode.htmlFor = id;
+  const input = el(type === 'select' || type === 'textarea' ? type : 'input');
+  if (input.tagName === 'INPUT') input.type = type;
+  if (type === 'select') setOptions(input, choices, value);
+  else input.value = value ?? '';
+  Object.assign(input, { id, ...props });
+  wrap.append(labelNode, input);
+  return { wrap, input };
+}

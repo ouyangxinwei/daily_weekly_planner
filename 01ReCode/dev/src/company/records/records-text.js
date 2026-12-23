@@ -356,11 +356,3 @@ const ERROR_KEYS = {
   INVALID_TRANSACTION_AMOUNT: 'invalidAmount'
 };
 export const errorMessage = code => t(ERROR_KEYS[code] || 'failed');
-
-export const dateLocale = () => ({ zh: 'zh-CN', en: 'en-US', ja: 'ja-JP' })[locale()];
-
-export function dateText(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? String(value).slice(0, 10) : date.toLocaleDateString(dateLocale());
-}

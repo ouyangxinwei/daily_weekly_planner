@@ -1,13 +1,13 @@
 // Markup and rendering of the transaction and document lists. User actions go through `actions`.
 import { root } from '../shared/company-context.js';
-import { $, button, el, setOptions, showMessage } from '../shared/company-dom.js';
+import { $, button, dateText, el, setOptions, showMessage } from '../shared/company-dom.js';
 import { parts } from '../shared/company-parts.js';
 import {
   CURRENCIES, DOCUMENT_STATUSES, DOCUMENT_TYPES, FILE_ACCEPT_ATTRIBUTE, TRANSACTION_DIRECTIONS, TRANSACTION_STATUSES,
   filterDocuments, filterTransactions, formatAmountMicros, parseAmountMicros, recordRelations, summarizeTransactions
 } from '../rules/company-records-rules.js';
 import { currentFilters, customerName, dataOf, filesOf, isTransactions, PAGE_SIZE, projectName, state, TABS } from './records-state.js';
-import { dateText, t } from './records-text.js';
+import { t } from './records-text.js';
 
 const LIST_PANEL = `
   <div class="cw-records-toolbar">

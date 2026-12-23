@@ -1,11 +1,11 @@
 // Attachments dialog: list, upload, download and delete private files of one record.
 import { isStorageUrl, uploadToSignedUrl } from '../shared/company-api.js';
 import { auth, reportError } from '../shared/company-context.js';
-import { $, button, el, showMessage } from '../shared/company-dom.js';
+import { $, button, dateText, el, showMessage } from '../shared/company-dom.js';
 import { formatFileSize, groupFilesByParent, validateUploadCandidate } from '../rules/company-records-rules.js';
 import { request } from './records-api.js';
 import { filesOf, state } from './records-state.js';
-import { dateText, t } from './records-text.js';
+import { t } from './records-text.js';
 
 const CHECK_ERRORS = { tooLarge: 'fileTooLarge', empty: 'fileEmpty', typeNotAllowed: 'fileTypeNotAllowed', nameInvalid: 'fileNameInvalid' };
 const filePath = file => '/files/' + encodeURIComponent(file.id);
