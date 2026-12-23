@@ -51,7 +51,7 @@
 | `repository-management` | `src/repository-management/repository-management.js` | `company-api /repositories`、独立云端表 | 复用主系统认证上下文；客户端使用 Basic 认证 |
 | `agent` | `src/agent/agent-workspace.js` | `agent-api` 云端 Task/Run/Step | 独立登录和 Basic 认证；不使用主系统 `ctx.auth` |
 
-**模块 owner 当前未落实：** 10 个注册调用的 `owner` 字段均为空字符串；模块 README 也普遍标记“负责人：待指定”。不能把空字段当作已经分配责任人。
+**审计当时的模块 owner 尚未落实：** 在本报告最初审计快照中，10 个注册调用的 `owner` 字段均为空字符串；模块 README 也普遍标记“负责人：待指定”。该状态已于 2026-12-22 按项目所有者决定修正，当前统一登记为“项目所有者”，详见 §10 和 [责任归属登记表](ownership-register.md)。
 
 ### 2.2 主系统与启动顺序
 
@@ -287,3 +287,17 @@ R0 剩余 G0 核验按[《R0 G0 剩余基线核验执行计划》](./r0-g0-compl
 - [模块依赖与耦合矩阵](appendices/module-dependency-matrix.md)。
 
 此登记只明确维护责任，不改变数据 owner、服务端权限、认证协议或模块之间的访问边界。G0 中“明确 Owner”这一子项现已满足；**G0 整体仍未通过**，因为 DOM/global/跨模块调用台账和字段级数据/API 契约仍需补齐。B1/B2 未解决，R5 继续阻塞。本次仅更新 owner 元数据和文档，没有执行业务功能测试、生产写入或部署。
+
+
+## 11. 最新 main 复核补充（2026-12-23）
+
+本节记录 R0 原始审计之后的仓库变化，避免将旧审计起点误认为当前基线。
+
+- 本次文档补充后，GitHub 提交搜索显示 `main` 最新 HEAD 为 [`01c77e5`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/01c77e5248601535ede134729ae75055ca04b22a)；其中最后一个业务代码提交为 [`1f98f54`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/1f98f54cfbb1ec93989b8ee324e61ac4067a0e87)，其后的本轮提交为文档计划和导航更新。
+- GitHub Compare 显示从原报告审计起点 `b522656` 到业务代码提交 `1f98f54` 共前进 34 个提交。期间包含 Owner 元数据登记、R0 报告/附件补充，以及 Company 输入转义修复；因此本轮 G0 不能只沿用原报告的代码基线。
+- `1f98f54` 涉及 `src/company/company-business.js`、`scripts/validate-v10.56.mjs`、`scripts/validate-module-registry.mjs` 和 `sw.js`：Company select option 的 value/label 改为转义用户输入，增加针对恶意内容的 helper 校验，并更新 Service Worker 缓存名。该提交未显示数据 schema 或 API 契约变更。
+- 当前 10 个模块注册元数据和各自 README 的 Owner 已统一为“项目所有者”；平台公共能力责任范围见 [责任归属登记表](ownership-register.md)。
+- 对最新 main 的初步静态调用点扫描已补入[附件 A](appendices/module-dependency-matrix.md)。该扫描提供模块入口、DOM 查询、全局回退和事件的定位线索，**不是完整调用图**；还需逐项检查函数调用上下文、定义/读写点、运行时必要性和行号。
+- 本次只读取 GitHub 文件和提交元数据；未运行构建、测试或页面操作，未写生产数据库，未修改业务代码或部署。
+
+**当前结论不变：** Owner 子项已满足；DOM/global/跨模块调用和字段级数据/API 契约仍未完整，R0 G0 尚未通过。后续按 [R0 G0 剩余基线核验执行计划](r0-g0-completion-plan-2026-12-23.md)继续。
