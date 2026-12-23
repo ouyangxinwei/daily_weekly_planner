@@ -21,6 +21,13 @@
 - [文档瘦身后续盘点、执行记录与最终验收（2026-12-10）](document-cleanup-followup-inventory-2026-12-10.md)：第五批收尾、第六批测试与 workflow 盘点、A-1/A-2/C-1/B-1 执行记录，以及 P-012 最终验收报告（§10）。P-012 已完成，B-2 按用户决定跳过。
 
 
+### 01ReCode 重构工作区
+
+- [01ReCode 工作区总览](../01ReCode/README.md)：重构目录职责、源码双轨边界、当前门禁和权威文档衔接。
+- [设计文档索引](../01ReCode/design/README.md)：总体实施架构、模块、数据、接口和迁移设计。
+- [工程规范索引](../01ReCode/standards/README.md)：软件开发、架构、测试、AI 协作与安全数据规范 v0.1。
+- [任务登记](../01ReCode/tasks/README.md) · [报告与证据索引](../01ReCode/reports/README.md)。
+
 ### V2 架构设计附件
 
 - [模块与平台公共能力责任归属登记表](architecture/ownership-register.md)：10 个模块和平台公共能力统一由“项目所有者”承担最终责任。

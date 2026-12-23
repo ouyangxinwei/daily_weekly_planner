@@ -48,3 +48,4 @@
 | PLAN 五步 Agent 实验 | [Agent 工作流实施指南](docs/agent-workflow.md) |
 | 规范映射与跨仓库同步 | [工程规范治理](docs/engineering/standards-governance.md) |
 | V2.1 架构基线 | [V2 总体架构设计书](docs/architecture/slowly-planner-v2-architecture.md) · [V2.1 实施任务书](docs/implementation/slowly-planner-v2-refactoring-taskbook.md) |
+| **01ReCode 重构工作区** | [工作区总览](01ReCode/README.md) · [设计索引](01ReCode/design/README.md) · [工程规范](01ReCode/standards/README.md) |
