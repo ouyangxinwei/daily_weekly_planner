@@ -105,3 +105,53 @@ R0 补充每个事件的实际触发时机、同步/异步行为和异常处理�
 - 当前页面入口仍将大量 DOM 和脚本加载顺序集中在 `index.html`；Planner 以 `startNow: true` 同步启动，不能任意移动脚本顺序。
 - 实际分支列表中存在 `Code_Refactoring_BK261216`，但旧分支规则未列出；按既有用户决定保持原样，不在 R0 中修改。
 - **未完成项：** 逐模块 DOM 查询、全局读写、跨模块调用方/被调用方仍需补齐完整文件与行号台账；本补充不将概览误称为完整依赖图。
+
+
+## 6. R0 最新 main 调用点初步扫描（2026-12-23）
+
+以下为对最新 main 逐文件读取后的第一轮静态定位结果。它用于确定下一轮逐调用审查的入口，**不是完整调用图，也不代表所有调用都已确认运行时必需**。
+
+### 6.1 十个业务模块
+
+| 模块 | 当前 DOM 查询/容器证据 | 平台全局/跨模块依赖线索 |
+|---|---|---|
+| Planner | `src/planner/planner-core.js:6,215,443` 使用全局 document 查询；主模块大量使用 ID 绑定 | `PlannerI18n`、`PlannerAuth`、`AppLogger`、`PlannerLearningMeetings`、`PlannerCredentialFields`、`PlannerHealthCheck`、`PlannerModules` |
+| Weather | `src/weather/weather-dashboard.js:3` 定义 mount root 回退查询 | `PlannerI18n` 作为 ctx 缺失时的回退；`PlannerModules` 注册 |
+| Stock | `src/stock/stock-dashboard.js:22` mount root 回退到 document 查询 | `PlannerI18n` 回退；`PlannerModules` 注册；监听语言变更 |
+| Diary | `src/diary/diary.js:7,28,34,36` 同时使用 root 内查询和 document 全局查询 | `PlannerI18n`、`PlannerCompanyContext` 认证回退、`PlannerModules`、`DevelopmentDiary` |
+| Learning Meetings | `src/learning-meetings/learning-meetings.js:11,625-657` 查询全局按钮和工作区节点 | `PlannerI18n`、公开对象 `PlannerLearningMeetings`；监听认证/语言事件 |
+| Language Learning | `src/language-learning/language-workspace.js:54` 通过 document ID 查询 | `PlannerWorkspace` 回退、`LanguageWorkspace` 公开对象、`PlannerModules`；监听工作区事件 |
+| AI Management | `src/ai-management/ai-management-workspace.js:3` 在模块初始化时获取全局 root | `PlannerI18n`、`PlannerWorkspace` 回退、`PlannerModules`；监听语言及 storage 事件 |
+| Company | `src/company/company-context.js:4` root 在 ctx.root 缺失时回退到 document 查询 | `CompanyWebsite` 等域内对象；`PlannerModules`；监听工作区事件 |
+| Repository Management | `src/repository-management/repository-management.js:5` 使用 document ID 查询 | `PlannerI18n`、`PlannerCompanyContext` 认证回退、`PlannerModules`；监听语言/认证事件 |
+| Agent | `src/agent/agent-workspace.js:4` 使用 document ID 查询对话框 | `PlannerModules` 注册；使用独立 Agent API/认证上下文，非主系统 ctx.auth |
+
+### 6.2 平台公共能力
+
+| 平台文件 | 当前定位证据 |
+|---|---|
+| `index.html` | 行 409、544-547、590、604-609 存在全局 DOM 查询/管理员子工作区节点操作；行 1-617 为主页面与内嵌脚本宿主 |
+| `module-registry.js` | 行 43、125 查询 mount；行 103 监听 `planner-workspace-change` |
+| `workspace-shell.js` | 行 12 使用 document ID 查询；行 26 发布 `planner-workspace-change` |
+| `auth-context.js` | 行 52 发布 `planner-cloud-authenticated`；行 56 发布 `planner-auth-change` |
+| `i18n.js` | 行 121、204 查询/绑定语言选择器；行 128、209 发布 `planner-language-change` |
+| `runtime-logs.js` | 行 3 使用 document ID 查询运行日志 UI |
+| `health-check.js` | 行 9 使用 document ID 查询；行 20 绑定健康检查入口 |
+| `credential-fields.js` | 行 5 使用 document ID 查询凭据字段 |
+| `role-control.js` | 行 28 通过 document ID 绑定退出登录按钮 |
+| `entry-flow.js` | 行 4 使用 document ID 查询；行 66 发布 `planner-workspace-entry`；行 88、92 监听登录/认证事件 |
+
+### 6.3 初步观察与限制
+
+- 多个模块虽然通过注册表接收 `ctx.root`，仍保留 document 全局查询或 window 全局回退；不能仅凭注册成功就认定 DOM/服务依赖已隔离。
+- Planner Core 仍直接调用学习会议关闭接口，并承担跨分区存储/备份/同步；其外部依赖需结合具体调用点逐项核对。
+- Company 是一个注册模块，内部 Website/Business/Records 子部分仍需单独检查其域内调用方向和启动顺序。
+- Agent 的独立 API/认证与主系统 ctx 不同，不能将其误记为复用主系统认证。
+- 以上行号基于本轮读取的 main 文件版本；后续代码变更后需重新定位。
+
+### 6.4 下一轮逐项核验
+
+1. 对每个全局对象定位定义点、全部读写/调用点，区分兼容回退和实际主路径。
+2. 对所有 document 查询确认对应 DOM 所属模块、是否可通过 ctx.root 限定，以及管理员 DOM 搬移的生命周期影响。
+3. 补齐 Company 子模块之间的完整调用关系、事件 payload 和启动依赖。
+4. 将本节的初步定位扩展为可审查的逐调用台账后，再评估 G0 的 DOM/global 子项。
