@@ -1,0 +1,30 @@
+// Cache and network access. The storage key and cached format are the same as in the live module.
+import { number } from './stock-text.js';
+
+const API = 'https://kopvznygsqsheibsjjvv.supabase.co/functions/v1/stock-market-api';
+const KEY = 'planner:stock-dashboard:v1';
+export const TTL = 15 * 60 * 1000;
+
+export function cache() {
+  try {
+    const value = JSON.parse(localStorage.getItem(KEY) || 'null');
+    return value && number(value.fetchedAt) && Array.isArray(value.stocks) && value.stocks.length > 0 && value.stocks.length <= 7 && value.stocks.every(stock => Array.isArray(stock.days) && stock.days.length > 0) ? value : null;
+  } catch (_) { return null; }
+}
+function save(value) {
+  const saved = { ...value, fetchedAt: Date.now() };
+  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (_) {}
+  return saved;
+}
+
+export async function request() {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(API, { method: 'GET', headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error('Stock API HTTP ' + response.status);
+    const payload = await response.json();
+    if (!payload.ok || !Array.isArray(payload.stocks) || !payload.stocks.length) throw new Error(payload.error || 'Invalid stock data');
+    return save(payload);
+  } finally { clearTimeout(timer); }
+}
