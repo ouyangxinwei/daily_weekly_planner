@@ -9,3 +9,7 @@
 - [API/RPC/Edge Function 与事件清单](../../docs/architecture/appendices/module-api-inventory.md)
 
 不复制上述报告全文；新增报告保持唯一权威文件，并在此链接。
+
+## 核验进度报告
+- [R0-G0-001 进度报告 01](R0-G0-001-progress-01.md)：首轮静态定位（历史）。
+- [R0-G0-001 进度报告 02](R0-G0-001-progress-02.md)：源码台账、设计对照、剩余缺口与 G0 判断（当前）。

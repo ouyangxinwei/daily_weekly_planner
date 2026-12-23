@@ -144,3 +144,117 @@ Agent、Stock、AI Work Management 三个线上入口文件与当前 main 对应
 - Supabase Auth leaked password protection 当前关闭。
 - 13 张 public 表 RLS enabled but no policy；需结合 Edge Function/service-role 和 SECURITY DEFINER 函数实际调用链评估，不得机械补 policy。
 - 上述均为风险盘点，不构成本次权限修复授权。
+
+
+## 8. 调用与契约台账（2026-12-23，第二轮核验）
+
+- 核验 HEAD：`193075460e709df22dd52bb5d72a4bc2ea82fa62`。
+- 证据分四类：**①源码定义**（仓库函数、SQL）、**②调用代码**（前端）、**③既有部署证据**（[基线报告](../architecture-baseline-2026-12-23.md) §4～§5 的历史快照）、**④线上现状**。本轮只核验了①②；④**全部待核验**。
+
+### 8.1 Planner 与 Diary RPC
+
+统一形式：`POST {url}/rest/v1/rpc/{名称}`，请求头 `apikey`，凭据以 `p_username`、`p_password` 放在请求体中，不带 `Authorization`。
+
+| RPC | 其他参数 | 返回 | 调用位置 |
+|---|---|---|---|
+| `planner_login` | — | boolean | `planner-core.js:378,471` |
+| `planner_get_data` | — | jsonb 快照或 null | `:52`；健康检查 `health-check.js:17` 经 `:511` |
+| `planner_put_data` | `p_data` | true | `:38,53,67` |
+| `planner_diary_create` | `p_date,p_title,p_content,p_category,p_tags,p_duration_min` | diary_entries 行 | `diary.js:30` |
+| `planner_diary_update` | 同上 + `p_id` | diary_entries 行 | `:30` |
+| `planner_diary_delete` | `p_id` | boolean | `:31` |
+| `planner_diary_list_day` | `p_date` | 多行 | `:27` |
+| `planner_diary_list_week` | `p_week_start,p_week_end`（跨度 ≤6 天） | 多行 | `:27` |
+| `planner_diary_search` | `p_keyword,p_category` | 最多 50 行 | `:27` |
+
+- 来源：Planner 见 `docs/supabase-setup.sql`、`docs/migration_V10.2_remove_login_lockout.sql`、`docs/migration_V10.25_sync_overwrite_protection.sql`；Diary 见 `20261121000357`。源码中均为 `SECURITY DEFINER`，授权 anon、authenticated，函数内校验密码。
+- `planner_get_data` 会重建 `_syncMeta.modules`，但只含六个分区，**不含 memo**；客户端用 `_clientSyncMeta` 补足（`planner-core.js:47`）。
+- `planner_put_data` 直接覆盖，没有期望版本参数。客户端写入前会重读比较，但检查与写入不是原子操作。
+- 时长约束不一致：客户端限 0～1440，数据库只要求 ≥0。
+
+### 8.2 company-api
+
+Basic 认证；函数设 `verify_jwt=false`（`supabase/config.toml`），由代码验证。成功返回 `{data, request_id}`，创建返回 201；失败返回 `{error, request_id}`。限流 30 次 / 60 秒 / IP，先限流后认证（`company-api/index.ts:877-884`）。源码行号均指该文件。
+
+| 方法与路径 | 请求 | data | 源码 | 前端调用 |
+|---|---|---|---|---|
+| POST `/auth/verify` | `{}` | `{authenticated, username}` | 879 | `company-website.js:165` |
+| GET `/customers` | limit、offset、q、business_type、status | `{items,total,limit,offset}` | 1002 | Website `:173`；Business `:274` |
+| POST `/customers` | title、business_type、status、data、record_date | 记录 | 1009 | Website `:199` |
+| GET / PATCH / DELETE `/customers/:id` | PATCH 为部分字段 | 记录；删除为 `{deleted}` | 1015、1022、1033 | Website `:229,198,206` |
+| GET `/records` | record_type + 列表参数 | `{items,total,limit,offset}` | 1047 | Business `:266,1068`；Records `:115` |
+| POST `/records` | 公共字段 + 按类型校验的 data | 记录 | 1057 | Business `:1334`；Records `:463` |
+| GET `/records/:id` | — | 记录 | 1064 | 未发现直接调用 |
+| PATCH / DELETE `/records/:id` | 不可改 record_type；file 类型被拒绝 | 记录 / `{deleted}` | 1068、1097 | Business `:1334,1339`；Records `:462,476` |
+| GET `/projects/:id/tasks` | 列表参数 | `{items,total,limit,offset}` | 991 | 仅 Business `:1068`，但**该分支不可达**（任务在前面已返回） |
+| GET `/status-history` | record_id 或 record_type，limit、offset | `{items,total,limit,offset}` | 930 | Business `:67` |
+| GET `/activity-history` | record_id、limit、offset | 同上，合并状态与活动事件 | 910 | Business `:88,462` |
+| POST `/files/upload-url` | parent_record_id、file_name、mime_type、file_size | `{path, upload_url, max_bytes}` | 955 | Records `:529` |
+| POST `/files` | 上述 + path | file 记录 | 959 | Records `:542` |
+| POST `/files/abort` | parent_record_id、path | `{removed, reason?}` | 963 | Records `:546` |
+| GET `/files` | parent_record_id | `{items,total}` | 967 | Records `:499` |
+| GET `/files/:id/download-url` | — | `{url, expires_in:300, file_name}` | 974 | Records `:558` |
+| DELETE `/files/:id` | — | `{deleted}` | 980 | Records `:568` |
+| GET / PUT `/repositories` | PUT `{repositories}` ≤1000 条、≤1 MB | `{repositories, updated_at}` 或 null / `{saved, updated_at}` | 890、894 | `repository-management.js:47-66` |
+| GET / PUT `/learning-meetings` | PUT `{meetings}` ≤1000 条、≤2 MB | `{meetings, updated_at}` 或 null / `{saved, updated_at}` | 900、904 | **无**；③历史快照记录线上 v10 不含该路由 |
+
+- 文件上传为三步：取签名地址 → 浏览器直接 `PUT` 到 Storage（`company-records-workspace.js:534`，带 `apikey`，不带 Basic）→ 登记元数据。服务端核对大小、类型和文件头。
+- 主要错误码：AUTHENTICATION_FAILED 401、ORIGIN_NOT_ALLOWED 403、RECORD_NOT_FOUND / NOT_FOUND 404、METHOD_NOT_ALLOWED 405、RECORD_IN_USE_OR_INVALID_RELATION 409、REQUEST_TOO_LARGE / FILE_TOO_LARGE 413、UNSUPPORTED_MEDIA_TYPE 415、RATE_LIMITED 429、VALIDATION_ERROR 及各 INVALID_* 400、STORAGE_SIGN_FAILED 等 502、DATABASE_UNAVAILABLE / LIST_INCOMPLETE 503。
+- **会议契约已漂移：** 服务端白名单不含 `feeType`（`:293-294`），而客户端记录总是带有该字段（`learning-meetings.js:220`）。按现有源码直接接通会返回 400。
+
+### 8.3 agent-api
+
+Basic 认证，凭据由 Agent 模块单独输入，不经过主系统认证（`agent-workspace.js:6,12`）；请求不带 `apikey`。
+
+| 方法与路径 | 请求 | data | 源码 `agent-api/index.ts` |
+|---|---|---|---|
+| GET `/agent/tasks` | limit、offset | `{items,total,limit,offset}` | 762 |
+| POST `/agent/tasks` | title、description、task_type、target_repository、scope | 任务，201 | 758 |
+| GET `/agent/tasks/:id` | — | 任务 + runs | 766 |
+| POST `/agent/tasks/:id/runs` | `{reason:'manual'}` | 运行 + steps，201 | 770 |
+| GET `/agent/runs/:id` | — | 运行 + steps | 778 |
+| POST `/agent/runs/:id/execute` | `{}` | 执行一步的结果 | 782 |
+| POST `/agent/runs/:id/pause`、`/resume` | `{}` | 运行；resume 为 202 | 789 |
+
+前端只有一个请求封装（`agent-workspace.js:13`），地址写死为同一项目。服务端再调用 GitHub 公共 API 读取提交和目录树。
+
+### 8.4 ai-work-management-api
+
+| 方法与路径 | 请求 | data | 前端调用 |
+|---|---|---|---|
+| GET `/snapshot` | — | `{payload, updated_at}` 或 null | 无 |
+| POST `/snapshot` | `{payload, expected_updated_at}` | `{saved, updated_at}`；版本不符为 409 | 无 |
+
+- 这是仓库内唯一带乐观并发检查的快照接口。
+- **源码契约不匹配：** `credentials()` 返回 `{username, password}`（`index.ts:67`），原样作为参数传给两个 RPC（`:175,188-189`），而 SQL 参数名为 `p_username`、`p_password`（`20261129110041`）。按 PostgREST 的命名参数规则应找不到函数并返回 `DATABASE_REQUEST_FAILED`。这是静态推断，**实际行为待核验**；当前 Web 端不调用，因此不影响现有页面。
+
+### 8.5 限流共用
+
+company-api、agent-api、ai-work-management-api 都以相同算法计算 IP 摘要，并调用同一 `company_consume_ip_rate_limit`（30 次 / 60 秒）。若三者使用同一服务密钥（通常如此，线上待核验），则**共用同一个计数**：使用 Agent 会消耗 Company 的额度。
+
+### 8.6 其他请求
+
+| 请求 | 认证 | 超时 / 失败行为 | 位置 |
+|---|---|---|---|
+| GET `…/functions/v1/stock-market-api` | 无 | 20 秒；回退缓存 | `stock-dashboard.js:3,167-177` |
+| GET `api.open-meteo.com/v1/forecast` | 无 | 10 秒；回退缓存 | `weather-dashboard.js:21` |
+| GET GitHub `commits/main`、`actions/runs` | 无 | 显示失败 | `planner-core.js:345` 与 `health-check.js:18`（重复） |
+| GET GitHub nightly 工作流运行 | 无 | 显示失败 | `planner-core.js:350` |
+| GET `./CHANGELOG*.md`、`./VERSION` | 同源 | 显示失败 | `planner-core.js:344,349` |
+| 同源 GET | — | 网络优先，失败读缓存 | `sw.js:16` |
+
+stock-market-api 响应：`{ok, source, fetchedAt, periodStart, periodEnd, partial, missingSymbols, stocks[], disclaimer}`；stock 含 symbol、name、currency、exchange、latestDate、latestClose、日 / 周涨跌、previousWeekClose、isProvisional、days[]。服务端只允许线上站点来源，内存缓存 10 分钟，上游为 Yahoo 图表接口。
+
+### 8.7 重复封装与认证路径
+
+| 现象 | 位置 |
+|---|---|
+| company-api 请求封装 4 份 | Website `:33`、Business `:42`、Records `:94`、Repository `:47` |
+| RPC 请求封装 2 份 | `planner-core.js:37`、`diary.js:18` |
+| Basic 编码 5 份 | 上述 4 处 + `agent-workspace.js:12` |
+| 全量分页读取 4 份 | `company-record-loader.js:29`、Business `:59,82`、Records `:112` |
+
+- **不经统一认证上下文的带凭据请求：** 只有 Agent。Planner 在登录前用输入框中的凭据调用 `planner_login`，属于登录本身。
+- Company、Diary、Repository Management 通过 `ctx.auth.getAuth()` 取得**明文密码**后自行组装请求。
+- Company 三处和 Repository 都要求项目地址等于写死的常量；Diary 与 Planner 使用用户配置的地址。
+- 前端对 Supabase 的 Company、Diary、Repository、Agent、Planner 请求均未设超时，也不自动重试。

@@ -301,3 +301,24 @@ R0 剩余 G0 核验按[《R0 G0 剩余基线核验执行计划》](./r0-g0-compl
 - 本次只读取 GitHub 文件和提交元数据；未运行构建、测试或页面操作，未写生产数据库，未修改业务代码或部署。
 
 **当前结论不变：** Owner 子项已满足；DOM/global/跨模块调用和字段级数据/API 契约仍未完整，R0 G0 尚未通过。后续按 [R0 G0 剩余基线核验执行计划](r0-g0-completion-plan-2026-12-23.md)继续。
+
+
+## 12. 第二轮源码核验（2026-12-23）
+
+核验 HEAD 为 `193075460e709df22dd52bb5d72a4bc2ea82fa62`；自 `1f98f54` 起业务代码没有变化。本节与前文冲突时，以本节为准；§4、§5 的生产信息仍是当时的历史快照，本轮没有重新核验。
+
+**已补齐（源码范围）：**
+
+- 全局对象、DOM 归属、事件、Company 域内调用：[附件 A §7](appendices/module-dependency-matrix.md)
+- 存储 Key、字段、迁移、备份和仓库 SQL 表结构：[附件 B §8](appendices/data-ownership-inventory.md)
+- API / RPC 请求、响应、错误和调用方：[附件 C §8](appendices/module-api-inventory.md)
+
+**更正：**
+
+- §2.4 的全局对象还应包括 `PlannerDomain`、`PlannerRole`、`PlannerCredentialFields`、`LanguageWorkspace`；`i18n.js:208` 还替换了 `window.confirm`。
+- §3.2 的 `personal-planner:supabase-session:v1` 已确认只有声明，没有读写。
+- §6.1、§6.2 的 Service Worker 缓存名现为 `daily-weekly-planner-v10-73-72-company-select-escape`。
+
+**主要新事实：** 平台认证读取依赖 Planner 的 DOM，并会写入连接配置；AI 工作管理接口的 RPC 参数名与 SQL 不一致（线上行为待核验）；会议云端路由不接受当前客户端的 `feeType` 字段。B1、B2 仍然存在。
+
+**G0 更新：** §8 中两个“部分完成”的子项在源码范围内已满足。但线上函数、RPC、迁移历史和 `planner_sync` 的现状未核验，且会影响后续重构安全，因此 **G0 仍未通过**。缺口、所需权限和设计对照见[进度报告 02](../../01ReCode/reports/R0-G0-001-progress-02.md)。

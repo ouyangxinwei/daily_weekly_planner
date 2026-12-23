@@ -147,3 +147,162 @@ R0 还需从当前代码补齐外语学习、排序偏好、连接配置、备�
 - Planner 整体 JSON 是七分区导出格式；当前没有整体导入。
 - 外语学习、AI 工作管理、学习会议各自有独立 JSON/ICS 迁移方式，不属于 Planner 七分区。
 - 学习会议、AI 工作管理的云端表/接口虽存在于仓库或 Supabase，但当前 Web 客户端使用本地数据；不得据此擅自启用云同步或清理遗留资源。
+
+
+## 8. 字段级存储台账（2026-12-23，第二轮核验）
+
+- 核验 HEAD：`193075460e709df22dd52bb5d72a4bc2ea82fa62`。依据为实际读写代码，未读取任何真实用户数据。
+- 本节补齐 §3、§4、§7 中的字段级缺口；数据库结构来自**仓库 SQL**，不代表当前线上状态。
+
+### 8.1 Planner 七分区
+
+Owner：Planner。七个 Key 见 §2，定义于 `planner-core.js:4`，字段结构相同。
+
+**分区状态**（`planner-domain.js:327-360`）
+
+| 字段 | 类型 | 必填 / 默认 | 规则 |
+|---|---|---|---|
+| `schemaVersion` | number | 必填 | 必须为 1，否则整份拒绝 |
+| `categories` | string[] | 默认为各分区预设 | 每项 ≤30 字，忽略大小写去重 |
+| `plans` | object[] | 必填 | 任一记录无效则整份拒绝 |
+| `completions` | object | 必填 | 值必须为 boolean；键：plan、organize 为 `id\|period\|periodKey`，其余为 `id\|分区`（`:33-40`） |
+| `trash` | object[] | 可选 | `{plan, deletedAt, completions}`；保留 30 天（`:68,114`） |
+
+**计划记录**（`planner-domain.js:270-290`）
+
+| 字段 | 类型 | 必填 / 默认 | 约束 |
+|---|---|---|---|
+| `id` | string | 必填 | 导入时不允许重复 |
+| `title` | string | 必填 | ≤100 |
+| `note` | string | `''` | ≤500 |
+| `referenceUrl` | string | `''` | ≤2048 |
+| `period` | string | 必填 | daily、daily_random、weekly、weekly_random、monthly、monthly_random、yearly |
+| `category` | string | 第一个分类 / 未分类 | 不在分类表内时回退 |
+| `status` | string | 待处理 | 待处理、进行中、已完成 |
+| `priority` | number | 1 | 整数 1～5 |
+| `dueAt` | string | `''` | `YYYY-MM-DDTHH:mm` |
+| `notifiedFor`、`archivedAt` | string | `''` | |
+| `cycleId` | string | 仅随机周期 | |
+| `createdAt`、`updatedAt` | string | 当前时间 | ISO |
+| `memoSourceModule`、`memoSourcePeriod` | string | `''` | 备忘来源 |
+
+规范化会**丢弃所有未列出的字段**，这是 B1 的根源。
+
+| 行为 | 代码 | 说明 |
+|---|---|---|
+| 读取 | `planner-core.js:76,77` | 坏数据保留原文，内存用空状态，并锁定该分区写入 |
+| 写入 | `:103` | 先写同步时间再写数据，失败回滚同步时间 |
+| 移动 | `:254-290` | 直接写目标 Key（`:276`），**不更新目标同步时间（B2）**；目标取自 `moduleCache` 或规范化结果（`:266-272`，B1） |
+| 整体下载 | `:65` | 写七个 Key，失败时回滚全部 |
+| 迁移 | `:82-99` | “工作”分类改为“未分类” |
+| 过期清理 | `:104` | 随机周期到期后永久删除，不进回收站 |
+| 未启用的迁移 | `:53,81` | 一星转备忘的本地与云端迁移函数没有调用方 |
+
+**备份**
+
+| 格式 | 结构 | 导出 / 导入 |
+|---|---|---|
+| 单分区 | 分区状态 + `moduleType`、`appVersion`、`exportedAt` | 导出 `:105`；导入 `:180-181`：≤2 MB、≤5000 计划、≤5000 回收项、≤100000 完成记录；校验 `moduleType`；整份替换。Plan 接受缺少 `moduleType` 的旧文件 |
+| 整体 | `{app:'manman-planner', backupType:'full', backupVersion:1, appVersion, exportedAt, modules}` | 只有导出（`:106-107`）；任一分区无效即取消 |
+| 云端快照 | Plan 状态在顶层；另有 `work`、`language`、`organizer`、`results`、`future`、`memo`、`_memoMigrationVersion`、`_syncMeta`、`_clientSyncMeta`（`:59`） | 上传、下载都要先确认，并在写入前重新读取比较（`:51`） |
+
+注意：分区 `organize` 在云端快照中的字段名为 `organizer`。
+
+### 8.2 Planner 与平台的偏好、状态
+
+| Key | 结构 | 读写位置 | 归属 |
+|---|---|---|---|
+| `personal-planner:sync-meta:v1` | `{schemaVersion:1, modules:{七分区: ISO\|null}}` | `planner-core.js:43-46` | Planner |
+| `personal-planner:memo-migration:v1` | `'1'` | 写：整体下载 `:65`；读：未被调用的 `:81` | Planner |
+| `personal-planner:active-module:v1` | 分区名 | `:100,511` | Planner 导航 |
+| `personal-planner:sort-mode:v1` | priority-desc、default、title、created-desc、created-asc | `:70,465` | Planner 偏好 |
+| `personal-planner:theme:v1` | light、dark（默认 dark） | `:23-24` | 平台偏好，由 Planner 读写 |
+| `personal-planner:supabase-config:v1` | `{url, key}`（公开客户端 key） | `:32-33`；写入由 `:36,471` 触发 | 平台连接配置，由 Planner 读写 |
+| `personal-planner:supabase-session:v1` | — | 仅声明，**全仓无读写**；可判定为遗留常量 | — |
+| `personal-planner:active-workspace:v1` | plan、language、company、ai | `workspace-shell.js:10,24`；`index.html:99` 首屏读取 | 平台导航 |
+| `personal-planner:language:v1` | zh、en、ja | `i18n.js:3,126,203` | 平台偏好 |
+| `planner:user_role` | personal、admin | `role-control.js:5-23`；`index.html:99` 首屏读取 | 平台界面模式，不是权限 |
+| `personal-planner:runtime-log-settings:v1` | `{debugEnabled}` | `logger.js:156,234` | 平台日志 |
+
+七个业务 Key 还会被健康检查只读访问（`health-check.js:14`），Key 名由 Planner 传入。
+
+**运行日志**：IndexedDB `manman-planner-runtime-logs` v1，对象仓库 `entries`（keyPath `id`；索引 createdAt、level、module、executionId；`logger.js:4-6,56-66`）。字段：id、createdAt、timestamp、level、module、functionName、phase、result、executionId、spanId、parentSpanId、durationMs、appVersion、message、details（`:95-111`）。写入前脱敏（`:25-53`）；保留 30 天且最多 10000 条；不可用时改存内存 200 条。可导出 JSON / CSV，不提供导入。
+
+未发现 `sessionStorage` 或 Cookie 使用。Cache Storage 只由 `sw.js` 使用。
+
+### 8.3 其他模块的本地数据
+
+**外语学习** — `personal-language-study-workspace:v1`，schema 2（`language-workspace.js:6-17,62`）
+
+| 部分 | 字段 |
+|---|---|
+| 顶层 | `schemaVersion`、`items[]`、`records[]`、`notes[]`、`settings{activeTab, toeic?{picks}}` |
+| item（`:101-126`） | `id`（必填）、`title`（≤160，默认未命名内容）、`language`（≤30，其他）、`type`（vocabulary、grammar、reading、listening、question、other）、`category`（≤60，未分类）、`unit`（≤60）、`level`（≤30）、`prompt`、`answer`、`options[]`、`notes`、`status`（not_started、learning、completed、review、mastered）、`lastStudiedAt\|null`、`createdAt`、`updatedAt`、`exam?{set,test,part,number,groupStart?,groupEnd?}` |
+| record（`:128`） | `id`、`itemId`、`title`、`language`、`type`、`action`、`status`、`at` |
+| note（`:134`） | `id`、`itemId`、`text`（≤3000）、`createdAt`、`updatedAt` |
+
+- item、record 保留未知字段。无效 note 会被静默过滤；无效 item 或 record 使整份拒绝。
+- V1→V2（`:140-187`）：先把原文存入 `…:pre-v2-backup`，再写入；失败时进入只读并可导出原文。
+- 导出 `:755`；导入 `:762`：≤5 MB，校验 `moduleType:'language-workspace'`，整份替换，写入失败回滚。
+
+**AI 工作管理** — `planner:ai-work-management:v1`，schema 2（`ai-management-workspace.js:14-24`）
+
+- 顶层：`schemaVersion`、`updatedAt`、`categories[]`、`tools[]`。
+- tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`、`voiceSupport`（yes、no、pending）、`note`、`rating`（null 或 1～5 整数）、`visible`、`clickCount`、`lastClickedAt|null`、`createdAt`、`updatedAt`。
+- Key 不存在时写入 10 条预设工具，页面加载即执行（`:20`）。坏数据进入只读。
+- V1→V2 会移除 `accounts` 并直接覆盖原 Key，**没有迁移前备份**。
+- 备份 `{format:'planner-ai-work-management-backup', formatVersion:1, exportedAt, data}`（`:22`）；导入 ≤5 MB，按 id 合并；数据不可读时可整份恢复（`:23-24`）。
+
+**学习会议** — `planner:learning_meetings`（`learning-meetings.js:8,193-270`）
+
+- 裸 JSON 数组，**没有 schemaVersion 和外层结构**。
+- 字段：`id`、`title`（必填 ≤300）、`startDate`（必填）、`startTime`、`endDate`、`endTime`、`location`（≤500）、`cost`（≤200）、`feeType`（unknown、free、paid）、`description`（≤5000）、`url`（http/https ≤2000）、`region`（tokyo、yokohama、online、other）、`format`（offline、live、recorded、hybrid）、`reminderMinutes`（0～10080，默认 15）、`createdAt`、`updatedAt`。
+- 坏数据不覆盖原文，只允许导入恢复。JSON 导出为裸数组（`:277`）；导入（`:393`）为追加，按 `title|startDate` 去重，任一记录无效即全部取消。ICS 仅导出（`:321-356`）。
+
+**缓存**
+
+| Key | 结构 | TTL |
+|---|---|---|
+| `planner:weather-dashboard:v2` | `{fetchedAt:number, data:[2 城市]}` | 10 分钟；请求失败时显示旧缓存（`weather-dashboard.js:3,11-12,22`） |
+| `planner:stock-dashboard:v1` | 行情响应 + `fetchedAt`（毫秒） | 15 分钟（`stock-dashboard.js:4-5,41-51`） |
+
+Diary、Company、Repository Management、Agent 没有本地持久化。Company 有内存缓存（15 秒 / 60 秒，`company-business.js:27-28`）；Agent 凭据只存内存。
+
+### 8.4 多标签页与共享存储
+
+- 只有 AI 工作管理监听 `storage`。Planner、外语学习、学习会议均为整份覆盖写入，且不监听变化：两个标签页同时编辑时，后写者会覆盖先写者。
+- 本地没有两个业务模块写同一个 Key 的情况。健康检查只读 Planner Key。
+- 服务端 `company_records` 由 Website、Business、Records 三部分共用，以 `record_type` 区分。
+
+### 8.5 服务端数据（仓库 SQL 定义）
+
+| 表 | 定义 | 主要结构 | 访问方式 |
+|---|---|---|---|
+| `planner_credentials` | `docs/supabase-setup.sql` | username（限定单账号）、password_hash、created_at | 仅 RPC |
+| `planner_cloud_data` | 同上 | username、data jsonb、updated_at | `planner_get_data` / `planner_put_data` |
+| `diary_entries` | `20261121000357` | id、user_id、date、title（1～200）、content、category、tags[]、duration_min（≥0）、created_at、updated_at | 6 个 `planner_diary_*` |
+| `company_records` | `20261120032536` | id、owner_username、record_type（7 种）、business_type、title（1～300）、status、parent_record_id、related_record_ids[]、amount numeric(20,6)、currency、record_date、due_date、data jsonb、schema_version、created_at、updated_at | `company_*` RPC，仅 service_role |
+| `company_api_rate_limits` | `20261120032938` | ip_hash、window_started_at、request_count、updated_at | `company_consume_ip_rate_limit` |
+| `company_record_status_history` | `20261124120058` | record_id、record_type、old_status、new_status、changed_at | 触发器写入，RPC 读取 |
+| `company_record_activity_history` | `20261124223414` | record_id、record_type、record_title、action、changed_fields[]、occurred_at | 触发器写入，RPC 读取 |
+| `repository_cloud_data` | `20261126100000` | username、repositories jsonb（≤1000）、updated_at | company-api |
+| `learning_meetings_data` | `20261127090000` | username、meetings jsonb（≤1000）、updated_at | company-api；Web 端不调用 |
+| `agent_tasks`、`agent_task_runs`、`agent_run_steps` | `20261128112330`、`20261128112419` | 任务、运行、步骤 | agent-api（service_role 直接读写表） |
+| `ai_work_management_data` | `20261129110041` 及后两次迁移 | username、payload jsonb（≤5 MB）、updated_at | ai-work-management-api；Web 端不调用 |
+| `planner_sync` | **仓库没有建表 SQL，也没有代码引用** | 历史文档记载为旧同步表 | 待核验 |
+
+- 以上仓库 SQL 建表均启用 RLS 并收回客户端直接访问权限。
+- Storage：`company-documents`，私有，10 MB，12 种 MIME（`20261121090000`）。对象路径为 `父记录 id/随机 UUID`。
+- `company_records.data` 按类型：customer `{contact_name,email,phone,website,address,notes}`；project `{description,progress_mode,progress_percent,manual_progress_percent}`；task `{description}`；follow_up `{customer_id,project_id,project_title,method,outcome,next_follow_up_date,notes}`；transaction `{customer_id,project_id,project_title,direction,category,notes}`；document `{customer_id,project_id,project_title,document_type,document_number,notes}`；file `{file:{bucket,path,fileName,mimeType,fileSize,uploadedAt}}`。来源：`company-website.js:191`、`company-business.js:1321-1331`、`company-records-workspace.js:437-456`、`company-api/index.ts:746-755`。
+- Planner 的表和 RPC 只存在于 `docs/*.sql`，不在 `supabase/migrations/`；两份 `agent_core_tables` 迁移重复建同一组表，第二份使用 `if not exists`。只执行迁移目录不能重建完整数据库。
+
+### 8.6 同源独立页面的存储
+
+| 页面 | 存储 |
+|---|---|
+| `88WordGame/visual-demo.html:38` | LocalStorage `pixelHero.techDemo.v02` |
+| `testnisa-lab/js/indexeddb.js:1` | IndexedDB `testnisa-technical-lab` v2 |
+| `testnisa-lab/js/wiki.js:3` | IndexedDB `testnisa-wiki-lab` v1 |
+| `99aiweb/` | 未发现持久化 |
+
+均不属于主应用业务数据。

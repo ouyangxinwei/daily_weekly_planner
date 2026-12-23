@@ -12,4 +12,8 @@
 ## 状态
 提案 → 待批准 → 已批准/待开始 → 进行中 → 待审核 → 待人工验收 → 已完成；阻塞项明确标记，不以伪完成绕过门禁。
 
-## 当前进行中的只读任务\n\n- [R0-G0-001｜补齐重构前真实代码基线证据](R0-G0-001.md)：项目所有者已同意继续 R0 G0 只读核验；不包含任何代码重构、缺陷修复、测试/构建、生产写入或部署授权。\n\n当前没有已获批的代码迁移任务。R0–R7 和 G0 状态以 [V2.1 实施任务书](../../docs/implementation/slowly-planner-v2-refactoring-taskbook.md) 与 [R0 报告](../../docs/architecture/architecture-baseline-2026-12-23.md) 为准。
+## 当前进行中的只读任务
+
+- [R0-G0-001｜补齐重构前真实代码基线证据](R0-G0-001.md)：项目所有者已同意继续 R0 G0 只读核验；不包含任何代码重构、缺陷修复、测试/构建、生产写入或部署授权。源码侧核验已完成，G0 未通过，等待生产只读核验授权。
+
+当前没有已获批的代码迁移任务。R0–R7 和 G0 状态以 [V2.1 实施任务书](../../docs/implementation/slowly-planner-v2-refactoring-taskbook.md) 与 [R0 报告](../../docs/architecture/architecture-baseline-2026-12-23.md) 为准。
