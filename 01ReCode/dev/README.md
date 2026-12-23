@@ -28,8 +28,8 @@
 | Diary | 完成 | 未测试 | 拆为入口、接口、页面、日期；编辑弹窗由模块生成；去掉无人使用的 `window.DevelopmentDiary` |
 | Repository Management | 完成 | 未测试 | 拆为入口、接口、数据规则、页面、文案 |
 | Agent | 完成 | 未测试 | 拆为入口、接口、页面；仍使用独立登录 |
-| AI Management | 未开始 | — | |
-| Learning Meetings | 未开始 | — | |
+| AI Management | 完成 | 未测试 | 拆为入口、数据规则、页面；保存失败时统一回滚 |
+| Learning Meetings | 完成 | 未测试 | 拆为入口、数据规则、日历导出、页面、状态、文案；`closeWorkspace()` 仍供 Planner 调用 |
 | Language Learning | 未开始 | — | |
 | Company | 未开始 | — | |
 | Planner | 未开始 | — | 存储层须等 B1、B2 修复 |
@@ -42,10 +42,18 @@
 - Diary：日 / 周视图、搜索、分类、新增、编辑、删除、输入校验；切换到其他模块时退出日记；登录状态变化后重新读取。
 - Repository Management：读取、新增、编辑、删除、清空、导入预览与合并、导出；管理员页面内打开和关闭。
 - Agent：连接、创建任务、创建 / 执行 / 暂停 / 恢复 Run；关闭后密码被清除；管理员页面内打开和关闭。
+- AI Management：首次使用的预设工具、新增、编辑、删除、评分、隐藏、排序、筛选、点击次数；导出、合并导入、坏数据恢复；两个标签页同时打开。
+- Learning Meetings：新增、编辑、删除、清空、筛选；JSON 导入导出、`.ics` 导出、AI 解析导入；坏数据时不覆盖原文；与日记、Planner 分区之间切换。
 - 写入类测试使用测试数据，不对真实云端数据做清空或批量导入。
+
+## 有意修正的显示问题
+
+- AI Management：导入确认框原来会直接显示 `\n` 字样，改为正常换行。
 
 ## 沿用的既有问题（本次未改）
 
 - Stock：离线显示旧缓存时切换语言，状态会变成“行情已更新”。
 - Diary：会绑定所有 `module-`、`workspace-` 开头的按钮，已集中到 `bindNavigation()`。
+- AI Management：旧版（schema 1）数据升级时直接覆盖，没有先备份。
+- Learning Meetings：数据没有版本号；两个标签页同时编辑会互相覆盖。
 - Repository Management：保存时覆盖整份云端清单，两处同时编辑会互相覆盖。
