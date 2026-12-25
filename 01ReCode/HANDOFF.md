@@ -152,3 +152,14 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 不改变 API 路径、请求方法、认证方式、PUT 整体覆盖语义、请求/响应业务字段或云端数据。
 - 未调用远程 API、未测试、未构建；未接触数据库或真实业务数据。
 - 后续继续检查其他模块的成功响应解析与静默错误；涉及接口契约、数据格式和存储行为的变更仍不擅自处理。
+
+
+## 0.7 最新交接（WP-01c 独立开发宿主页与 Planner Core，2026-12-25）
+
+- 项目所有者明确要求：直接按未完成顺序连续开发，尽量一次完成更多代码；本阶段不执行测试、构建、发布。
+- 新增 `dev/index.html`，复制正式页面的结构、挂载点、对话框、内联管理导航和样式引用；外部脚本统一由 `dev/src/platform/app-bootstrap.js` 顺序动态导入。
+- 新增 `dev/src/platform/app-bootstrap.js`，按正式页面当前顺序依次加载 Platform、Weather、Stock、Planner Domain、Planner Core、Diary、Repository Management、Role Control、Entry Flow、Learning Meetings、Agent、AI Management、Language Learning、Company。
+- 新增 `dev/src/planner/planner-core.js`，迁入完整 Planner Core 原实现。开发副本禁用 Service Worker 注册，VERSION 路径指向仓库根目录。
+- `dev/index.html` 是独立开发预览入口，不代表已可运行；本批没有测试、构建或浏览器验证。
+- 正式 `index.html`、`src/planner/planner-core.js`、`sw.js`、缓存清单和发布配置均未修改。Planner 存储/云同步/备份/认证逻辑本批只是迁入，不代表重构完成；B1/B2 门禁保持。
+- 下一步：继续把 Planner Core 中纯展示/DOM 代码与纯规则边界逐步分离；再补齐模块间导航/生命周期整合；所有存储、同步和认证相关行为只做只读梳理，不擅自改契约。
