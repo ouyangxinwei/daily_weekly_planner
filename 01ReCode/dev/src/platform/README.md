@@ -28,3 +28,12 @@
 - `bootstrap.js` 依次加载 i18n、logger、运行日志面板、健康检查，保持旧宿主页加载顺序。
 - 当前仅供 Recode 宿主页后续接入；不得与根目录原脚本同时加载。正式入口、`index.html`、`sw.js` 和缓存清单均未修改。
 - 状态：代码已写入，**未测试、未构建、未接入正式页面**。动态加载时序、页面 DOM 兼容性及 ES module 执行环境待后续统一验证。
+
+
+## WP-04a｜宿主启动诊断
+
+- `app-bootstrap.js` 保留既有模块导入顺序，增加逐步骤加载记录和顶层启动状态。
+- 开发宿主诊断接口：`window.PlannerRecodeBootstrap.getStatus()`、`getSteps()`。
+- 状态变化事件：`recode-bootstrap-state`；事件 detail 为冻结快照。
+- 诊断仅用于 Recode 开发宿主，不改变业务模块 API 或初始化顺序。
+- 未测试、未构建、未运行页面；不可据此认定启动流程已验证。
