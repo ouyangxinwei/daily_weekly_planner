@@ -193,3 +193,13 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 正式 Planner Core 保持只读；开发副本未测试、未构建、未运行页面。
 - 报告：[WP-06c｜Planner 日期格式化纯函数抽离](reports/WP-06c-planner-formatters.md)。
 - 下一步：继续梳理 Planner Core 的纯展示辅助函数，优先提取不依赖 DOM/存储/认证的格式化和视图模型；复杂渲染与持久化继续留在 Core，B1/B2 门禁不变。
+
+
+## 1.1 最新交接（WP-03d / WP-06d，2026-12-25）
+
+- WP-03d：模块注册表增加注册、启动、失败、最近动作时间和最近错误摘要；`PlannerModules.list()` 仅追加诊断字段，原字段保持不变，不暴露 ctx 或凭据。
+- WP-06d：Planner Core 删除重复 `escapeHtml()`，复用既有 `platform/shared/html.js`；调用点不变，转义规则保持一致。
+- 两项均仅修改 `01ReCode/dev/`；不涉及业务数据、存储、同步、认证、备份、迁移、API 契约或正式入口。
+- 未测试、未构建、未运行页面。
+- 报告：[WP-03d / WP-06d｜模块生命周期诊断与 Planner HTML 转义复用](reports/WP-03d-06d-module-lifecycle-and-html-reuse.md)。
+- 下一步：继续完善模块映射与依赖边界文档，并静态识别业务模块内可复用的纯函数；涉及真实数据和契约的部分继续保持只读。
