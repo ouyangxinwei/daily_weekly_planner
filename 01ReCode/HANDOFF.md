@@ -313,3 +313,13 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - Stock View 移除本地 `el(tag, className, value)` helper，改为导入 `platform/shared/dom.js` 的 `createElement` 并沿用 `el` 调用名。
 - 保持 tag、className、动态文本 textContent、节点追加顺序与渲染逻辑；不改行情、缓存、计算、货币/百分比/日期格式或 API。
 - 正式源码保持只读；未测试、未构建、未运行页面、未发布。报告：[WP-03h](reports/WP-03h-stock-view-shared-dom-reuse.md)。
+
+
+## 2.4 最新交接（WP-03i Company 共享 DOM 工厂复用，2026-12-25）
+
+- `dev/src/company/shared/company-dom.js` 的 `el(tag, className, text)` 现委托 `platform/shared/dom.js` 的 `createElement()` 创建节点，保留 Company 原 helper 接口。
+- 文本赋值仍由 Company wrapper 执行，保留 `undefined` 不赋值、`null` 转空字符串及其他值按 DOM `textContent` 规则转换的语义；Company 的 button、option、formField 等调用点不变。
+- 不合并 Company 专用日期/locale/表单逻辑；不改业务规则、数据/API、认证或存储。
+- 仅修改 `01ReCode/dev/src/company/shared/company-dom.js` 与配套报告/索引；未测试、未构建、未运行页面、未发布。
+- 报告：[WP-03i](reports/WP-03i-company-shared-dom-factory-reuse.md)。
+- 下一步：继续完成 Company 子模块静态消费者核对与可复用能力检查，再推进 Planner 非存储展示逻辑和 WP-00 目录映射。
