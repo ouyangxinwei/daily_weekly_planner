@@ -39,3 +39,5 @@
 - [WP-04c：跨模块全局 API 与兼容调用映射](WP-04c-cross-module-api-map.md)
 
 - [WP-06g：Planner 版本履历解析与问候文案纯函数抽离](WP-06g-planner-release-and-greeting-formatters.md)
+
+- [WP-06h：Planner 模块显示名称抽离](WP-06h-planner-module-display-labels.md)
