@@ -1,4 +1,5 @@
 // Markup only: page shell, dialog and entry templates.
+import { escapeHtml as esc } from '../platform/shared/html.js';
 const CATEGORIES = { tech: '技术', invest: '投资', language: '语言', life: '生活', other: '其他' };
 
 const SHELL = `
@@ -29,10 +30,6 @@ export function mountDialog() {
   dialog.innerHTML = DIALOG;
   document.body.append(dialog);
   return dialog;
-}
-
-function esc(value) {
-  return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 function entryHtml(entry, t) {

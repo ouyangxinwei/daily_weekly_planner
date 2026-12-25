@@ -1,8 +1,8 @@
 // company-api /repositories access. PUT replaces the whole list, as in the live module.
 // Not reported (user or account states): not signed in, wrong project, AUTHENTICATION_FAILED, VALIDATION_ERROR.
+import { basicToken } from '../platform/shared/basic-auth.js';
+import { PROJECT_URL } from '../platform/shared/project.js';
 const API='/repositories';
-const PROJECT_URL='https://kopvznygsqsheibsjjvv.supabase.co';
-function basicToken(user,pass){const bytes=new TextEncoder().encode(user+':'+pass);let binary='';bytes.forEach(b=>binary+=String.fromCharCode(b));return btoa(binary)}
 
 export function createRepositoryApi({auth,reportError:report}){
 async function cloudRequest(method,body){

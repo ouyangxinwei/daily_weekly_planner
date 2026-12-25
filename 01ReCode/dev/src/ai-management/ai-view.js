@@ -1,11 +1,11 @@
 // HTML templates only. Every function returns a string; stored values are escaped here.
+import { escapeHtml as esc } from '../platform/shared/html.js';
 import { allCategories, safeUrl, visibleTools } from './ai-data.js';
 
 let i18n = null;
 export function setI18n(api) { i18n = api; }
 export const tr = text => i18n?.t(text) || text;
 
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function date(value) {
   const parsed = value ? new Date(value) : null;

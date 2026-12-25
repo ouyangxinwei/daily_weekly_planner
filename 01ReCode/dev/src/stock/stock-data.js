@@ -1,7 +1,8 @@
 // Cache and network access. The storage key and cached format are the same as in the live module.
+import { functionUrl } from '../platform/shared/project.js';
 import { number } from './stock-text.js';
 
-const API = 'https://kopvznygsqsheibsjjvv.supabase.co/functions/v1/stock-market-api';
+const API = functionUrl('stock-market-api');
 const KEY = 'planner:stock-dashboard:v1';
 export const TTL = 15 * 60 * 1000;
 

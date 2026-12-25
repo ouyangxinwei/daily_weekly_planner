@@ -1,4 +1,5 @@
 // Markup only.
+import { escapeHtml as esc } from '../platform/shared/html.js';
 const SHELL=`
   <div class="dialog-inner">
     <div class="dialog-head">
@@ -61,7 +62,6 @@ const SHELL=`
 // index.html only needs the empty dialog; markup that already exists is reused.
 export function mountShell(dialog){if(!dialog.querySelector('#agent-status'))dialog.innerHTML=SHELL;}
 
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function taskListHtml(items){
  return items.length?items.map(t=>'<article class="agent-task-item"><div><strong>'+esc(t.title)+'</strong><small>'+esc(t.target_repository)+' · '+esc(t.status)+'</small></div><div class="agent-task-actions"><button class="secondary" data-agent-run="'+esc(t.id)+'">创建 Run</button><button class="secondary" data-agent-detail="'+esc(t.id)+'">详情</button></div></article>').join(""):'<p class="agent-empty">还没有任务。</p>';
 }

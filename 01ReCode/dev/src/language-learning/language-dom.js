@@ -1,11 +1,12 @@
 // Small page helpers shared by the views and the entry module.
+import { escapeHtml } from '../platform/shared/html.js';
 import { STATUS } from './language-model.js';
 
 let root = null;
 export function setRoot(element) { root = element; }
 export function getRoot() { return root; }
 export const $ = id => root.querySelector('#' + id);
-export const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export const esc = escapeHtml;
 export const fmtDate = v => v ? new Date(v).toLocaleDateString() : '';
 export const fmtTime = v => v ? new Date(v).toLocaleString() : '';
 export function statusBadge(s) { return '<span class="lw-state ' + esc(s) + '">' + esc(STATUS[s] || STATUS.not_started) + '</span>'; }

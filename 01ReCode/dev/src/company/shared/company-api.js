@@ -1,14 +1,10 @@
 // The one place that talks to the company-api Edge Function.
+import { basicToken } from '../../platform/shared/basic-auth.js';
+import { PROJECT_URL, functionUrl } from '../../platform/shared/project.js';
 import { auth, reportApiError, reportError } from './company-context.js';
 
-export const PROJECT_URL = 'https://kopvznygsqsheibsjjvv.supabase.co';
-const API_URL = PROJECT_URL + '/functions/v1/company-api';
-
-function basicToken(username, password) {
-  let binary = '';
-  for (const byte of new TextEncoder().encode(username + ':' + password)) binary += String.fromCharCode(byte);
-  return btoa(binary);
-}
+export { PROJECT_URL };
+const API_URL = functionUrl('company-api');
 
 // Creates request(path, method, body) for one part.
 //   part      prefix of the reported action, e.g. 'website' -> 'website-get'
