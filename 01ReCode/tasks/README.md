@@ -59,3 +59,5 @@
 - **WP-03c｜Repository Management API 响应处理：代码已调整，未测试**。仅明确处理无效成功响应，不改变请求或数据契约。
 
 - **WP-01c｜独立 Recode 宿主页与 Planner Core：代码已写入，未测试**。新增 `dev/index.html`、`dev/src/platform/app-bootstrap.js`、`dev/src/planner/planner-core.js`；完整记录见 [WP-01c 报告](../reports/WP-01c-recode-host-and-planner-core.md)。
+
+- **WP-06b｜Planner Domain 职责拆分：代码已写入，未测试**。新增四个职责模块并保留 planner-domain.js 聚合出口；见 [WP-06b 报告](../reports/WP-06b-planner-domain-split.md)。
