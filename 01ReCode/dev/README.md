@@ -130,3 +130,14 @@
 
 - 健康检查结果列表的节点创建改为复用 Platform `shared/dom.js` 的 `createElement()`，保留本地 wrapper 的 class/text 赋值语义。
 - 检查执行顺序、只读数据检查、Supabase、IndexedDB、Service Worker、GitHub Actions 与日志行为未调整。未测试、未构建、未运行页面。详见 [WP-02d 报告](../reports/WP-02d-health-check-shared-dom-reuse.md)。
+
+
+## Project Hub｜独立项目管理页面（PH-01）
+
+- 正式设计：[Project Hub v1.0](../design/project-hub/project-hub-design-v1.0.md)。
+- 入口：`dev/project-hub.html`；`dev/index.html` 个人导航新增 Project Hub 链接。
+- 模块目录：`dev/src/project-hub/`。
+- 当前已有：独立页面、项目注册 service、LocalStorage adapter、运行时校验、zh/en/ja 文案、项目列表/筛选/新建/编辑/归档/恢复、JSON 导入导出入口、响应式样式。
+- 数据 Key：`planner:project-hub:registry:v1`，与 Planner 原有存储隔离。
+- 不接入 Planner Core 的 MODULE_KEYS/moduleCache/switchModule，不扩展 workspace enum，不接入云同步或 GitHub 自动建仓。
+- 状态：代码已写入，未测试、未构建、未运行页面；以 [PH-01 进度报告](../reports/PH-01-project-hub-progress-01.md) 为准。
