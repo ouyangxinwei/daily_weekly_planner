@@ -1,8 +1,9 @@
 // Workspace switching. Keeps <html data-workspace>, the switch buttons and the saved choice in step,
 // and announces changes with 'planner-workspace-change'. The inline boot script of the host page
 // restores the attribute before first paint.
+import { WORKSPACES } from './shared/workspaces.js';
+
 const WORKSPACE_KEY = 'personal-planner:active-workspace:v1';
-const WORKSPACES = ['plan', 'language', 'company', 'ai'];
 
 const known = value => (WORKSPACES.includes(value) ? value : 'plan');
 const button = id => document.getElementById('workspace-' + id);

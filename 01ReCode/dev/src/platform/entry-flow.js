@@ -24,6 +24,7 @@ let selectedRole = 'personal';
 
 // Temporary diagnostics. They deliberately exclude account names, passwords and connection settings.
 function diagnose(stage, details = {}) {
+  if (window.__PLANNER_ENTRY_DEBUG__ !== true) return;
   console.info('[Planner Entry Diagnostic]', {
     stage, at: new Date().toISOString(), pathname: window.location.pathname,
     visibilityState: document.visibilityState, selectedRole,
@@ -33,13 +34,18 @@ function diagnose(stage, details = {}) {
   });
 }
 
+function setText(id, value) {
+  const node = $(id);
+  if (node) node.textContent = value;
+}
+
 function showEntry(reason = 'unspecified') {
   diagnose('show-entry-before', { reason });
-  gate.hidden = false;
-  chooser.hidden = false;
+  if (gate) gate.hidden = false;
+  if (chooser) chooser.hidden = false;
   if (login) login.hidden = true;
   window.PlannerCredentialFields?.clearLoginForm();
-  app.hidden = true;
+  if (app) app.hidden = true;
   diagnose('show-entry-after', { reason });
 }
 
@@ -47,14 +53,14 @@ function showLogin(role, event) {
   window.PlannerCredentialFields?.ensureLoginForm();
   selectedRole = role;
   window.PlannerRole?.setRole(role);
-  gate.hidden = false;
-  chooser.hidden = true;
+  if (gate) gate.hidden = false;
+  if (chooser) chooser.hidden = true;
   if (login) login.hidden = false;
-  app.hidden = true;
+  if (app) app.hidden = true;
   const text = ENTRY_TEXT[role];
-  $('login-entry-title').textContent = text.title;
-  $('login-entry-description').textContent = text.description;
-  $('gate-submit').textContent = text.submit;
+  setText('login-entry-title', text.title);
+  setText('login-entry-description', text.description);
+  setText('gate-submit', text.submit);
   diagnose('show-login', { isTrusted: event?.isTrusted ?? null, triggerId: event?.currentTarget?.id || null });
   $('gate-username')?.focus();
 }
@@ -66,12 +72,11 @@ function enterWorkspace(event) {
     return;
   }
   if (selectedRole === 'admin') delete document.documentElement.dataset.workspace;
-  const tagline = $('brand-tagline');
-  if (tagline) tagline.textContent = ENTRY_TEXT[selectedRole].tagline;
-  gate.hidden = true;
+  setText('brand-tagline', ENTRY_TEXT[selectedRole].tagline);
+  if (gate) gate.hidden = true;
   if (login) login.hidden = true;
   window.PlannerCredentialFields?.clearLoginForm();
-  app.hidden = false;
+  if (app) app.hidden = false;
   diagnose('workspace-entry-complete');
   window.dispatchEvent(new CustomEvent('planner-workspace-entry', { detail: { role: selectedRole } }));
   diagnose('workspace-entry-event-dispatched');
@@ -101,7 +106,7 @@ window.addEventListener('planner-cloud-authenticated', event => {
 });
 window.addEventListener('planner-auth-change', event => {
   diagnose('auth-change-received', { eventIsTrusted: event.isTrusted });
-  if (app.hidden && !gate.hidden) showEntry('planner-auth-change');
+  if (app?.hidden && gate && !gate.hidden) showEntry('planner-auth-change');
   else diagnose('auth-change-ignored', { reason: 'workspace/gate state did not match logout transition' });
 });
 

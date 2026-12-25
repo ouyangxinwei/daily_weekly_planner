@@ -7,6 +7,7 @@ let configProvider = null;
 
 // Callers validate the credentials before signing in.
 function signIn(next) {
+  if (!next || typeof next !== 'object') throw new Error('PlannerAuth.signIn: credentials object required');
   session = Object.freeze({ username: next.username, password: next.password });
 }
 

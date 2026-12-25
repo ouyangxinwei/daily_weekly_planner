@@ -5,7 +5,8 @@
 //   startNow    call init synchronously inside register() when the mount already exists
 //   workspace   'plan' | 'language' | 'company' | 'ai'; activate / deactivate run when the current
 //               workspace becomes / stops being this one (never for the first start)
-const WORKSPACES = ['plan', 'language', 'company', 'ai'];
+import { WORKSPACES } from './shared/workspaces.js';
+
 const ID_PATTERN = /^[a-z][a-z0-9-]*$/;
 const modules = new Map();
 

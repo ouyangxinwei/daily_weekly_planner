@@ -33,6 +33,8 @@ function init() {
   document.getElementById('sync-logout')?.addEventListener('click', clearRole);
 }
 
-window.PlannerRole = Object.freeze({ key: KEY, getRole, setRole, clearRole });
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
-else init();
+if (!window.PlannerRole) {
+  window.PlannerRole = Object.freeze({ key: KEY, getRole, setRole, clearRole });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
+}

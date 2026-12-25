@@ -10,7 +10,7 @@
 | `role-control.js` | `role-control.js` | `window.PlannerRole` |
 | `credential-fields.js` | `credential-fields.js` | `window.PlannerCredentialFields` |
 | `entry-flow.js` | `entry-flow.js` | 事件 `planner-workspace-entry` |
-| `shared/` | 多个模块内的重复实现 | `escapeHtml`、`basicToken`、`PROJECT_URL`、`functionUrl` |
+| `shared/` | 多个模块内的重复实现 | `escapeHtml`、`basicToken`、`PROJECT_URL`、`functionUrl`、`WORKSPACES` |
 
 尚未重构：`i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js`。
 
