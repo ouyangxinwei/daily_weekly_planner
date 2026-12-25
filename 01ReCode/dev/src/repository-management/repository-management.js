@@ -49,19 +49,32 @@ function render(){
  const priorityRank={'高':0,'中':1,'低':2};
  filtered.sort((a,b)=>(priorityRank[a.priority]-priorityRank[b.priority])||a.name.localeCompare(b.name));
  const host=$('repository-list');host.textContent='';
- if(!filtered.length){const empty=document.createElement('div');empty.className='rm-empty';empty.textContent=records.length?T('empty'):T('noData');host.appendChild(empty);return}
+ if(!filtered.length){
+  host.appendChild(createElement('div',{className:'rm-empty',text:records.length?T('empty'):T('noData')}));
+  return;
+ }
  for(const item of filtered){
-  const card=document.createElement('article');card.className='rm-card';
-  const head=document.createElement('div');head.className='rm-card-head';
-  const title=document.createElement('h3');title.textContent=item.name;head.appendChild(title);
-  const pri=pill(T(item.priority==='高'?'priorityHigh':item.priority==='低'?'priorityLow':'priorityMedium')+' · '+T('priority'));head.appendChild(pri);card.appendChild(head);
-  const link=document.createElement('a');link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=item.url;card.appendChild(link);
-  const meta=document.createElement('div');meta.className='rm-meta';meta.append(pill(item.category),pill(T(({待整理:'statusTodo',进行中:'statusDoing',已暂停:'statusPaused',已完成:'statusDone',未完成:'statusUnfinished'})[item.status]||'statusTodo')));
-  item.tags.forEach(tag=>meta.appendChild(pill(tag,tag==='未完成')));card.appendChild(meta);
-  if(item.defaultBranch){const p=document.createElement('p');p.textContent=T('branch')+': '+item.defaultBranch;card.appendChild(p)}
-  if(item.techStack.length){const p=document.createElement('p');p.textContent=T('tech')+': '+item.techStack.join(' · ');card.appendChild(p)}
-  if(item.notes){const p=document.createElement('p');p.textContent=T('notes')+': '+item.notes;card.appendChild(p)}
-  const actions=document.createElement('div');actions.className='rm-card-actions';actions.append(button(T('edit'),()=>openEditor(item.id)));actions.append(button(T('delete'),()=>deleteRecord(item.id),'secondary'));card.appendChild(actions);
+  const card=createElement('article',{className:'rm-card'});
+  const head=createElement('div',{className:'rm-card-head'},[
+   createElement('h3',{text:item.name}),
+   pill(T(item.priority==='高'?'priorityHigh':item.priority==='低'?'priorityLow':'priorityMedium')+' · '+T('priority'))
+  ]);
+  card.appendChild(head);
+  card.appendChild(createElement('a',{href:item.url,target:'_blank',rel:'noopener noreferrer',text:item.url}));
+  const meta=createElement('div',{className:'rm-meta'},[
+   pill(item.category),
+   pill(T(({待整理:'statusTodo',进行中:'statusDoing',已暂停:'statusPaused',已完成:'statusDone',未完成:'statusUnfinished'})[item.status]||'statusTodo'))
+  ]);
+  item.tags.forEach(tag=>meta.appendChild(pill(tag,tag==='未完成')));
+  card.appendChild(meta);
+  if(item.defaultBranch)card.appendChild(createElement('p',{text:T('branch')+': '+item.defaultBranch}));
+  if(item.techStack.length)card.appendChild(createElement('p',{text:T('tech')+': '+item.techStack.join(' · ')}));
+  if(item.notes)card.appendChild(createElement('p',{text:T('notes')+': '+item.notes}));
+  const actions=createElement('div',{className:'rm-card-actions'},[
+   button(T('edit'),()=>openEditor(item.id)),
+   button(T('delete'),()=>deleteRecord(item.id),'secondary')
+  ]);
+  card.appendChild(actions);
   host.appendChild(card);
  }
 }
