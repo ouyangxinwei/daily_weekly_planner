@@ -92,14 +92,22 @@
     diagnose('personal-back-click', { isTrusted: event.isTrusted });
     showEntry('personal-back');
   });
-  $('workspace-logout')?.addEventListener('click', event => openExisting('sync-logout', 'workspace-logout', event));
-  $('admin-return-entry')?.addEventListener('click', event => openExisting('sync-logout', 'admin-return-entry', event));
+  $('workspace-logout')?.addEventListener('click', event => {
+    clearWorkspaceReturn();
+    openExisting('sync-logout', 'workspace-logout', event);
+  });
+  $('admin-return-entry')?.addEventListener('click', event => {
+    clearWorkspaceReturn();
+    openExisting('sync-logout', 'admin-return-entry', event);
+  });
+  $('sync-logout')?.addEventListener('click', clearWorkspaceReturn);
 
   window.addEventListener('planner-cloud-authenticated', event => {
     diagnose('cloud-authenticated-received', { eventIsTrusted: event.isTrusted });
     enterWorkspace(event);
   });
   window.addEventListener('planner-auth-change', event => {
+    clearWorkspaceReturn();
     diagnose('auth-change-received', { eventIsTrusted: event.isTrusted });
     if (app.hidden && !gate.hidden) showEntry('planner-auth-change');
     else diagnose('auth-change-ignored', { reason: 'workspace/gate state did not match logout transition' });
