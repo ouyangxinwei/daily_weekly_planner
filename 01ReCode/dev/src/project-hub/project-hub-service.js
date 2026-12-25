@@ -124,6 +124,7 @@ export function createProjectHubService() {
       if (errors.length) return { ok: false, error: errors.map(item => `${item.path}: ${item.message}`).join('\n') };
       const next = clone(payload);
       if (registry) next.revision = registry.revision + 1;
+      next.updatedAt = new Date().toISOString();
       const result = saveRegistry(next);
       if (!result.ok) return result;
       registry = next;
