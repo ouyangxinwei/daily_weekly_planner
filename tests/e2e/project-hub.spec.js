@@ -1,9 +1,14 @@
 import { test, expect } from '@playwright/test';
 
-async function openHub(page) {
+async function openHub(page, { recovery = false } = {}) {
   await page.goto('/project-hub.html');
   await expect(page.locator('h1')).toHaveText('Project Hub');
-  await expect(page.locator('#ph-project-list')).toBeVisible();
+  if (recovery) {
+    await expect(page.locator('#ph-recovery')).toBeVisible();
+    await expect(page.locator('#ph-project-list')).toBeHidden();
+  } else {
+    await expect(page.locator('#ph-project-list')).toBeVisible();
+  }
 }
 
 async function createProject(page, { type = 'app', name, repoMode = 'none', repoUrl = '', projectPath = '' }) {
@@ -14,7 +19,7 @@ async function createProject(page, { type = 'app', name, repoMode = 'none', repo
   if (repoMode !== 'none') await page.locator('#ph-repo-url').fill(repoUrl);
   if (repoMode === 'monorepo') await page.locator('#ph-path').fill(projectPath);
   await page.locator('#ph-form button[type="submit"]').click();
-  await expect(page.locator('.ph-project-card')).toContainText(name);
+  await expect(page.locator('.ph-project-card').filter({ hasText: name })).toHaveCount(1);
 }
 
 test('personal navigation exposes the standalone Project Hub route', async ({ page }) => {
@@ -96,8 +101,7 @@ test('rejects invalid import without changing existing data and imports valid re
 
 test('can recover invalid stored JSON while downloading the original raw value first', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('planner:project-hub:registry:v1', '{invalid json'));
-  await openHub(page);
-  await expect(page.locator('#ph-recovery')).toBeVisible();
+  await openHub(page, { recovery: true });
   await expect(page.locator('#ph-new')).toBeDisabled();
 
   page.on('dialog', dialog => dialog.accept());
