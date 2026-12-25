@@ -1,5 +1,5 @@
 // Entry: state, user actions and lifecycle. Shared capabilities come only from the registry ctx.
-import { addDays, parseDate, toDateString, weekStart } from './diary-date.js';
+import { addDays, formatDiaryDate, parseDate, toDateString, weekStart } from './diary-date.js';
 import { createDiaryApi } from './diary-api.js';
 import { dayHtml, emptyHtml, mountDialog, mountShell } from './diary-view.js';
 
@@ -20,9 +20,7 @@ const $ = selector => host.querySelector(selector);
 const weekEnd = () => addDays(state.week, 6);
 
 function formatDate(value, options = {}) {
-  const language = i18n?.getLanguage?.() || 'zh';
-  const locale = language === 'ja' ? 'ja-JP' : language === 'en' ? 'en-US' : 'zh-CN';
-  return new Intl.DateTimeFormat(locale, options).format(parseDate(value));
+  return formatDiaryDate(value, i18n?.getLanguage?.() || 'zh', options);
 }
 
 function render() {
