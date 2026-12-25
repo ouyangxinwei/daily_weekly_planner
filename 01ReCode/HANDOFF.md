@@ -104,3 +104,14 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 设计迁移门禁澄清：`ba61c9afaac40eb088c4b2b2061ace217e39ba89`
 - 报告索引：`3d2fa2aec498fabe7c92a7e5aa46006a387ea931`
 - 工作区总览 D1-A 状态：`fcf2ba1606ce050428248c522054a5e8438db2d0`
+
+
+## 0.2 最新交接（WP-02b 平台基础能力，2026-12-25）
+
+- 项目所有者本轮要求：从未完成项按顺序连续批量开发；开发优先，不执行测试、构建或发布。
+- 本批新增 `dev/src/platform/i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js` 和 `bootstrap.js`。
+- 四个源脚本来自仓库根目录对应文件，按原内容迁入并加来源说明；不改变公开全局 API、LocalStorage Key、IndexedDB schema、日志字段、Supabase 检查和 GitHub Actions 查询行为。
+- bootstrap 导入顺序：i18n → logger → runtime logs → health check。后续 Recode 宿主页应先加载此入口，再加载 module registry 与业务模块。
+- 未修改正式源码、`index.html`、`sw.js`、构建、缓存清单；未接入正式页面。
+- **未执行测试、构建、页面验证或发布**，因此不能视为已验证或可运行。
+- 下一步：继续处理模块层的独立源码整理（优先 Agent 错误处理与模块 root DOM 查询）；Planner 存储层继续等待 B1/B2 单独授权与验收。
