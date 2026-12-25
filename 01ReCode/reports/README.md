@@ -33,3 +33,5 @@
 - [WP-06e：Planner 本地日期格式化纯函数](WP-06e-planner-local-date-formatter.md)
 
 - [WP-06f：Planner 日期显示与版本号纯函数](WP-06f-planner-display-formatters.md)
+
+- [WP-04b：业务模块注册、挂载与生命周期映射](WP-04b-module-integration-map.md)
