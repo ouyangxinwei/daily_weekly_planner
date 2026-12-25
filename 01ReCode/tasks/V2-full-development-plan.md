@@ -354,3 +354,17 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - Planner formatter 新增 `formatSyncTimestamp(value, locale, fallback)`，复用既有完整日期时间格式化规则。
 - Core 保留包装函数，仍负责时间戳有效性校验、locale 获取与翻译 fallback；未调整同步元数据、存储、云端字段或 RPC/API。
 - 仅修改 `01ReCode/dev/src/planner/` 与配套记录；未测试、未构建、未运行页面。详见 [WP-06j 报告](../reports/WP-06j-planner-sync-timestamp-formatter.md)。
+
+
+## 22. WP-03f 进度补充（2026-12-25）
+
+- Repository Management 卡片渲染复用 `platform/shared/dom.js` 的 `createElement()`，覆盖卡片、标题、链接、元信息、段落、空状态与操作区。
+- 保留原有 textContent 安全文字写入、链接属性、按钮事件、筛选/排序规则、数据与接口契约。
+- 仅修改 `01ReCode/dev/src/repository-management/` 与配套记录；未测试、未构建、未运行页面。详见 [WP-03f 报告](../reports/WP-03f-repository-card-dom-reuse.md)。
+
+## 23. 当前开发时间估算更新（2026-12-25）
+
+- 现阶段仍以全项目代码重构为目标，不以 Planner 单模块完成作为整体完工。
+- 依据全项目范围（仓库盘点记录为 552 个文件）、剩余模块差距、WP-00 目录核对、WP-03/04 模块整合、WP-06 Planner 非存储层及 WP-07 交接工作，当前暂按 **15～28 个工作日** 估算剩余代码开发；按每周 5 个工作日折算约 **3～6 周日历时间**。
+- 这是源码开发估算，不包含集中测试、构建验证、人工验收、正式入口切换、部署或发布；B1/B2 和需要额外授权的存储/认证/数据契约事项仍可能形成独立阻塞。
+- 随着 WP-00 目录级清单和各模块差距收敛，再按实际剩余任务缩小区间；不能把未测试代码标记为已验证。
