@@ -11,6 +11,13 @@ import { getProjectDeliveryAnalysis } from './company-project-delivery-analysis.
 import { formatAmountMicros } from './company-records-rules.js';
 import { createRecordCache } from './company-record-loader.js';
 
+// Value for <input type="datetime-local">, which shows and returns local time.
+function toLocalDateTimeInput(value) {
+  const date = value ? new Date(value) : new Date();
+  const pad = number => String(number).padStart(2, '0');
+  return getLocalDateKey(date) + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
+}
+
 // Started by src/company/company-module.js through the module registry (batch 10a);
 // this file no longer boots itself. startBusiness keeps the original init() inside the IIFE.
 let startBusiness = null, activateBusiness = null;
@@ -1295,7 +1302,7 @@ let startBusiness = null, activateBusiness = null;
       fields.append(field(t('linkedProject'),'cw-biz-project','select',projectId,false,selectOptions(projectChoices,projectId)));
       fields.append(field(t('method'),'cw-biz-method','select',data.method || 'phone',false,selectOptions([['phone',t('phone')],['email',t('email')],['meeting',t('meeting')],['message',t('message')],['other',t('other')]],data.method || 'phone')));
       fields.append(field(t('status'),'cw-biz-status','select',record?.status || 'pending',false,selectOptions([['pending',t('pending')],['completed',t('done')]],record?.status || 'pending')));
-      fields.append(field(t('followupDate'),'cw-biz-date','datetime-local',record?.record_date ? new Date(record.record_date).toISOString().slice(0,16) : new Date().toISOString().slice(0,16)));
+      fields.append(field(t('followupDate'),'cw-biz-date','datetime-local',toLocalDateTimeInput(record?.record_date)));
       fields.append(field(t('outcome'),'cw-biz-outcome','textarea',data.outcome || '',true));
       fields.append(field(t('nextDate'),'cw-biz-next','date',data.next_follow_up_date || ''));
       fields.append(field(t('notes'),'cw-biz-notes','textarea',data.notes || '',true));
