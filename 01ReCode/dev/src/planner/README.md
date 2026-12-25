@@ -29,3 +29,10 @@
 - 开发副本只做两项宿主适配：禁用 Service Worker 注册，避免开发页影响正式站点缓存；运行版本文件读取路径改为仓库根目录 ../../VERSION。
 - 注意：Planner Core 含存储、云同步、备份、认证和业务数据逻辑。本次仅迁入原实现，未重构这些部分；B1/B2 门禁仍然有效。
 - 未测试、未构建、未运行页面；不能视为 Planner 已可用或已验收。
+
+## WP-06b｜Planner Domain 按职责拆分
+
+- 将原单文件纯规则实现拆分为 periods、lifecycle、query、normalize 四个 ES Module。
+- planner-domain.js 保留为稳定聚合出口，Planner Core 仍通过同一个 PlannerDomain 对象读取原公开成员。
+- 规则函数体来自原已迁入版本，按职责移动；不改规则、字段、数据结构或持久化行为。
+- 未测试、未运行页面；导入依赖和 API 成员等价性待集中验证。
