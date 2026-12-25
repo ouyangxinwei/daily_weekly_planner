@@ -95,3 +95,6 @@
 
 
 - **WP-06j｜Planner 同步时间显示格式化抽离：代码已写入，未测试。** 新增 `formatSyncTimestamp(value, locale, fallback)`；Core 继续负责时间戳校验和 i18n fallback，不改同步元数据或云端行为。见 [WP-06j 报告](../reports/WP-06j-planner-sync-timestamp-formatter.md)。
+
+
+- **WP-03f｜Repository Management 卡片 DOM 构造复用：代码已写入，未测试。** 卡片、链接、元信息、空状态和操作区复用共享 `createElement()`，保留原动态文本写入、筛选、排序和事件逻辑。见 [WP-03f 报告](../reports/WP-03f-repository-card-dom-reuse.md)。
