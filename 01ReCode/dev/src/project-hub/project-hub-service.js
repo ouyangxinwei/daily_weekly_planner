@@ -55,6 +55,16 @@ export function createProjectHubService() {
   return {
     loadResult: loaded,
     getRegistry: () => registry ? clone(registry) : null,
+    getNextId(type) {
+      requireRegistry();
+      return getNextProjectId(registry, type);
+    },
+    initializeEmpty() {
+      requireRegistry();
+      if (!loaded.isNew) return { ok: true };
+      const result = saveRegistry(registry);
+      return result.ok ? { ok: true } : result;
+    },
     create(input) {
       requireRegistry();
       const next = clone(registry);
