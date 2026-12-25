@@ -19,6 +19,7 @@ on:
       - 'project-hub.html'
       - 'src/project-hub/**'
       - 'tests/project-hub/**'
+      - 'tests/e2e/project-hub.spec.js'
       - 'index.html'
       - 'package.json'
 
