@@ -178,27 +178,19 @@ Schema 采用 JSON Schema Draft 2020-12。页面导入必须先通过 Schema 校
 以下为正式运行版 Project Hub 的目标结构；以当前 main 正式源码为基线，优先复用现有页面样式、主题和语言服务，不改变 Planner 核心模块结构。
 
 ```text
+daily_weekly_planner/
+├── index.html                              # 个人工作区新增项目中心入口
+├── project-hub.html                        # Project Hub 独立页面
+└── src/
+    └── project-hub/
+        ├── project-hub-page.js              # 页面与交互
+        ├── project-hub-service.js            # 注册表业务操作
+        ├── project-hub-storage.js            # LocalStorage adapter
+        ├── project-hub-validation.js         # Schema/业务规则校验
+        └── project-hub.css                   # 页面样式
+
 01ReCode/
-├── design/
-│   └── project-hub/
-│       ├── project-hub-design-v1.0.md
-│       ├── schemas/
-│       │   └── project-registry.schema.json
-│       └── examples/
-│           └── project-registry.example.json
-├── tasks/
-│   └── PH-01-project-hub.md
-└── dev/
-    ├── project-hub.html                   # 独立页面路由
-    └── src/
-        └── project-hub/
-            ├── project-hub-entry.js       # standalone page bootstrap
-            ├── project-hub-service.js     # registry state and use cases
-            ├── project-hub-storage.js     # localStorage adapter
-            ├── project-hub-validation.js  # schema/business validation
-            ├── project-hub-page.js        # page rendering and events
-            ├── project-hub-copy.js        # zh/en/ja labels
-            └── project-hub.css             # page styles
+└── design/project-hub/                      # 设计书、Schema 与示例，仅作规范资料
 ```
 
 小文件可以合并，但不得把所有业务、存储、校验和页面逻辑堆在单一超大文件中。页面只调用模块 service；storage adapter 不操作 DOM；validation 不写入存储。
@@ -348,7 +340,7 @@ Project Hub 是慢慢计划个人入口中的独立页面，与现有计划、�
 
 ### E. 架构与保护边界
 
-- [ ] 模块位于 `01ReCode/dev/src/project-hub/`。
+- [ ] 模块位于正式版 `src/project-hub/`，独立页面为根目录 `project-hub.html`。
 - [ ] 正式版 `index.html` 仅增加个人工作区入口；既有 Planner 业务逻辑和存储契约不变。
 - [ ] 不新增 Supabase/API/RPC/Edge Function 或认证权限变更。
 - [ ] 不引入 GitHub Token 或任何长期凭据。
@@ -363,7 +355,7 @@ Project Hub 是慢慢计划个人入口中的独立页面，与现有计划、�
 | PH-02 | 项目列表、筛选、概览和详情 | 可浏览项目 |
 | PH-03 | 新建、编辑、归档、恢复 | 项目生命周期管理 |
 | PH-04 | JSON 导入、导出和恢复提示 | 数据迁移与备份 |
-| PH-05 | 导航接入、i18n、主题和响应式完善 | dev 宿主内可操作模块 |
+| PH-05 | 正式版个人入口接入、i18n、主题和响应式完善 | 正式运行版可操作功能 |
 
 开发遵循“优先开发、集中测试”的既有工作方式；本设计书的验收清单是最终集中验收标准，不表示当前已测试。每批开发记录可以保留在 `01ReCode/` 文档区，但所有正式功能代码必须写入根目录正式运行版。
 
@@ -376,4 +368,4 @@ Project Hub 是慢慢计划个人入口中的独立页面，与现有计划、�
 | ADR-PH-03 | 空项目 | 允许 repository=null，先登记后建仓 |
 | ADR-PH-04 | 首期数据持久化 | LocalStorage + JSON 导入导出 |
 | ADR-PH-05 | 云同步与自动建仓 | 不在首期范围，另行设计批准 |
-| ADR-PH-06 | 代码隔离 | 仅 `01ReCode/dev/`，正式代码保持只读 |
+| ADR-PH-06 | 代码隔离 | 正式版新增 Project Hub；既有 Planner 核心逻辑与数据契约保持不变 |
