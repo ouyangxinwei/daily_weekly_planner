@@ -29,3 +29,5 @@
 - [WP-03d / WP-06d：模块生命周期诊断与 Planner HTML 转义复用](WP-03d-06d-module-lifecycle-and-html-reuse.md)
 
 - [WP-03e：共享 DOM 构造复用](WP-03e-shared-dom-construction.md)
+
+- [WP-06e：Planner 本地日期格式化纯函数](WP-06e-planner-local-date-formatter.md)
