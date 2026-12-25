@@ -134,9 +134,12 @@
     if (offline) card.append(el('span', 'stock-offline-label', labels.cache));
     return card;
   }
-  function render(data, offline = false, message = '') {
+  // status is a key of the text table, so a language change can show the same state again.
+  let last = [null, false, 'loading'];
+  function render(data, offline = false, status = 'updated') {
     const host = root();
     if (!host) return;
+    last = [data, offline, status];
     const labels = copy();
     const grid = host.querySelector('[data-stock-grid]');
     grid.replaceChildren();
@@ -148,21 +151,21 @@
       const start = data.periodStart || stocks.flatMap(s => s.days.map(d => d.date)).sort()[0];
       const end = data.periodEnd || stocks.flatMap(s => s.days.map(d => d.date)).sort().slice(-1)[0];
       host.querySelector('[data-stock-period]').textContent = labels.period + ': ' + formatDate(start) + ' – ' + formatDate(end) + ' (US Eastern)';
-      host.querySelector('[data-stock-status]').textContent = offline ? labels.offline : (message || (missing.length ? labels.partial : labels.updated));
+      host.querySelector('[data-stock-status]').textContent = offline ? labels[status] : labels[missing.length ? 'partial' : status];
       const updated = data.fetchedAt ? new Date(data.fetchedAt) : new Date();
       host.querySelector('[data-stock-time]').textContent = labels.lastUpdated + ': ' + new Intl.DateTimeFormat(language === 'ja' ? 'ja-JP' : language === 'en' ? 'en-US' : 'zh-CN', {
         timeZone: 'Asia/Tokyo', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
       }).format(updated) + ' (JST)';
     } else {
-      grid.append(el('p', 'stock-loading', message || labels.loading));
+      grid.append(el('p', 'stock-loading', labels[status]));
       host.querySelector('[data-stock-period]').textContent = '';
-      host.querySelector('[data-stock-status]').textContent = labels.failed;
+      host.querySelector('[data-stock-status]').textContent = labels[status];
       host.querySelector('[data-stock-time]').textContent = '';
     }
     host.querySelector('[data-stock-title]').textContent = labels.title;
     host.querySelector('[data-stock-note]').textContent = labels.note + ' ' + labels.source;
     const button = host.querySelector('[data-stock-refresh]');
-    button.textContent = labels.refresh;
+    button.textContent = button.disabled ? labels.refreshing : labels.refresh;
   }
   async function request() {
     const controller = new AbortController();
@@ -179,19 +182,19 @@
     if (busy) return;
     const old = cache();
     if (!force && old && Date.now() - old.fetchedAt < TTL) {
-      render(old, false, copy().cached);
+      render(old, false, 'cached');
       return;
     }
     busy = true;
     const button = root()?.querySelector('[data-stock-refresh]');
     if (button) { button.disabled = true; button.textContent = copy().refreshing; }
     try {
-      render(await request(), false, copy().updated);
+      render(await request(), false, 'updated');
     } catch (error) {
       if (reportError) reportError(error, 'refresh');
       const fallback = cache() || old;
-      if (fallback) render(fallback, true, copy().offline);
-      else render(null, false, copy().failed);
+      if (fallback) render(fallback, true, 'offline');
+      else render(null, false, 'failed');
     } finally {
       busy = false;
       if (button) { button.disabled = false; button.textContent = copy().refresh; }
@@ -205,9 +208,9 @@
     if (!host || host.dataset.initialized) return;
     host.dataset.initialized = 'true';
     const old = cache();
-    render(old, Boolean(old && Date.now() - old.fetchedAt >= TTL), old ? '' : copy().loading);
+    render(old, Boolean(old && Date.now() - old.fetchedAt >= TTL), 'loading');
     host.querySelector('[data-stock-refresh]')?.addEventListener('click', () => refresh(true));
-    window.addEventListener('planner-language-change', () => render(cache(), false, copy().updated));
+    window.addEventListener('planner-language-change', () => render(...last));
     refresh(false);
   }
   if (window.PlannerModules) {

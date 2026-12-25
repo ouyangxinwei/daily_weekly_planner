@@ -1,7 +1,7 @@
 // Entry: lifecycle and refresh flow. Shared capabilities come only from the registry ctx.
 import { copy, setI18n } from './stock-text.js';
 import { TTL, cache, request, setReportError } from './stock-data.js';
-import { mountShell, render } from './stock-view.js';
+import { mountShell, render, renderAgain } from './stock-view.js';
 
 let host = null;
 let reportError = () => {};
@@ -11,7 +11,7 @@ async function refresh(force = false) {
   if (busy) return;
   const old = cache();
   if (!force && old && Date.now() - old.fetchedAt < TTL) {
-    render(host, old, false, copy().cached);
+    render(host, old, false, 'cached');
     return;
   }
   busy = true;
@@ -19,12 +19,12 @@ async function refresh(force = false) {
   button.disabled = true;
   button.textContent = copy().refreshing;
   try {
-    render(host, await request(), false, copy().updated);
+    render(host, await request(), false, 'updated');
   } catch (error) {
     reportError(error, 'refresh');
     const fallback = cache() || old;
-    if (fallback) render(host, fallback, true, copy().offline);
-    else render(host, null, false, copy().failed);
+    if (fallback) render(host, fallback, true, 'offline');
+    else render(host, null, false, 'failed');
   } finally {
     busy = false;
     button.disabled = false;
@@ -39,9 +39,9 @@ function init(ctx) {
   setI18n(ctx.i18n);
   mountShell(host);
   const old = cache();
-  render(host, old, Boolean(old && Date.now() - old.fetchedAt >= TTL), old ? '' : copy().loading);
+  render(host, old, Boolean(old && Date.now() - old.fetchedAt >= TTL), 'loading');
   host.querySelector('[data-stock-refresh]').addEventListener('click', () => refresh(true));
-  window.addEventListener('planner-language-change', () => render(host, cache(), false, copy().updated));
+  window.addEventListener('planner-language-change', () => renderAgain(host));
   refresh(false);
 }
 

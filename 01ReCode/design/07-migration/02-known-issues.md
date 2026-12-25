@@ -24,6 +24,9 @@
 | 编辑窗口被其他页面关闭（A4） | [AI Management](../04-modules/06-ai-management.md) | 一边填写，在另一个页面保存，窗口和内容还在 |
 | 重复使用项目编号（A5） | [Project Hub](../04-modules/11-project-hub.md) | 先导出，新建一个项目，再导入旧文件；下一个编号不重复 |
 | 自动刷新丢失输入（A6） | [Project Hub](../04-modules/11-project-hub.md) | 一边填写，在另一个页面保存，内容还在 |
+| 快速翻周时显示空白（C2） | [Diary](../04-modules/03-diary.md) | 快速连续翻周，有记录的一周正常显示 |
+| 行情状态不正确（C3） | [Stock](../04-modules/08-stock.md) | 断网后刷新，再切换语言，仍显示历史缓存 |
+| 缺少数据时显示好天气（C4） | [Weather](../04-modules/07-weather.md) | 正常显示没有变化；缺少数据时显示“数据不完整”，平时难以遇到 |
 
 ## 2. 未修复：可能丢失或弄错数据
 
@@ -40,9 +43,6 @@
 | 编号 | 问题 | 模块 | 依据 |
 |---|---|---|---|
 | C1 | 交付分析始终显示资料不全 | [Company](../04-modules/02-company.md) | 代码 |
-| C2 | 快速翻周时，有记录的一周显示为空白 | [Diary](../04-modules/03-diary.md) | 实测 |
-| C3 | 切换语言后，旧行情显示为“已更新” | [Stock](../04-modules/08-stock.md) | 实测 |
-| C4 | 缺少的数据显示为“晴、0°、适合外出” | [Weather](../04-modules/07-weather.md) | 实测 |
 | C5 | 从 Project Hub 返回后看起来已登录，实际未登录。仅正式版 | [登录与入口](../03-platform/02-auth-and-entry.md) | 实测 |
 | C6 | 结束时间早于开始时间时不提示，日历文件无效 | [Learning Meetings](../04-modules/04-learning-meetings.md) | 实测 |
 | C7 | 后端中断后显示错误码，没有说明恢复方法 | [Agent](../04-modules/10-agent.md) | 显示：实测；恢复方法：代码 |
@@ -77,5 +77,5 @@
 
 1. 验收第 1 节的修复。
 2. 核对登录失败次数限制。
-3. 修复 C1～C4。交付分析会改变显示结果，须先批准。
+3. 修复 C1（交付分析）。会改变显示结果，须先批准。
 4. 完成一个模块的测试后，从 Weather 开始切换，见[切换与回滚](01-cutover-and-rollback.md)。

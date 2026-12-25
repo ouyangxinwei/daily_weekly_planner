@@ -65,7 +65,11 @@ function renderCard(stock, offline = false) {
   if (offline) card.append(el('span', 'stock-offline-label', labels.cache));
   return card;
 }
-export function render(host, data, offline = false, message = '') {
+// status is a key of the text table, so a language change can show the same state again.
+let last = [null, false, 'loading'];
+export function renderAgain(host) { render(host, ...last); }
+export function render(host, data, offline = false, status = 'updated') {
+  last = [data, offline, status];
   const labels = copy();
   const grid = host.querySelector('[data-stock-grid]');
   grid.replaceChildren();
@@ -77,19 +81,19 @@ export function render(host, data, offline = false, message = '') {
     const start = data.periodStart || stocks.flatMap(s => s.days.map(d => d.date)).sort()[0];
     const end = data.periodEnd || stocks.flatMap(s => s.days.map(d => d.date)).sort().slice(-1)[0];
     host.querySelector('[data-stock-period]').textContent = labels.period + ': ' + formatDate(start) + ' – ' + formatDate(end) + ' (US Eastern)';
-    host.querySelector('[data-stock-status]').textContent = offline ? labels.offline : (message || (missing.length ? labels.partial : labels.updated));
+    host.querySelector('[data-stock-status]').textContent = offline ? labels[status] : labels[missing.length ? 'partial' : status];
     const updated = data.fetchedAt ? new Date(data.fetchedAt) : new Date();
     host.querySelector('[data-stock-time]').textContent = labels.lastUpdated + ': ' + new Intl.DateTimeFormat(locale(), {
       timeZone: 'Asia/Tokyo', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
     }).format(updated) + ' (JST)';
   } else {
-    grid.append(el('p', 'stock-loading', message || labels.loading));
+    grid.append(el('p', 'stock-loading', labels[status]));
     host.querySelector('[data-stock-period]').textContent = '';
-    host.querySelector('[data-stock-status]').textContent = labels.failed;
+    host.querySelector('[data-stock-status]').textContent = labels[status];
     host.querySelector('[data-stock-time]').textContent = '';
   }
   host.querySelector('[data-stock-title]').textContent = labels.title;
   host.querySelector('[data-stock-note]').textContent = labels.note + ' ' + labels.source;
   const button = host.querySelector('[data-stock-refresh]');
-  button.textContent = labels.refresh;
+  button.textContent = button.disabled ? labels.refreshing : labels.refresh;
 }

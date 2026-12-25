@@ -5,7 +5,7 @@ let i18n=null,authApi=null;
 // Cloud failures are reported once, where the RPC is made; "not signed in" is a user state and is not reported.
 let mountRoot=null,reportError=null;const report=(e,step)=>{if(reportError)reportError(e,step)};
 const root=()=>mountRoot||document.getElementById('development-diary'),$=s=>root()?.querySelector(s),t=s=>(i18n||window.PlannerI18n)?.t(s)||s;
-const st={week:ws(new Date()),day:ld(new Date()),mode:'week',entries:[],keyword:'',category:'all',error:'',loading:false};let ready=false,editing=null,formSession=0;
+const st={week:ws(new Date()),day:ld(new Date()),mode:'week',entries:[],keyword:'',category:'all',error:'',loading:false};let ready=false,editing=null,formSession=0,loadId=0;
 function ld(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
 function dt(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}
 function add(s,n){const d=dt(s);d.setDate(d.getDate()+n);return ld(d)}
@@ -24,7 +24,8 @@ if(st.keyword){out.innerHTML=rows.length?rows.map(e=>day(e.date,[e])).join(''):'
 else if(st.mode==='day'){out.innerHTML=day(st.day,rows.filter(e=>e.date===st.day));h.querySelector('[data-label]').textContent=t('日视图')+' · '+st.day}
 else{out.innerHTML=Array.from({length:7},(_,i)=>{const d=add(st.week,i);return day(d,rows.filter(e=>e.date===d))}).join('');h.querySelector('[data-label]').textContent=t('本周记录')}
 h.querySelector('[data-retry]').hidden=!st.error}
-async function load(){st.loading=true;st.error='';render();try{st.entries=st.keyword?await rpc('planner_diary_search',{p_keyword:st.keyword,p_category:st.category==='all'?null:st.category}):st.mode==='day'?await rpc('planner_diary_list_day',{p_date:st.day}):await rpc('planner_diary_list_week',{p_week_start:st.week,p_week_end:end()});if(!Array.isArray(st.entries)){const err=Error(t('日记数据格式不正确。'));report(err,'load');throw err}}catch(e){st.entries=[];st.error=e.message||t('日记加载失败，请重试。')}finally{st.loading=false;render()}}
+// Only the latest request may update the page: an earlier one that answers late belongs to another week or view.
+async function load(){const id=++loadId;let rows=[],error='';st.loading=true;st.error='';render();try{rows=st.keyword?await rpc('planner_diary_search',{p_keyword:st.keyword,p_category:st.category==='all'?null:st.category}):st.mode==='day'?await rpc('planner_diary_list_day',{p_date:st.day}):await rpc('planner_diary_list_week',{p_week_start:st.week,p_week_end:end()});if(!Array.isArray(rows)){const err=Error(t('日记数据格式不正确。'));report(err,'load');throw err}}catch(e){rows=[];error=e.message||t('日记加载失败，请重试。')}if(id!==loadId)return;st.entries=rows;st.error=error;st.loading=false;render()}
 // The submit button stays disabled while a save is running, so a second click cannot create a duplicate entry.
 const submitButton=()=>document.querySelector('#diary-form [type="submit"]');
 function form(entry=null){editing=entry;formSession++;submitButton().disabled=false;const d=document.getElementById('diary-dialog'),f=document.getElementById('diary-form');f.reset();f.elements.date.value=entry?.date||ld(new Date());f.elements.title.value=entry?.title||'';f.elements.category.value=entry?.category||'other';f.elements.tags.value=(entry?.tags||[]).join(', ');f.elements.duration_min.value=entry?.duration_min??'';f.elements.content.value=entry?.content||'';d.querySelector('[data-dialog-title]').textContent=t(entry?'编辑日记':'记一笔');d.showModal()}

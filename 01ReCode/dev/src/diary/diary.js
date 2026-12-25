@@ -15,6 +15,7 @@ let api = null;
 let editing = null;
 let formSession = 0; // changes each time the form opens, so a late save cannot close a newer form
 let opened = false;
+let loadId = 0;
 
 const t = text => i18n?.t(text) || text;
 const $ = selector => host.querySelector(selector);
@@ -59,19 +60,22 @@ function fetchEntries() {
   return api.listWeek(state.week, weekEnd());
 }
 
+// Only the latest request may update the page: an earlier one that answers late belongs to another week or view.
 async function load() {
+  const id = ++loadId;
+  let entries = [];
+  let failure = '';
   state.loading = true;
   state.error = '';
   render();
   try {
-    state.entries = await fetchEntries();
+    entries = await fetchEntries();
   } catch (error) {
-    state.entries = [];
-    state.error = error.message || t('日记加载失败，请重试。');
-  } finally {
-    state.loading = false;
-    render();
+    failure = error.message || t('日记加载失败，请重试。');
   }
+  if (id !== loadId) return;
+  Object.assign(state, { entries, error: failure, loading: false });
+  render();
 }
 
 // Changes the view state, then reloads.
