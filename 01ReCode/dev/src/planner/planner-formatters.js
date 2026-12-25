@@ -28,3 +28,20 @@ export function formatDateTime(value, locale) {
 export function formatLocalDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
+
+export function formatCalendarDate(value, locale) {
+  return new Intl.DateTimeFormat(locale, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    weekday: 'long'
+  }).format(value);
+}
+
+export function normalizeVersionDisplay(value) {
+  const raw = String(value || '').trim();
+  const version = raw.charAt(0).toLowerCase() === 'v' ? raw.slice(1) : raw;
+  const parts = version.split('.');
+  if (parts.length < 2 || parts.length > 4 || parts.some(part => part === '' || !Number.isInteger(Number(part)))) return null;
+  return 'V' + parts.join('.');
+}
