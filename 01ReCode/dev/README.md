@@ -103,3 +103,11 @@
 - 开发宿主页不注册 Service Worker；正式源码、正式入口、缓存清单和部署配置未修改。
 - 当前仅完成代码搭建，未测试、未构建、未运行页面。模块挂载点、CSS 路径、启动时序、登录与各业务流程均待集中验证。
 - **WP-06b｜Planner Domain 职责拆分：代码已写入，未测试。** 纯规则按周期/完成、回收站/归档、列表/检索、分类/状态规范化拆为四个模块，planner-domain.js 保留原聚合 API。
+
+
+## WP-04a｜宿主启动诊断
+
+- `src/platform/app-bootstrap.js` 增加模块级加载状态、耗时和错误记录。
+- 通过 `window.PlannerRecodeBootstrap` 提供只读状态查询，并发布 `recode-bootstrap-state` 事件。
+- 既有导入顺序、Planner Domain 全局桥接、业务模块入口均保持不变。
+- 代码已写入，**未测试、未构建、未运行页面**。见 [WP-04a 报告](../reports/WP-04a-recode-bootstrap-observability.md)。
