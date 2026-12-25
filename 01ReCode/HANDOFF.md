@@ -243,3 +243,13 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 本批只读静态梳理并补充文档，未改模块代码、注册定义、ctx、事件、数据或接口。
 - 未测试、未构建、未运行页面、未发布。报告：[WP-04b](reports/WP-04b-module-integration-map.md)。
 - 下一步：继续建立 Planner Core 跨模块 window API 调用清单、模块宿主 DOM 选择器清单，并在源码证据充分后推进可独立的接入整理；workspace hook 和 Weather IIFE 迁移不得在缺乏交互证据时直接实施。
+
+
+## 1.6 最新交接（WP-04c 跨模块全局 API 映射，2026-12-25）
+
+- 新增 [跨模块全局 API 与兼容调用映射](dev/cross-module-api-map.md)，记录 Planner Core 读取的 Platform/业务全局对象、模块对外暴露的 window API、Platform 内部依赖与已知事件。
+- Planner Core 通过 registry 注册为 planner，mount 为 #app-shell，startNow=true；其 init 使用主宿主上下文，但 Core 当前仍有多处直接 window 访问。
+- 明确 Planner → Learning Meetings 的 closeWorkspace() 是源码可见的跨模块调用；LanguageWorkspace 与 Company 三个 part 全局对象暂保留，消费者范围待全仓扫描。
+- 本批只做静态映射；未删除/修改全局 API、事件、认证、数据契约或模块启动行为。
+- 未测试、未构建、未运行页面、未发布。报告：[WP-04c](reports/WP-04c-cross-module-api-map.md)。
+- 下一步：继续完成全仓 window API 消费者扫描与 Planner Core 宿主 DOM 依赖清单；再决定可以安全转为 ctx 或宿主协调事件的接口。
