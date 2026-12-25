@@ -1,6 +1,6 @@
 // Entry: lifecycle and refresh flow. Shared capabilities come only from the registry ctx.
 import { copy, setI18n } from './stock-text.js';
-import { TTL, cache, request } from './stock-data.js';
+import { TTL, cache, request, setReportError } from './stock-data.js';
 import { mountShell, render } from './stock-view.js';
 
 let host = null;
@@ -35,6 +35,7 @@ async function refresh(force = false) {
 function init(ctx) {
   host = ctx.root;
   reportError = ctx.reportError;
+  setReportError(reportError);
   setI18n(ctx.i18n);
   mountShell(host);
   const old = cache();
