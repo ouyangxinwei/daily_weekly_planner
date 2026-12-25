@@ -9,6 +9,16 @@
 | [03 数据架构](03-data-architecture.md) | 数据 owner、schema、备份、迁移 | 字段级待核验 |
 | [04 接口契约](04-interface-contracts.md) | ctx、生命周期、事件、API/RPC | R0/R1 核验 |
 | [05 迁移策略](05-migration-strategy.md) | 分批迁移、切换、验证、回滚 | 草案 |
+| [Project Hub 正式开发设计书 v1.0](project-hub/project-hub-design-v1.0.md) | 项目中心目标、模块边界、目录结构、页面、数据持久化、接口和验收标准 | 设计基线 |
+| [Project Hub JSON Schema](project-hub/schemas/project-registry.schema.json) | 项目注册表 Draft 2020-12 数据契约 | v1.0.0 |
+| [Project Hub 空注册表示例](project-hub/examples/project-registry.example.json) | 首次启动的空项目注册表 | 示例 |
+
+## Project Hub
+
+- [PH-01 项目任务卡](../tasks/PH-01-project-hub.md)：项目中心实施拆分、约束与验收入口。
+- 编号固定为 `ooooApp01`、`ooooApp02`……以及 `ooooGame01`、`ooooGame02`……；两类独立递增。
+- 支持独立 GitHub 仓库和共享仓库子目录；首期采用 LocalStorage + JSON 导入导出，不做云同步或自动建仓。
+- 所有实现只进入 `01ReCode/dev/`；正式源码与正式运行入口保持只读。
 
 ## 内部审查记录
 
