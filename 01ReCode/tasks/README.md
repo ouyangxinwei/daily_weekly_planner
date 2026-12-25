@@ -86,3 +86,6 @@
 
 
 - **WP-06g｜Planner 版本履历解析与问候文案纯函数抽离：代码已写入，未测试。** 新增 `parseReleaseHistory()` 与 `getPlannerGreeting()`；Core 仍负责 DOM 渲染，保留原 Markdown 识别与问候语规则。见 [WP-06g 报告](../reports/WP-06g-planner-release-and-greeting-formatters.md)。
+
+
+- **WP-06h｜Planner 模块显示名称抽离：代码已写入，未测试。** 新增 `getModuleNoun()` / `getModuleRecordLabel()`，Core 通过本地包装函数保持现有调用点。见 [WP-06h 报告](../reports/WP-06h-planner-module-display-labels.md)。
