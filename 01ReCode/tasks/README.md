@@ -67,3 +67,6 @@
 
 
 - **WP-06c｜Planner 日期格式化纯函数抽离：代码已写入，未测试。** 新增 `planner-formatters.js` 并由 Planner Core 使用，格式化参数化 locale，保留原 Intl 选项与无效时间文案；不涉及存储/同步/认证。见 [WP-06c 报告](../reports/WP-06c-planner-formatters.md)。
+
+
+- **WP-03d / WP-06d｜模块生命周期诊断与 Planner HTML 转义复用：代码已写入，未测试。** 模块注册表追加生命周期诊断字段；Planner Core 复用既有共享 HTML 转义函数。见 [报告](../reports/WP-03d-06d-module-lifecycle-and-html-reuse.md)。
