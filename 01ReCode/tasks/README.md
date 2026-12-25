@@ -51,3 +51,5 @@
 当前不应再使用“没有任何已获批代码迁移工作”概括整个工作区。准确表述是：已有 dev/src 代码整理的专项授权并已完成 9 个模块；R0 G0 仍未通过；Planner、集中测试和正式切换仍未完成。
 
 - **WP-03a｜Agent API 错误处理：代码已调整，未测试**。见 [agent-api.js](../dev/src/agent/agent-api.js)；脱敏日志不记录凭据或请求/响应内容。
+
+- **WP-06a｜Planner 非存储域第一步：已写入，未测试**。纯 domain 规则迁入 `dev/src/planner/planner-domain.js`；Planner 存储层仍受 B1/B2 阻塞。
