@@ -92,3 +92,6 @@
 
 
 - **WP-06i｜Planner 模块文案替换规则抽离：代码已写入，未测试。** 新增 `formatModuleText(value, module)`，Core 保留本地包装函数。见 [WP-06i 报告](../reports/WP-06i-planner-module-copy-formatter.md)。
+
+
+- **WP-06j｜Planner 同步时间显示格式化抽离：代码已写入，未测试。** 新增 `formatSyncTimestamp(value, locale, fallback)`；Core 继续负责时间戳校验和 i18n fallback，不改同步元数据或云端行为。见 [WP-06j 报告](../reports/WP-06j-planner-sync-timestamp-formatter.md)。
