@@ -44,3 +44,11 @@
 - `PlannerModules.list()` 保留原字段，并追加 `registeredAt`、`startedAt`、`failedAt`、`lastActionAt`、`lastLifecycleAction`、`lastError`。
 - 初始化失败记录失败时间和错误摘要；activate/deactivate 错误作为最近错误记录，不改变 started 状态。
 - 不暴露模块 ctx、认证信息或业务数据。未测试、未构建、未运行页面。
+
+
+## WP-03e｜共享 DOM 构造
+
+- 新增 `shared/dom.js`，提供 `createElement(tag, attrs, children)`：动态文本写入 `textContent`，事件属性注册为监听器，其余属性通过 `setAttribute` 设置。
+- Learning Meetings 原有 `h()` 作为兼容导出保留，内部改为复用共享实现；Repository Management 的 option、统计项、标签和按钮构造也改为复用该实现。
+- 两个模块的既有调用形式、标签结构、属性、事件名和子节点顺序保持不变；静态 HTML shell 不在本次改动范围。
+- 本次只统一 DOM 节点构造，不触碰数据、存储、API、认证或模块生命周期。未测试、未构建、未运行页面。
