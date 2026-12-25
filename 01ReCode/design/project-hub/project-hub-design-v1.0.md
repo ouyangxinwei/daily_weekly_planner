@@ -188,22 +188,23 @@ Schema 采用 JSON Schema Draft 2020-12。页面导入必须先通过 Schema 校
 ├── tasks/
 │   └── PH-01-project-hub.md
 └── dev/
+    ├── project-hub.html                   # 独立页面路由
     └── src/
         └── project-hub/
-            ├── project-hub-module.js       # registry module entry
-            ├── project-hub-service.js      # registry state and use cases
-            ├── project-hub-storage.js      # localStorage adapter
-            ├── project-hub-validation.js   # schema/business validation
-            ├── project-hub-page.js          # page rendering and events
-            ├── project-hub-copy.js          # zh/en/ja labels
-            └── project-hub.css              # module styles
+            ├── project-hub-entry.js       # standalone page bootstrap
+            ├── project-hub-service.js     # registry state and use cases
+            ├── project-hub-storage.js     # localStorage adapter
+            ├── project-hub-validation.js  # schema/business validation
+            ├── project-hub-page.js        # page rendering and events
+            ├── project-hub-copy.js        # zh/en/ja labels
+            └── project-hub.css             # page styles
 ```
 
 小文件可以合并，但不得把所有业务、存储、校验和页面逻辑堆在单一超大文件中。页面只调用模块 service；storage adapter 不操作 DOM；validation 不写入存储。
 
 ## 7. 页面与交互结构
 
-Project Hub 是个人入口下的独立一级业务模块，与计划、工作、外语、整理、成绩、未来、备忘、开发日记处于同一导航层级；不是管理员专属页面，也不是新的服务端权限角色。
+Project Hub 是慢慢计划个人入口中的独立页面，与现有计划、工作、外语等功能并列；不是管理员专属页面，也不是新的服务端权限角色。为避免侵入 Planner Core 的固定 MODULE_KEYS、状态缓存和既有存储切换流程，本期采用独立页面路由，而不是注册为 Planner Core 内部数据模块。
 
 ### 7.1 页面区块
 
@@ -245,14 +246,14 @@ Project Hub 是个人入口下的独立一级业务模块，与计划、工作�
 
 ### 7.2 页面导航与模块接入
 
-- 在个人入口现有一级模块导航中增加“项目中心”按钮。
-- 新增独立 mount：`#project-hub-workspace-root`。
-- 注册模块 ID：`project-hub`；不声明新的 workspace 类型，不扩展当前 registry workspace enum。
-- 模块只操作自身 root 内的 DOM，不依赖 Planner 私有 DOM。
-- 由现有 Planner 主模块导航协调显示/隐藏；开发前必须静态追踪 Planner Core 的模块切换实现和现有 module switch 按钮行为，按现有约定接入，不改变其他模块切换顺序。
-- 模块通过现有 Module Registry 和 ctx 启动；不擅自改变 registry、ctx、auth、workspace 或全局 API 契约。
-- 不把项目中心挂到管理员入口；现有个人/管理员入口的登录和权限行为保持不变。
-- 页面必须支持当前系统的中文、英文、日文和深色/浅色主题。
+- 在慢慢计划开发宿主页 `index.html` 的个人导航中增加“项目中心”同源链接，目标为 `./project-hub.html`。
+- 新增独立页面 `project-hub.html`，提供返回慢慢计划的入口；项目中心可通过 URL 直接打开。
+- 页面挂载根为 `#project-hub-app`，独立加载 `src/project-hub/project-hub-entry.js`。
+- 不把 Project Hub 注册到现有 Module Registry，不修改 Planner Core 的 MODULE_KEYS、moduleCache、switchModule 或 Cloud partitions。
+- 不扩展现有 workspace enum，不修改 registry、ctx、auth、workspace 或全局 API 契约。
+- 项目中心页面只操作自身 DOM；通过同源 LocalStorage 与慢慢计划其他页面共享浏览器存储空间，但使用完全独立的专属 Key。
+- 不把项目中心挂到管理员入口；它是个人项目管理页面。现有入口登录和权限行为保持不变；前端入口隐藏不构成数据安全边界。
+- 页面必须支持中文、英文、日文和深色/浅色主题；实现时优先复用现有 i18n/主题能力，但不得为此改变既有全局契约。
 
 ## 8. 数据持久化方案
 
