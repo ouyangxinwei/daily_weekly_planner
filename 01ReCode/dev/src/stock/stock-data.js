@@ -4,17 +4,30 @@ import { number } from './stock-text.js';
 
 const API = functionUrl('stock-market-api');
 const KEY = 'planner:stock-dashboard:v1';
+let reportError = () => {};
+
+export function setReportError(handler) {
+  reportError = typeof handler === 'function' ? handler : () => {};
+}
+
 export const TTL = 15 * 60 * 1000;
 
 export function cache() {
   try {
     const value = JSON.parse(localStorage.getItem(KEY) || 'null');
     return value && number(value.fetchedAt) && Array.isArray(value.stocks) && value.stocks.length > 0 && value.stocks.length <= 7 && value.stocks.every(stock => Array.isArray(stock.days) && stock.days.length > 0) ? value : null;
-  } catch (_) { return null; }
+  } catch (error) {
+    reportError(error, 'cache-read');
+    return null;
+  }
 }
 function save(value) {
   const saved = { ...value, fetchedAt: Date.now() };
-  try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (_) {}
+  try {
+    localStorage.setItem(KEY, JSON.stringify(saved));
+  } catch (error) {
+    reportError(error, 'cache-save');
+  }
   return saved;
 }
 
