@@ -91,3 +91,11 @@ export function getModuleRecordLabel(module) {
   const noun = getModuleNoun(module);
   return noun.endsWith('记录') ? noun : noun + '记录';
 }
+
+// Preserve the Planner's existing module-aware copy substitutions.
+export function formatModuleText(value, module) {
+  const text = String(value);
+  if (module === 'plan') return text;
+  const noun = getModuleNoun(module);
+  return text.replace(/整理内容|整理项目|整理/g, noun).replace(/计划/g, noun);
+}
