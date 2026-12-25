@@ -67,3 +67,12 @@
 - 新增 `normalizeVersionDisplay(value)`，将原运行版本字符串校验/规范化逻辑抽为纯函数；无效输入返回 null，显示更新仍由 Core 负责。
 - Core 保留原来的 DOM 写入时机、locale 来源、版本显示节点和无效版本时不更新的行为。
 - 未测试、未构建、未运行页面；不涉及版本获取网络请求、存储、备份或数据契约。
+
+
+## WP-06g｜版本履历解析与首页问候文案
+
+- `planner-formatters.js` 新增 `parseReleaseHistory(markdown)`，纯函数输出标题与列表项；不创建 DOM、不访问全局对象。
+- 新增 `getPlannerGreeting(module, hour)`，按当前模块与本地小时返回原有问候文案。
+- Core 的 `renderReleaseHistory()` 负责按解析结果创建 section/h3/ul/li，并继续使用 `textContent`；空结果仍使用原 i18n 提示。
+- Core 的 `updateDate()` 负责提供当前时间和模块，formatter 只做文案选择。
+- 未测试、未构建、未运行页面。见 [WP-06g 报告](../../reports/WP-06g-planner-release-and-greeting-formatters.md)。
