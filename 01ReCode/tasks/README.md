@@ -64,3 +64,6 @@
 
 
 - **WP-04a｜Recode 宿主启动生命周期可观测性：代码已写入，未测试。** 为 `dev/src/platform/app-bootstrap.js` 增加逐模块加载状态、耗时、错误快照与只读诊断接口；保持原导入顺序和业务 API。见 [WP-04a 报告](../reports/WP-04a-recode-bootstrap-observability.md)。
+
+
+- **WP-06c｜Planner 日期格式化纯函数抽离：代码已写入，未测试。** 新增 `planner-formatters.js` 并由 Planner Core 使用，格式化参数化 locale，保留原 Intl 选项与无效时间文案；不涉及存储/同步/认证。见 [WP-06c 报告](../reports/WP-06c-planner-formatters.md)。
