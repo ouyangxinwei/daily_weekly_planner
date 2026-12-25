@@ -41,3 +41,5 @@
 - [WP-06g：Planner 版本履历解析与问候文案纯函数抽离](WP-06g-planner-release-and-greeting-formatters.md)
 
 - [WP-06h：Planner 模块显示名称抽离](WP-06h-planner-module-display-labels.md)
+
+- [WP-06i：Planner 模块文案替换规则抽离](WP-06i-planner-module-copy-formatter.md)
