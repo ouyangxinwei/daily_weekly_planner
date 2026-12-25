@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11161e">
+  <meta name="description" content="慢慢计划 Project Hub 项目中心">
+  <title>Project Hub｜慢慢计划</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/project-hub/project-hub.css">
+  <script type="module" src="./src/project-hub/project-hub-page.js"></script>
+</head>
+<body>
+  <main class="ph-shell">
+    <header class="ph-header">
+      <div class="ph-brand">
+        <a class="ph-back" href="./index.html" aria-label="返回慢慢计划">←</a>
+        <div><p class="ph-eyebrow">PERSONAL PROJECT MANAGEMENT</p><h1>Project Hub</h1><p class="ph-subtitle" data-i18n="subtitle">统一管理 APP / Game 项目</p></div>
+      </div>
+      <div class="ph-header-actions">
+        <label class="sr-only" for="ph-language">Language</label>
+        <select id="ph-language" aria-label="Language"><option value="zh">中文</option><option value="en">English</option><option value="ja">日本語</option></select>
+        <button class="ph-button ph-quiet" id="ph-theme" type="button" data-i18n="toggleTheme">切换主题</button>
+        <button class="ph-button ph-primary" id="ph-new" type="button" data-i18n="newProject">＋ 新建项目</button>
+      </div>
+    </header>
+
+    <section class="ph-stats" aria-label="项目统计">
+      <article class="ph-stat"><span data-i18n="total">全部项目</span><strong id="ph-total">0</strong></article>
+      <article class="ph-stat"><span data-i18n="active">开发中</span><strong id="ph-active">0</strong></article>
+      <article class="ph-stat"><span data-i18n="planned">规划中</span><strong id="ph-planned">0</strong></article>
+      <article class="ph-stat"><span data-i18n="archived">已归档</span><strong id="ph-archived">0</strong></article>
+    </section>
+
+    <section class="ph-toolbar" aria-label="项目筛选">
+      <input id="ph-search" type="search" placeholder="搜索编号、名称、简介、技术栈或标签" data-i18n-placeholder="search">
+      <select id="ph-filter-type" aria-label="项目类型"><option value="all" data-i18n="allTypes">全部类型</option><option value="app">APP</option><option value="game">Game</option></select>
+      <select id="ph-filter-status" aria-label="项目状态">
+        <option value="all" data-i18n="allStatuses">全部状态</option><option value="planned" data-i18n="statusPlanned">规划中</option><option value="initialized" data-i18n="statusInitialized">已初始化</option><option value="active" data-i18n="statusActive">开发中</option><option value="paused" data-i18n="statusPaused">已暂停</option><option value="completed" data-i18n="statusCompleted">已完成</option><option value="archived" data-i18n="statusArchived">已归档</option>
+      </select>
+      <select id="ph-filter-repo" aria-label="仓库关联"><option value="all" data-i18n="allRepos">全部仓库</option><option value="none" data-i18n="noRepo">未关联仓库</option><option value="standalone" data-i18n="standalone">独立仓库</option><option value="monorepo" data-i18n="monorepo">共享仓库目录</option></select>
+    </section>
+
+    <div class="ph-list-heading"><div><h2 data-i18n="projectList">项目列表</h2><p id="ph-count">0</p></div><div class="ph-data-actions">
+      <button class="ph-button ph-quiet" id="ph-import" type="button" data-i18n="importJson">导入 JSON</button>
+      <button class="ph-button ph-quiet" id="ph-export" type="button" data-i18n="exportJson">导出 JSON</button>
+      <input id="ph-import-file" type="file" accept="application/json,.json" hidden>
+    </div></div>
+    <div id="ph-message" class="ph-message" role="status" aria-live="polite" hidden></div>
+    <div id="ph-recovery" class="ph-message ph-error" role="alert" hidden></div>
+    <section class="ph-project-list" id="ph-project-list" aria-live="polite"></section>
+    <footer class="ph-footer"><span data-i18n="storageNote">数据仅保存在当前浏览器，请定期导出 JSON 备份。</span><a href="./index.html" data-i18n="back">返回慢慢计划</a></footer>
+  </main>
+
+  <dialog class="ph-dialog" id="ph-dialog">
+    <form id="ph-form">
+      <div class="ph-dialog-header"><div><p class="ph-eyebrow" id="ph-form-id">PROJECT</p><h2 id="ph-dialog-title" data-i18n="newProject">新建项目</h2></div><button class="ph-icon-button" id="ph-close" type="button" aria-label="关闭">×</button></div>
+      <div class="ph-form-grid">
+        <label class="ph-field"><span data-i18n="type">项目类型</span><select id="ph-type"><option value="app">APP</option><option value="game">Game</option></select></label>
+        <label class="ph-field"><span data-i18n="id">项目编号</span><input id="ph-id" readonly></label>
+        <label class="ph-field ph-span-2"><span data-i18n="name">项目名称</span><input id="ph-name" maxlength="120" required></label>
+        <label class="ph-field ph-span-2"><span data-i18n="description">项目简介</span><textarea id="ph-description" rows="3" maxlength="2000"></textarea></label>
+        <label class="ph-field"><span data-i18n="status">状态</span><select id="ph-status"><option value="planned" data-i18n="statusPlanned">规划中</option><option value="initialized" data-i18n="statusInitialized">已初始化</option><option value="active" data-i18n="statusActive">开发中</option><option value="paused" data-i18n="statusPaused">已暂停</option><option value="completed" data-i18n="statusCompleted">已完成</option></select></label>
+        <label class="ph-field"><span data-i18n="priority">优先级</span><select id="ph-priority"><option value="low" data-i18n="low">低</option><option value="normal" selected data-i18n="normal">普通</option><option value="high" data-i18n="high">高</option></select></label>
+        <label class="ph-field ph-span-2"><span data-i18n="repoMode">仓库关联方式</span><select id="ph-repo-mode"><option value="none" data-i18n="noRepo">暂不关联</option><option value="standalone" data-i18n="standalone">独立仓库</option><option value="monorepo" data-i18n="monorepo">共享仓库目录</option></select></label>
+        <div class="ph-repo-fields ph-span-2" id="ph-repo-fields" hidden>
+          <label class="ph-field"><span>GitHub URL</span><input id="ph-repo-url" type="url" placeholder="https://github.com/owner/repository"></label>
+          <div class="ph-form-grid"><label class="ph-field"><span data-i18n="branch">默认分支</span><input id="ph-branch" value="main"></label><label class="ph-field"><span data-i18n="visibility">可见性</span><select id="ph-visibility"><option value="unknown" data-i18n="unknown">未知</option><option value="private">Private</option><option value="public">Public</option></select></label></div>
+          <label class="ph-field" id="ph-path-wrap" hidden><span data-i18n="projectPath">共享仓库内项目目录</span><input id="ph-path" placeholder="apps/ooooApp01"></label>
+          <p class="ph-hint" data-i18n="repoHint">只保存仓库关联，不会自动创建或修改 GitHub 仓库。</p>
+        </div>
+        <label class="ph-field ph-span-2"><span data-i18n="tech">技术栈（逗号分隔）</span><input id="ph-tech"></label>
+        <label class="ph-field ph-span-2"><span data-i18n="tags">标签（逗号分隔）</span><input id="ph-tags"></label>
+        <label class="ph-field ph-span-2"><span data-i18n="notes">备注</span><textarea id="ph-notes" rows="3"></textarea></label>
+      </div>
+      <p id="ph-form-error" class="ph-form-error" role="alert"></p>
+      <div class="ph-dialog-actions"><button class="ph-button ph-quiet" id="ph-cancel" type="button" data-i18n="cancel">取消</button><button class="ph-button ph-primary" type="submit" data-i18n="save">保存项目</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
