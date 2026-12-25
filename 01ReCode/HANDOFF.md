@@ -297,3 +297,12 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 不修改仓库记录字段、导入导出、云端 API、认证、持久化或数据契约；正式源码保持只读。
 - 未测试、未构建、未运行页面、未发布。报告：[WP-03f](reports/WP-03f-repository-card-dom-reuse.md)。
 - 下一步：继续完成其他模块的 DOM/公共能力复用审查，并推进 Planner 非存储展示逻辑；全仓消费者扫描和 WP-00 目录核对并行补齐。
+
+
+## 2.2 最新交接（WP-03g Diary 日期显示格式化抽离，2026-12-25）
+
+- `diary-date.js` 新增纯函数 `formatDiaryDate(value, language, options)`，集中处理语言到 Intl locale 的映射和日期显示格式化。
+- Diary Core 保留 `formatDate(value, options)` 包装函数，继续从现有 i18n 上下文读取语言并委托；日期解析复用既有 `parseDate()`。
+- 不修改日期 key、周起始日、日期运算、日记查询/保存、API、数据字段或认证；正式源码保持只读。
+- 未测试、未构建、未运行页面、未发布。报告：[WP-03g](reports/WP-03g-diary-date-display-formatter.md)。
+- 下一步：继续审查 Diary/Company 展示层与公共能力复用，推进 Planner 非存储展示逻辑；全项目目录核对与消费者扫描继续并行。
