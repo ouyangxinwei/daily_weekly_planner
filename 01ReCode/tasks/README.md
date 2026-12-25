@@ -55,3 +55,5 @@
 - **WP-06a｜Planner 非存储域第一步：已写入，未测试**。纯 domain 规则迁入 `dev/src/planner/planner-domain.js`；Planner 存储层仍受 B1/B2 阻塞。
 
 - **WP-03b｜Weather / Stock 本地缓存错误可观测性：代码已调整，未测试**。不改变缓存 Key、格式、TTL 或业务回退行为。
+
+- **WP-03c｜Repository Management API 响应处理：代码已调整，未测试**。仅明确处理无效成功响应，不改变请求或数据契约。
