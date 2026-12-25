@@ -21,3 +21,11 @@
 - B1/B2 未修复、验证并经项目所有者验收前，不启动 Planner 存储层拆分。
 - 本模块只是非存储域的迁移起点，不代表 Planner 功能已完成或已验证。
 - 状态：未测试。
+
+## WP-01c｜Planner Core 迁入
+
+- 新增 planner-core.js：从正式只读源码迁入完整 Planner 页面、数据管理、同步、备份和入口逻辑。
+- 开发宿主页通过 platform/app-bootstrap.js 先导入 planner-domain.js，再将导出对象桥接到 window.PlannerDomain，随后导入 Planner Core，维持原有 Core 调用约定。
+- 开发副本只做两项宿主适配：禁用 Service Worker 注册，避免开发页影响正式站点缓存；运行版本文件读取路径改为仓库根目录 ../../VERSION。
+- 注意：Planner Core 含存储、云同步、备份、认证和业务数据逻辑。本次仅迁入原实现，未重构这些部分；B1/B2 门禁仍然有效。
+- 未测试、未构建、未运行页面；不能视为 Planner 已可用或已验收。
