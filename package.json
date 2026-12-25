@@ -26,7 +26,8 @@
     "test:validate:project-delivery": "node scripts/validate-v10.66.mjs",
     "test:validate:repositories": "node scripts/validate-v10.67.mjs",
     "test:validate:repositories-cloud": "node scripts/validate-v10.68.mjs",
-    "test:validate:repositories-bulk-clear": "node scripts/validate-v10.70.mjs"
+    "test:validate:repositories-bulk-clear": "node scripts/validate-v10.70.mjs",
+    "test:project-hub": "node --test tests/project-hub/validation.test.js"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1"
