@@ -67,3 +67,10 @@
 - `runtime-logs.js` 的私有 `node(tag, className, value)` helper 改为复用 `shared/dom.js` 的 `createElement()` 创建节点；本地 wrapper 保留原文本赋值判断与 coercion。
 - 日志面板原有节点、class、调用点、事件、筛选、详情、导出及 AppLogger 使用不变。
 - 不改日志字段、IndexedDB、全局 API 或存储行为。仅开发副本修改；未测试、未构建、未运行页面。
+
+
+## WP-02d｜健康检查面板复用共享 DOM 工厂
+
+- `health-check.js` 的结果列表渲染改为通过本地 `node()` wrapper 复用 `shared/dom.js` 的 `createElement()`。
+- 保留 className 判断、`value !== undefined` 文本赋值、链接属性设置、DOM 层级和追加顺序；仅替换节点创建方式。
+- 不改检查顺序、Supabase 只读请求、IndexedDB probe、Service Worker、GitHub Actions 查询、业务数据或日志字段。未测试、未构建、未运行页面。
