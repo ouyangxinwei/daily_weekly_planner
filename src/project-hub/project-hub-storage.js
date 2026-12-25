@@ -36,3 +36,9 @@ export function saveRegistry(registry) {
     return { ok: false, error: 'Unable to save Project Hub data. Existing data was not intentionally cleared.', cause: error };
   }
 }
+
+
+export function exportRawStoredValue() {
+  try { return localStorage.getItem(STORAGE_KEY); }
+  catch { return null; }
+}
