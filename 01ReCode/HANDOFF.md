@@ -253,3 +253,13 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 本批只做静态映射；未删除/修改全局 API、事件、认证、数据契约或模块启动行为。
 - 未测试、未构建、未运行页面、未发布。报告：[WP-04c](reports/WP-04c-cross-module-api-map.md)。
 - 下一步：继续完成全仓 window API 消费者扫描与 Planner Core 宿主 DOM 依赖清单；再决定可以安全转为 ctx 或宿主协调事件的接口。
+
+
+## 1.7 最新交接（WP-06g Planner 展示纯函数抽离，2026-12-25）
+
+- `planner-formatters.js` 新增 `parseReleaseHistory(markdown)`，把版本履历 Markdown 识别规则抽离为纯数据解析；Core 仍负责 DOM 创建和 textContent 安全写入。
+- 新增 `getPlannerGreeting(module, hour)`，把首页问候语选择规则抽离；Core 仍负责当前时间与 DOM 更新。
+- 保留原标题匹配、bullet 匹配、标题连接符替换、空结果 i18n 提示、模块优先级及 11:00/18:00 时间边界。
+- 本批只修改 Recode Planner Core/formatters 和文档；不涉及存储、同步、认证、备份、迁移、API 或正式源码。
+- 未测试、未构建、未运行页面、未发布。报告：[WP-06g](reports/WP-06g-planner-release-and-greeting-formatters.md)。
+- 下一步：继续抽离 Planner Core 中可证明纯粹的展示数据转换，并盘点 DOM 宿主依赖；同步/备份/认证相关逻辑继续保持保护边界。
