@@ -347,3 +347,10 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - 新增 `formatModuleText(value, module)`，将 Planner 非 plan 模块文案的既有替换规则抽离为纯函数。
 - 保留字符串化、plan 原样返回及其他模块两阶段替换顺序；Core 保留本地包装函数，调用点不变。
 - 不涉及任何数据/存储/同步/备份/认证/API 契约；未测试、未构建、未运行页面。详见 [WP-06i 报告](../reports/WP-06i-planner-module-copy-formatter.md)。
+
+
+## 21. WP-06j 进度补充（2026-12-25）
+
+- Planner formatter 新增 `formatSyncTimestamp(value, locale, fallback)`，复用既有完整日期时间格式化规则。
+- Core 保留包装函数，仍负责时间戳有效性校验、locale 获取与翻译 fallback；未调整同步元数据、存储、云端字段或 RPC/API。
+- 仅修改 `01ReCode/dev/src/planner/` 与配套记录；未测试、未构建、未运行页面。详见 [WP-06j 报告](../reports/WP-06j-planner-sync-timestamp-formatter.md)。
