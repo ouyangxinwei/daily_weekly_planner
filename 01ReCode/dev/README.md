@@ -118,3 +118,9 @@
 - Company 的 `el(tag, className, text)` 改为复用 `platform/shared/dom.js` 的 `createElement()` 创建节点；Company wrapper 保留原参数、导出接口与文本赋值语义。
 - Company button、option、form field 等现有消费者继续使用原 helper，不改业务调用点；Company 专用日期、locale、表单与状态消息仍留在 Company 层。
 - 仅修改 `01ReCode/dev/src/company/shared/company-dom.js`；未测试、未构建、未运行页面。详见 [WP-03i 报告](../reports/WP-03i-company-shared-dom-factory-reuse.md)。
+
+
+## WP-02c｜运行日志面板共享 DOM 复用
+
+- Platform 运行日志面板的 `node()` helper 改为复用 `shared/dom.js` 的 `createElement()`；本地 wrapper 保留原文本赋值条件和 coercion。
+- 不改日志字段、IndexedDB、筛选、详情、导出或全局 API。未测试、未构建、未运行页面。详见 [WP-02c 报告](../reports/WP-02c-runtime-log-viewer-shared-dom-reuse.md)。
