@@ -1,4 +1,5 @@
 // DOM only: page shell and rendering.
+import { createElement as el } from '../platform/shared/dom.js';
 import { SYMBOLS, copy, getLanguage, locale, number, money, percent, signedMoney, changeClass, formatDate } from './stock-text.js';
 
 const SHELL = `
@@ -8,13 +9,6 @@ const SHELL = `
 // index.html only needs the empty mount section; markup that already exists is reused.
 export function mountShell(host) {
   if (!host.querySelector('[data-stock-grid]')) host.innerHTML = SHELL;
-}
-
-function el(tag, className, value) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (value !== undefined && value !== null) node.textContent = String(value);
-  return node;
 }
 
 function renderCard(stock, offline = false) {
