@@ -44,3 +44,10 @@
 - 两个函数只依赖参数和 Intl，不读取 DOM、全局状态、存储或网络。
 - Planner Core 继续负责读取当前语言、校验同步时间以及提供无效时间的翻译文案；显示格式选项保持原样。
 - 本次没有抽离同步、持久化或数据校验逻辑；未测试、未构建、未运行页面。见 [WP-06c 报告](../../reports/WP-06c-planner-formatters.md)。
+
+
+## WP-06d｜HTML 转义复用
+
+- Planner Core 使用 `../platform/shared/html.js` 中已有的 `escapeHtml`，移除本地重复实现。
+- 原调用点保持不变；共享函数与原实现采用相同的空值、字符串化和实体映射规则。
+- 未测试、未构建、未运行页面。见 [WP-03d / WP-06d 报告](../../reports/WP-03d-06d-module-lifecycle-and-html-reuse.md)。
