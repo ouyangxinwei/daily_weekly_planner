@@ -301,7 +301,7 @@ function bindBackNavigation() {
     cameFromPlanner = Boolean(
       previous &&
       previous.origin === current.origin &&
-      (previous.pathname === current.pathname.replace(/project-hub\\.html$/, '') ||
+      (previous.pathname === current.pathname.replace(/project-hub\.html$/, '') ||
        previous.pathname.endsWith('/index.html'))
     );
   } catch { /* Keep the direct-entry fallback link. */ }
