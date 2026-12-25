@@ -309,3 +309,11 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - Core 首页日期标题复用日期 formatter；运行版本字符串校验与展示格式改由纯函数处理，DOM 更新和版本网络请求仍由 Core 负责。
 - 保留原 Intl 选项、locale 来源、版本校验规则及无效输入时不更新的行为。
 - 未测试、未构建、未运行页面。详见 [WP-06f 报告](../reports/WP-06f-planner-display-formatters.md)。
+
+
+## 16. WP-04b 进度补充（2026-12-25）
+
+- 根据当前 Recode 源码补齐九个业务模块的注册 id、mount selector、workspace、lifecycle hook、ctx 注入与 bootstrap 顺序。
+- 记录 Weather IIFE 双启动路径、Company 三部分固定启动顺序、Learning Meetings 对 Planner 的 window 兼容出口。
+- 发现部分模块未声明 workspace，但其当前显示由按钮/dialog/内部事件管理；需对照 V2.1 交互语义后再决定是否调整，不将未声明直接视为缺陷。
+- 本批只做静态源码映射与文档，不改业务行为；未测试、未构建、未运行页面。详见 [WP-04b 报告](../reports/WP-04b-module-integration-map.md)。
