@@ -37,3 +37,10 @@
 - 状态变化事件：`recode-bootstrap-state`；事件 detail 为冻结快照。
 - 诊断仅用于 Recode 开发宿主，不改变业务模块 API 或初始化顺序。
 - 未测试、未构建、未运行页面；不可据此认定启动流程已验证。
+
+
+## WP-03d｜模块生命周期诊断
+
+- `PlannerModules.list()` 保留原字段，并追加 `registeredAt`、`startedAt`、`failedAt`、`lastActionAt`、`lastLifecycleAction`、`lastError`。
+- 初始化失败记录失败时间和错误摘要；activate/deactivate 错误作为最近错误记录，不改变 started 状态。
+- 不暴露模块 ctx、认证信息或业务数据。未测试、未构建、未运行页面。
