@@ -53,3 +53,5 @@
 - **WP-03a｜Agent API 错误处理：代码已调整，未测试**。见 [agent-api.js](../dev/src/agent/agent-api.js)；脱敏日志不记录凭据或请求/响应内容。
 
 - **WP-06a｜Planner 非存储域第一步：已写入，未测试**。纯 domain 规则迁入 `dev/src/planner/planner-domain.js`；Planner 存储层仍受 B1/B2 阻塞。
+
+- **WP-03b｜Weather / Stock 本地缓存错误可观测性：代码已调整，未测试**。不改变缓存 Key、格式、TTL 或业务回退行为。
