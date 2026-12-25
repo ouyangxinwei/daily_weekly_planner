@@ -1,4 +1,4 @@
-import { GLOBAL_SEARCH_PERIODS, GLOBAL_SEARCH_MODULES, RANDOM_BASE, periodKey, completionKey, isCompleted, validPriority } from './planner-domain-periods.js';
+import { GLOBAL_SEARCH_PERIODS, RANDOM_BASE, periodKey, completionKey, isCompleted, validPriority } from './planner-domain-periods.js';
 
 // Planner list, search, priority, progress, and pagination rules. Pure domain module.
 // Depends only on other pure Planner domain modules.
