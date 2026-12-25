@@ -29,7 +29,8 @@
 
 | 模块 | 代码 | 测试 | 主要变化 |
 |---|---|---|---|
-| 平台层（第一批） | 6 个脚本和公共函数完成 | 仅 Node/jsdom 新旧对比，页面未测试 | 见 [platform/README](src/platform/README.md)；i18n、日志、健康检查未开始 |
+| 平台层（第一批） | 6 个脚本和公共函数完成 | 仅 Node/jsdom 新旧对比，页面未测试 | 见 [platform/README](src/platform/README.md) |
+| 平台基础能力（WP-02b） | i18n、logger、runtime logs、health check 与有序 bootstrap 已写入 | 未测试 | 保留旧 API、Key/schema 与逻辑；待宿主页接入 |
 | Weather | 完成 | 改动曾在正式页面上通过相关测试；本目录版本未测试 | 页面结构移入模块；暂时保留旧的单文件写法和回退 |
 | Stock | 完成 | 未测试 | 拆为入口、数据、页面、文案 |
 | Diary | 完成 | 未测试 | 拆为入口、接口、页面、日期；编辑弹窗由模块生成；去掉无人使用的 `window.DevelopmentDiary` |
@@ -80,3 +81,8 @@
 - Company：“未来 7 天”的口径不一致，待办中心算到今天之后第 7 天，概览和任务筛选只算到第 6 天。
 - Learning Meetings：数据没有版本号；两个标签页同时编辑会互相覆盖。
 - Repository Management：保存时覆盖整份云端清单，两处同时编辑会互相覆盖。
+
+
+## 最近开发批次
+
+- **WP-02b｜平台基础能力：代码已写入，未测试。** 已把根目录 i18n、logger、runtime-logs、health-check 迁入 `src/platform/`，并新增有序加载入口 `bootstrap.js`。源文件只读，正式入口与缓存清单未改。
