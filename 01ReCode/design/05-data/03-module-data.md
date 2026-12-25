@@ -72,9 +72,9 @@ tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`�
 - 顶层：`schemaVersion: '1.0.0'`、`registryId`、`revision`、`updatedAt`、`numbering { nextApp, nextGame }`、`projects`。
 - **不允许未知字段**，加字段必须升级版本。
 - 每次保存前校验整份数据，`revision` 加 1。它只是计数，不用于检查冲突。
-- 编号应只增不减；`numbering` 必须大于已有的最大编号。但导入旧备份时计数会倒退，见已知问题。
+- 编号应只增不减；`numbering` 必须大于已有的最大编号。导入时计数取本地和文件中较大的值。
 - 导入前自动下载当前数据。
-- 其他标签页保存后，本页会**自动刷新**，正在填写而未保存的内容会丢失。
+- 其他标签页保存后，本页会自动刷新；编辑窗口打开时不刷新，保留正在填写的内容。
 
 ## 6. 云端模块
 
@@ -117,6 +117,4 @@ tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`�
 |---|---|
 | AI 管理升级前不保存原文 | 仍有版本 1 数据时才有影响；是否补上由所有者决定 |
 | 外语学习静默丢弃无效笔记 | 导入时提示丢弃数量 |
-| Project Hub 导入旧备份会使编号倒退 | 计数取本地和文件中较大的值，见[Project Hub](../04-modules/11-project-hub.md) |
-| Project Hub 自动刷新会丢失未保存的输入 | 编辑窗口打开时先提示，不立即刷新 |
 | 日记时长：页面限制 0～1440 分钟，数据库只要求 ≥0 | 以页面规则为准；修改数据库须另行批准 |

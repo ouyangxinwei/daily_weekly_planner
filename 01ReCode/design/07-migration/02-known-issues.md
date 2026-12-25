@@ -9,7 +9,7 @@
 
 ## 1. 已修复，待验收
 
-2026-12-25 在两版修复，已上线（Company 的重构版更早就已修正）。
+2026-12-25 在两版修复（Company 的重构版更早就已修正；Project Hub 只有正式版）。
 
 | 问题 | 模块 | 验收方法 |
 |---|---|---|
@@ -18,17 +18,17 @@
 | 旧页面覆盖其他页面的数据 | [Language Learning](../04-modules/05-language-learning.md) | 开两个页面，一边新增，另一边切换标签 |
 | 导入旧备份后误删 | [Learning Meetings](../04-modules/04-learning-meetings.md) | 改名后导入旧备份，删除其中一条 |
 | 覆盖整份云端清单 | [Repository Management](../04-modules/09-repository-management.md) | 断网后打开，不能新增 |
+| 连点保存新增两条日记（A1） | [Diary](../04-modules/03-diary.md) | 新增时快速连点保存，只出现一条 |
+| 检查失败时清空表单（A2） | [Learning Meetings](../04-modules/04-learning-meetings.md) | 不填名称直接保存，其他内容还在 |
+| 其他语言变成“英语”（A3） | [Language Learning](../04-modules/05-language-learning.md) | 导入“法语”内容，编辑后仍是“法语” |
+| 编辑窗口被其他页面关闭（A4） | [AI Management](../04-modules/06-ai-management.md) | 一边填写，在另一个页面保存，窗口和内容还在 |
+| 重复使用项目编号（A5） | [Project Hub](../04-modules/11-project-hub.md) | 先导出，新建一个项目，再导入旧文件；下一个编号不重复 |
+| 自动刷新丢失输入（A6） | [Project Hub](../04-modules/11-project-hub.md) | 一边填写，在另一个页面保存，内容还在 |
 
 ## 2. 未修复：可能丢失或弄错数据
 
 | 编号 | 问题 | 模块 | 依据 |
 |---|---|---|---|
-| A1 | 连点保存会新增两条相同的日记 | [Diary](../04-modules/03-diary.md) | 实测 |
-| A2 | 表单检查失败时，已填写的内容全部丢失 | [Learning Meetings](../04-modules/04-learning-meetings.md) | 实测 |
-| A3 | 编辑五种选项以外的语言后，变成“英语” | [Language Learning](../04-modules/05-language-learning.md) | 实测 |
-| A4 | 其他标签页保存时，正在填写的编辑窗口被关闭 | [AI Management](../04-modules/06-ai-management.md) | 实测 |
-| A5 | 导入旧备份后重复使用项目编号 | [Project Hub](../04-modules/11-project-hub.md) | 实测 |
-| A6 | 其他标签页保存时页面自动刷新，未保存的内容丢失 | [Project Hub](../04-modules/11-project-hub.md) | 实测 |
 | A7 | 恢复数据会覆盖损坏的原文 | [Learning Meetings](../04-modules/04-learning-meetings.md) | 代码 |
 | A8 | 导入时丢弃无效笔记，没有提示 | [Language Learning](../04-modules/05-language-learning.md) | 代码 |
 | A9 | 两个页面同时编辑，后保存的覆盖先保存的 | [Planner、学习会议](../05-data/01-storage-map.md) | 代码 |
@@ -75,8 +75,7 @@
 
 ## 6. 建议顺序
 
-1. 验收第 1 节的五项修复。
+1. 验收第 1 节的修复。
 2. 核对登录失败次数限制。
-3. 修复 A1～A6：都已复现，改动小，而且会影响日常使用。
-4. 修复 C1～C4。交付分析会改变显示结果，须先批准。
-5. 完成一个模块的测试后，从 Weather 开始切换，见[切换与回滚](01-cutover-and-rollback.md)。
+3. 修复 C1～C4。交付分析会改变显示结果，须先批准。
+4. 完成一个模块的测试后，从 Weather 开始切换，见[切换与回滚](01-cutover-and-rollback.md)。

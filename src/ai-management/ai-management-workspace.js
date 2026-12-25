@@ -25,7 +25,11 @@ async function importJsonFile(file){if(!file)return;try{if(file.size>5*1024*1024
 function toast(s){const el=$('aiwm-toast');if(el){el.textContent=tr(s);el.hidden=false;}}
 function date(v){if(!v)return tr('没有记录');const d=new Date(v);return isNaN(d.getTime())?tr('没有记录'):d.toLocaleString();}
 function shown(){return state.tools.filter(t=>filter.hidden||t.visible!==false).filter(t=>{const q=filter.q.trim().toLowerCase(),hit=!q||[t.shortName,t.fullName,t.primaryFunction,t.category,t.note].some(x=>String(x||'').toLowerCase().includes(q));return hit&&(!filter.category||filter.category===t.category)&&(!filter.rating||String(t.rating||'unrated')===filter.rating)}).sort((a,b)=>filter.sort==='rating'?((a.rating===null?0:a.rating)===0&&(b.rating===null?0:b.rating)!==0?1:(b.rating===null?0:b.rating)===0&&(a.rating===null?0:a.rating)!==0?-1:((a.rating||0)-(b.rating||0))*filter.ratingDirection)||a.shortName.localeCompare(b.shortName):filter.sort==='clicks'?(b.clickCount||0)-(a.clickCount||0):filter.sort==='recent'?String(b.lastClickedAt||'').localeCompare(String(a.lastClickedAt||'')):a.shortName.localeCompare(b.shortName));}
+// Rendering replaces the edit dialog too, so it waits until an open dialog is closed.
+let renderPending=false;
 function render(){
+ if($('aiwm-dialog')?.open){renderPending=true;return;}
+ renderPending=false;
  if(!state){root.innerHTML='<div class="aiwm-error" role="alert">'+esc(tr('本地数据读取失败，为避免覆盖，已进入只读状态。请先检查浏览器存储数据。'))+'<p>'+esc(tr('可选择 JSON 备份文件恢复数据。'))+'</p><button type="button" data-ai="import-json">'+esc(tr('从 JSON 导入'))+'</button><input id="aiwm-import-file" type="file" accept=".json,application/json" hidden></div>';return;}
  const tools=shown(),cats=Array.from(new Set(state.categories.concat(state.tools.map(t=>t.category).filter(Boolean))));
  const rated=state.tools.filter(t=>t.rating).length,average=rated?(state.tools.reduce((sum,t)=>sum+(t.rating||0),0)/rated).toFixed(1):'—';
@@ -35,7 +39,7 @@ function render(){
  dialog=$('aiwm-dialog');
 }
 function open(html,toolId){dialog=$('aiwm-dialog');dialog.dataset.toolId=toolId||'';dialog.innerHTML='<div class="aiwm-dialog-inner">'+html+'</div>';dialog.showModal();}
-function close(){if(dialog?.open)dialog.close();}
+function close(){if(dialog?.open)dialog.close();if(renderPending)render();}
 function toolForm(t){const edit=!!t,v=t||{shortName:'',fullName:'',url:'',primaryFunction:'',category:'其他',voiceSupport:'pending',note:'',rating:null},cats=Array.from(new Set(state.categories.concat(state.tools.map(x=>x.category).filter(Boolean))));
  open('<header class="aiwm-dialog-head"><div><h3>'+esc(tr(edit?'编辑工具':'新增工具'))+'</h3><p>'+esc(tr('工具资料'))+'</p></div><button data-ai="close" class="aiwm-close">×</button></header><form id="aiwm-tool-form" data-id="'+esc(t?.id||'')+'">'+
  '<label>'+esc(tr('AI 名称缩写'))+'<input name="shortName" required maxlength="80" value="'+esc(v.shortName)+'"></label><label>'+esc(tr('完整名称（选填）'))+'<input name="fullName" value="'+esc(v.fullName)+'"></label>'+
@@ -53,6 +57,8 @@ root.addEventListener('click',e=>{
  else if(a==='delete-tool'){const t=state.tools.find(x=>x.id===id);if(confirm(tr('确定删除此 AI 工具吗？'))){const oldTools=state.tools;state.tools=state.tools.filter(x=>x.id!==id);if(!save()){state.tools=oldTools;return toast('本地保存失败，原数据已保留。');}render();toast('工具已删除');}}
 
 });
+// Escape closes the dialog without close(). The event does not bubble, so it is captured here.
+root.addEventListener('close',()=>{if(renderPending)render();},true);
 root.addEventListener('submit',e=>{const f=e.target;if(f.id!=='aiwm-tool-form')return;e.preventDefault();if(readOnly)return toast('暂时无法保存。');const v=Object.fromEntries(new FormData(f).entries()),snapshot=JSON.stringify(state),stamp=now(),url=safeUrl(v.url);if(!v.shortName.trim())return toast('工具名称不能为空。');if(!url)return toast('请填写有效的官网网址。');const old=state.tools.find(t=>t.id===f.dataset.id),rating=v.rating===''?null:Number(v.rating);if(rating!==null&&(!Number.isInteger(rating)||rating<1||rating>5))return toast('评分必须为 1～5 星。');const rec={id:old?.id||uid('tool'),shortName:v.shortName.trim(),fullName:v.fullName.trim(),url,primaryFunction:v.primaryFunction.trim(),category:v.category.trim()||'其他',voiceSupport:v.voiceSupport,note:v.note.trim(),rating,visible:old?.visible!==false,clickCount:old?.clickCount||0,lastClickedAt:old?.lastClickedAt||null,createdAt:old?.createdAt||stamp,updatedAt:stamp};if(old)Object.assign(old,rec);else state.tools.push(rec);if(!state.categories.includes(rec.category))state.categories.push(rec.category);if(!save()){state=JSON.parse(snapshot);return toast('本地保存失败，原数据已保留。')}close();render();toast('工具已保存')});
 root.addEventListener('input',e=>{if(e.target.id==='aiwm-search'){filter.q=e.target.value;const pos=e.target.selectionStart;render();const x=$('aiwm-search');x?.focus();x?.setSelectionRange(pos,pos);}});
 root.addEventListener('change',e=>{if(e.target.id==='aiwm-import-file'){const file=e.target.files?.[0];e.target.value='';importJsonFile(file);}});

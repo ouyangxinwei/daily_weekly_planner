@@ -13,6 +13,7 @@ let root = null;
 let reportError = () => {};
 let state = null;
 let readOnly = false;
+let renderPending = false;
 
 const $ = id => root.querySelector('#' + id);
 const findTool = id => state?.tools.find(tool => tool.id === id);
@@ -60,7 +61,13 @@ function toast(text) {
   box.hidden = false;
 }
 
+// Rendering replaces the edit dialog too, so it waits until an open dialog is closed.
 function render() {
+  if ($('aiwm-dialog')?.open) {
+    renderPending = true;
+    return;
+  }
+  renderPending = false;
   root.innerHTML = state ? pageHtml(state, filter) : unreadableHtml();
 }
 
@@ -73,6 +80,7 @@ function openForm(tool) {
 function closeDialog() {
   const dialog = $('aiwm-dialog');
   if (dialog?.open) dialog.close();
+  if (renderPending) render();
 }
 
 // ---------- backup ----------
@@ -263,6 +271,8 @@ function init(ctx) {
   setI18n(ctx.i18n);
   root.addEventListener('click', onClick);
   root.addEventListener('submit', onSubmit);
+  // Escape closes the dialog without closeDialog(). The event does not bubble, so it is captured here.
+  root.addEventListener('close', () => { if (renderPending) render(); }, true);
   root.addEventListener('input', onInput);
   root.addEventListener('change', onChange);
   window.addEventListener('planner-language-change', render);

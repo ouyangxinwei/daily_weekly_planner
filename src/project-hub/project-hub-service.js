@@ -53,6 +53,13 @@ export function createProjectHubService() {
       if (!loaded.isNew) return { ok: true };
       return saveRegistry(registry);
     },
+    // Adopts data saved by another tab. Returns false when it cannot be used; the current data is then kept.
+    refresh() {
+      const latest = loadRegistry();
+      if (!latest.ok || latest.isNew) return false;
+      registry = latest.registry;
+      return true;
+    },
     getNextId(type) { requireRegistry(); return nextProjectId(registry, type); },
     create(input) {
       requireRegistry();
@@ -95,6 +102,8 @@ export function createProjectHubService() {
       if (errors.length) return { ok: false, error: errors.map(item => item.path + ': ' + item.message).join('\n') };
       const next = clone(payload);
       next.revision = registry ? registry.revision + 1 : Math.max(1, payload.revision);
+      // Numbers are never reused: an older backup must not move the counters back.
+      if (registry) ['nextApp', 'nextGame'].forEach(key => { next.numbering[key] = Math.max(next.numbering[key], registry.numbering[key]); });
       next.updatedAt = new Date().toISOString();
       const saved = saveRegistry(next);
       if (!saved.ok) return saved;

@@ -13,10 +13,12 @@ let form = null;
 let i18n = null;
 let api = null;
 let editing = null;
+let formSession = 0; // changes each time the form opens, so a late save cannot close a newer form
 let opened = false;
 
 const t = text => i18n?.t(text) || text;
 const $ = selector => host.querySelector(selector);
+const submitButton = () => form.querySelector('[type="submit"]');
 const weekEnd = () => addDays(state.week, 6);
 
 function formatDate(value, options = {}) {
@@ -80,6 +82,8 @@ function show(changes) {
 
 function openForm(entry = null) {
   editing = entry;
+  formSession += 1;
+  submitButton().disabled = false;
   const fields = form.elements;
   form.reset();
   fields.date.value = entry?.date || toDateString(new Date());
@@ -122,14 +126,23 @@ function readForm() {
 
 async function save(event) {
   event.preventDefault();
+  const button = submitButton();
+  if (button.disabled) return; // a save is already running: a second one would create a duplicate entry
   const entry = readForm();
   if (!entry) return;
+  const session = formSession;
+  button.disabled = true;
   try {
     const row = await api.save(entry, editing?.id);
-    dialog.close();
+    if (session === formSession) {
+      button.disabled = false;
+      dialog.close();
+    }
     await show({ day: row.date, week: weekStart(parseDate(row.date)), mode: 'week', keyword: '' });
   } catch (error) {
     alert(error.message || t('保存日记失败。'));
+  } finally {
+    if (session === formSession) button.disabled = false;
   }
 }
 

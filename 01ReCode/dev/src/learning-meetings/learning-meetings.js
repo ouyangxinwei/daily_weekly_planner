@@ -77,7 +77,21 @@ function importJsonFile() {
   };
   input.click();
 }
-function setMessage(text, danger) { state.message = text || ''; state.messageDanger = Boolean(danger); render(); }
+function setMessage(text, danger) {
+  state.message = text || ''; state.messageDanger = Boolean(danger);
+  if (!showFormMessage()) render();
+}
+// While the form is open only the message changes: a full render would discard what the user typed.
+function showFormMessage() {
+  const root = workspace.querySelector('#learning-meetings-root');
+  const form = state.view === 'form' ? root.querySelector('.lm-form') : null;
+  if (!form) return false;
+  root.querySelector('.lm-message')?.remove();
+  if (state.message) form.before(messageNode());
+  if (state.messageDanger) root.querySelector('.lm-message')?.scrollIntoView({ block: 'nearest' });
+  return true;
+}
+const messageNode = () => h('p', { className: 'lm-message' + (state.messageDanger ? ' lm-danger-text' : ''), role: 'status', text: state.message });
 function download(list, name) {
   if (!list.length) { setMessage(T('exportNone'), true); return; }
   const url = URL.createObjectURL(new Blob([toIcs(list)], { type: 'text/calendar;charset=utf-8' }));
@@ -96,7 +110,7 @@ function render() {
   const t = workspace.querySelector('#learning-meetings-title'); if (t) t.textContent = T('title');
   const sub = workspace.querySelector('#learning-meetings-subtitle'); if (sub) sub.textContent = T('subtitle');
   const parts = [];
-  if (state.message) parts.push(h('p', { className: 'lm-message' + (state.messageDanger ? ' lm-danger-text' : ''), role: 'status', text: state.message }));
+  if (state.message) parts.push(messageNode());
   if (state.loaded) {
     parts.push(...(state.view === 'form' ? views.formView() : state.view === 'ai' ? views.aiView() : views.listView()));
   } else if (state.messageDanger && state.view === 'ai') {

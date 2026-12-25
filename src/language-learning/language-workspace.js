@@ -677,13 +677,25 @@ function editorHtml() {
     '<div class="lw-dialog-actions"><button type="button" class="lw-secondary" data-act="close-editor">取消</button><button class="lw-primary" type="submit">保存内容</button></div></form></dialog>';
 }
 
+// Imported items may use a language outside the standard list: add it as an option so saving keeps it.
+function selectLanguage(language) {
+  const select = $('lw-lang');
+  select.querySelectorAll('[data-extra]').forEach(option => option.remove());
+  if (!LANGUAGES.includes(language)) {
+    const option = new Option(language, language);
+    option.dataset.extra = '';
+    select.add(option);
+  }
+  select.value = language;
+}
+
 function openEditor(item) {
   if (readOnly) { toast('当前为只读模式，无法编辑。'); return; }
   editing = item?.id || null;
   $('lw-form').reset();
   $('lw-editor-title').textContent = item ? '编辑学习内容' : '新增学习内容';
   $('lw-title').value = item?.title || '';
-  $('lw-lang').value = LANGUAGES.includes(item?.language) ? item.language : '英语';
+  selectLanguage(item?.language || '英语');
   $('lw-type').value = item?.type || 'vocabulary';
   $('lw-unit').value = item?.unit || '';
   $('lw-level').value = item?.level || '';

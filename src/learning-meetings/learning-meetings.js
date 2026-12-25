@@ -292,7 +292,20 @@
     };
     input.click();
   }
-  function setMessage(text, danger) { message = text || ''; messageDanger = Boolean(danger); render(); }
+  function setMessage(text, danger) {
+    message = text || ''; messageDanger = Boolean(danger);
+    if (!showFormMessage()) render();
+  }
+  // While the form is open only the message changes: a full render would discard what the user typed.
+  function showFormMessage() {
+    const form = view === 'form' ? root.querySelector('.lm-form') : null;
+    if (!form) return false;
+    root.querySelector('.lm-message')?.remove();
+    if (message) form.before(messageNode());
+    if (messageDanger) root.querySelector('.lm-message')?.scrollIntoView({ block: 'nearest' });
+    return true;
+  }
+  const messageNode = () => h('p', { className: 'lm-message' + (messageDanger ? ' lm-danger-text' : ''), role: 'status', text: message });
 
   // ---------- ICS ----------
   const pad = n => String(n).padStart(2, '0');
@@ -584,7 +597,7 @@
     const t = $('learning-meetings-title'); if (t) t.textContent = T('title');
     const sub = $('learning-meetings-subtitle'); if (sub) sub.textContent = T('subtitle');
     const parts = [];
-    if (message) parts.push(h('p', { className: 'lm-message' + (messageDanger ? ' lm-danger-text' : ''), role: 'status', text: message }));
+    if (message) parts.push(messageNode());
     if (loaded) {
       parts.push(...(view === 'form' ? formView() : view === 'ai' ? aiView() : listView()));
     } else if (messageDanger && view === 'ai') {

@@ -89,3 +89,29 @@ test('recovers invalid stored JSON only after preserving the raw backup value', 
   assert.equal(restored.ok, true);
   assert.equal(service.getRegistry().projects.length, 0);
 });
+
+test('importing an older backup never moves the numbering back', () => {
+  const service = createProjectHubService();
+  service.initialize();
+  service.create(input());
+  const backup = service.exportRegistry();
+  service.create(input({ name: 'Second APP' }));
+  service.create(input({ type: 'game', name: 'Sample Game' }));
+  const result = service.importRegistry(backup);
+  assert.equal(result.ok, true);
+  assert.equal(result.registry.projects.length, 1);
+  assert.equal(service.getNextId('app'), 'ooooApp03');
+  assert.equal(service.getNextId('game'), 'ooooGame02');
+});
+
+test('refresh adopts data saved by another tab and rejects unusable data', () => {
+  const first = createProjectHubService();
+  first.initialize();
+  const second = createProjectHubService();
+  second.create(input());
+  assert.equal(first.refresh(), true);
+  assert.equal(first.getNextId('app'), 'ooooApp02');
+  localStorage.setItem(STORAGE_KEY, '{broken json');
+  assert.equal(first.refresh(), false);
+  assert.equal(first.getRegistry().projects.length, 1);
+});

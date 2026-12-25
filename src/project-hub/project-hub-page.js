@@ -6,6 +6,7 @@ const $ = id => document.getElementById(id);
 const THEME_KEY = 'personal-planner:theme:v1';
 const dictionaries = {
   zh: {
+    changedElsewhere:'该项目已在其他页面中修改。现在保存会覆盖那边的修改。',dataUnavailable:'其他页面的数据变化使本地数据不可用，暂时无法保存。请先复制已填写的内容，关闭窗口后页面会重新载入。',
     subtitle:'统一管理 APP / Game 项目',toggleTheme:'切换主题',newProject:'＋ 新建项目',total:'全部项目',active:'开发中',planned:'规划中',archived:'已归档',
     search:'搜索编号、名称、简介、技术栈或标签',allTypes:'全部类型',allStatuses:'全部状态',allRepos:'全部仓库',noRepo:'未关联仓库',standalone:'独立仓库',monorepo:'共享仓库目录',
     projectList:'项目列表',importJson:'导入 JSON',exportJson:'导出 JSON',storageNote:'数据仅保存在当前浏览器，请定期导出 JSON 备份。',back:'返回慢慢计划',
@@ -21,6 +22,7 @@ const dictionaries = {
     repositoryConflict:'该共享仓库目录已被其他项目使用。',statusError:'项目状态更新失败。',noProject:'项目不存在。',language:'语言'
   },
   en: {
+    changedElsewhere:'This project was changed in another tab. Saving now overwrites that change.',dataUnavailable:'Project data was changed in another tab and is not available, so saving is blocked. Copy your input first; the page reloads when you close this window.',
     subtitle:'Register and manage APP / Game projects',toggleTheme:'Toggle theme',newProject:'+ New project',total:'All projects',active:'Active',planned:'Planned',archived:'Archived',
     search:'Search ID, name, description, stack or tags',allTypes:'All types',allStatuses:'All statuses',allRepos:'All repositories',noRepo:'No repository',standalone:'Standalone repo',monorepo:'Monorepo directory',
     projectList:'Projects',importJson:'Import JSON',exportJson:'Export JSON',storageNote:'Data stays in this browser. Export JSON backups regularly.',back:'Back to Planner',
@@ -36,6 +38,7 @@ const dictionaries = {
     repositoryConflict:'This directory is already assigned in the shared repository.',statusError:'Could not update project status.',noProject:'Project not found.',language:'Language'
   },
   ja: {
+    changedElsewhere:'このプロジェクトは別のページで変更されました。今保存すると、その変更は上書きされます。',dataUnavailable:'別のページでの変更によりデータを利用できないため、保存できません。入力内容をコピーしてから閉じてください。閉じるとページを再読み込みします。',
     subtitle:'APP / Game プロジェクトを登録・管理',toggleTheme:'テーマ切替',newProject:'＋ 新規プロジェクト',total:'全プロジェクト',active:'開発中',planned:'計画中',archived:'アーカイブ',
     search:'ID、名前、説明、技術、タグを検索',allTypes:'すべての種類',allStatuses:'すべての状態',allRepos:'すべてのリポジトリ',noRepo:'未関連付け',standalone:'独立リポジトリ',monorepo:'共有リポジトリのディレクトリ',
     projectList:'プロジェクト一覧',importJson:'JSONをインポート',exportJson:'JSONをエクスポート',storageNote:'データはこのブラウザーに保存されます。定期的にJSONをバックアップしてください。',back:'慢慢計画に戻る',
@@ -54,6 +57,8 @@ const dictionaries = {
 let language = 'zh';
 let service = null;
 let editingId = null;
+let editingUpdatedAt = null;
+let reloadAfterClose = false;
 const t = key => (dictionaries[language] || dictionaries.zh)[key] || key;
 const statusKey = value => ({planned:'statusPlanned',initialized:'statusInitialized',active:'statusActive',paused:'statusPaused',completed:'statusCompleted',archived:'statusArchived'}[value] || value);
 const priorityKey = value => ({low:'low',normal:'normal',high:'high'}[value] || value);
@@ -215,6 +220,7 @@ function updateRepositoryFields() {
 }
 function openEditor(project = null) {
   editingId = project?.id || null;
+  editingUpdatedAt = project?.updatedAt || null;
   $('ph-form').reset();
   $('ph-type').disabled = Boolean(project);
   $('ph-type').value = project?.type || 'app';
@@ -247,6 +253,7 @@ function formInput() {
 }
 function submitForm(event) {
   event.preventDefault();
+  if (reloadAfterClose) { $('ph-form-error').textContent = t('dataUnavailable'); return; }
   const input = formInput();
   if (!input.name.trim()) { $('ph-form-error').textContent = t('formNameRequired'); return; }
   if (input.repoMode === 'monorepo' && !input.projectPath.trim()) { $('ph-form-error').textContent = t('pathRequired'); return; }
@@ -292,11 +299,34 @@ async function importFile(file) {
   $('ph-export').disabled = false;
   render(); showMessage(t('importDone'));
 }
+// Another tab saved while the editor is open: adopt its data but keep what the user typed.
+function syncOpenEditor() {
+  reloadAfterClose = !service.refresh();
+  if (reloadAfterClose) { $('ph-form-error').textContent = t('dataUnavailable'); return; }
+  if (editingId) {
+    const project = service.getRegistry().projects.find(item => item.id === editingId);
+    $('ph-form-error').textContent = project?.updatedAt === editingUpdatedAt ? '' : t('changedElsewhere');
+    return;
+  }
+  $('ph-form-error').textContent = '';
+  const nextId = service.getNextId($('ph-type').value);
+  if ($('ph-name').value === $('ph-id').value) $('ph-name').value = nextId;
+  $('ph-id').value = nextId;
+}
+function afterEditorClosed() {
+  if ($('ph-dialog').open) return;
+  if (reloadAfterClose) window.location.reload(); else render();
+}
+function closeEditor() {
+  $('ph-dialog').close(); $('ph-type').disabled = false; editingId = null;
+  afterEditorClosed();
+}
 function bindEvents() {
   $('ph-new').addEventListener('click', () => openEditor());
-  $('ph-close').addEventListener('click', () => { $('ph-dialog').close(); $('ph-type').disabled = false; editingId = null; });
-  $('ph-cancel').addEventListener('click', () => { $('ph-dialog').close(); $('ph-type').disabled = false; editingId = null; });
+  $('ph-close').addEventListener('click', closeEditor);
+  $('ph-cancel').addEventListener('click', closeEditor);
   $('ph-form').addEventListener('submit', submitForm);
+  $('ph-dialog').addEventListener('close', afterEditorClosed); // covers the Escape key
   $('ph-type').addEventListener('change', () => { $('ph-id').value = service.getNextId($('ph-type').value); $('ph-name').value = $('ph-id').value; });
   $('ph-repo-mode').addEventListener('change', updateRepositoryFields);
   ['ph-search','ph-filter-type','ph-filter-status','ph-filter-repo'].forEach(id => $(id).addEventListener('input', render));
@@ -307,7 +337,9 @@ function bindEvents() {
   $('ph-import').addEventListener('click', () => $('ph-import-file').click());
   $('ph-import-file').addEventListener('change', event => { importFile(event.target.files?.[0]); event.target.value = ''; });
   window.addEventListener('storage', event => {
-    if (event.key === STORAGE_KEY) window.location.reload();
+    if (event.key === STORAGE_KEY) {
+      if ($('ph-dialog').open) syncOpenEditor(); else window.location.reload();
+    }
     if (event.key === THEME_KEY && ['light','dark'].includes(event.newValue)) setTheme(event.newValue);
   });
 }
