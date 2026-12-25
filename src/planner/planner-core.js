@@ -260,21 +260,33 @@
       if(!title){$('title-error').textContent='请填写计划名称。';$('plan-title').focus();return}
       const targetKey=MODULE_KEYS[targetModule],now=new Date().toISOString();
       if(!askConfirm('确定移动该计划到所选模块吗？原计划会从计划模块删除，目标模块中会创建一条未完成事项。'))return;
-      let previousRaw=null,destination=null;
+      // The page-level message is hidden behind the open dialog, so repeat the reason inside it.
+      const moveFailed=message=>{showStorageError(message);$('title-error').textContent=message;$('plan-title').focus()};
+      // Always read the stored destination again: the cache holds an empty state when that data is unreadable.
+      let previousRaw=null,previousMeta=null,destination=null,written=false;
+      // Restores each key on its own, so one failure does not leave the other changed.
+      const rollback=()=>{let restored=true;for(const [key,value] of [[SYNC_META_KEY,previousMeta],[targetKey,previousRaw]]){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(rollbackError){restored=false}}return restored};
       try{
         previousRaw=localStorage.getItem(targetKey);
-        if(moduleCache[targetModule])destination=cloneState(moduleCache[targetModule]);
-        else{
-          if(previousRaw!==null){
-            const parsed=safeState(JSON.parse(previousRaw),targetModule);
-            if(!parsed)throw new Error('目标模块的数据格式无法识别；为避免覆盖，移动已取消。');
-            destination=parsed;
-          }else destination=emptyModuleState(targetModule)
-        }
+        previousMeta=localStorage.getItem(SYNC_META_KEY);
+        let stored=emptyModuleState(targetModule);
+        if(previousRaw!==null){try{stored=JSON.parse(previousRaw)}catch(parseError){stored=null}}
+        const parsed=safeState(stored,targetModule);
+        if(!parsed){storageBlockedModules.add(targetModule);throw new Error('目标模块的数据格式无法识别；为避免覆盖，移动已取消。')}
         const movedId=crypto.randomUUID?crypto.randomUUID():`moved-${Date.now()}-${Math.random().toString(16).slice(2)}`;
-        destination.plans.push({id:movedId,title,note:$('plan-note').value.trim(),referenceUrl:$('plan-reference-url').value.trim().slice(0,2048),period:'daily',category:destination.categories[0]||MODULE_CATEGORIES[targetModule][0],status:'待处理',priority:validPriority(selectedPriority),dueAt:'',notifiedFor:'',createdAt:sourcePlan.createdAt||now,updatedAt:now});
-        localStorage.setItem(targetKey,JSON.stringify(destination));
-      }catch(error){showStorageError(error.message||'目标模块保存失败，原计划保持不变。');return}
+        const moved={id:movedId,title,note:$('plan-note').value.trim(),referenceUrl:$('plan-reference-url').value.trim().slice(0,2048),period:'daily',category:parsed.categories[0]||MODULE_CATEGORIES[targetModule][0],status:'待处理',priority:validPriority(selectedPriority),dueAt:'',notifiedFor:'',createdAt:sourcePlan.createdAt||now,updatedAt:now};
+        // Append to the stored object itself so fields this version does not know are kept.
+        const nextStored={...stored,plans:[...stored.plans,moved]};
+        destination=safeState(nextStored,targetModule);
+        const meta=readLocalSyncMeta();
+        meta.modules[targetModule]=now;
+        written=true;
+        writeLocalSyncMeta(meta);
+        localStorage.setItem(targetKey,JSON.stringify(nextStored));
+      }catch(error){
+        if(written)rollback();
+        moveFailed(error.message||'目标模块保存失败，原计划保持不变。');return;
+      }
       const ok=commitState(next=>{
         const index=next.plans.findIndex(plan=>plan.id===editingId);
         if(index<0)throw new Error('要移动的计划已不存在；目标模块未完成移动。');
@@ -283,9 +295,10 @@
         next.plans.splice(index,1);
       },{clearUndo:true,render:true,after:()=>{closeDialog();render()},message:'计划已移动到目标模块'});
       if(!ok){
-        try{if(previousRaw===null)localStorage.removeItem(targetKey);else localStorage.setItem(targetKey,previousRaw)}catch(rollbackError){showStorageError('计划未能从原模块删除；请检查目标模块是否出现重复记录。')}
+        moveFailed(rollback()?'保存失败：浏览器存储空间不可用。请检查浏览器设置。':'计划未能从原模块删除；请检查目标模块是否出现重复记录。');
         return;
       }
+      storageBlockedModules.delete(targetModule);
       moduleCache[targetModule]=cloneState(destination);
     }
     function deletePlan(plan){if(!askConfirm(`将“${plan.title}”移入回收站？可在 30 天内恢复。`))return;if(trashPlans([plan]))toast('计划已移入回收站',true)}

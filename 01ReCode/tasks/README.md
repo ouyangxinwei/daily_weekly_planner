@@ -46,7 +46,7 @@
 
 - [R0-G0-001｜补齐重构前真实代码基线证据](R0-G0-001.md)：历史源码侧核验已完成，G0 未通过；当前仅允许在 `01ReCode/` 内进行已授权的只读文档核对。生产只读访问及任何目录外核验均须另行取得明确授权。本任务不包含生产写入或部署。
 - **dev/src 既有代码：已记录 9 个模块完成过一轮代码整理**（Weather、Stock、Diary、Repository Management、Agent、AI Management、Learning Meetings、Language Learning、Company）；具体代码/测试状态以 [dev 进度表](../dev/README.md) 为准。此项授权来自项目所有者 2026-12-23 的明确决定，不等同于 R1–R7 全阶段授权。
-- **Planner：未开始**；B1、B2 必须先独立修复、验证并经项目所有者手动验收，之后才可开始 Planner 存储层拆分。
+- **Planner：未开始**；B1、B2、B3 已独立修复，经项目所有者手动验收后才可开始 Planner 存储层拆分。
 - **集中测试：未开始/未完成**；当前 dev 模块不得标记为测试通过。
 - **正式系统切换：未授权、未执行**；正式源码、运行入口、Service Worker、构建与部署保持原状。
 

@@ -13,12 +13,12 @@
 - LocalStorage / IndexedDB 读写、云端同步、RPC/API、认证和权限。
 - 备份导入导出、数据迁移、Key/schema 修改。
 - DOM 渲染、事件绑定、宿主页或正式入口接入。
-- Planner Core 的整体拆分与 B1/B2 缺陷修复。
+- Planner Core 的整体拆分。
 
 ## 约束
 
 - 本目录代码以原正式实现为事实来源；正式 `src/planner/` 保持只读。
-- B1/B2 未修复、验证并经项目所有者验收前，不启动 Planner 存储层拆分。
+- B1～B3 已在 Core 中修复（2026-12-25）；经项目所有者验收前，不启动 Planner 存储层拆分。
 - 本模块只是非存储域的迁移起点，不代表 Planner 功能已完成或已验证。
 - 状态：未测试。
 
@@ -27,7 +27,7 @@
 - 新增 planner-core.js：从正式只读源码迁入完整 Planner 页面、数据管理、同步、备份和入口逻辑。
 - 开发宿主页通过 platform/app-bootstrap.js 先导入 planner-domain.js，再将导出对象桥接到 window.PlannerDomain，随后导入 Planner Core，维持原有 Core 调用约定。
 - 开发副本只做两项宿主适配：禁用 Service Worker 注册，避免开发页影响正式站点缓存；运行版本文件读取路径改为仓库根目录 ../../VERSION。
-- 注意：Planner Core 含存储、云同步、备份、认证和业务数据逻辑。本次仅迁入原实现，未重构这些部分；B1/B2 门禁仍然有效。
+- 注意：Planner Core 含存储、云同步、备份、认证和业务数据逻辑。本次仅迁入原实现，未重构这些部分；B1～B3 验收门禁仍然有效。
 - 未测试、未构建、未运行页面；不能视为 Planner 已可用或已验收。
 
 ## WP-06b｜Planner Domain 按职责拆分

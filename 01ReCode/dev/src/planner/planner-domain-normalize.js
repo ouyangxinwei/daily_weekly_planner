@@ -1,4 +1,4 @@
-import { RANDOM_BASE, VALID_PERIODS, validPriority } from './planner-domain-periods.js';
+import { PLAN_STATUSES, RANDOM_BASE, VALID_PERIODS, periodKey, validPriority } from './planner-domain-periods.js';
 
 // Planner categories and state normalization rules. Pure domain module.
 // No browser storage, DOM, network, or authentication dependencies.
