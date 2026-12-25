@@ -1,0 +1,11 @@
+{
+  "schemaVersion": "1.0.0",
+  "registryId": "personal-project-hub",
+  "revision": 0,
+  "updatedAt": "2026-12-25T13:23:00+09:00",
+  "numbering": {
+    "nextApp": 1,
+    "nextGame": 1
+  },
+  "projects": []
+}
