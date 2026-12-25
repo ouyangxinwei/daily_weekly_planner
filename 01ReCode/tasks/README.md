@@ -21,6 +21,7 @@
 - **DOC-01｜设计文档内部完整性审查：已完成文档审查并提交报告**（[审查报告](../reports/DOC-01-design-document-review.md)）。仅为五份设计文本的内部交叉审查，不代表设计完整、R0/G0 通过或具备开发条件。
 - **DOC-02｜模块设计卡模板：已完成并提交**（[模板](../design/templates/module-design-card-template.md)）。本任务仅建立空白模板与填写/评审规则，不代表任何模块已完成设计、事实核验或获批实施。
 - **DOC-03｜数据/接口契约模板：已完成并提交**（[模板](../design/templates/data-interface-contract-template.md)）。本任务仅建立模板及填写/评审规则，不代表任何数据对象、接口或运行行为已核验，也不构成数据访问或实施授权。
+- **DOC-04｜DOC-02 / DOC-03 联合一致性检查：已完成并提交**（[检查报告](../reports/DOC-04-template-consistency-review.md)）。两份模板核心规则一致；已澄清文档状态与接口生命周期的区别，并统一 N/A 写法。仅为模板文本检查，不代表具体模块或契约已核验。
 
 ## 任务卡字段
 
