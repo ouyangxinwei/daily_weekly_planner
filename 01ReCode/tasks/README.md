@@ -29,7 +29,8 @@
 
 - **WP-00｜原源码与 dev/src 盘点：进行中**（[交接报告](../reports/2026-12-25-refactor-handoff-WP00.md)）。已完成首轮入口/模块/数据/API 静态盘点；仍需补齐根页面前段、测试/脚本/工具、子项目与文档范围的分类和逐项核对。未改代码、未执行测试。项目所有者已选择 D1-A：允许在 G0 未通过时开展不依赖生产证据、不改变业务行为/数据契约的独立源码重构；每个具体开发批次仍须单独确认。
 
-- **WP-01 / WP-02a｜平台层第一批：代码完成，页面未测试**（2026-12-25 所有者要求按模块顺序写代码）。见 [platform/README](../dev/src/platform/README.md)。
+- **WP-01 / WP-02a｜平台层第一批：代码完成，页面未测试**。见 [platform/README](../dev/src/platform/README.md)。
+- **WP-02b｜平台基础能力：代码已写入，未测试**。i18n、logger、runtime-logs、health-check 和有序 bootstrap 已迁入 `dev/src/platform/`；未接入正式入口。
 
 ## 任务卡字段
 
