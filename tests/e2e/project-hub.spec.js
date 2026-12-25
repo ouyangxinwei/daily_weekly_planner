@@ -5,7 +5,7 @@ async function openHub(page, { recovery = false } = {}) {
   await expect(page.locator('h1')).toHaveText('Project Hub');
   if (recovery) {
     await expect(page.locator('#ph-recovery')).toBeVisible();
-    await expect(page.locator('#ph-project-list')).toBeHidden();
+    await expect(page.locator('#ph-new')).toBeDisabled();
   } else {
     await expect(page.locator('#ph-project-list')).toBeVisible();
   }
@@ -116,6 +116,9 @@ test('can recover invalid stored JSON while downloading the original raw value f
   const backup = await backupPromise;
   expect(backup.suggestedFilename()).toBe('project-hub-before-recovery.txt');
   await expect(page.locator('#ph-recovery')).toBeHidden();
+  await expect(page.locator('#ph-project-list')).toBeVisible();
+  await expect(page.locator('.ph-empty')).toBeVisible();
+  await expect(page.locator('#ph-new')).toBeEnabled();
   await expect(page.locator('#ph-message')).toContainText('JSON 导入成功');
   const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('planner:project-hub:registry:v1')));
   expect(stored.projects).toEqual([]);
