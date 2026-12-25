@@ -98,3 +98,6 @@
 
 
 - **WP-03f｜Repository Management 卡片 DOM 构造复用：代码已写入，未测试。** 卡片、链接、元信息、空状态和操作区复用共享 `createElement()`，保留原动态文本写入、筛选、排序和事件逻辑。见 [WP-03f 报告](../reports/WP-03f-repository-card-dom-reuse.md)。
+
+
+- **WP-03g｜Diary 日期显示格式化抽离：代码已写入，未测试。** 新增 `formatDiaryDate(value, language, options)`；Core 保留 i18n 语言读取包装函数，不改日期 key、周规则或日记 API。见 [WP-03g 报告](../reports/WP-03g-diary-date-display-formatter.md)。
