@@ -172,3 +172,14 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 规则函数体按职责从原 dev Domain 文件移动，没有主动改变业务规则、数据字段或存储行为。
 - 未测试、未构建、未运行页面。Planner Core 存储/云同步/备份/认证/迁移逻辑仍未重构，B1/B2 门禁保持。
 - 下一步：继续处理 Planner Core 中可独立抽离的纯展示和交互代码；同时完善开发宿主页与模块生命周期的整合记录。禁止在本阶段改动持久化/云端契约。
+
+
+## 0.9 最新交接（WP-04a Recode 宿主启动生命周期可观测性，2026-12-25）
+
+- 更新 `dev/src/platform/app-bootstrap.js`：保持原有 21 个模块导入步骤及顺序不变，统一通过 `loadStep()` 记录加载状态、时间、耗时和错误。
+- 新增开发宿主只读诊断接口 `window.PlannerRecodeBootstrap.getStatus()` / `getSteps()`，并通过 `recode-bootstrap-state` 事件发布冻结的状态快照。
+- 顶层状态包含 pending、loading、ready、failed；失败时保留原有页面提示与控制台错误，并记录错误名称/消息。
+- Planner Domain → `window.PlannerDomain` → Planner Core 的兼容顺序保持不变；未改变业务模块初始化、存储、认证、接口或数据契约。
+- 未测试、未构建、未运行页面；诊断接口及事件尚未经过浏览器验证。正式入口、正式源码、Service Worker、缓存清单和部署配置未修改。
+- 报告：[WP-04a｜Recode 宿主启动生命周期可观测性](reports/WP-04a-recode-bootstrap-observability.md)。
+- 下一步：继续静态梳理九个业务模块的注册入口、挂载点、ctx 依赖和生命周期；同时识别 Planner Core 可独立抽离的纯展示/格式化函数。存储、同步、认证、备份、迁移和 B1/B2 仍不处理。
