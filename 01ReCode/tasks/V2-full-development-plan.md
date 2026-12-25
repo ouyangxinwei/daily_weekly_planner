@@ -333,3 +333,10 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - 新增 `getPlannerGreeting(module, hour)`，将模块问候语与小时区间选择规则从 Core 抽离。
 - 保留既有 Markdown 标题/列表识别规则、标题连接符格式、空状态 i18n 提示、模块优先级和 11:00/18:00 边界。
 - 仅修改 `01ReCode/dev/src/planner/` 及文档；未测试、未构建、未运行页面。详见 [WP-06g 报告](../reports/WP-06g-planner-release-and-greeting-formatters.md)。
+
+
+## 19. WP-06h 进度补充（2026-12-25）
+
+- 新增 `getModuleNoun(module)` 与 `getModuleRecordLabel(module)`，统一七个 Planner 子模块显示名称及记录后缀规则。
+- Core 保留原本地函数包装，未改调用点；模块键、存储键、云端分区、数据字段和接口保持不变。
+- 仅修改 Recode Planner Core/formatters 与文档；未测试、未构建、未运行页面。详见 [WP-06h 报告](../reports/WP-06h-planner-module-display-labels.md)。
