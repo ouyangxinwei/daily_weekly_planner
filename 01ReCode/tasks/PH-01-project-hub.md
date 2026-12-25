@@ -1,0 +1,47 @@
+# PH-01｜Project Hub 项目中心
+
+- 状态：设计已提交；代码待开始
+- 设计基线：[Project Hub 正式开发设计书 v1.0](../design/project-hub/project-hub-design-v1.0.md)
+- JSON Schema：[project-registry.schema.json](../design/project-hub/schemas/project-registry.schema.json)
+- 示例数据：[project-registry.example.json](../design/project-hub/examples/project-registry.example.json)
+- 工作区：`01ReCode/dev/`
+- 正式源码：只读，不修改
+- 测试/构建/部署：按现有项目所有者约束后置；当前不执行
+
+## 目标
+
+在慢慢计划个人入口增加 Project Hub 一级模块，登记和管理 APP/GAME 项目，支持独立 GitHub 仓库与共享仓库子目录两种关联方式，并以 JSON 作为标准数据交换格式。
+
+## 已确认决策
+
+1. APP 编号：`ooooApp01`、`ooooApp02`……
+2. GAME 编号：`ooooGame01`、`ooooGame02`……
+3. 两类编号独立递增，大小写严格固定，ID 不可修改、不回收。
+4. 项目允许先登记为空项目，repository 可为 null。
+5. 支持 standalone 与 monorepo 两种 GitHub 仓库关联。
+6. 首期 LocalStorage 持久化 + JSON 导入导出，不做云同步和自动建仓。
+7. 仅在 `01ReCode/dev/` 内开发，不修改正式版、正式入口和部署。
+8. 不改变 Planner 既有存储 Key/schema，不触碰 B1/B2 门禁。
+
+## 实施拆分
+
+- PH-01a：静态追踪现有模块导航、Planner Core switchModule、module registry、ctx 和 i18n 的实际调用关系。
+- PH-01b：创建 project-hub 模块骨架、registry entry、service、storage、validation。
+- PH-01c：实现项目列表、概览、搜索筛选和详情。
+- PH-01d：实现新增、编辑、归档、恢复及独立编号。
+- PH-01e：实现 JSON 导入、导出、校验、备份提示和错误恢复。
+- PH-01f：接入个人入口导航、zh/en/ja、深浅主题和响应式布局。
+
+## 关键约束
+
+- 新模块不增加 workspace enum，不改变 ctx/auth 契约。
+- 先读现有实现再接入导航，不猜测 Planner Core 的切换行为。
+- 只使用项目自身的 LocalStorage Key：`planner:project-hub:registry:v1`。
+- 不把 GitHub Token、密码或 Secret 放进客户端。
+- 不实现 GitHub 仓库创建、云同步或 Planner 存储拆分。
+- 归档代替物理删除；不复用项目编号。
+- 开发完成前状态标记为未测试；未执行测试/构建/部署不得宣称通过或已发布。
+
+## 验收
+
+以设计书第 11 节 A–E 为准。代码开发结束后统一执行集中测试与人工验收；在此之前保留“未测试”状态。
