@@ -52,3 +52,11 @@
 - Learning Meetings 原有 `h()` 作为兼容导出保留，内部改为复用共享实现；Repository Management 的 option、统计项、标签和按钮构造也改为复用该实现。
 - 两个模块的既有调用形式、标签结构、属性、事件名和子节点顺序保持不变；静态 HTML shell 不在本次改动范围。
 - 本次只统一 DOM 节点构造，不触碰数据、存储、API、认证或模块生命周期。未测试、未构建、未运行页面。
+
+
+## WP-04b｜业务模块整合映射
+
+- 参见 [模块注册、挂载与生命周期映射](../module-integration-map.md)。
+- 该清单基于当前 Recode 源码记录各模块 id、mount、workspace、hook、ctx 消费方式和 bootstrap 顺序。
+- 特别标记 Weather 的 IIFE 双启动路径、Company 三部分固定初始化顺序，以及 Learning Meetings 的 Planner 兼容出口。
+- 映射是静态源码事实，不代表浏览器运行、模块接入或生命周期测试已完成。
