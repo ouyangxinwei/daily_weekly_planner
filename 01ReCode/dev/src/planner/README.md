@@ -51,3 +51,11 @@
 - Planner Core 使用 `../platform/shared/html.js` 中已有的 `escapeHtml`，移除本地重复实现。
 - 原调用点保持不变；共享函数与原实现采用相同的空值、字符串化和实体映射规则。
 - 未测试、未构建、未运行页面。见 [WP-03d / WP-06d 报告](../../reports/WP-03d-06d-module-lifecycle-and-html-reuse.md)。
+
+
+## WP-06e｜本地日期格式化纯函数
+
+- `planner-formatters.js` 新增 `formatLocalDate(date = new Date())`，按本地时区输出 `YYYY-MM-DD`。
+- Planner Core 的 PDF 导出标题改为调用该函数；年月日取值、补零规则和本地时区语义保持原样。
+- 函数接受显式 Date 参数；不读取 DOM、存储、全局状态或网络。
+- 未测试、未构建、未运行页面。存储、同步、认证、备份数据格式和迁移逻辑未改变。
