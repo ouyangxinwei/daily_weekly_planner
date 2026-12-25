@@ -45,3 +45,5 @@
 - [WP-06i：Planner 模块文案替换规则抽离](WP-06i-planner-module-copy-formatter.md)
 
 - [WP-06j：Planner 同步时间显示格式化抽离](WP-06j-planner-sync-timestamp-formatter.md)
+
+- [WP-03f：Repository Management 卡片 DOM 构造复用](WP-03f-repository-card-dom-reuse.md)
