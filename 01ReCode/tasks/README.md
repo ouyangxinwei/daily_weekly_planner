@@ -89,3 +89,6 @@
 
 
 - **WP-06h｜Planner 模块显示名称抽离：代码已写入，未测试。** 新增 `getModuleNoun()` / `getModuleRecordLabel()`，Core 通过本地包装函数保持现有调用点。见 [WP-06h 报告](../reports/WP-06h-planner-module-display-labels.md)。
+
+
+- **WP-06i｜Planner 模块文案替换规则抽离：代码已写入，未测试。** 新增 `formatModuleText(value, module)`，Core 保留本地包装函数。见 [WP-06i 报告](../reports/WP-06i-planner-module-copy-formatter.md)。
