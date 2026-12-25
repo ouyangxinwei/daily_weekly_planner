@@ -323,3 +323,12 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 仅修改 `01ReCode/dev/src/company/shared/company-dom.js` 与配套报告/索引；未测试、未构建、未运行页面、未发布。
 - 报告：[WP-03i](reports/WP-03i-company-shared-dom-factory-reuse.md)。
 - 下一步：继续完成 Company 子模块静态消费者核对与可复用能力检查，再推进 Planner 非存储展示逻辑和 WP-00 目录映射。
+
+
+## 2.5 最新交接（WP-02c Platform 运行日志 DOM 复用，2026-12-25）
+
+- `dev/src/platform/runtime-logs.js` 的私有 `node(tag, className, value)` helper 改为导入并复用 `shared/dom.js` 的 `createElement()`。
+- wrapper 保留 `value !== undefined` 判断并直接设置 `textContent`，避免共享工厂对 null/false 的跳过规则改变旧调用语义。
+- 不改日志字段、IndexedDB、AppLogger API、筛选、详情、导出或认证；根目录原脚本只读。
+- 未测试、未构建、未运行页面、未发布。报告：[WP-02c](reports/WP-02c-runtime-log-viewer-shared-dom-reuse.md)。
+- 下一步继续消费者扫描；只有 DOM 参数和副作用一致才合并，随后继续 Company 与 Planner 非存储层工作。
