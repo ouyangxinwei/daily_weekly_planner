@@ -1,0 +1,52 @@
+name: Project Hub validation
+
+on:
+  push:
+    branches:
+      - feature/project-hub-formal
+    paths:
+      - 'project-hub.html'
+      - 'src/project-hub/**'
+      - 'tests/project-hub/**'
+      - 'tests/e2e/project-hub.spec.js'
+      - 'index.html'
+      - 'package.json'
+      - '.github/workflows/project-hub-validation.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'project-hub.html'
+      - 'src/project-hub/**'
+      - 'tests/project-hub/**'
+      - 'tests/e2e/project-hub.spec.js'
+      - 'index.html'
+      - 'package.json'
+
+permissions:
+  contents: read
+
+jobs:
+  project-hub:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install project dependencies
+        run: npm install
+      - name: Validate registry rules
+        run: npm run test:project-hub
+      - name: Check Project Hub JavaScript syntax
+        run: |
+          node --check src/project-hub/project-hub-validation.js
+          node --check src/project-hub/project-hub-storage.js
+          node --check src/project-hub/project-hub-service.js
+          node --check src/project-hub/project-hub-page.js
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Project Hub browser tests
+        run: npm run test:e2e:project-hub
