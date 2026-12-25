@@ -1,9 +1,11 @@
 // Small DOM helpers shared by the Company parts. Text is always set through textContent.
+import { createElement } from '../../platform/shared/dom.js';
+
 export const $ = id => document.getElementById(id);
 
 export function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
+  const node = createElement(tag, className ? { className } : {});
+  // Keep the Company helper's exact text coercion, including false and null values.
   if (text !== undefined) node.textContent = text ?? '';
   return node;
 }
