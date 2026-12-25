@@ -1,6 +1,6 @@
 # PH-01｜Project Hub 项目中心
 
-- 状态：设计已提交；代码待开始
+- 状态：基础页面与核心数据模块已写入；未测试、未构建、未运行
 - 设计基线：[Project Hub 正式开发设计书 v1.0](../design/project-hub/project-hub-design-v1.0.md)
 - JSON Schema：[project-registry.schema.json](../design/project-hub/schemas/project-registry.schema.json)
 - 示例数据：[project-registry.example.json](../design/project-hub/examples/project-registry.example.json)
@@ -22,6 +22,13 @@
 6. 首期 LocalStorage 持久化 + JSON 导入导出，不做云同步和自动建仓。
 7. 仅在 `01ReCode/dev/` 内开发，不修改正式版、正式入口和部署。
 8. 不改变 Planner 既有存储 Key/schema，不触碰 B1/B2 门禁。
+
+## 当前进度（2026-12-25）
+
+- 已完成 PH-01a 静态追踪：Planner Core 的 MODULE_KEYS/moduleCache/switchModule 是固定清单，采用独立页面路由；不注册现有 Module Registry。
+- 已写入独立页面、导航入口、项目注册 service、LocalStorage adapter、基础校验、zh/en/ja 文案和响应式样式。
+- 当前代码状态：已写入，未测试、未构建、未运行页面；表单与数据流程仍需后续集中检查。
+- 本批只修改 `01ReCode/dev/` 内文件；正式源码、正式入口、构建、Service Worker 和部署均未修改。
 
 ## 实施拆分
 
