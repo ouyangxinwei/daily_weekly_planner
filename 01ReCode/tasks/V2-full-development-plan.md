@@ -293,3 +293,11 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - WP-06d：Planner Core 改为导入共享 `escapeHtml`，删除重复定义；原调用点与转义规则不变。
 - 仅修改 `01ReCode/dev/`；未测试、未构建、未运行页面。存储、同步、认证、备份、迁移和 API 契约不在本批范围。
 - 详见 [WP-03d / WP-06d 报告](../reports/WP-03d-06d-module-lifecycle-and-html-reuse.md)。
+
+
+## 14. WP-06e 进度补充（2026-12-25）
+
+- Planner formatter 新增 `formatLocalDate(date = new Date())`，按本地时区输出固定 `YYYY-MM-DD`。
+- Planner Core 的 PDF 导出标题改为复用该纯函数，移除本地重复实现。
+- 不改变 PDF 标题格式、备份格式、存储、同步、认证、数据字段或 API 契约。
+- 未测试、未构建、未运行页面。详见 [WP-06e 报告](../reports/WP-06e-planner-local-date-formatter.md)。
