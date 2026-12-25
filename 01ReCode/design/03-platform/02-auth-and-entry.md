@@ -39,7 +39,7 @@
 | `planner-cloud-authenticated` | 在入口页登录成功 | 入口流程 |
 | `planner-auth-change` | 登出 | 入口流程、Company、Diary、Learning Meetings、Repository Management |
 
-在“账号与同步”窗口中登录时，只更新登录状态，不发出事件。其他模块不会收到通知，影响待在模块设计中确认。
+在“账号与同步”窗口中登录时，只更新登录状态，不发出事件。其他模块不会收到通知，要等用户重新打开或刷新才会读取数据；对各模块的影响尚未逐一实测。
 
 ## 3. 入口流程
 
@@ -104,4 +104,4 @@
 - `getAuth()` 向模块提供明文密码，云端请求以 Basic 认证发送。改用令牌需要后端配合，见[专项分析](../../../docs/auth-context-credential-exposure-2026-12-10.md)。
 - 密码不得写入存储、日志、URL 或备份。
 - 登录页显示“连续输错 5 次暂停 10 分钟”，但仓库中的 SQL 已移除该限制，线上状态待核验，见[云端接口](../06-interfaces/01-cloud-apis.md)。
-- `planner-core.js` 中的 `personal-planner:supabase-session:v1` 只有定义，没有读写，可在 Planner 设计中清理。
+- `planner-core.js` 中的 `personal-planner:supabase-session:v1` 只有定义，没有读写，可在拆分 Planner 时清理。

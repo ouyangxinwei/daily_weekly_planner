@@ -71,7 +71,7 @@
 
 | 依赖 | 说明 | 目标 |
 |---|---|---|
-| Planner → 学习会议 | 切换分区时调用 `PlannerLearningMeetings.closeWorkspace()` | 改由宿主导航处理，在 Planner 设计中确定 |
+| Planner → 学习会议 | 切换分区时调用 `PlannerLearningMeetings.closeWorkspace()` | 改由宿主导航处理，见 [Planner](../04-modules/01-planner.md) |
 | 云端模块 → Planner | `getAuth()` 每次都通过 Planner 读取连接配置 | 见下 |
 | 健康检查 → Planner | 由 Planner 传入 Key 名和请求函数 | 各模块自行提供检查 |
 
