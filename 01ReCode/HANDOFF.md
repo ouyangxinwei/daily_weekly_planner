@@ -271,3 +271,11 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - Core 保留原 `moduleNoun()` / `moduleRecordLabel()` 本地包装函数，调用点不变；仅将静态显示映射委托给纯函数。
 - 保留七个模块原有中文名称、未知模块 fallback 和后缀判断；不涉及模块键、存储键、云端分区、数据字段、API/RPC、认证或同步。
 - 未测试、未构建、未运行页面、未发布。报告：[WP-06h](reports/WP-06h-planner-module-display-labels.md)。
+
+
+## 1.9 最新交接（WP-06i Planner 模块文案替换规则抽离，2026-12-25）
+
+- `planner-formatters.js` 新增 `formatModuleText(value, module)`，集中处理非 plan 模块的既有文案替换规则。
+- Core 保留 `moduleText(value)` 包装函数，调用点不变；字符串转换顺序与替换词顺序保持原样。
+- 不涉及数据、存储、同步、备份、认证、API/RPC 或正式源码。未测试、未构建、未运行页面、未发布。
+- 报告：[WP-06i](reports/WP-06i-planner-module-copy-formatter.md)。
