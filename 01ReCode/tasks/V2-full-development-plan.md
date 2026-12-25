@@ -375,3 +375,10 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - Diary 日期模块新增 `formatDiaryDate(value, language, options)`，集中处理 locale 映射与 Intl 日期显示；Core 保留 `formatDate()` 包装函数。
 - 复用现有 `parseDate()`，不调整日期 key、周起始日、日期运算、查询/保存、API 或数据字段。
 - 仅修改 `01ReCode/dev/src/diary/` 与配套记录；未测试、未构建、未运行页面。详见 [WP-03g 报告](../reports/WP-03g-diary-date-display-formatter.md)。
+
+
+## 25. WP-03h 进度补充（2026-12-25）
+
+- Stock View 移除重复本地 DOM helper，复用 `platform/shared/dom.js` 的 `createElement()`。
+- 保留原 DOM 标签、class、文本、节点顺序和渲染行为，不改行情数据、缓存、计算或 API。
+- 仅修改 `01ReCode/dev/src/stock/` 与配套记录；未测试、未构建、未运行页面。详见 [WP-03h 报告](../reports/WP-03h-stock-view-shared-dom-reuse.md)。
