@@ -224,3 +224,12 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 仅修改 `01ReCode/dev/` 和交接文档；未测试、未构建、未运行页面、未发布。
 - 报告：[WP-06e｜Planner 本地日期格式化纯函数](reports/WP-06e-planner-local-date-formatter.md)。
 - 下一步：继续梳理模块注册/挂载/ctx 映射与 Planner 非存储视图职责；数据契约和 B1/B2 保护边界不变。
+
+
+## 1.4 最新交接（WP-06f Planner 日期显示与版本号纯函数，2026-12-25）
+
+- Planner formatter 新增 `formatCalendarDate(value, locale)`，承接首页日期标题的 Intl 格式选项；Core 仍提供当前 Date 和当前 locale。
+- 新增 `normalizeVersionDisplay(value)`，抽离运行版本字符串 trim、可选 v 前缀、2～4 段整数校验及 V 前缀展示格式；无效输入返回 null。
+- Core 的 `applyRuntimeVersion` 仍负责向原两个 DOM 节点写入版本；网络读取、fallback 和请求序号控制不变。
+- 未测试、未构建、未运行页面；未改正式源码、存储、同步、认证、备份和 API 契约。
+- 报告：[WP-06f｜Planner 日期显示与版本号纯函数](reports/WP-06f-planner-display-formatters.md)。
