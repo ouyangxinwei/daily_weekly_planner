@@ -51,3 +51,5 @@
 - [WP-03g：Diary 日期显示格式化抽离](WP-03g-diary-date-display-formatter.md)
 
 - [WP-03h：Stock View 共享 DOM 构造器复用](WP-03h-stock-view-shared-dom-reuse.md)
+
+- [WP-03i：Company 共享 DOM 工厂复用](WP-03i-company-shared-dom-factory-reuse.md)
