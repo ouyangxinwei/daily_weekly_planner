@@ -1,7 +1,7 @@
 // Entry: storage, actions and lifecycle. Shared capabilities come only from the registry ctx.
 // Data stays in this browser's localStorage and moves between devices with JSON export / import.
 import { T, setI18n } from './meetings-text.js';
-import { aiPrompt, normalize, parseImport, todayJst } from './meetings-model.js';
+import { aiPrompt, normalize, parseImport, todayJst, withUniqueId } from './meetings-model.js';
 import { toIcs } from './meetings-ics.js';
 import { state } from './meetings-state.js';
 import { createViews, h, mountShell } from './meetings-view.js';
@@ -19,11 +19,12 @@ function load() {
     const raw = localStorage.getItem(STORAGE_KEY);
     const list = raw === null ? [] : JSON.parse(raw);
     if (!Array.isArray(list)) throw new TypeError('stored data must be a JSON array');
+    const ids = new Set();
     state.meetings = list.map((m, index) => {
       const n = normalize(m, m && m.id ? m : null);
       if (!n) throw new TypeError('invalid meeting record at index ' + index);
       if (n && typeof m.updatedAt === 'string') n.updatedAt = m.updatedAt; // keep stored timestamp on load
-      return n;
+      return withUniqueId(n, ids);
     });
     state.loaded = true;
     state.messageDanger = false;

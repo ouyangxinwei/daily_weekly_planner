@@ -1,5 +1,5 @@
 // Local storage and study records. Unreadable data is never overwritten: the module opens read-only.
-import { ACTIONS, fresh, stamp, uid, upgrade } from './language-model.js';
+import { ACTIONS, fresh, SCHEMA, stamp, uid, upgrade } from './language-model.js';
 import { state } from './language-state.js';
 import { toast } from './language-dom.js';
 
@@ -8,6 +8,8 @@ export const BACKUP_KEY = KEY + ':pre-v2-backup';
 
 let reportError = () => {};
 export function setReportError(handler) { reportError = handler; }
+
+let lastRaw = null;   // the stored text this page last read or wrote
 
 export function load() {
   let raw = null;
@@ -24,13 +26,14 @@ export function load() {
     return;
   }
   state.data = upgraded;
+  lastRaw = raw;
   if (parsed.schemaVersion === 1) {
     if (upgraded.items.length !== parsed.items.length || upgraded.records.length !== parsed.records.length) {
       state.readOnly = true; state.rawUnreadable = raw; state.data = fresh(); return;
     }
     try {
       if (localStorage.getItem(BACKUP_KEY) === null) localStorage.setItem(BACKUP_KEY, raw);
-      localStorage.setItem(KEY, JSON.stringify(state.data));
+      write();
     } catch (e) {
       // 写入失败：按只读方式使用迁移后的内存数据，原数据未修改
       state.readOnly = true;
@@ -39,9 +42,36 @@ export function load() {
   }
 }
 
+// Another page may have saved since this one last read or wrote the data. Take over that version
+// before acting, so that saving here never overwrites it. Returns true when the data changed.
+export function syncFromStorage() {
+  if (state.readOnly) return false;
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { return false; }
+  if (raw === null || raw === lastRaw) return false;
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+  const latest = parsed?.schemaVersion === SCHEMA ? upgrade(parsed) : null;
+  if (!latest) {
+    state.readOnly = true;
+    state.rawUnreadable = raw;
+    reportError(new Error('Language data saved by another page could not be read; kept read-only'), 'load');
+    return true;
+  }
+  state.data = latest;
+  lastRaw = raw;
+  return true;
+}
+
+function write() {
+  const text = JSON.stringify(state.data);
+  localStorage.setItem(KEY, text);
+  lastRaw = text;
+}
+
 export function save() {
   if (state.readOnly) { toast('当前为只读模式，更改未保存。请先在「数据管理」导出原始数据。'); return false; }
-  try { localStorage.setItem(KEY, JSON.stringify(state.data)); return true; }
+  try { write(); return true; }
   catch (e) { reportError(e, 'save'); toast('保存失败：请检查浏览器存储空间。'); return false; }
 }
 

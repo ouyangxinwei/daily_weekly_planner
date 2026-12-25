@@ -234,11 +234,12 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       const list = raw === null ? [] : JSON.parse(raw);
       if (!Array.isArray(list)) throw new TypeError('stored data must be a JSON array');
+      const ids = new Set();
       meetings = list.map((m, index) => {
         const n = normalize(m, m && m.id ? m : null);
         if (!n) throw new TypeError('invalid meeting record at index ' + index);
         if (n && typeof m.updatedAt === 'string') n.updatedAt = m.updatedAt; // keep stored timestamp on load
-        return n;
+        return withUniqueId(n, ids);
       });
       loaded = true;
       messageDanger = false;
@@ -389,6 +390,12 @@
       '"""'
     ].join('\n');
   }
+  // Every meeting needs its own id: editing and deleting work by id. A taken id is replaced.
+  function withUniqueId(meeting, ids) {
+    if (ids.has(meeting.id)) meeting.id = uid();
+    ids.add(meeting.id);
+    return meeting;
+  }
   // month: 'YYYY-MM' to keep only events overlapping that month, or null for no month filter.
   function parseImport(text, month) {
     const cleaned = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
@@ -397,6 +404,7 @@
     if (!Array.isArray(data)) throw new Error(T('errArray'));
     const range = month ? monthRange(month) : null;
     const existing = new Set(meetings.map(m => m.title + '|' + m.startDate));
+    const ids = new Set(meetings.map(m => m.id));
     const ok = []; let skip = 0; let outside = 0;
     for (const raw of data) {
       const m = normalize(raw);
@@ -404,7 +412,7 @@
       if (range && (m.startDate > range.end || (m.endDate || m.startDate) < range.start)) { outside++; continue; }
       const key = m.title + '|' + m.startDate;
       if (existing.has(key)) { skip++; continue; }
-      existing.add(key); ok.push(m);
+      existing.add(key); ok.push(withUniqueId(m, ids));
     }
     return { ok, skip, outside, month: range ? month : null };
   }

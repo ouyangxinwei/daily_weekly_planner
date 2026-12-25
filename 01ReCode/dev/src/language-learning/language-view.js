@@ -2,7 +2,7 @@
 import { ACTIONS, labelType, LANGUAGES, NOTE_MAX, SCHEMA, STATUS, STATUS_ORDER, TABS, TYPE_LABELS, TYPES, WORKSPACE_VERSION } from './language-model.js';
 import { filters, pages, state } from './language-state.js';
 import { $, esc, fmtDate, fmtTime, statusBadge } from './language-dom.js';
-import { BACKUP_KEY, ensureStarted, findItem, hasMigrationBackup, items, KEY } from './language-store.js';
+import { BACKUP_KEY, ensureStarted, findItem, hasMigrationBackup, items, KEY, syncFromStorage } from './language-store.js';
 import { cardPreview, toeicQuestion, toeicScript, toeicTabHtml } from './language-toeic.js';
 
 const PAGE_SIZE = 10;
@@ -186,6 +186,7 @@ function renderTab() {
 }
 
 export function render() {
+  syncFromStorage();
   const view = $('lw-view');
   if (!view) return;
   const nav = TABS.map(t => '<button type="button" data-act="tab" data-tab="' + t[0] + '" class="' + (state.tab === t[0] && !state.detailId ? 'active' : '') + '"' + (state.tab === t[0] && !state.detailId ? ' aria-current="page"' : '') + '><span>' + t[2] + '</span>' + t[1] + '</button>').join('');

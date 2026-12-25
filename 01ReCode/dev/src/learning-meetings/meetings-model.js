@@ -104,6 +104,12 @@ export function aiPrompt(month, source) {
     '"""'
   ].join('\n');
 }
+// Every meeting needs its own id: editing and deleting work by id. A taken id is replaced.
+export function withUniqueId(meeting, ids) {
+  if (ids.has(meeting.id)) meeting.id = uid();
+  ids.add(meeting.id);
+  return meeting;
+}
 // meetings: current records, used to skip duplicates.
 // month: 'YYYY-MM' to keep only events overlapping that month, or null for no month filter.
 export function parseImport(text, month, meetings) {
@@ -113,6 +119,7 @@ export function parseImport(text, month, meetings) {
   if (!Array.isArray(data)) throw new Error(T('errArray'));
   const range = month ? monthRange(month) : null;
   const existing = new Set(meetings.map(m => m.title + '|' + m.startDate));
+  const ids = new Set(meetings.map(m => m.id));
   const ok = []; let skip = 0; let outside = 0;
   for (const raw of data) {
     const m = normalize(raw);
@@ -120,7 +127,7 @@ export function parseImport(text, month, meetings) {
     if (range && (m.startDate > range.end || (m.endDate || m.startDate) < range.start)) { outside++; continue; }
     const key = m.title + '|' + m.startDate;
     if (existing.has(key)) { skip++; continue; }
-    existing.add(key); ok.push(m);
+    existing.add(key); ok.push(withUniqueId(m, ids));
   }
   return { ok, skip, outside, month: range ? month : null };
 }

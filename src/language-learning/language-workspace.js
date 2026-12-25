@@ -156,6 +156,8 @@ function upgrade(d) {
   return { schemaVersion: SCHEMA, items, records, notes, settings: { ...(d.settings || {}), activeTab } };
 }
 
+let lastRaw = null;   // the stored text this page last read or wrote
+
 function load() {
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch (e) { readOnly = true; report(e, 'load'); return; }
@@ -171,13 +173,16 @@ function load() {
     return;
   }
   data = upgraded;
+  lastRaw = raw;
   if (parsed.schemaVersion === 1) {
     if (upgraded.items.length !== parsed.items.length || upgraded.records.length !== parsed.records.length) {
       readOnly = true; rawUnreadable = raw; data = fresh(); return;
     }
     try {
       if (localStorage.getItem(BACKUP_KEY) === null) localStorage.setItem(BACKUP_KEY, raw);
-      localStorage.setItem(KEY, JSON.stringify(data));
+      const text = JSON.stringify(data);
+      localStorage.setItem(KEY, text);
+      lastRaw = text;
     } catch (e) {
       // 写入失败：按只读方式使用迁移后的内存数据，原数据未修改
       readOnly = true;
@@ -186,9 +191,35 @@ function load() {
   }
 }
 
+// Another page may have saved since this one last read or wrote the data. Take over that version
+// before acting, so that saving here never overwrites it. Returns true when the data changed.
+function syncFromStorage() {
+  if (readOnly) return false;
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { return false; }
+  if (raw === null || raw === lastRaw) return false;
+  let parsed = null;
+  try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+  const latest = parsed?.schemaVersion === SCHEMA ? upgrade(parsed) : null;
+  if (!latest) {
+    readOnly = true;
+    rawUnreadable = raw;
+    report(new Error('Language data saved by another page could not be read; kept read-only'), 'load');
+    return true;
+  }
+  data = latest;
+  lastRaw = raw;
+  return true;
+}
+
 function save() {
   if (readOnly) { toast('当前为只读模式，更改未保存。请先在「数据管理」导出原始数据。'); return false; }
-  try { localStorage.setItem(KEY, JSON.stringify(data)); return true; }
+  try {
+    const text = JSON.stringify(data);
+    localStorage.setItem(KEY, text);
+    lastRaw = text;
+    return true;
+  }
   catch (e) { report(e, 'save'); toast('保存失败：请检查浏览器存储空间。'); return false; }
 }
 
@@ -618,6 +649,7 @@ function renderTab() {
 }
 
 function render() {
+  syncFromStorage();
   const view = $('lw-view');
   if (!view) return;
   const nav = TABS.map(t => '<button type="button" data-act="tab" data-tab="' + t[0] + '" class="' + (tab === t[0] && !detailId ? 'active' : '') + '"' + (tab === t[0] && !detailId ? ' aria-current="page"' : '') + '><span>' + t[2] + '</span>' + t[1] + '</button>').join('');
@@ -807,10 +839,11 @@ function onClick(e) {
   const el = e.target.closest('[data-act]');
   if (!el || !rootEl().contains(el)) return;
   const id = el.dataset.id;
+  if (syncFromStorage()) render();
   switch (el.dataset.act) {
     case 'tab': setTab(el.dataset.tab); break;
     case 'add': openEditor(); break;
-    case 'edit': openEditor(findItem(id)); break;
+    case 'edit': { const item = findItem(id); if (item) openEditor(item); break; }
     case 'delete': deleteItem(id); break;
     case 'detail': openDetail(id); break;
     case 'back': detailId = null; noteEditing = null; tab = detailFrom; render(); break;
@@ -869,6 +902,7 @@ function onSubmit(e) {
   const form = e.target.closest('[data-form]');
   if (!form) return;
   e.preventDefault();
+  syncFromStorage();
   if (form.dataset.form === 'item') submitItem();
   else if (form.dataset.form === 'note-add') { const item = findItem(detailId); if (item && !readOnly) addNote(item); }
   else if (form.dataset.form === 'note-edit') updateNote(form.dataset.id);
