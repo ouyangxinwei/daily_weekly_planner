@@ -70,3 +70,6 @@
 
 
 - **WP-03d / WP-06d｜模块生命周期诊断与 Planner HTML 转义复用：代码已写入，未测试。** 模块注册表追加生命周期诊断字段；Planner Core 复用既有共享 HTML 转义函数。见 [报告](../reports/WP-03d-06d-module-lifecycle-and-html-reuse.md)。
+
+
+- **WP-03e｜共享 DOM 构造复用：代码已写入，未测试。** 新增 `dev/src/platform/shared/dom.js`；Learning Meetings 保留 `h()` 兼容导出，Repository Management 复用同一 DOM 构造能力。见 [WP-03e 报告](../reports/WP-03e-shared-dom-construction.md)。
