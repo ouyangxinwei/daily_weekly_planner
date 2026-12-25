@@ -61,3 +61,6 @@
 - **WP-01c｜独立 Recode 宿主页与 Planner Core：代码已写入，未测试**。新增 `dev/index.html`、`dev/src/platform/app-bootstrap.js`、`dev/src/planner/planner-core.js`；完整记录见 [WP-01c 报告](../reports/WP-01c-recode-host-and-planner-core.md)。
 
 - **WP-06b｜Planner Domain 职责拆分：代码已写入，未测试**。新增四个职责模块并保留 planner-domain.js 聚合出口；见 [WP-06b 报告](../reports/WP-06b-planner-domain-split.md)。
+
+
+- **WP-04a｜Recode 宿主启动生命周期可观测性：代码已写入，未测试。** 为 `dev/src/platform/app-bootstrap.js` 增加逐模块加载状态、耗时、错误快照与只读诊断接口；保持原导入顺序和业务 API。见 [WP-04a 报告](../reports/WP-04a-recode-bootstrap-observability.md)。
