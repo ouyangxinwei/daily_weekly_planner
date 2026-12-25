@@ -80,3 +80,6 @@
 
 
 - **WP-04b｜业务模块注册、挂载与生命周期映射：静态梳理完成。** 新增 [模块整合映射](../dev/module-integration-map.md)，记录九个模块的注册、mount、workspace、ctx、bootstrap 顺序与遗留风险。未改业务代码，未测试。
+
+
+- **WP-04c｜跨模块全局 API 与兼容调用映射：静态梳理完成。** 新增 [跨模块 API 映射](../dev/cross-module-api-map.md)，记录 Planner Core 的全局依赖、模块对外 window API、Platform 内部依赖和事件。未修改运行行为。
