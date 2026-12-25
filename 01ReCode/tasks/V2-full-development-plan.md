@@ -301,3 +301,11 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - Planner Core 的 PDF 导出标题改为复用该纯函数，移除本地重复实现。
 - 不改变 PDF 标题格式、备份格式、存储、同步、认证、数据字段或 API 契约。
 - 未测试、未构建、未运行页面。详见 [WP-06e 报告](../reports/WP-06e-planner-local-date-formatter.md)。
+
+
+## 15. WP-06f 进度补充（2026-12-25）
+
+- Planner formatter 新增 `formatCalendarDate(value, locale)` 和 `normalizeVersionDisplay(value)`。
+- Core 首页日期标题复用日期 formatter；运行版本字符串校验与展示格式改由纯函数处理，DOM 更新和版本网络请求仍由 Core 负责。
+- 保留原 Intl 选项、locale 来源、版本校验规则及无效输入时不更新的行为。
+- 未测试、未构建、未运行页面。详见 [WP-06f 报告](../reports/WP-06f-planner-display-formatters.md)。
