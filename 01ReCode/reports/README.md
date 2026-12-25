@@ -55,3 +55,5 @@
 - [WP-03i：Company 共享 DOM 工厂复用](WP-03i-company-shared-dom-factory-reuse.md)
 
 - [WP-02c：运行日志面板复用共享 DOM 工厂](WP-02c-runtime-log-viewer-shared-dom-reuse.md)
+
+- [WP-02d：健康检查面板复用共享 DOM 工厂](WP-02d-health-check-shared-dom-reuse.md)
