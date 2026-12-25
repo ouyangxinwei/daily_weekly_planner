@@ -36,6 +36,7 @@ Git 不跟踪空目录；`dev/src/` 在首个获批实现文件进入时自然�
 - [设计文档索引](design/README.md)
 - [工程规范索引](standards/README.md)
 - [状态统一报告](reports/2026-12-25-status-reconciliation.md)
+- [内部一致性审查报告](reports/01ReCode-internal-consistency-review.md)
 - [R0-G0-001 任务卡](tasks/R0-G0-001.md)
 - [R0-G0-001 进度报告](reports/R0-G0-001-progress-02.md)
 
