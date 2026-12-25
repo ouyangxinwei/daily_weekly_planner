@@ -332,3 +332,12 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 不改日志字段、IndexedDB、AppLogger API、筛选、详情、导出或认证；根目录原脚本只读。
 - 未测试、未构建、未运行页面、未发布。报告：[WP-02c](reports/WP-02c-runtime-log-viewer-shared-dom-reuse.md)。
 - 下一步继续消费者扫描；只有 DOM 参数和副作用一致才合并，随后继续 Company 与 Planner 非存储层工作。
+
+
+## 2.6 最新交接（WP-02d Platform 健康检查 DOM 复用，2026-12-25）
+
+- `dev/src/platform/health-check.js` 的结果列表渲染通过本地 `node()` wrapper 复用 `shared/dom.js` 的 `createElement()`。
+- 保留原 className truthy 判断、`value !== undefined` 的 textContent 赋值、链接属性、DOM 层级及追加顺序。
+- 不改检查顺序、Supabase 只读检查、IndexedDB probe、Service Worker、GitHub Actions 查询、业务数据或日志字段；正式根目录脚本保持只读。
+- 未测试、未构建、未运行页面、未发布。报告：[WP-02d](reports/WP-02d-health-check-shared-dom-reuse.md)。
+- 下一步继续扫描 Recode 工作区中尚未统一的 DOM 构造点；同时保持 Planner 存储/同步/认证/备份保护边界。
