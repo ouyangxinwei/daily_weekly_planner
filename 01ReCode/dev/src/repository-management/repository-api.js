@@ -15,7 +15,20 @@ async function cloudRequest(method,body){
  let response;
  try{response=await fetch(a.url.replace(/\/+$/,'')+'/functions/v1/company-api'+API,options)}
  catch(e){report(e,'cloud-'+method.toLowerCase());throw new Error('云端连接失败，请检查网络后重试。')}
- let payload={};try{payload=await response.json()}catch{}
+ let payload=null;
+ try{payload=await response.json()}catch(error){
+  if(response.ok){
+   const invalid=new Error('云端返回了无法识别的数据。');
+   report(invalid,'cloud-response-'+method.toLowerCase());
+   throw invalid;
+  }
+ }
+ if(response.ok&&(!payload||typeof payload!=='object'||Array.isArray(payload))){
+  const invalid=new Error('云端返回了无法识别的数据。');
+  report(invalid,'cloud-response-'+method.toLowerCase());
+  throw invalid;
+ }
+ payload=payload||{};
  if(!response.ok){
   if(payload.error==='AUTHENTICATION_FAILED')throw new Error('账号验证失败，请重新登录。');
   if(payload.error==='VALIDATION_ERROR')throw new Error('云端拒绝了无效的仓库数据，请检查 JSON 内容。');
