@@ -90,3 +90,10 @@
 - 新增 `formatModuleText(value, module)`，保留 Planner 原有模块文案替换顺序和字符串转换行为。
 - Core 保留 `moduleText(value)` 本地包装函数，不改变现有调用点。
 - 未改变模块键、数据、存储、同步或 API 契约；未测试、未构建、未运行页面。见 [WP-06i 报告](../../reports/WP-06i-planner-module-copy-formatter.md)。
+
+
+## WP-06j｜同步时间显示格式化
+
+- 新增 `formatSyncTimestamp(value, locale, fallback)`，接收 Core 已校验的时间值、当前 locale 与调用方提供的 fallback；有效值复用 `formatDateTime()`。
+- Core 保留本地包装函数，继续负责时间戳校验、locale 获取和 i18n fallback；同步元数据与云端行为不变。
+- 未测试、未构建、未运行页面。见 [WP-06j 报告](../../reports/WP-06j-planner-sync-timestamp-formatter.md)。
