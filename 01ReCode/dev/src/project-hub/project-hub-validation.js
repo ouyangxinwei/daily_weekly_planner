@@ -46,6 +46,7 @@ export function validateRegistry(registry) {
       if (ids.has(project.id)) add(`${base}.id`, 'Duplicate project ID.');
       ids.add(project.id);
       const number = Number(match[2]);
+      if (number < 1 || match[2] !== String(number).padStart(2, '0')) add(`${base}.id`, 'Project number must be canonical, start at 01, and use at least two digits.');
       if (match[1] === 'App') {
         maxApp = Math.max(maxApp, number);
         if (project.type !== 'app') add(`${base}.type`, 'ID prefix and project type do not match.');
@@ -80,7 +81,7 @@ export function validateRegistry(registry) {
         if (typeof repo.name !== 'string' || !repo.name.trim()) add(`${base}.repository.name`, 'Repository name is required.');
         let parsed;
         try { parsed = new URL(repo.url); } catch { /* reported below */ }
-        if (!parsed || parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || parsed.pathname.split('/').filter(Boolean).length < 2) {
+        if (!parsed || parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || parsed.pathname.split('/').filter(Boolean).length !== 2) {
           add(`${base}.repository.url`, 'A valid https://github.com/owner/repository URL is required.');
         } else {
           const urlParts = parsed.pathname.split('/').filter(Boolean);
