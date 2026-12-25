@@ -94,3 +94,11 @@
 - **WP-03b｜Weather / Stock 本地缓存错误可观测性：代码已调整，未测试。** 缓存读取/写入失败通过模块 `ctx.reportError` 记录；缓存 Key、数据结构、TTL、返回值和离线回退行为不变。
 
 - **WP-03c｜Repository Management API 响应解析：代码已调整，未测试。** 成功响应若不是有效 JSON 对象，会明确上报错误；非成功响应继续使用原有错误映射。
+
+## WP-01c｜独立 Recode 开发宿主页
+
+- 已新增 index.html，以正式只读 index.html 为结构基准，保留原有页面挂载点、对话框、内联管理导航与样式布局。
+- 页面外部脚本统一改由 src/platform/app-bootstrap.js 按正式加载顺序动态导入，模块只在 DOM 就绪后启动。
+- Planner Core 迁入 src/planner/planner-core.js；其纯规则通过 planner-domain.js 的模块导出桥接到 Core 需要的 window.PlannerDomain。
+- 开发宿主页不注册 Service Worker；正式源码、正式入口、缓存清单和部署配置未修改。
+- 当前仅完成代码搭建，未测试、未构建、未运行页面。模块挂载点、CSS 路径、启动时序、登录与各业务流程均待集中验证。
