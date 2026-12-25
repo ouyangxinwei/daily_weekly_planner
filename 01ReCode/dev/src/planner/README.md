@@ -83,3 +83,10 @@
 - 新增 `getModuleNoun(module)` 与 `getModuleRecordLabel(module)`，集中管理 Planner 七个子模块的既有中文名称与记录后缀规则。
 - Core 继续保留 `moduleNoun()` / `moduleRecordLabel()` 本地包装函数，因此现有调用点不变。
 - 未改变模块 key、存储 key、云端分区或任何数据/API 契约；未测试、未构建、未运行页面。见 [WP-06h 报告](../../reports/WP-06h-planner-module-display-labels.md)。
+
+
+## WP-06i｜模块文案适配
+
+- 新增 `formatModuleText(value, module)`，保留 Planner 原有模块文案替换顺序和字符串转换行为。
+- Core 保留 `moduleText(value)` 本地包装函数，不改变现有调用点。
+- 未改变模块键、数据、存储、同步或 API 契约；未测试、未构建、未运行页面。见 [WP-06i 报告](../../reports/WP-06i-planner-module-copy-formatter.md)。
