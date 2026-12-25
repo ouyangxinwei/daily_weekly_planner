@@ -31,3 +31,5 @@
 - [WP-03e：共享 DOM 构造复用](WP-03e-shared-dom-construction.md)
 
 - [WP-06e：Planner 本地日期格式化纯函数](WP-06e-planner-local-date-formatter.md)
+
+- [WP-06f：Planner 日期显示与版本号纯函数](WP-06f-planner-display-formatters.md)
