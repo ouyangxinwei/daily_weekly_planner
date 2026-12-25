@@ -292,30 +292,7 @@ async function importFile(file) {
   $('ph-export').disabled = false;
   render(); showMessage(t('importDone'));
 }
-function bindBackNavigation() {
-  const referrer = document.referrer;
-  let cameFromPlanner = false;
-  try {
-    const previous = referrer ? new URL(referrer) : null;
-    const current = new URL(window.location.href);
-    cameFromPlanner = Boolean(
-      previous &&
-      previous.origin === current.origin &&
-      (previous.pathname === current.pathname.replace(/project-hub\.html$/, '') ||
-       previous.pathname.endsWith('/index.html'))
-    );
-  } catch { /* Keep the direct-entry fallback link. */ }
-
-  if (!cameFromPlanner) return;
-  document.querySelectorAll('.ph-back, .ph-footer a[data-i18n="back"]').forEach(link => {
-    link.addEventListener('click', event => {
-      event.preventDefault();
-      window.history.back();
-    });
-  });
-}
 function bindEvents() {
-  bindBackNavigation();
   $('ph-new').addEventListener('click', () => openEditor());
   $('ph-close').addEventListener('click', () => { $('ph-dialog').close(); $('ph-type').disabled = false; editingId = null; });
   $('ph-cancel').addEventListener('click', () => { $('ph-dialog').close(); $('ph-type').disabled = false; editingId = null; });
