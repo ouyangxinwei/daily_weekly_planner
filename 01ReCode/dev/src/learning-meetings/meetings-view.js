@@ -2,6 +2,7 @@
 import { T } from './meetings-text.js';
 import { FEE_TYPES, FORMATS, REGIONS, aiPrompt, isPast, monthRange, parseImport, sortKey, todayJst } from './meetings-model.js';
 import { state } from './meetings-state.js';
+import { createElement as h } from '../platform/shared/dom.js';
 
 // index.html only needs the empty mount section; markup that already exists is reused.
 export function mountShell(host) {
@@ -9,18 +10,7 @@ export function mountShell(host) {
   host.innerHTML = '<div class="dialog-head lm-workspace-head"><h2 id="learning-meetings-title">学习会议</h2></div><p class="lm-subtitle" id="learning-meetings-subtitle"></p><div id="learning-meetings-root"></div>';
 }
 
-export function h(tag, attrs, children) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs || {})) {
-    if (v === undefined || v === null || v === false) continue;
-    if (k === 'text') el.textContent = v;
-    else if (k === 'className') el.className = v;
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else el.setAttribute(k, v === true ? '' : v);
-  }
-  for (const c of [].concat(children || [])) if (c) el.append(c);
-  return el;
-}
+export { h };
 const safeName = s => s.replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 40);
 
 export function createViews({ render, setMessage, download, exportJson, importJsonFile, submitForm, removeMeeting, clearAll, importPending }) {
