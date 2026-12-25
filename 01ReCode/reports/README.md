@@ -37,3 +37,5 @@
 - [WP-04b：业务模块注册、挂载与生命周期映射](WP-04b-module-integration-map.md)
 
 - [WP-04c：跨模块全局 API 与兼容调用映射](WP-04c-cross-module-api-map.md)
+
+- [WP-06g：Planner 版本履历解析与问候文案纯函数抽离](WP-06g-planner-release-and-greeting-formatters.md)
