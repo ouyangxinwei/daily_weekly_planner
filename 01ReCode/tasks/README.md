@@ -104,3 +104,6 @@
 
 
 - **WP-03h｜Stock View 共享 DOM 构造器复用：代码已写入，未测试。** 移除 Stock View 本地 `el()` helper，改用共享 `createElement()`，保留原节点结构与文本写入。见 [WP-03h 报告](../reports/WP-03h-stock-view-shared-dom-reuse.md)。
+
+
+- **WP-03i｜Company 共享 DOM 工厂复用：代码已写入，未测试。** Company 的 `el()` 委托共享 `createElement()` 创建节点，同时保留原 helper 接口和文本语义；Company 专用日期/表单等能力不合并。见 [WP-03i 报告](../reports/WP-03i-company-shared-dom-factory-reuse.md)。
