@@ -102,10 +102,12 @@ function renderProject(project) {
     link.rel = 'noopener noreferrer';
     actions.append(link);
   }
-  const edit = create('button', 'ph-button ph-quiet ph-small', copy.edit);
-  edit.type = 'button';
-  edit.addEventListener('click', () => openEditor(project));
-  actions.append(edit);
+  if (project.status !== 'archived') {
+    const edit = create('button', 'ph-button ph-quiet ph-small', copy.edit);
+    edit.type = 'button';
+    edit.addEventListener('click', () => openEditor(project));
+    actions.append(edit);
+  }
   const archive = create('button', 'ph-button ph-quiet ph-small', project.status === 'archived' ? copy.restore : copy.archive);
   archive.type = 'button';
   archive.addEventListener('click', () => {
@@ -275,11 +277,13 @@ export function initProjectHubPage() {
     $('ph-export').disabled = true;
   } else {
     if (service.loadResult.isNew) {
-      const empty = service.getRegistry();
       // First visit creates the isolated registry key; no Planner data is read or changed.
-      const result = service.initializeEmpty?.() || null;
-      if (!result && empty) {
-        try { localStorage.setItem('planner:project-hub:registry:v1', JSON.stringify(empty)); } catch { /* shown on next write */ }
+      const result = service.initializeEmpty();
+      if (!result.ok) {
+        $('ph-recovery').hidden = false;
+        text($('ph-recovery'), result.error || copy.storageError);
+        $('ph-new').disabled = true;
+        $('ph-export').disabled = true;
       }
     }
   }
@@ -296,7 +300,10 @@ export function initProjectHubPage() {
     catch (error) { setMessage(error.message || copy.noData, true); }
   });
   $('ph-import').addEventListener('click', () => $('ph-import-file').click());
-  $('ph-import-file').addEventListener('change', event => importFile(event.target.files?.[0]));
+  $('ph-import-file').addEventListener('change', event => {
+    importFile(event.target.files?.[0]);
+    event.target.value = '';
+  });
   updateCopy();
   render();
 }
