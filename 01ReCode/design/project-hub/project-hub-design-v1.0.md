@@ -7,7 +7,8 @@
 - 所属项目：daily_weekly_planner / 慢慢计划
 - 实施位置：正式运行版根目录 `index.html`、`project-hub.html` 与 `src/project-hub/`
 - 代码边界：允许在正式运行版增加 Project Hub；不得重构或改变既有 Planner 业务逻辑、数据契约和其他模块行为
-- `01ReCode/dev/` 中的原型仅供参考，不是本次功能的正式运行位置
+- `01ReCode/dev/` 中的原型已作废，仅供参考，不是本次功能的正式运行位置
+- 修订：2026-12-25 统一了实施位置的说法，并按正式代码更正了入口文件；功能和数据约定不变。从 Project Hub 返回主应用的登录问题见[登录与入口](../03-platform/02-auth-and-entry.md)第 4 节
 
 ## 1. 项目目标
 
@@ -41,7 +42,7 @@ Project Hub 管理的是“项目注册信息”，不是所有项目的源代�
 - Supabase 表、RLS、RPC、Edge Function 或认证改造；
 - 跨设备自动同步；
 - 修改现有 Planner 存储结构、Key、数据格式或 B1/B2 门禁；
-- 修改正式版页面、正式入口、Service Worker、构建和部署流程。
+- 除新增 `project-hub.html`、在 `index.html` 增加入口、在 `sw.js` 登记新文件外，修改正式版的其他页面、入口、构建和部署流程。
 
 ## 2. 术语与编号规则
 
@@ -239,9 +240,9 @@ Project Hub 是慢慢计划个人入口中的独立页面，与现有计划、�
 
 ### 7.2 页面导航与模块接入
 
-- 在慢慢计划开发宿主页 `index.html` 的个人导航中增加“项目中心”同源链接，目标为 `./project-hub.html`。
+- 在正式版 `index.html` 的个人导航中增加“项目中心”同源链接，目标为 `./project-hub.html`。
 - 新增独立页面 `project-hub.html`，提供返回慢慢计划的入口；项目中心可通过 URL 直接打开。
-- 页面挂载根为 `#project-hub-app`，独立加载 `src/project-hub/project-hub-entry.js`。
+- 页面加载根目录 `i18n.js` 和 `src/project-hub/project-hub-page.js`；页面结构写在 `project-hub.html` 的 `<main class="ph-shell">` 中，没有单独的入口文件。
 - 不把 Project Hub 注册到现有 Module Registry，不修改 Planner Core 的 MODULE_KEYS、moduleCache、switchModule 或 Cloud partitions。
 - 不扩展现有 workspace enum，不修改 registry、ctx、auth、workspace 或全局 API 契约。
 - 项目中心页面只操作自身 DOM；通过同源 LocalStorage 与慢慢计划其他页面共享浏览器存储空间，但使用完全独立的专属 Key。

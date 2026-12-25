@@ -2,23 +2,35 @@
 
 本目录是 V2.1 的下位实施设计资料，不是新的总体架构基线。
 
-| 文档 | 主题 | 状态 |
+## 阅读顺序
+
+| 目录 | 内容 | 状态 |
 |---|---|---|
-| [01 总体实施架构](01-overall-architecture.md) | Main、Platform、Modules、dev/src 职责 | 草案 |
-| [02 模块设计](02-module-design.md) | 模块边界、Owner、依赖和设计卡 | G0 后细化 |
-| [03 数据架构](03-data-architecture.md) | 数据 owner、schema、备份、迁移 | 字段级待核验 |
-| [04 接口契约](04-interface-contracts.md) | ctx、生命周期、事件、API/RPC | R0/R1 核验 |
-| [05 迁移策略](05-migration-strategy.md) | 分批迁移、切换、验证、回滚 | 草案 |
-| [Project Hub 正式开发设计书 v1.0](project-hub/project-hub-design-v1.0.md) | 项目中心目标、模块边界、目录结构、页面、数据持久化、接口和验收标准 | 设计基线 |
-| [Project Hub JSON Schema](project-hub/schemas/project-registry.schema.json) | 项目注册表 Draft 2020-12 数据契约 | v1.0.0 |
-| [Project Hub 空注册表示例](project-hub/examples/project-registry.example.json) | 首次启动的空项目注册表 | 示例 |
+| [01-overview](01-overview/README.md) | 系统范围、两套代码、现状与目标、术语、写法约定 | 草案，待确认 |
+| 02-architecture | [分层与依赖](02-architecture/01-layers-and-dependencies.md) · [启动与导航](02-architecture/02-startup-and-navigation.md) | 草案，待确认 |
+| 03-platform | [模块注册与工作区](03-platform/01-registry-and-workspace.md) · [登录与入口](03-platform/02-auth-and-entry.md) · [多语言、日志、健康检查与公共函数](03-platform/03-shared-services.md) | 草案，待确认 |
+| 04-modules | 11 个模块的设计 | 未开始（第 3～5 批） |
+| 05-data | [存储总表与数据规则](05-data/01-storage-map.md) · [Planner 数据、备份与同步](05-data/02-planner-data-and-sync.md) · [其他模块数据](05-data/03-module-data.md) | 草案，待确认 |
+| 06-interfaces | [云端接口与外部请求](06-interfaces/01-cloud-apis.md) · [事件、全局对象与模块间调用](06-interfaces/02-events-and-globals.md) | 草案，待确认 |
+| 07-migration | 切换、回滚、已知问题 | 未开始（第 6 批） |
+
+### 尚未被取代的旧草案
+
+对应的新设计完成后，这些文件会并入新目录：
+
+| 文档 | 由哪个目录取代 |
+|---|---|
+| [02 模块设计](02-module-design.md) | 04-modules |
+| [05 迁移策略](05-migration-strategy.md) | 07-migration |
+
+已并入新目录并删除的旧草案：`01-overall-architecture.md`（02-architecture）、`03-data-architecture.md`（05-data）、`04-interface-contracts.md`（06-interfaces）。旧报告中提到的这些文件可在 Git 历史中查看。
 
 ## Project Hub
 
-- [PH-01 项目任务卡](../tasks/PH-01-project-hub.md)：项目中心实施拆分、约束与验收入口。
-- 编号固定为 `ooooApp01`、`ooooApp02`……以及 `ooooGame01`、`ooooGame02`……；两类独立递增。
-- 支持独立 GitHub 仓库和共享仓库子目录；首期采用 LocalStorage + JSON 导入导出，不做云同步或自动建仓。
-- 所有实现只进入 `01ReCode/dev/`；正式源码与正式运行入口保持只读。
+- [正式开发设计书 v1.0](project-hub/project-hub-design-v1.0.md) · [JSON Schema](project-hub/schemas/project-registry.schema.json) · [空注册表示例](project-hub/examples/project-registry.example.json)
+- 正式实现位于根目录 `project-hub.html` 和 `src/project-hub/`。`01ReCode/dev/` 中的原型已作废。
+- 编号固定为 `ooooApp01`……和 `ooooGame01`……，两类独立递增。
+- 首期采用 LocalStorage 和 JSON 导入导出，不做云同步或自动建仓。
 
 ## 内部审查记录
 
@@ -46,7 +58,7 @@
 - [数据清单](../../docs/architecture/appendices/data-ownership-inventory.md)
 - [API/RPC 清单](../../docs/architecture/appendices/module-api-inventory.md)
 
-**当前维护限制：** 上述路径位于 `01ReCode/` 之外。它们仅用于识别历史出处，不代表当前任务获准打开、读取、检查、修改或以其补充证据。当前工作默认只维护和查阅 `01ReCode/`；确需使用目录外资料时，必须先由项目所有者明确批准具体路径、操作和范围。
+写设计时可以只读查阅以上文档和正式源码，以代码核对为准；修改 `01ReCode/` 以外的内容须另行批准。
 
 ## 设计维护规则
 
