@@ -8,6 +8,7 @@ on:
       - 'project-hub.html'
       - 'src/project-hub/**'
       - 'tests/project-hub/**'
+      - 'tests/e2e/project-hub.spec.js'
       - 'index.html'
       - 'package.json'
       - '.github/workflows/project-hub-validation.yml'
@@ -42,3 +43,7 @@ jobs:
           node --check src/project-hub/project-hub-storage.js
           node --check src/project-hub/project-hub-service.js
           node --check src/project-hub/project-hub-page.js
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run Project Hub browser tests
+        run: npm run test:e2e:project-hub
