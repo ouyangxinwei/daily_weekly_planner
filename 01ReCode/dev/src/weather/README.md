@@ -8,9 +8,10 @@
 
 - 页面内部结构由模块的 `buildShell()` 生成，宿主页面只需提供空的 `<section class="weather-dashboard" id="weather-dashboard">`。
 - 页面里已有内部结构时直接沿用，因此也兼容现有 `index.html`。
+- 缓存读写失败时上报错误，正式版不记录。
 - CSS、天气请求、10 分钟缓存、多语言文案和存储 Key `planner:weather-dashboard:v2` 与正式版相同。
 
 ## 切换前
 
-- 正式代码与本目录不会自动同步；切换前先核对 `src/weather/` 在 `20515e9` 之后有无变化。
+- 正式代码与本目录不会自动同步；2026-12-26 已核对，正式版到提交 `31f27dc` 为止的修改都已包含。切换前再核对之后有无变化。
 - 切换正式入口、`index.html` 或 `sw.js` 须由项目所有者另行批准。
