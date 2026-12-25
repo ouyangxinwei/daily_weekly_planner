@@ -325,3 +325,11 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - 新增跨模块全局 API 映射，记录 Planner Core 对 PlannerDomain、PlannerI18n、PlannerAuth、AppLogger、PlannerLearningMeetings、PlannerCredentialFields、PlannerHealthCheck、PlannerModules 的引用，以及业务模块暴露的兼容对象和 Platform 内部依赖。
 - 明确 closeWorkspace 是 Planner 到 Learning Meetings 的直接调用；LanguageWorkspace 与 Company parts 的消费者范围尚待全仓检索。
 - 仅静态梳理和文档更新；未改代码/行为，未测试、未构建、未运行页面。详见 [WP-04c 报告](../reports/WP-04c-cross-module-api-map.md)。
+
+
+## 18. WP-06g 进度补充（2026-12-25）
+
+- Planner formatter 新增 `parseReleaseHistory(markdown)`，将版本履历 Markdown 的标题/列表识别与纯数据结果分离；Core 继续使用 textContent 渲染 DOM。
+- 新增 `getPlannerGreeting(module, hour)`，将模块问候语与小时区间选择规则从 Core 抽离。
+- 保留既有 Markdown 标题/列表识别规则、标题连接符格式、空状态 i18n 提示、模块优先级和 11:00/18:00 边界。
+- 仅修改 `01ReCode/dev/src/planner/` 及文档；未测试、未构建、未运行页面。详见 [WP-06g 报告](../reports/WP-06g-planner-release-and-greeting-formatters.md)。
