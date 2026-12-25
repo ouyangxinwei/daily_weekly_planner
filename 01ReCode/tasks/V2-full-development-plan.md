@@ -269,3 +269,12 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - 开发策略：尽量连续批量交付；不执行测试、构建、发布。代码已写入不等于可运行或验证通过。
 
 - WP-06b：Planner Domain 已按周期/完成、回收站/归档、列表/检索/分页、分类/状态规范化拆分为四个 ES Module；原 PlannerDomain 聚合出口保留。未测试，存储层仍受 B1/B2 门禁约束。
+
+
+## 11. WP-04a 进度补充（2026-12-25）
+
+- Recode 宿主 bootstrap 已增加逐模块加载状态、时间/耗时、失败消息和顶层状态快照。
+- 提供 `window.PlannerRecodeBootstrap.getStatus()` / `getSteps()` 只读诊断接口及 `recode-bootstrap-state` 事件。
+- 原有模块导入顺序、Planner Domain 全局桥接、业务初始化参数不变。
+- 代码仅写入 `01ReCode/dev/src/platform/app-bootstrap.js`；未测试、未构建、未运行页面。
+- 详见 [WP-04a 报告](../reports/WP-04a-recode-bootstrap-observability.md)。
