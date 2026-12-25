@@ -930,4 +930,19 @@ assert.equal((html.match(/language-workspace\.css/g) || []).length, 1, 'the styl
   assert.ok(needed.has('./src/company/company-context.js') && needed.has('./src/language-learning/language-workspace.css'), 'the check follows ES imports and runtime-injected stylesheets');
 }
 
+// Text that is already in the current language must stay as it is ("Refresh" used to turn back into "刷新").
+{
+  const document = { readyState: 'loading', nodeType: 9, documentElement: {}, addEventListener() {}, createTreeWalker: () => ({ nextNode: () => null }), querySelectorAll: () => [] };
+  const window = { dispatchEvent() {} };
+  const context = { window, document, Node: { TEXT_NODE: 3, ELEMENT_NODE: 1 }, NodeFilter: { SHOW_TEXT: 4 }, localStorage: { getItem: () => null, setItem() {} }, CustomEvent: class {} };
+  vm.runInNewContext(fs.readFileSync('i18n.js', 'utf8'), context);
+  const api = window.PlannerI18n;
+  api.setLanguage('en');
+  assert.deepEqual(['Refresh', 'Close', ' Cancel ', '刷新', '关闭'].map(api.t), ['Refresh', 'Close', ' Cancel ', 'Refresh', 'Close'], 'English text stays English and Chinese is translated');
+  api.setLanguage('ja');
+  assert.deepEqual(['更新', '優先度', '刷新'].map(api.t), ['更新', '優先度', '更新'], 'Japanese text stays Japanese and Chinese is translated');
+  api.setLanguage('zh');
+  assert.deepEqual(['Refresh', '更新', '刷新'].map(api.t), ['刷新', '刷新', '刷新'], 'Chinese still restores translated text');
+}
+
 console.log('Module registry validation passed for all registered modules (weather, stock, ai-management, diary, learning-meetings, repository-management, language-learning, agent, company, planner) and the host workspace/auth context.');

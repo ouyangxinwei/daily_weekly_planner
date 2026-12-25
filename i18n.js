@@ -32,7 +32,7 @@ function trimTranslate(value,lang){
   for(const l of ['en','ja']){if(reverse[l].has(core))return lead+reverse[l].get(core)+trail}
   return raw;
  }
- const exact=reverse[lang].get(core);if(exact)return lead+exact+trail;
+ if(reverse[lang].has(core))return raw; // already in this language, e.g. written by a module with its own texts
  let m;
  if((m=core.match(/^(\d+) \/ (\d+) 完成$/)))return lang==='en'?lead+m[1]+' / '+m[2]+' completed'+trail:lead+m[1]+' / '+m[2]+' 件完了'+trail;
  if((m=core.match(/^已登录：(.*)$/)))return lead+(lang==='en'?'Signed in: ':'ログイン中：')+m[1]+trail;
