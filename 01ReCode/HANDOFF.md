@@ -163,3 +163,12 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - `dev/index.html` 是独立开发预览入口，不代表已可运行；本批没有测试、构建或浏览器验证。
 - 正式 `index.html`、`src/planner/planner-core.js`、`sw.js`、缓存清单和发布配置均未修改。Planner 存储/云同步/备份/认证逻辑本批只是迁入，不代表重构完成；B1/B2 门禁保持。
 - 下一步：继续把 Planner Core 中纯展示/DOM 代码与纯规则边界逐步分离；再补齐模块间导航/生命周期整合；所有存储、同步和认证相关行为只做只读梳理，不擅自改契约。
+
+
+## 0.8 最新交接（WP-06b Planner Domain 职责拆分，2026-12-25）
+
+- Planner 纯规则实现已拆分为 `planner-domain-periods.js`、`planner-domain-lifecycle.js`、`planner-domain-query.js`、`planner-domain-normalize.js` 四个模块。
+- `planner-domain.js` 保留稳定聚合出口，默认导出 PlannerDomain；开发宿主页的兼容桥与 Planner Core 调用约定不变。
+- 规则函数体按职责从原 dev Domain 文件移动，没有主动改变业务规则、数据字段或存储行为。
+- 未测试、未构建、未运行页面。Planner Core 存储/云同步/备份/认证/迁移逻辑仍未重构，B1/B2 门禁保持。
+- 下一步：继续处理 Planner Core 中可独立抽离的纯展示和交互代码；同时完善开发宿主页与模块生命周期的整合记录。禁止在本阶段改动持久化/云端契约。
