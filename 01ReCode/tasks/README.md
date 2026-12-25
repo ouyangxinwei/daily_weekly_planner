@@ -83,3 +83,6 @@
 
 
 - **WP-04c｜跨模块全局 API 与兼容调用映射：静态梳理完成。** 新增 [跨模块 API 映射](../dev/cross-module-api-map.md)，记录 Planner Core 的全局依赖、模块对外 window API、Platform 内部依赖和事件。未修改运行行为。
+
+
+- **WP-06g｜Planner 版本履历解析与问候文案纯函数抽离：代码已写入，未测试。** 新增 `parseReleaseHistory()` 与 `getPlannerGreeting()`；Core 仍负责 DOM 渲染，保留原 Markdown 识别与问候语规则。见 [WP-06g 报告](../reports/WP-06g-planner-release-and-greeting-formatters.md)。
