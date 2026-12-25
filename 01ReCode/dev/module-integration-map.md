@@ -41,6 +41,7 @@ workspace-shell.js 通过 planner-workspace-change 事件通知切换；registry
 
 | 模块 | 注册 id | mount selector | workspace | init / 生命周期 |
 |---|---|---|---|---|
+| Planner | planner | #app-shell | 未声明 | startNow=true；启动主计划界面 |
 | Weather | weather | #weather-dashboard | plan | init；activate refresh(false) |
 | Stock | stock | #stock-dashboard | plan | init；activate refresh(false) |
 | Diary | diary | #development-diary | 未声明 | init；内部绑定导航与 auth/language 事件 |
@@ -56,6 +57,8 @@ workspace-shell.js 通过 planner-workspace-change 事件通知切换；registry
 - 不应仅为追求表面一致而给这些模块补 workspace。必须先确认 V2.1 对应交互是否应受 workspace 生命周期管理。
 - Weather 仍为 IIFE。存在 PlannerModules 时注册；不存在时使用 DOMContentLoaded/立即 init 的旧式兼容启动。它不是与其他入口完全相同的纯 ES Module 形态。
 - Company 的单一入口按固定顺序启动 customers → business → records；Company 内部 parts 通过 company-context.js 共享 ctx。
+
+Planner 是注册表中的第十个业务入口之一（与九个独立业务模块并列），但承担主应用壳与七个 Planner 子数据模块；不要把 Planner 的七个数据分区误计为七个 registry modules。
 
 ## 3. Bootstrap 实际顺序
 
