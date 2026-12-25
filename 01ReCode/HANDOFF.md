@@ -279,3 +279,12 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - Core 保留 `moduleText(value)` 包装函数，调用点不变；字符串转换顺序与替换词顺序保持原样。
 - 不涉及数据、存储、同步、备份、认证、API/RPC 或正式源码。未测试、未构建、未运行页面、未发布。
 - 报告：[WP-06i](reports/WP-06i-planner-module-copy-formatter.md)。
+
+
+## 2.0 最新交接（WP-06j Planner 同步时间显示格式化，2026-12-25）
+
+- `planner-formatters.js` 新增纯函数 `formatSyncTimestamp(value, locale, fallback)`；有效时间复用现有 `formatDateTime()`，无值返回调用方传入的 fallback。
+- Planner Core 保留 `formatSyncTimestamp(value)` 包装函数，仍负责 `validSyncTimestamp()` 校验、locale 读取和 i18n fallback；原同步确认显示格式与文案来源保持不变。
+- 不修改同步元数据结构、LocalStorage Key、云端字段、RPC/API、认证、备份、迁移或任何正式源码。
+- 未测试、未构建、未运行页面、未发布。报告：[WP-06j](reports/WP-06j-planner-sync-timestamp-formatter.md)。
+- 下一步：继续盘点 Planner Core 中可安全分离的纯展示/数据转换，并完成其他模块的消费者扫描；受保护的数据/接口/认证区域保持只读。
