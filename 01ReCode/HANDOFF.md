@@ -263,3 +263,11 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 本批只修改 Recode Planner Core/formatters 和文档；不涉及存储、同步、认证、备份、迁移、API 或正式源码。
 - 未测试、未构建、未运行页面、未发布。报告：[WP-06g](reports/WP-06g-planner-release-and-greeting-formatters.md)。
 - 下一步：继续抽离 Planner Core 中可证明纯粹的展示数据转换，并盘点 DOM 宿主依赖；同步/备份/认证相关逻辑继续保持保护边界。
+
+
+## 1.8 最新交接（WP-06h Planner 模块显示名称抽离，2026-12-25）
+
+- `planner-formatters.js` 新增 `getModuleNoun(module)` 与 `getModuleRecordLabel(module)`，统一 Planner 七个子模块名称及“记录”后缀展示规则。
+- Core 保留原 `moduleNoun()` / `moduleRecordLabel()` 本地包装函数，调用点不变；仅将静态显示映射委托给纯函数。
+- 保留七个模块原有中文名称、未知模块 fallback 和后缀判断；不涉及模块键、存储键、云端分区、数据字段、API/RPC、认证或同步。
+- 未测试、未构建、未运行页面、未发布。报告：[WP-06h](reports/WP-06h-planner-module-display-labels.md)。
