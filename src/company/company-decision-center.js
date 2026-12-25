@@ -33,13 +33,13 @@ export function getBusinessDecisionReport(data = {}, today) {
   const overdueProjects = openProjects.filter(item => validDate(item.due_date) && validDate(item.due_date) < date);
   const dueSoonProjects = openProjects.filter(item => {
     const due = validDate(item.due_date);
-    return due && due >= date && due <= addDays(date, 7);
+    return due && due >= date && due <= addDays(date, 6);
   });
   const overdueTasks = openTasks.filter(item => validDate(item.due_date) && validDate(item.due_date) < date);
   const dueTodayTasks = openTasks.filter(item => validDate(item.due_date) === date);
   const dueSoonTasks = openTasks.filter(item => {
     const due = validDate(item.due_date);
-    return due && due > date && due <= addDays(date, 7);
+    return due && due > date && due <= addDays(date, 6);
   });
   const blockedTasks = openTasks.filter(item => item.status === 'blocked');
   const overdueFollowups = followups.filter(item => item.status === 'pending' && validDate(item.data?.next_follow_up_date) && validDate(item.data.next_follow_up_date) < date);

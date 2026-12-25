@@ -57,7 +57,6 @@
 
 | 介质 | 名称 | 内容 |
 |---|---|---|
-| sessionStorage | `planner.workspace.return.v1` | 从 Project Hub 返回用的 `{ role }`；仅正式版，见[登录与入口](../03-platform/02-auth-and-entry.md) |
 | IndexedDB | `manman-planner-runtime-logs` | 运行日志，见[公共能力](../03-platform/03-shared-services.md) |
 | Cache Storage | 由 `sw.js` 管理 | 页面资源；仅正式版 |
 

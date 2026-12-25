@@ -737,7 +737,7 @@ let startBusiness = null, activateBusiness = null;
       head.append(node('span', 'cw-delivery-badge cw-delivery-' + (row.overdue ? 'overdue' : row.risk), t(badgeKey)));
       card.append(head);
       const status = t(project.status) || project.status || '—';
-      const dates = (project.start_date ? dateText(project.start_date) : '—') + ' – ' + (project.due_date ? dateText(project.due_date) : '—');
+      const dates = (project.record_date ? dateText(project.record_date) : '—') + ' – ' + (project.due_date ? dateText(project.due_date) : '—');
       card.append(node('p', 'cw-delivery-meta', status + ' · ' + t('deliveryStartDate') + ': ' + dates));
       if (row.dateIssue) {
         const issueKey = row.dateIssue === 'missing_dates' ? 'deliveryDateIssueMissing' : row.dateIssue === 'invalid_dates' ? 'deliveryDateIssueInvalid' : 'deliveryDateIssueOrder';

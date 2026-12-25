@@ -759,7 +759,7 @@ assert.ok(core.includes("appShell=()=>plannerRoot||$('app-shell')") && core.incl
 assert.equal((core.match(/report\(new Error\('Unrecognised local data: '\+(activeModule|module)\),'load'\)/g) || []).length, 2, 'unrecognised stored data is reported as load (load and loadModuleState)');
 assert.equal((core.match(/report\((e|error),'load'\)/g) || []).length, 2, 'local storage read failures are reported as load');
 assert.equal((core.match(/report\(e,'save'\)/g) || []).length, 1, 'local storage write failures are reported as save');
-assert.equal((core.match(/\breport\(/g) || []).length, 5, 'Planner reports only these five storage failures');
+assert.equal((core.match(/\breport\(/g) || []).length, 6, 'Planner reports only these six storage failures');
 for (const step of ['uploadCloudState', 'downloadCloudState', 'uploadAllCloudState', 'downloadAllCloudState']) assert.ok(core.includes("window.AppLogger.error('Cloud','" + step + "'"), step + ' keeps its single AppLogger report');
 const stepBody = name => { const i = core.indexOf('    function ' + name + '(){\n'); assert.ok(i > 0, name + ' is defined'); return core.slice(i, core.indexOf('\n    }\n', i)); };
 for (const [name, marker] of [

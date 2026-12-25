@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { getProjectDeliveryAnalysis } from '../src/company/company-project-delivery-analysis.js';
 
 const project = (id, overrides = {}) => ({
-  id, title: id, status: 'active', start_date: '2026-11-01', due_date: '2026-11-11',
+  id, title: id, status: 'active', record_date: '2026-11-01', due_date: '2026-11-11',
   data: { progress_percent: 50 }, ...overrides
 });
 const report = getProjectDeliveryAnalysis({ projects: [
@@ -14,12 +14,12 @@ const report = getProjectDeliveryAnalysis({ projects: [
   project('attention', { data: { progress_percent: 30 } }),
   project('attention-boundary', { data: { progress_percent: 25 } }),
   project('high', { data: { progress_percent: 10 } }),
-  project('future', { start_date: '2026-12-01', due_date: '2026-12-10', data: { progress_percent: 0 } }),
+  project('future', { record_date: '2026-12-01', due_date: '2026-12-10', data: { progress_percent: 0 } }),
   project('overdue', { due_date: '2026-11-20', data: { progress_percent: 20 } }),
   project('missing', { due_date: '' }),
-  project('bad-date', { start_date: '2026-02-30' }),
-  project('bad-order', { start_date: '2026-11-12', due_date: '2026-11-11' }),
-  project('same-day', { start_date: '2026-11-05', due_date: '2026-11-05', data: { progress_percent: 100 } }),
+  project('bad-date', { record_date: '2026-02-30' }),
+  project('bad-order', { record_date: '2026-11-12', due_date: '2026-11-11' }),
+  project('same-day', { record_date: '2026-11-05', due_date: '2026-11-05', data: { progress_percent: 100 } }),
   project('done', { status: 'completed', due_date: '2026-11-01', data: { progress_percent: 100 } }),
   project('cancelled', { status: 'cancelled' })
 ]}, '2026-11-06');
@@ -42,7 +42,7 @@ assert.equal(byId('same-day').plannedProgress, 100);
 assert.equal(byId('done').risk, 'completed');
 assert.equal(byId('cancelled'), undefined);
 assert.equal(getProjectDeliveryAnalysis({ projects: [project('late', { due_date: '2026-11-05' })] }, '2026-11-06').rows[0].overdue, true);
-assert.equal(getProjectDeliveryAnalysis({ projects: [project('past-start', { start_date: '2026-11-07' })] }, '2026-11-06').rows[0].plannedProgress, 0);
+assert.equal(getProjectDeliveryAnalysis({ projects: [project('past-start', { record_date: '2026-11-07' })] }, '2026-11-06').rows[0].plannedProgress, 0);
 assert.equal(getProjectDeliveryAnalysis({ projects: [project('past-due', { due_date: '2026-11-05' })] }, '2026-11-06').rows[0].plannedProgress, 100);
 assert.throws(() => getProjectDeliveryAnalysis({}, '2026-02-30'), TypeError);
 assert.equal(report.metrics.totalProjects, 13);

@@ -8,8 +8,8 @@ const tasks=[
  {id:'done-overdue',status:'completed',due_date:'2026-11-19'},
  {id:'today',status:'in_progress',due_date:'2026-11-20'},
  {id:'tomorrow',status:'blocked',due_date:'2026-11-21'},
- {id:'last-day',status:'todo',due_date:'2026-11-27'},
- {id:'outside',status:'todo',due_date:'2026-11-28'},
+ {id:'last-day',status:'todo',due_date:'2026-11-26'},
+ {id:'outside',status:'todo',due_date:'2026-11-27'},
  {id:'undated',status:'todo',due_date:null}
 ];
 const followups=[

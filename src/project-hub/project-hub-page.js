@@ -350,6 +350,14 @@ function bindEvents() {
   });
   $('ph-repo-mode').addEventListener('change', updateRepositoryFields);
   ['ph-search','ph-filter-type','ph-filter-status','ph-filter-repo'].forEach(id => $(id).addEventListener('input', render));
+  // The page is opened in its own tab, so going back closes it and the planner stays signed in.
+  // Without a planner tab, the links open the planner as usual.
+  document.querySelectorAll('[data-return]').forEach(link => link.addEventListener('click', event => {
+    if (!window.opener || window.opener.closed) return;
+    event.preventDefault();
+    window.opener.focus();
+    window.close();
+  }));
   $('ph-export').addEventListener('click', () => {
     try { downloadJson(service.exportRegistry(), 'project-hub-registry.json'); showMessage(t('exportDone')); }
     catch (error) { showMessage(failureText(error, 'noData'), true); }

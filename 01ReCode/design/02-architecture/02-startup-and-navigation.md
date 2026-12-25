@@ -84,7 +84,7 @@
 
 | 页面 | 进入方式 | 与主应用的关系 |
 |---|---|---|
-| `project-hub.html` | 个人导航链接 | 共用语言和主题设置；返回地址为 `index.html?return=workspace` |
+| `project-hub.html` | 个人导航链接，在新标签页打开 | 共用语言和主题设置；返回时关闭标签页 |
 | `test-screens.html` | 入口页链接 | 测试画面 |
 | `99aiweb/`、`88WordGame/` | 新标签页 | 独立项目 |
 

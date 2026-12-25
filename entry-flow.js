@@ -17,14 +17,7 @@
     });
   }
 
-  const WORKSPACE_RETURN_KEY = 'planner.workspace.return.v1';
-
-  function clearWorkspaceReturn() {
-    try { sessionStorage.removeItem(WORKSPACE_RETURN_KEY); } catch {}
-  }
-
   function showEntry(reason = 'unspecified') {
-    clearWorkspaceReturn();
     diagnose('show-entry-before', { reason });
     gate.hidden = false;
     chooser.hidden = false;
@@ -65,9 +58,6 @@
       const tagline = $('brand-tagline');
       if (tagline) tagline.textContent = '把想做的事，一件件完成';
     }
-    try {
-      sessionStorage.setItem(WORKSPACE_RETURN_KEY, JSON.stringify({ role: selectedRole }));
-    } catch {}
     gate.hidden = true;
     if (login) login.hidden = true;
     window.PlannerCredentialFields?.clearLoginForm();
@@ -93,21 +83,17 @@
     showEntry('personal-back');
   });
   $('workspace-logout')?.addEventListener('click', event => {
-    clearWorkspaceReturn();
     openExisting('sync-logout', 'workspace-logout', event);
   });
   $('admin-return-entry')?.addEventListener('click', event => {
-    clearWorkspaceReturn();
     openExisting('sync-logout', 'admin-return-entry', event);
   });
-  $('sync-logout')?.addEventListener('click', clearWorkspaceReturn);
 
   window.addEventListener('planner-cloud-authenticated', event => {
     diagnose('cloud-authenticated-received', { eventIsTrusted: event.isTrusted });
     enterWorkspace(event);
   });
   window.addEventListener('planner-auth-change', event => {
-    clearWorkspaceReturn();
     diagnose('auth-change-received', { eventIsTrusted: event.isTrusted });
     if (app.hidden && !gate.hidden) showEntry('planner-auth-change');
     else diagnose('auth-change-ignored', { reason: 'workspace/gate state did not match logout transition' });
@@ -115,15 +101,7 @@
 
   const params = new URLSearchParams(window.location.search);
   const requestedEntry = params.get('entry');
-  const requestedReturn = params.get('return') === 'workspace';
-  let savedWorkspace = null;
-  if (requestedReturn) {
-    try { savedWorkspace = JSON.parse(sessionStorage.getItem(WORKSPACE_RETURN_KEY) || 'null'); } catch {}
-  }
-  diagnose('entry-flow-initialized', { requestedEntry, requestedReturn, hasSavedWorkspace: Boolean(savedWorkspace) });
+  diagnose('entry-flow-initialized', { requestedEntry });
   if (requestedEntry === 'admin') showLogin('admin');
-  else if (requestedReturn && ['personal', 'admin'].includes(savedWorkspace?.role)) {
-    selectedRole = savedWorkspace.role;
-    enterWorkspace(null);
-  } else showEntry('initial');
+  else showEntry('initial');
 })();

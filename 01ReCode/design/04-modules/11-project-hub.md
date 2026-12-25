@@ -11,7 +11,7 @@
 |---|---|
 | 形式 | **独立页面**，不注册模块，也不需要登录 |
 | 入口 | 个人导航“项目管理中心” |
-| 返回 | `index.html?return=workspace`，见[登录与入口](../03-platform/02-auth-and-entry.md) |
+| 返回 | 在新标签页打开，返回时关闭标签页，见[登录与入口](../03-platform/02-auth-and-entry.md) |
 | 数据 | 本地 `planner:project-hub:registry:v1`，字段见[模块数据](../05-data/03-module-data.md) |
 | 网络 | 无 |
 | 共用设置 | 语言（`i18n.js`）、主题（`personal-planner:theme:v1`） |
