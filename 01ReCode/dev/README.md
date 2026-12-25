@@ -40,7 +40,7 @@
 | Learning Meetings | 完成 | 未测试 | 拆为入口、数据规则、日历导出、页面、状态、文案；`closeWorkspace()` 仍供 Planner 调用 |
 | Language Learning | 完成 | 未测试 | 拆为入口、数据规则、存储、托业题库、页面、状态；去掉旧启动方式的回退代码 |
 | Company | 完成 | 未测试（只用假数据点过一遍） | 拆为公共代码、规则、客户、业务（列表、编辑、详情、8 个概览和分析页面）、记录五部分；各部分之间用内部对象 `parts` 互相调用；分析页面共用一个页面框架 |
-| Planner | 未开始 | — | 存储层须等 B1、B2 修复 |
+| Planner | 非存储域第一步：纯 domain 规则已迁入 | 未测试 | 存储、同步、备份、迁移和 Core 接入仍未开始；B1/B2 门禁不变 |
 
 ## 集中测试清单
 
@@ -88,3 +88,5 @@
 - **WP-02b｜平台基础能力：代码已写入，未测试。** 已把根目录 i18n、logger、runtime-logs、health-check 迁入 `src/platform/`，并新增有序加载入口 `bootstrap.js`。源文件只读，正式入口与缓存清单未改。
 
 - **WP-03a｜Agent API 错误处理：代码已调整，未测试。** 网络失败、HTTP 失败和成功响应 JSON 无效现在会写入脱敏运行日志；保留独立 Agent 登录、Basic 认证、请求路径和既有错误提示映射。
+
+- **WP-06a｜Planner 非存储域：第一步已写入，未测试。** 新增 `src/planner/planner-domain.js`，从只读正式源码迁移纯规则并改为 ES module 导出；未涉及存储、API、备份、认证、DOM 或正式入口。
