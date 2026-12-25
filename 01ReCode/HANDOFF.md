@@ -214,3 +214,13 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 仅修改 `01ReCode/dev/` 与配套文档；未测试、未构建、未运行页面、未发布。
 - 报告：[WP-03e｜共享 DOM 构造复用](reports/WP-03e-shared-dom-construction.md)。
 - 下一步：继续审查模块之间可证明一致的纯函数与 DOM 边界；优先完成目录/模块/入口/ctx 依赖映射，再评估 Planner Core 的下一批纯展示职责抽离。存储、同步、认证、备份、迁移和 B1/B2 仍保持保护边界。
+
+
+## 1.3 最新交接（WP-06e Planner 本地日期格式化，2026-12-25）
+
+- `dev/src/planner/planner-formatters.js` 新增纯函数 `formatLocalDate(date = new Date())`，使用本地时区的年月日字段并补零输出 `YYYY-MM-DD`。
+- Planner Core 删除内联 `localDate()`，PDF 导出 HTML 标题改为调用共享 formatter；格式和时区语义按原实现保持。
+- 未改变 PDF 内容结构、备份文件格式、数据字段、存储、云同步、认证或 API 契约。
+- 仅修改 `01ReCode/dev/` 和交接文档；未测试、未构建、未运行页面、未发布。
+- 报告：[WP-06e｜Planner 本地日期格式化纯函数](reports/WP-06e-planner-local-date-formatter.md)。
+- 下一步：继续梳理模块注册/挂载/ctx 映射与 Planner 非存储视图职责；数据契约和 B1/B2 保护边界不变。
