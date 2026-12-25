@@ -3,8 +3,7 @@ import { validateRegistry } from './project-hub-validation.js';
 import { STORAGE_KEY } from './project-hub-storage.js';
 
 const $ = id => document.getElementById(id);
-const THEME_KEY = 'planner:project-hub:theme:v1';
-const LANGUAGE_KEY = 'planner:project-hub:language:v1';
+const THEME_KEY = 'personal-planner:theme:v1';
 const dictionaries = {
   zh: {
     subtitle:'统一管理 APP / Game 项目',toggleTheme:'切换主题',newProject:'＋ 新建项目',total:'全部项目',active:'开发中',planned:'规划中',archived:'已归档',
@@ -79,14 +78,22 @@ function setTheme(value) {
 function initPreferences() {
   try {
     const theme = localStorage.getItem(THEME_KEY);
-    const lang = localStorage.getItem(LANGUAGE_KEY);
     setTheme(theme === 'light' ? 'light' : 'dark');
-    if (['zh','en','ja'].includes(lang)) language = lang;
+    const appLanguage = window.PlannerI18n?.getLanguage?.();
+    if (['zh','en','ja'].includes(appLanguage)) language = appLanguage;
   } catch { setTheme('dark'); }
   $('ph-language').value = language;
+  window.addEventListener('planner-language-change', event => {
+    const next = event.detail?.language;
+    if (!['zh','en','ja'].includes(next)) return;
+    language = next;
+    $('ph-language').value = language;
+    applyLanguage();
+    render();
+  });
   $('ph-language').addEventListener('change', event => {
     language = ['zh','en','ja'].includes(event.target.value) ? event.target.value : 'zh';
-    try { localStorage.setItem(LANGUAGE_KEY, language); } catch {}
+    window.PlannerI18n?.setLanguage?.(language);
     applyLanguage();
     render();
   });
@@ -297,7 +304,10 @@ function bindEvents() {
   });
   $('ph-import').addEventListener('click', () => $('ph-import-file').click());
   $('ph-import-file').addEventListener('change', event => { importFile(event.target.files?.[0]); event.target.value = ''; });
-  window.addEventListener('storage', event => { if (event.key === STORAGE_KEY) window.location.reload(); });
+  window.addEventListener('storage', event => {
+    if (event.key === STORAGE_KEY) window.location.reload();
+    if (event.key === THEME_KEY && ['light','dark'].includes(event.newValue)) setTheme(event.newValue);
+  });
 }
 function init() {
   initPreferences();
