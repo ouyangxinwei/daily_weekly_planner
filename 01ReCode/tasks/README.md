@@ -77,3 +77,6 @@
 - **WP-06e｜Planner 本地日期格式化：代码已写入，未测试。** 新增 `formatLocalDate(date)`，Core PDF 导出标题复用；不改格式、时区或数据行为。见 [WP-06e 报告](../reports/WP-06e-planner-local-date-formatter.md)。
 
 - **WP-06f｜Planner 日期显示与版本号纯函数：代码已写入，未测试。** 抽离日期标题 Intl 格式与版本字符串校验/展示格式，Core 保留 DOM 和网络职责。见 [WP-06f 报告](../reports/WP-06f-planner-display-formatters.md)。
+
+
+- **WP-04b｜业务模块注册、挂载与生命周期映射：静态梳理完成。** 新增 [模块整合映射](../dev/module-integration-map.md)，记录九个模块的注册、mount、workspace、ctx、bootstrap 顺序与遗留风险。未改业务代码，未测试。
