@@ -25,3 +25,5 @@
 - [WP-04a：Recode 宿主启动生命周期可观测性](WP-04a-recode-bootstrap-observability.md)
 
 - [WP-06c：Planner 日期格式化纯函数抽离](WP-06c-planner-formatters.md)
+
+- [WP-03d / WP-06d：模块生命周期诊断与 Planner HTML 转义复用](WP-03d-06d-module-lifecycle-and-html-reuse.md)
