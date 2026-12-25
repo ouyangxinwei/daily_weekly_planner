@@ -35,3 +35,5 @@
 - [WP-06f：Planner 日期显示与版本号纯函数](WP-06f-planner-display-formatters.md)
 
 - [WP-04b：业务模块注册、挂载与生命周期映射](WP-04b-module-integration-map.md)
+
+- [WP-04c：跨模块全局 API 与兼容调用映射](WP-04c-cross-module-api-map.md)
