@@ -134,3 +134,12 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 未迁移 Planner Core、DOM、LocalStorage、云端同步、RPC/API、认证、备份或迁移；未处理 B1/B2。Planner 存储层仍阻塞。
 - 未运行测试、语法检查、构建或页面验证；未接入宿主页。
 - 下一步：继续盘点 Planner Core 中可独立迁移的纯展示/计算逻辑；凡涉及持久化、同步、备份或认证的代码先排除。
+
+
+## 0.5 最新交接（WP-03b Weather / Stock 缓存错误记录，2026-12-25）
+
+- `dev/src/stock/stock-data.js` 新增 `setReportError()` 注入点；缓存读取和写入失败分别上报 `cache-read` / `cache-save`。`stock-dashboard.js` 在初始化时注入注册表 `ctx.reportError`。
+- `dev/src/weather/weather-dashboard.js` 的缓存读取/写入失败分别上报 `cache-read` / `cache-save`；保存失败仍返回当前网络数据，离线回退逻辑不变。
+- 未修改天气/股票存储 Key、缓存格式、TTL、API URL、请求参数、业务展示或离线回退策略。
+- 未测试、未构建、未调用天气/股票 API；不宣称行为已验证。
+- 下一步：继续对其他模块的可观测性/纯代码边界做小批次整理；Planner Core 仍需按纯计算与持久化严格拆分。
