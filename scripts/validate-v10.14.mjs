@@ -82,8 +82,9 @@ const moveRequired = [
   ['destination pending status', "status:'待处理'"],
   ['destination has no reminder', "dueAt:''"],
   ['source completion removed', 'next.completions=updateCompletion(next.completions,completionKey(moving),false)'],
-  ['destination-first persistence', 'localStorage.setItem(targetKey,JSON.stringify(destination))'],
-  ['destination rollback', 'localStorage.setItem(targetKey,previousRaw)'],
+  ['destination-first persistence', 'localStorage.setItem(targetKey,JSON.stringify(nextStored))'],
+  ['destination rollback values', 'for(const [key,value] of [[SYNC_META_KEY,previousMeta],[targetKey,previousRaw]])'],
+  ['destination rollback after a failed write', 'if(written)rollback()'],
   ['move app version', "APP_VERSION='V10."]
 ];
 for (const [label, needle] of moveRequired) {
