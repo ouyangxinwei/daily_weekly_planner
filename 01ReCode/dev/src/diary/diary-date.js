@@ -17,3 +17,10 @@ export function weekStart(date) {
   monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
   return toDateString(monday);
 }
+
+
+// Pure display formatter. The caller owns language selection and display options.
+export function formatDiaryDate(value, language = 'zh', options = {}) {
+  const locale = language === 'ja' ? 'ja-JP' : language === 'en' ? 'en-US' : 'zh-CN';
+  return new Intl.DateTimeFormat(locale, options).format(parseDate(value));
+}
