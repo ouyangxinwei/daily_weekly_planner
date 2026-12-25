@@ -25,6 +25,11 @@ export function formatDateTime(value, locale) {
   }).format(date);
 }
 
+// Format a validated sync timestamp while keeping the caller's localized fallback copy.
+export function formatSyncTimestamp(value, locale, fallback) {
+  return value ? formatDateTime(value, locale) : fallback;
+}
+
 export function formatLocalDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
