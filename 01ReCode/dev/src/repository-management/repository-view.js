@@ -1,4 +1,5 @@
-// Markup and small DOM helpers.
+// Markup and module-specific DOM helpers.
+import { createElement } from '../platform/shared/dom.js';
 const SHELL=`
     <div class="rm-shell">
       <header class="rm-header">
@@ -54,7 +55,7 @@ const SHELL=`
 
 // index.html only needs the empty dialog; markup that already exists is reused.
 export function mountShell(dialog){if(!dialog.querySelector('.rm-shell'))dialog.innerHTML=SHELL}
-export function addOption(select,value,label,selected){const option=document.createElement('option');option.value=value;option.textContent=label;if(selected)option.selected=true;select.appendChild(option)}
-export function stat(label,value){const box=document.createElement('div');box.className='rm-stat';const a=document.createElement('span');a.textContent=label;const b=document.createElement('strong');b.textContent=String(value);box.append(a,b);return box}
-export function pill(text,unfinished){const el=document.createElement('span');el.className='rm-pill'+(unfinished?' rm-unfinished':'');el.textContent=text;return el}
-export function button(label,action,kind){const b=document.createElement('button');b.type='button';b.className=kind||'secondary';b.textContent=label;b.addEventListener('click',action);return b}
+export function addOption(select,value,label,selected){const option=createElement('option',{value,text:label});if(selected)option.selected=true;select.appendChild(option)}
+export function stat(label,value){return createElement('div',{className:'rm-stat'},[createElement('span',{text:label}),createElement('strong',{text:String(value)})])}
+export function pill(text,unfinished){return createElement('span',{className:'rm-pill'+(unfinished?' rm-unfinished':''),text})}
+export function button(label,action,kind){return createElement('button',{type:'button',className:kind||'secondary',text:label,onclick:action})}
