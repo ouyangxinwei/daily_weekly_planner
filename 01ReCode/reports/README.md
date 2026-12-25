@@ -17,3 +17,5 @@
 ## 核验进度报告
 - [R0-G0-001 进度报告 01](R0-G0-001-progress-01.md)：首轮静态定位（历史）。
 - [R0-G0-001 进度报告 02](R0-G0-001-progress-02.md)：源码台账、设计对照、剩余缺口与 G0 判断（当前）。
+
+- [WP-01c：独立 Recode 开发宿主页与 Planner Core 迁入](WP-01c-recode-host-and-planner-core.md)
