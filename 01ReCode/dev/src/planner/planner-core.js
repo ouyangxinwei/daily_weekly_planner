@@ -1,4 +1,5 @@
 import { formatDueAt as formatDueAtValue, formatDateTime as formatDateTimeValue } from './planner-formatters.js';
+import { escapeHtml } from '../platform/shared/html.js';
 
 // Recode development copy of the Planner host core.
 // Source baseline: read-only formal file src/planner/planner-core.js.
@@ -111,7 +112,7 @@ import { formatDueAt as formatDueAtValue, formatDateTime as formatDateTimeValue 
     function exportBackup(){if(storageBlockedModules.has(activeModule)){showStorageError('当前模块数据异常，无法导出不完整备份。请先从有效备份恢复。');return}const backup={...state,moduleType:activeModule,appVersion:APP_VERSION,exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`${({plan:'慢慢计划',work:'工作',language:'外语任务',organize:'慢慢整理',results:'成绩',future:'未来',memo:'备忘'})[activeModule]}_备份_${localDate()}.json`;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);toast('备份文件已导出')}
     function fullBackupModuleSnapshot(){const result={};for(const module of ALL_MODULES){let raw;try{raw=localStorage.getItem(MODULE_KEYS[module])}catch(error){throw new Error('无法读取本地'+MODULE_LABELS[module]+'数据，整体导出已取消。')}if(raw){let parsed;try{parsed=JSON.parse(raw)}catch(error){throw new Error(MODULE_LABELS[module]+'本地数据不是有效 JSON，整体导出已取消。')}result[module]=safeState(parsed,module);if(!result[module])throw new Error(MODULE_LABELS[module]+'本地数据结构无法识别，整体导出已取消。')}else result[module]=emptyModuleState(module)}return result}
     function exportFullBackup(){try{const snapshots=fullBackupModuleSnapshot(),exportedAt=new Date().toISOString(),modules={};for(const module of ALL_MODULES){modules[module]={...snapshots[module],moduleType:module,appVersion:APP_VERSION,exportedAt}}const backup={app:'manman-planner',backupType:'full',backupVersion:1,appVersion:APP_VERSION,exportedAt,modules};const d=new Date(),stamp=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}${String(d.getSeconds()).padStart(2,'0')}`;const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`manman_planner_full_backup_${stamp}.json`;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);toast('七个模块的整体备份文件已导出')}catch(error){if(window.AppLogger)window.AppLogger.error('Data','exportFullBackup','Full JSON backup export failed',{error});toast(error.message||'整体备份导出失败；未生成不完整文件。')}}
-    function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+
     function exportPdf(){
       const rows=getCurrentListData().plans;
       if(!rows.length){toast('当前没有可导出的'+moduleRecordLabel());return}
