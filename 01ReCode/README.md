@@ -34,6 +34,7 @@ Git 不跟踪空目录；`dev/src/` 在首个获批实现文件进入时自然�
 ## 工作区内的执行依据
 
 - [维护范围与当前交接](HANDOFF.md)
+- [最新交接报告 WP00](reports/2026-12-25-refactor-handoff-WP00.md)
 - [全项目重构交接报告提示词](prompts/refactor-handoff-report-prompt.md)
 - [dev 代码与测试进度](dev/README.md)
 - [任务登记](tasks/README.md)
