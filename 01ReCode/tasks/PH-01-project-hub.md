@@ -25,8 +25,8 @@
 
 ## 实施拆分
 
-- PH-01a：静态追踪现有模块导航、Planner Core switchModule、module registry、ctx 和 i18n 的实际调用关系。
-- PH-01b：创建 project-hub 模块骨架、registry entry、service、storage、validation。
+- PH-01a：静态追踪已完成。确认 Planner Core 的 MODULE_KEYS/moduleCache/switchModule 是固定清单，因此 Project Hub 采用独立页面路由，不注册到现有 Module Registry，避免改变 Planner 数据域与切换契约。
+- PH-01b：创建独立 project-hub.html 页面与模块骨架、entry、service、storage、validation；只在 dev/index.html 增加个人导航链接。
 - PH-01c：实现项目列表、概览、搜索筛选和详情。
 - PH-01d：实现新增、编辑、归档、恢复及独立编号。
 - PH-01e：实现 JSON 导入、导出、校验、备份提示和错误恢复。
@@ -34,7 +34,7 @@
 
 ## 关键约束
 
-- 新模块不增加 workspace enum，不改变 ctx/auth 契约。
+- 新页面不注册现有 Module Registry，不增加 workspace enum，不改变 ctx/auth 契约或 Planner Core 的 MODULE_KEYS/moduleCache/switchModule。
 - 先读现有实现再接入导航，不猜测 Planner Core 的切换行为。
 - 只使用项目自身的 LocalStorage Key：`planner:project-hub:registry:v1`。
 - 不把 GitHub Token、密码或 Secret 放进客户端。
