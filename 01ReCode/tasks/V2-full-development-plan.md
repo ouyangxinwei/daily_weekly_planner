@@ -389,3 +389,10 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - Company 公共 DOM helper 的节点创建委托给 `platform/shared/dom.js` 的 `createElement()`；保留 Company `el()` 原接口及文本赋值行为，现有消费者无需调整。
 - Company 专用日期、locale、表单和状态消息 helper 仍由 Company 自己维护，未进行跨域合并。
 - 仅修改 `01ReCode/dev/src/company/shared/company-dom.js` 与配套文档；未测试、未构建、未运行页面。详见 [WP-03i 报告](../reports/WP-03i-company-shared-dom-factory-reuse.md)。
+
+
+## 27. WP-02c 进度补充（2026-12-25）
+
+- Platform 运行日志面板复用 `shared/dom.js` 的 `createElement()`；保留本地 `node()` wrapper 的文本赋值判断和 `textContent` coercion。
+- 不改变日志面板 DOM/事件、筛选、详情、导出、日志字段、IndexedDB 或 AppLogger API。
+- 仅修改 `01ReCode/dev/src/platform/runtime-logs.js` 与配套文档；未测试、未构建、未运行页面。详见 [WP-02c 报告](../reports/WP-02c-runtime-log-viewer-shared-dom-reuse.md)。
