@@ -56,19 +56,32 @@ function start(entry) {
   const root = document.querySelector(entry.mount);
   if (!root) {
     entry.status = 'missing-mount';
-    reportError(entry.id, new Error('Mount element not found: ' + entry.mount), 'mount');
+    entry.lastError = 'Mount element not found: ' + entry.mount;
+    entry.failedAt = Date.now();
+    entry.lastActionAt = entry.failedAt;
+    entry.lastLifecycleAction = 'mount';
+    reportError(entry.id, new Error(entry.lastError), 'mount');
     return;
   }
   entry.ctx = createContext(entry.id, root);
+  entry.lastError = null;
+  entry.lastLifecycleAction = 'init';
+  entry.lastActionAt = Date.now();
   entry.active = entry.workspace !== null && currentWorkspace() === entry.workspace;
   const fail = error => {
     entry.status = 'failed';
+    entry.lastError = error?.message || String(error);
+    entry.failedAt = Date.now();
+    entry.lastActionAt = entry.failedAt;
     reportError(entry.id, error);
   };
   try {
     const result = entry.init(entry.ctx);
     entry.status = 'started';
-    if (typeof result?.then === 'function') result.then(null, fail);
+    entry.startedAt = Date.now();
+    if (typeof result?.then === 'function') result.then(() => {
+      entry.lastActionAt = Date.now();
+    }, fail);
   } catch (error) {
     fail(error);
   }
@@ -77,10 +90,18 @@ function start(entry) {
 function runHook(entry, name) {
   const hook = entry[name];
   if (typeof hook !== 'function') return;
-  const report = error => reportError(entry.id, error, name);
+  const report = error => {
+    entry.lastError = error?.message || String(error);
+    entry.lastActionAt = Date.now();
+    reportError(entry.id, error, name);
+  };
+  entry.lastLifecycleAction = name;
+  entry.lastActionAt = Date.now();
   try {
     const result = hook(entry.ctx);
-    if (typeof result?.then === 'function') result.then(null, report);
+    if (typeof result?.then === 'function') result.then(() => {
+      entry.lastActionAt = Date.now();
+    }, report);
   } catch (error) {
     report(error);
   }
@@ -129,7 +150,13 @@ function register(definition) {
     activate: given.activate || null,
     deactivate: given.deactivate || null,
     active: false,
-    ctx: null
+    ctx: null,
+    registeredAt: Date.now(),
+    startedAt: null,
+    failedAt: null,
+    lastActionAt: Date.now(),
+    lastLifecycleAction: 'register',
+    lastError: null
   };
   modules.set(entry.id, entry);
   if (given.startNow === true && document.querySelector(entry.mount)) start(entry);
@@ -137,8 +164,13 @@ function register(definition) {
   return entry.id;
 }
 
-const list = () => Array.from(modules.values(), ({ id, name, owner, mount, status, workspace, active }) =>
-  ({ id, name, owner, mount, status, workspace, active }));
+const list = () => Array.from(modules.values(), ({
+  id, name, owner, mount, status, workspace, active,
+  registeredAt, startedAt, failedAt, lastActionAt, lastLifecycleAction, lastError
+}) => ({
+  id, name, owner, mount, status, workspace, active,
+  registeredAt, startedAt, failedAt, lastActionAt, lastLifecycleAction, lastError
+}));
 
 if (!window.PlannerModules) {
   window.addEventListener('planner-workspace-change', onWorkspaceChange);
