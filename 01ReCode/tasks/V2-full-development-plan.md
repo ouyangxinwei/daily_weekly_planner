@@ -286,3 +286,10 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - Planner Core 使用新模块；locale、时间有效性校验和 i18n fallback 仍由 Core 提供，Intl 选项不变。
 - 不涉及存储、同步、认证、备份、迁移、API 或数据契约。
 - 未测试、未构建、未运行页面。详见 [WP-06c 报告](../reports/WP-06c-planner-formatters.md)。
+
+## 13. WP-03d / WP-06d 进度补充（2026-12-25）
+
+- WP-03d：模块注册表为模块记录注册/启动/失败/最近动作时间、最近生命周期动作及最近错误摘要；`PlannerModules.list()` 保持旧字段并追加诊断字段。
+- WP-06d：Planner Core 改为导入共享 `escapeHtml`，删除重复定义；原调用点与转义规则不变。
+- 仅修改 `01ReCode/dev/`；未测试、未构建、未运行页面。存储、同步、认证、备份、迁移和 API 契约不在本批范围。
+- 详见 [WP-03d / WP-06d 报告](../reports/WP-03d-06d-module-lifecycle-and-html-reuse.md)。
