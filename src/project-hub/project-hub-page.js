@@ -256,6 +256,12 @@ function downloadJson(value, filename) {
   link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+function downloadText(value, filename) {
+  const blob = new Blob([String(value)], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob), link = document.createElement('a');
+  link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 async function importFile(file) {
   if (!file) return;
   let payload;
@@ -264,8 +270,14 @@ async function importFile(file) {
   const errors = validateRegistry(payload);
   if (errors.length) return showMessage(t('importInvalid') + errors.slice(0, 8).map(item => item.path + ': ' + item.message).join('；'), true);
   if (!window.confirm(t('importConfirm'))) return;
-  try { downloadJson(service.exportRegistry(), 'project-hub-before-import.json'); }
-  catch { return showMessage(t('noData'), true); }
+  try {
+    const current = service.getRegistry();
+    if (current) downloadJson(current, 'project-hub-before-import.json');
+    else {
+      const raw = service.exportRawStoredValue();
+      if (raw !== null) downloadText(raw, 'project-hub-before-recovery.txt');
+    }
+  } catch { return showMessage(t('noData'), true); }
   const result = service.importRegistry(payload);
   if (!result.ok) return showMessage(result.error || t('importInvalid'), true);
   $('ph-recovery').hidden = true;
