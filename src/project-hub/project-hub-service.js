@@ -1,4 +1,4 @@
-import { createEmptyRegistry, loadRegistry, saveRegistry } from './project-hub-storage.js';
+import { createEmptyRegistry, exportRawStoredValue, loadRegistry, saveRegistry } from './project-hub-storage.js';
 import { validateRegistry } from './project-hub-validation.js';
 
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -102,6 +102,7 @@ export function createProjectHubService() {
       return { ok: true, registry: clone(registry) };
     },
     exportRegistry() { requireRegistry(); return clone(registry); },
+    exportRawStoredValue() { return exportRawStoredValue(); },
     summary() {
       const projects = registry?.projects || [];
       return {
