@@ -102,3 +102,4 @@
 - Planner Core 迁入 src/planner/planner-core.js；其纯规则通过 planner-domain.js 的模块导出桥接到 Core 需要的 window.PlannerDomain。
 - 开发宿主页不注册 Service Worker；正式源码、正式入口、缓存清单和部署配置未修改。
 - 当前仅完成代码搭建，未测试、未构建、未运行页面。模块挂载点、CSS 路径、启动时序、登录与各业务流程均待集中验证。
+- **WP-06b｜Planner Domain 职责拆分：代码已写入，未测试。** 纯规则按周期/完成、回收站/归档、列表/检索、分类/状态规范化拆为四个模块，planner-domain.js 保留原聚合 API。
