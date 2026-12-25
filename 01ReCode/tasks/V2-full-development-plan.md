@@ -317,3 +317,11 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - 记录 Weather IIFE 双启动路径、Company 三部分固定启动顺序、Learning Meetings 对 Planner 的 window 兼容出口。
 - 发现部分模块未声明 workspace，但其当前显示由按钮/dialog/内部事件管理；需对照 V2.1 交互语义后再决定是否调整，不将未声明直接视为缺陷。
 - 本批只做静态源码映射与文档，不改业务行为；未测试、未构建、未运行页面。详见 [WP-04b 报告](../reports/WP-04b-module-integration-map.md)。
+
+
+## 17. WP-04c 进度补充（2026-12-25）
+
+- 补充 Planner Core 注册信息：id=planner、mount=#app-shell、startNow=true；Planner 七个数据分区仍属于 Core 内部数据域，不等同七个 registry module。
+- 新增跨模块全局 API 映射，记录 Planner Core 对 PlannerDomain、PlannerI18n、PlannerAuth、AppLogger、PlannerLearningMeetings、PlannerCredentialFields、PlannerHealthCheck、PlannerModules 的引用，以及业务模块暴露的兼容对象和 Platform 内部依赖。
+- 明确 closeWorkspace 是 Planner 到 Learning Meetings 的直接调用；LanguageWorkspace 与 Company parts 的消费者范围尚待全仓检索。
+- 仅静态梳理和文档更新；未改代码/行为，未测试、未构建、未运行页面。详见 [WP-04c 报告](../reports/WP-04c-cross-module-api-map.md)。
