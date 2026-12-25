@@ -71,7 +71,7 @@ await (async () => {
   const listeners = {};
   const document = { readyState: 'complete', getElementById: () => null, createElement: () => node(), addEventListener() {} };
   const window = { addEventListener: (type, fn) => { listeners[type] = fn; }, PlannerModules: { register(d) { d.init({ i18n: { getLanguage: () => language }, root: host, reportError() {} }); } } };
-  const day = n => ({ time: Array.from({ length: 7 }, (_, i) => '2026-12-1' + i), weather_code: Array(7).fill(0), temperature_2m_max: Array(7).fill(10), temperature_2m_min: Array(7).fill(2), precipitation_probability_max: Array(7).fill(0), precipitation_sum: Array(7).fill(0), wind_speed_10m_max: Array(7).fill(5) });
+  const day = n => ({ time: Array.from({ length: 7 }, (_, i) => new Date(Date.now() + 9 * 36e5 + i * 864e5).toISOString().slice(0, 10)), weather_code: Array(7).fill(0), temperature_2m_max: Array(7).fill(10), temperature_2m_min: Array(7).fill(2), precipitation_probability_max: Array(7).fill(0), precipitation_sum: Array(7).fill(0), wind_speed_10m_max: Array(7).fill(5) });
   const cached = JSON.stringify({ fetchedAt: Date.now(), data: [{ current: { temperature_2m: 9, weather_code: 0, wind_speed_10m: 4 }, daily: day() }, { current: { temperature_2m: 8, weather_code: 3, wind_speed_10m: 6 }, daily: day() }] });
   const localStorage = { getItem: () => cached, setItem() {} };
   vm.runInNewContext(weather, { window, document, localStorage, fetch: () => Promise.reject(new Error('unused')), AbortController, URLSearchParams, setTimeout, clearTimeout, Intl, console });
@@ -807,7 +807,7 @@ assert.ok(core.indexOf('const __plannerTraceOriginals=') < core.indexOf('    fun
 }
 
 // Lifecycle L4: Weather and Stock refresh when the user returns to the plan workspace, keeping their cache TTL.
-const weatherDaily = { time: Array.from({ length: 7 }, (_, i) => '2026-12-1' + i), weather_code: Array(7).fill(0) };
+const weatherDaily = { time: Array.from({ length: 7 }, (_, i) => new Date(Date.now() + 9 * 36e5 + i * 864e5).toISOString().slice(0, 10)), weather_code: Array(7).fill(0) };
 const l4Data = { weather: { data: [{ current: {}, daily: weatherDaily }, { current: {}, daily: weatherDaily }] }, stock: { stocks: [{ symbol: 'AAPL', days: [{ date: '2026-12-10', close: 1 }] }] } };
 for (const [name, source, key, ttl, mount] of [['weather', weather, 'planner:weather-dashboard:v2', 600000, '#weather-dashboard'], ['stock', stock, 'planner:stock-dashboard:v1', 900000, '#stock-dashboard']]) {
   await (async () => {

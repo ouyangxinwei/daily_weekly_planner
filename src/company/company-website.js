@@ -8,7 +8,7 @@ let startWebsite = null, activateWebsite = null;
   const PAGE_SIZE = 20;
   const API_NAME = 'company-api';
   const COMPANY_PROJECT_URL = 'https://kopvznygsqsheibsjjvv.supabase.co';
-  const state = { verifiedFor:'', items:[], total:0, offset:0, query:'', businessType:'', status:'', editingId:null, busy:false, relationSummaries:{} };
+  const state = { verifiedFor:'', items:[], total:0, offset:0, query:'', businessType:'', status:'', editingId:null, editingData:{}, busy:false, reloadPending:false, relationSummaries:{} };
   const $ = id => document.getElementById(id);
   function authContext(){ return hostAuth(); }
   function basicToken(username,password){ const bytes=new TextEncoder().encode(username+':'+password);let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary); }
@@ -165,21 +165,27 @@ let startWebsite = null, activateWebsite = null;
     try{const result=await request('/auth/verify','POST',{});if(!result?.authenticated)throw new Error('账号验证失败，请重新登录。');state.verifiedFor=auth.username;const connectedLabel=hostT('已连接公司业务数据库')||'已连接公司业务数据库';setSessionMessage(connectedLabel+' · '+auth.username,'success');return true}
     catch(error){state.verifiedFor='';setSessionMessage(error.message||'账号验证失败。','warning');return false}
   }
+  // A filter or page change while loading is remembered and read right afterwards.
   async function loadCustomers(){
-    if(state.busy)return;if(!await verifySession())return;state.busy=true;setFeedback('正在读取客户资料…');$('cw-refresh').disabled=true;
+    if(state.busy){state.reloadPending=true;return}
+    state.busy=true;$('cw-refresh').disabled=true;
+    try{do{state.reloadPending=false;await readCustomers()}while(state.reloadPending)}
+    finally{state.busy=false;$('cw-refresh').disabled=false}
+  }
+  async function readCustomers(){
+    if(!await verifySession())return;setFeedback('正在读取客户资料…');
     try{
       const params=new URLSearchParams({limit:String(PAGE_SIZE),offset:String(state.offset)});
       if(state.query)params.set('q',state.query);if(state.businessType)params.set('business_type',state.businessType);if(state.status)params.set('status',state.status);
-      const result=await request('/customers?'+params.toString());state.items=Array.isArray(result?.items)?result.items:[];state.total=Number(result?.total||0);
+      const result=await request('/customers?'+params.toString());if(state.reloadPending)return;state.items=Array.isArray(result?.items)?result.items:[];state.total=Number(result?.total||0);
       state.relationSummaries=await (window.CompanyBusiness?.loadCustomerRelations(state.items)||Promise.resolve({}));
       setFeedback(state.total?'客户资料已加载。':'');renderCustomers();
     }catch(error){setFeedback(error.message||'读取客户资料失败。','error')}
-    finally{state.busy=false;$('cw-refresh').disabled=false}
   }
   function openEditor(customer=null){
     state.editingId=customer?.id||null;$('cw-editor-title').textContent=customer?'编辑客户':'新增客户';$('cw-title').value=customer?.title||'';
     $('cw-business-type').value=customer?.business_type||'trade';$('cw-status').value=customer?.status||'prospect';
-    const data=customer?.data&&typeof customer.data==='object'?customer.data:{};
+    const data=customer?.data&&typeof customer.data==='object'?customer.data:{};state.editingData=data;
     $('cw-contact').value=data.contact_name||'';$('cw-email').value=data.email||'';$('cw-phone').value=data.phone||'';$('cw-website').value=data.website||'';
     $('cw-address').value=data.address||'';$('cw-notes').value=data.notes||'';$('cw-form-error').textContent='';$('cw-editor').showModal();$('cw-title').focus();
   }
@@ -188,7 +194,7 @@ let startWebsite = null, activateWebsite = null;
     const title=$('cw-title').value.trim();if(!title)throw new Error('请填写客户名称。');
     const email=$('cw-email').value.trim();if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('请填写有效的电子邮箱。');
     const website=$('cw-website').value.trim();if(website&&!/^https?:\/\/[^\s]+$/i.test(website))throw new Error('网站地址必须以 http:// 或 https:// 开头。');
-    return{title,business_type:$('cw-business-type').value,status:$('cw-status').value,data:{contact_name:$('cw-contact').value.trim(),email,phone:$('cw-phone').value.trim(),website,address:$('cw-address').value.trim(),notes:$('cw-notes').value.trim()}};
+    return{title,business_type:$('cw-business-type').value,status:$('cw-status').value,data:{...state.editingData,contact_name:$('cw-contact').value.trim(),email,phone:$('cw-phone').value.trim(),website,address:$('cw-address').value.trim(),notes:$('cw-notes').value.trim()}};
   }
   async function saveCustomer(event){
     event.preventDefault();const button=$('cw-save');button.disabled=true;$('cw-form-error').textContent='';

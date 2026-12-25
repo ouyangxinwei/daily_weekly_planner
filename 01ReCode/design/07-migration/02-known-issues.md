@@ -3,7 +3,7 @@
 - 状态：草案，待项目所有者确认
 - 核对基准：`main` 提交 `3241660`（2026-12-25）
 - 本文是索引，用来决定先做什么。原因和建议写在各模块文档中，**修改时以模块文档为准，并同时更新本文**
-- 除特别注明外，两版都有
+- 除特别注明外，第 2 节以后的问题两版都有
 
 “实测”表示用假数据或模拟接口复现过，“代码”表示只核对了代码。
 
@@ -28,15 +28,29 @@
 | 行情状态不正确（C3） | [Stock](../04-modules/08-stock.md) | 断网后刷新，再切换语言，仍显示历史缓存 |
 | 缺少数据时显示好天气（C4） | [Weather](../04-modules/07-weather.md) | 正常显示没有变化；缺少数据时显示“数据不完整”，平时难以遇到 |
 
+以下各项 2026-12-25 只在**正式版**修复，重构版在切换该模块前补上（Project Hub 只有正式版）。
+
+| 问题 | 模块 | 验收方法 |
+|---|---|---|
+| 恢复数据覆盖损坏的原文（A7） | [Learning Meetings](../04-modules/04-learning-meetings.md) | 只在数据损坏时出现，平时不必验收 |
+| 结束时间早于开始时间（C6） | 同上 | 填 15:00 开始、14:00 结束，保存时提示 |
+| 切换语言时丢失输入 | 同上 | 填写表单时切换语言，内容还在 |
+| 导入时丢弃笔记没有提示（A8） | [Language Learning](../04-modules/05-language-learning.md) | 正常备份导入时没有多余提示 |
+| 新增交易的默认日期（A11） | [Company](../04-modules/02-company.md) | 早上 9 点前新增交易，日期是今天 |
+| 客户筛选被忽略等 4 项 | 同上 | 加载中连续更改筛选，结果与最后的条件一致 |
+| 再次打开不更新、标签被丢弃 | [Diary](../04-modules/03-diary.md) | 输入 6 个标签，保存时提示 |
+| 恢复后仍为只读 | [AI Management](../04-modules/06-ai-management.md) | 只在数据损坏时出现，平时不必验收 |
+| 离线时显示过去的日期 | [Weather](../04-modules/07-weather.md) | 正常显示没有变化 |
+| 关闭后编辑内容仍在 | [Repository Management](../04-modules/09-repository-management.md) | 点新增后关闭，再打开时没有表单 |
+| 中断后的说明等 3 项（C7） | [Agent](../04-modules/10-agent.md) | 连接、执行、暂停、恢复正常 |
+| 类型、筛选和错误提示 | [Project Hub](../04-modules/11-project-hub.md) | 输入名称后更改类型，名称不变 |
+
 ## 2. 未修复：可能丢失或弄错数据
 
 | 编号 | 问题 | 模块 | 依据 |
 |---|---|---|---|
-| A7 | 恢复数据会覆盖损坏的原文 | [Learning Meetings](../04-modules/04-learning-meetings.md) | 代码 |
-| A8 | 导入时丢弃无效笔记，没有提示 | [Language Learning](../04-modules/05-language-learning.md) | 代码 |
 | A9 | 两个页面同时编辑，后保存的覆盖先保存的 | [Planner、学习会议](../05-data/01-storage-map.md) | 代码 |
 | A10 | 两处同时编辑云端数据，后保存的覆盖先保存的 | [Planner 同步](../05-data/02-planner-data-and-sync.md)、[仓库管理](../04-modules/09-repository-management.md) | Planner：代码；仓库管理：实测 |
-| A11 | 新增交易的默认日期可能是前一天 | [Company](../04-modules/02-company.md) | 代码 |
 
 ## 3. 未修复：显示错误或容易误解
 
@@ -44,8 +58,6 @@
 |---|---|---|---|
 | C1 | 交付分析始终显示资料不全 | [Company](../04-modules/02-company.md) | 代码 |
 | C5 | 从 Project Hub 返回后看起来已登录，实际未登录。仅正式版 | [登录与入口](../03-platform/02-auth-and-entry.md) | 实测 |
-| C6 | 结束时间早于开始时间时不提示，日历文件无效 | [Learning Meetings](../04-modules/04-learning-meetings.md) | 实测 |
-| C7 | 后端中断后显示错误码，没有说明恢复方法 | [Agent](../04-modules/10-agent.md) | 显示：实测；恢复方法：代码 |
 | C8 | 云端请求没有超时，可能一直等待 | [云端接口](../06-interfaces/01-cloud-apis.md) | 代码 |
 
 其余影响较小的问题见各模块文档。

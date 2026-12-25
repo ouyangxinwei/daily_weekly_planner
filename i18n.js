@@ -219,4 +219,6 @@ Object.assign(dictionaries.en,{"导入采用按 ID 合并：文件中不存在�
 Object.assign(dictionaries.ja,{"导入采用按 ID 合并：文件中不存在的本地工具会保留；相同 ID 的工具会以文件内容更新。":"ID単位で統合します。ファイルにないローカルツールは保持し、同じIDのツールはファイルの内容で更新します。","评分必须为 1～5 星。":"評価は1～5星で指定してください。"});
 Object.assign(dictionaries.en,{"降序":"Descending","升序":"Ascending","点击排序":"Click to sort"});
 Object.assign(dictionaries.ja,{"降序":"降順","升序":"昇順","点击排序":"クリックして並べ替え"});
+Object.assign(dictionaries.en,{"标签最多 5 个。":"Up to 5 tags are allowed."});
+Object.assign(dictionaries.ja,{"标签最多 5 个。":"タグは5個までです。"});
 })();

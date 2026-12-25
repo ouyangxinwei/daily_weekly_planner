@@ -28,12 +28,12 @@ export function loadRegistry() {
 
 export function saveRegistry(registry) {
   const errors = validateRegistry(registry);
-  if (errors.length) return { ok: false, error: 'Registry validation failed.', details: errors };
+  if (errors.length) return { ok: false, code: 'saveFailed', error: 'Registry validation failed.', details: errors };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(registry));
     return { ok: true };
   } catch (error) {
-    return { ok: false, error: 'Unable to save Project Hub data. Existing data was not intentionally cleared.', cause: error };
+    return { ok: false, code: 'saveFailed', error: 'Unable to save Project Hub data. Existing data was not intentionally cleared.', cause: error };
   }
 }
 

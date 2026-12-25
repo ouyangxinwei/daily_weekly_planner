@@ -1,6 +1,7 @@
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
-function normalizeDate(value) {
+// Date keys stay as they are; timestamps become the local date.
+export function normalizeDate(value) {
   if (value == null || value === '') return '';
   const raw = String(value);
   const key = raw.slice(0, 10);

@@ -6,6 +6,7 @@ const $ = id => document.getElementById(id);
 const THEME_KEY = 'personal-planner:theme:v1';
 const dictionaries = {
   zh: {
+    noMatchTitle:'没有符合条件的项目',noMatchText:'请修改搜索内容或筛选条件。',nameInvalid:'项目名称不能为空，最多 120 个字符。',descriptionInvalid:'项目简介最多 2000 个字符。',notesInvalid:'备注最多 10000 个字符。',pathInvalid:'目录必须是仓库内的相对路径，例如 apps/demo。',saveFailed:'保存失败，原有数据没有改变。请检查浏览器的存储空间。',
     changedElsewhere:'该项目已在其他页面中修改。现在保存会覆盖那边的修改。',dataUnavailable:'其他页面的数据变化使本地数据不可用，暂时无法保存。请先复制已填写的内容，关闭窗口后页面会重新载入。',
     subtitle:'统一管理 APP / Game 项目',toggleTheme:'切换主题',newProject:'＋ 新建项目',total:'全部项目',active:'开发中',planned:'规划中',archived:'已归档',
     search:'搜索编号、名称、简介、技术栈或标签',allTypes:'全部类型',allStatuses:'全部状态',allRepos:'全部仓库',noRepo:'未关联仓库',standalone:'独立仓库',monorepo:'共享仓库目录',
@@ -22,6 +23,7 @@ const dictionaries = {
     repositoryConflict:'该共享仓库目录已被其他项目使用。',statusError:'项目状态更新失败。',noProject:'项目不存在。',language:'语言'
   },
   en: {
+    noMatchTitle:'No matching projects',noMatchText:'Change the search text or filters.',nameInvalid:'A project name is required (up to 120 characters).',descriptionInvalid:'The description is limited to 2000 characters.',notesInvalid:'Notes are limited to 10000 characters.',pathInvalid:'The directory must be a relative path inside the repository, such as apps/demo.',saveFailed:'Saving failed and the existing data was not changed. Check the browser storage space.',
     changedElsewhere:'This project was changed in another tab. Saving now overwrites that change.',dataUnavailable:'Project data was changed in another tab and is not available, so saving is blocked. Copy your input first; the page reloads when you close this window.',
     subtitle:'Register and manage APP / Game projects',toggleTheme:'Toggle theme',newProject:'+ New project',total:'All projects',active:'Active',planned:'Planned',archived:'Archived',
     search:'Search ID, name, description, stack or tags',allTypes:'All types',allStatuses:'All statuses',allRepos:'All repositories',noRepo:'No repository',standalone:'Standalone repo',monorepo:'Monorepo directory',
@@ -38,6 +40,7 @@ const dictionaries = {
     repositoryConflict:'This directory is already assigned in the shared repository.',statusError:'Could not update project status.',noProject:'Project not found.',language:'Language'
   },
   ja: {
+    noMatchTitle:'条件に合うプロジェクトはありません',noMatchText:'検索語または絞り込み条件を変更してください。',nameInvalid:'プロジェクト名は必須です（120文字まで）。',descriptionInvalid:'説明は2000文字までです。',notesInvalid:'メモは10000文字までです。',pathInvalid:'ディレクトリは apps/demo のような、リポジトリ内の相対パスで入力してください。',saveFailed:'保存できませんでした。元のデータは変更されていません。ブラウザーの保存容量を確認してください。',
     changedElsewhere:'このプロジェクトは別のページで変更されました。今保存すると、その変更は上書きされます。',dataUnavailable:'別のページでの変更によりデータを利用できないため、保存できません。入力内容をコピーしてから閉じてください。閉じるとページを再読み込みします。',
     subtitle:'APP / Game プロジェクトを登録・管理',toggleTheme:'テーマ切替',newProject:'＋ 新規プロジェクト',total:'全プロジェクト',active:'開発中',planned:'計画中',archived:'アーカイブ',
     search:'ID、名前、説明、技術、タグを検索',allTypes:'すべての種類',allStatuses:'すべての状態',allRepos:'すべてのリポジトリ',noRepo:'未関連付け',standalone:'独立リポジトリ',monorepo:'共有リポジトリのディレクトリ',
@@ -67,6 +70,18 @@ const dateText = value => {
   try { return new Intl.DateTimeFormat(locale, {year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value)); }
   catch { return value; }
 };
+// Validation messages for the fields a user can fill in; anything else only occurs in damaged files.
+const FIELD_ERRORS = { name: 'nameInvalid', description: 'descriptionInvalid', notes: 'notesInvalid', 'repository.url': 'invalidRepo', 'repository.projectPath': 'pathInvalid' };
+function fieldError(item) {
+  if (item.message.startsWith('This directory is already assigned')) return t('repositoryConflict');
+  const key = FIELD_ERRORS[item.path.replace(/^projects\[\d+\]\./, '')];
+  return key ? t(key) : item.path + ': ' + item.message;
+}
+const fileError = item => { const text = fieldError(item); return text.startsWith(item.path) ? text : item.path + ': ' + text; };
+function failureText(failure, fallback = 'statusError') {
+  if (failure.details?.length) return [...new Set(failure.details.map(fieldError))].join('\n');
+  return t(failure.code || fallback);
+}
 function showMessage(message, error = false) {
   const node = $('ph-message');
   node.textContent = message;
@@ -180,14 +195,14 @@ function renderCard(project) {
     actions.append(makeButton(t('archiveAction'), () => {
       if (!window.confirm(t('confirmArchive'))) return;
       const result = service.setStatus(project.id, 'archived');
-      if (!result.ok) return showMessage(result.error || t('statusError'), true);
+      if (!result.ok) return showMessage(failureText(result), true);
       render(); showMessage(t('archivedMessage'));
     }));
   } else {
     actions.append(makeButton(t('restore'), () => {
       if (!window.confirm(t('confirmRestore'))) return;
       const result = service.setStatus(project.id, 'planned');
-      if (!result.ok) return showMessage(result.error || t('statusError'), true);
+      if (!result.ok) return showMessage(failureText(result), true);
       render(); showMessage(t('restoredMessage'));
     }));
   }
@@ -207,7 +222,8 @@ function render() {
   $('ph-count').textContent = projects.length + ' ' + t('countUnit');
   if (!projects.length) {
     const empty = make('div', 'ph-empty');
-    empty.append(make('h3', '', t('emptyTitle')), make('p', '', t('emptyText')));
+    const none = !registry.projects.length;
+    empty.append(make('h3', '', t(none ? 'emptyTitle' : 'noMatchTitle')), make('p', '', t(none ? 'emptyText' : 'noMatchText')));
     list.append(empty);
     return;
   }
@@ -259,10 +275,10 @@ function submitForm(event) {
   if (input.repoMode === 'monorepo' && !input.projectPath.trim()) { $('ph-form-error').textContent = t('pathRequired'); return; }
   try {
     const result = editingId ? service.update(editingId, input) : service.create(input);
-    if (!result.ok) { $('ph-form-error').textContent = result.error || t('statusError'); return; }
+    if (!result.ok) { $('ph-form-error').textContent = failureText(result); return; }
     $('ph-dialog').close(); $('ph-type').disabled = false; editingId = null;
     render(); showMessage(t('saved'));
-  } catch (error) { $('ph-form-error').textContent = error.message || t('invalidRepo'); }
+  } catch (error) { $('ph-form-error').textContent = failureText(error); }
 }
 function downloadJson(value, filename) {
   const blob = new Blob([JSON.stringify(value, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
@@ -282,7 +298,7 @@ async function importFile(file) {
   try { payload = JSON.parse(await file.text()); }
   catch { return showMessage(t('importReadError'), true); }
   const errors = validateRegistry(payload);
-  if (errors.length) return showMessage(t('importInvalid') + errors.slice(0, 8).map(item => item.path + ': ' + item.message).join('；'), true);
+  if (errors.length) return showMessage(t('importInvalid') + errors.slice(0, 8).map(fileError).join('；'), true);
   if (!window.confirm(t('importConfirm'))) return;
   try {
     const current = service.getRegistry();
@@ -293,7 +309,7 @@ async function importFile(file) {
     }
   } catch { return showMessage(t('noData'), true); }
   const result = service.importRegistry(payload);
-  if (!result.ok) return showMessage(result.error || t('importInvalid'), true);
+  if (!result.ok) return showMessage(failureText(result, 'importInvalid'), true);
   $('ph-recovery').hidden = true;
   $('ph-new').disabled = false;
   $('ph-export').disabled = false;
@@ -327,12 +343,16 @@ function bindEvents() {
   $('ph-cancel').addEventListener('click', closeEditor);
   $('ph-form').addEventListener('submit', submitForm);
   $('ph-dialog').addEventListener('close', afterEditorClosed); // covers the Escape key
-  $('ph-type').addEventListener('change', () => { $('ph-id').value = service.getNextId($('ph-type').value); $('ph-name').value = $('ph-id').value; });
+  $('ph-type').addEventListener('change', () => {
+    const nextId = service.getNextId($('ph-type').value);
+    if (!$('ph-name').value.trim() || $('ph-name').value === $('ph-id').value) $('ph-name').value = nextId;
+    $('ph-id').value = nextId;
+  });
   $('ph-repo-mode').addEventListener('change', updateRepositoryFields);
   ['ph-search','ph-filter-type','ph-filter-status','ph-filter-repo'].forEach(id => $(id).addEventListener('input', render));
   $('ph-export').addEventListener('click', () => {
     try { downloadJson(service.exportRegistry(), 'project-hub-registry.json'); showMessage(t('exportDone')); }
-    catch (error) { showMessage(error.message || t('noData'), true); }
+    catch (error) { showMessage(failureText(error, 'noData'), true); }
   });
   $('ph-import').addEventListener('click', () => $('ph-import-file').click());
   $('ph-import-file').addEventListener('change', event => { importFile(event.target.files?.[0]); event.target.value = ''; });
@@ -349,13 +369,13 @@ function init() {
   service = createProjectHubService();
   if (!service.loadResult.ok) {
     $('ph-recovery').hidden = false;
-    $('ph-recovery').textContent = t('storageError') + (service.loadResult.details?.length ? '\n' + service.loadResult.details.slice(0, 6).map(item => item.path + ': ' + item.message).join('\n') : '');
+    $('ph-recovery').textContent = t('storageError') + (service.loadResult.details?.length ? '\n' + service.loadResult.details.slice(0, 6).map(fileError).join('\n') : '');
     $('ph-new').disabled = true; $('ph-export').disabled = true;
   } else {
     if (service.loadResult.isNew) {
       const result = service.initialize();
       if (!result.ok) {
-        $('ph-recovery').hidden = false; $('ph-recovery').textContent = result.error || t('storageError');
+        $('ph-recovery').hidden = false; $('ph-recovery').textContent = failureText(result, 'storageError');
         $('ph-new').disabled = true; $('ph-export').disabled = true;
       }
     }

@@ -64,7 +64,7 @@ root.addEventListener('input',e=>{if(e.target.id==='aiwm-search'){filter.q=e.tar
 root.addEventListener('change',e=>{if(e.target.id==='aiwm-import-file'){const file=e.target.files?.[0];e.target.value='';importJsonFile(file);}});
 root.addEventListener('change',e=>{if(e.target.id==='aiwm-category')filter.category=e.target.value;if(e.target.id==='aiwm-rating')filter.rating=e.target.value;if(e.target.id==='aiwm-sort'){if(filter.sort!=='rating'&&e.target.value==='rating')filter.ratingDirection=-1;filter.sort=e.target.value;}if(['aiwm-category','aiwm-rating','aiwm-sort'].includes(e.target.id))render();});
 window.addEventListener('planner-language-change',render);
-window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const d=JSON.parse(e.newValue);if(valid(d)){state=d;render();}}catch(_){}}});
+window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const d=JSON.parse(e.newValue);if(valid(d)){state=d;readOnly=false;render();}}catch(_){}}});
 load();render();
 }
 // Lifecycle L2 (pilot): re-entering the AI workspace re-renders through the registry's activate hook.

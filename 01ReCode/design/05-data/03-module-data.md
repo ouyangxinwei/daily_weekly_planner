@@ -29,7 +29,7 @@
 
 - `type`：`vocabulary`、`grammar`、`reading`、`listening`、`question`、`other`。
 - `status`：`not_started`、`learning`、`completed`、`review`、`mastered`。
-- item 和 record 保留未识别的字段。无效的 item 或 record 使整份被拒绝；**无效的 note 会被直接丢弃，没有提示**。
+- item 和 record 保留未识别的字段。无效的 item 或 record 使整份被拒绝；无效的 note 会被丢弃，导入时先提示数量，确认后才写入。
 - 从版本 1 升级时，先把原文存到 `…:pre-v2-backup` 再写入；写入失败则进入只读。
 - 备份要求 `moduleType: 'language-workspace'`。
 
@@ -116,5 +116,4 @@ tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`�
 | 问题 | 建议 |
 |---|---|
 | AI 管理升级前不保存原文 | 仍有版本 1 数据时才有影响；是否补上由所有者决定 |
-| 外语学习静默丢弃无效笔记 | 导入时提示丢弃数量 |
 | 日记时长：页面限制 0～1440 分钟，数据库只要求 ≥0 | 以页面规则为准；修改数据库须另行批准 |

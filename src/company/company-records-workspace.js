@@ -1,6 +1,7 @@
 // Stage 3-A (V10.56): company transactions, business documents and private
 // attachments. Uses company-api only; nothing is written to planner storage.
 import { auth as hostAuth, root as hostRoot, reportError, reportApiError } from './company-context.js';
+import { getLocalDateKey } from './company-task-date-filter.js';
 import {
   CURRENCIES, DOCUMENT_STATUSES, DOCUMENT_TYPES, FILE_ACCEPT_ATTRIBUTE, FILE_MAX_BYTES,
   TRANSACTION_DIRECTIONS, TRANSACTION_STATUSES, filterDocuments, filterTransactions,
@@ -221,21 +222,25 @@ let startRecords = null;
     [a, b, c, customer].forEach(select => select.setAttribute('aria-label', select.options[0]?.textContent || ''));
   }
 
+  let session = 0; // changes on sign-in and sign-out; replies to earlier reads are then dropped
   async function load() {
     if (!TABS.includes(state.tab)) return;
     if (state.busy) { state.reloadPending = true; return; }
-    const tab = state.tab;
+    const tab = state.tab, current = session;
     state.busy = true; feedback(t('loading')); $('cw-records-refresh').disabled = true; $('cw-cashflow-refresh').disabled = true;
     try {
       // Sequential reads keep well inside the company-api rate limit.
       if (tab === 'cashflowTrends') {
-        state.cashflowTransactions = await fetchAll('transaction');
+        const cashflow = await fetchAll('transaction');
+        if (current !== session) return;
+        state.cashflowTransactions = cashflow;
         if (state.tab === tab) { renderCashflowTrends(); feedback(t('loaded') + ' · ' + state.cashflowTransactions.length); }
       } else {
         const customers = await fetchShared('customer');
         const projects = await fetchShared('project');
         const records = await fetchAll(tab === 'transactions' ? 'transaction' : 'document');
         const files = await fetchAll('file');
+        if (current !== session) return;
       state.customers = customers.sort((x, y) => String(x.title).localeCompare(String(y.title)));
       state.projects = projects.sort((x, y) => String(x.title).localeCompare(String(y.title)));
       state[tab] = sortByBusinessDate(records);
@@ -243,8 +248,9 @@ let startRecords = null;
       feedback('');
       if (state.tab === tab) render();
       }
-    } catch (error) { feedback(error.message || t('failed'), 'error'); }
+    } catch (error) { if (current === session) feedback(error.message || t('failed'), 'error'); }
     finally {
+      if (current !== session) feedback('');
       state.busy = false; $('cw-records-refresh').disabled = false; $('cw-cashflow-refresh').disabled = false;
       if (state.reloadPending || (TABS.includes(state.tab) && state.tab !== tab)) { state.reloadPending = false; load(); }
     }
@@ -403,7 +409,7 @@ let startRecords = null;
       const amount = add(t('amount') + ' *', 'cw-rec-amount', 'text', record?.amount != null ? normalizeAmountInput(record.amount) : '');
       amount.inputMode = 'decimal'; amount.required = true; amount.maxLength = 24;
       options(add(t('currency') + ' *', 'cw-rec-currency', 'select'), CURRENCIES.map(v => [v, v]), record?.currency || 'JPY');
-      add(t('transactionDate'), 'cw-rec-date', 'date', record?.record_date ? String(record.record_date).slice(0, 10) : new Date().toISOString().slice(0, 10));
+      add(t('transactionDate'), 'cw-rec-date', 'date', record?.record_date ? String(record.record_date).slice(0, 10) : getLocalDateKey());
       add(t('category'), 'cw-rec-category', 'text', data.category || '').maxLength = 80;
     } else {
       options(add(t('documentType') + ' *', 'cw-rec-doctype', 'select'), DOCUMENT_TYPES.map(v => [v, t(v)]), data.document_type || 'quote');
@@ -494,9 +500,10 @@ let startRecords = null;
     refreshAttachments();
   }
   async function refreshAttachments() {
-    const record = state.attachmentsFor; if (!record) return;
+    const record = state.attachmentsFor, current = session; if (!record) return;
     try {
       const result = await api('/files?' + new URLSearchParams({ parent_record_id: record.id }).toString());
+      if (current !== session) return;
       state.filesByParent[record.id] = groupFilesByParent(Array.isArray(result?.items) ? result.items : [])[record.id] || [];
       renderAttachments();
     } catch (failure) { filesFeedback(failure.message || t('failed'), 'error'); }
@@ -585,7 +592,7 @@ let startRecords = null;
     if (!install()) return;
     window.addEventListener('company-business-tab-change', onTabChange);
     window.addEventListener('planner-language-change', () => { updateLabels(); if (state.tab === 'cashflowTrends') renderCashflowTrends(); else if (state.tab) render(); });
-    window.addEventListener('planner-auth-change', () => { state.customers = []; state.projects = []; state.transactions = []; state.documents = []; state.cashflowTransactions = []; state.filesByParent = {}; });
+    window.addEventListener('planner-auth-change', () => { session++; state.customers = []; state.projects = []; state.transactions = []; state.documents = []; state.cashflowTransactions = []; state.filesByParent = {}; });
   }
   startRecords = init;
   window.CompanyRecords = Object.freeze({ version: '1.1.0', reload: load, openAttachments, maxFileBytes: FILE_MAX_BYTES });

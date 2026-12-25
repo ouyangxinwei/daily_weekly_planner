@@ -1,3 +1,5 @@
+import { normalizeDate } from './company-business-trends.js';
+
 const DATE_KEY = /^\d{4}-\d{2}-\d{2}$/;
 
 function validDate(value) {
@@ -55,9 +57,9 @@ export function getCustomerRelationshipHealth(data = {}, today, staleDays = 30) 
       return next && next < date;
     });
     const withoutNextDate = pending.filter(item => !validDate(item.data?.next_follow_up_date));
-    const lastContact = customerFollowups.map(item => validDate(item.record_date) || validDate(item.created_at)).filter(Boolean).sort().at(-1) || '';
+    const lastContact = customerFollowups.map(item => normalizeDate(item.record_date) || normalizeDate(item.created_at)).filter(Boolean).sort().at(-1) || '';
     const nextDates = pending.map(item => validDate(item.data?.next_follow_up_date)).filter(key => key && key >= date).sort();
-    const created = validDate(customer.created_at);
+    const created = normalizeDate(customer.created_at);
     const noHistory = customerFollowups.length === 0;
     const stale = lastContact ? lastContact < staleBefore : (created ? created < staleBefore : false);
     const reasons = [];

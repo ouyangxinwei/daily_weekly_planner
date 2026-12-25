@@ -4,13 +4,16 @@ import { validateRegistry } from './project-hub-validation.js';
 const clone = value => JSON.parse(JSON.stringify(value));
 const splitList = value => [...new Set(String(value || '').split(/[，,]/).map(item => item.trim()).filter(Boolean))];
 
+// code is a key of the page's text table, so the page can show the error in the current language.
+const codedError = (code, message) => Object.assign(new Error(message), { code });
+
 function repositoryFromInput(input) {
   if (input.repoMode === 'none') return null;
   let url;
-  try { url = new URL(input.repoUrl); } catch { throw new Error('请输入有效的 GitHub 仓库 URL。'); }
-  if (url.protocol !== 'https:' || url.hostname !== 'github.com') throw new Error('仓库地址必须使用 https://github.com/。');
+  try { url = new URL(input.repoUrl); } catch { throw codedError('invalidRepo', '请输入有效的 GitHub 仓库 URL。'); }
+  if (url.protocol !== 'https:' || url.hostname !== 'github.com') throw codedError('invalidRepo', '仓库地址必须使用 https://github.com/。');
   const parts = url.pathname.split('/').filter(Boolean);
-  if (parts.length !== 2) throw new Error('仓库地址必须是 https://github.com/owner/repository。');
+  if (parts.length !== 2) throw codedError('invalidRepo', '仓库地址必须是 https://github.com/owner/repository。');
   const owner = parts[0], name = parts[1].replace(/\.git$/i, '');
   return {
     provider: 'github', mode: input.repoMode, owner, name,
@@ -35,14 +38,14 @@ export function createProjectHubService() {
     next.revision = registry.revision + 1;
     next.updatedAt = new Date().toISOString();
     const errors = validateRegistry(next);
-    if (errors.length) return { ok: false, error: errors.map(item => item.path + ': ' + item.message).join('\n') };
+    if (errors.length) return { ok: false, error: errors.map(item => item.path + ': ' + item.message).join('\n'), details: errors };
     const saved = saveRegistry(next);
     if (!saved.ok) return saved;
     registry = next;
     return { ok: true, registry: clone(registry) };
   }
   function requireRegistry() {
-    if (!registry) throw new Error('项目注册表不可用，请先导入有效 JSON 备份恢复。');
+    if (!registry) throw codedError('noData', '项目注册表不可用，请先导入有效 JSON 备份恢复。');
   }
 
   return {
@@ -77,7 +80,7 @@ export function createProjectHubService() {
     update(id, input) {
       requireRegistry();
       const next = clone(registry), project = next.projects.find(item => item.id === id);
-      if (!project) return { ok: false, error: 'Project not found.' };
+      if (!project) return { ok: false, code: 'noProject', error: 'Project not found.' };
       Object.assign(project, {
         name: String(input.name || id).trim() || id,
         description: String(input.description || '').trim(),
@@ -91,15 +94,15 @@ export function createProjectHubService() {
     setStatus(id, status) {
       requireRegistry();
       const next = clone(registry), project = next.projects.find(item => item.id === id);
-      if (!project) return { ok: false, error: 'Project not found.' };
-      if (status !== 'archived' && !['planned', 'initialized', 'active', 'paused', 'completed'].includes(status)) return { ok: false, error: 'Invalid project status.' };
+      if (!project) return { ok: false, code: 'noProject', error: 'Project not found.' };
+      if (status !== 'archived' && !['planned', 'initialized', 'active', 'paused', 'completed'].includes(status)) return { ok: false, code: 'statusError', error: 'Invalid project status.' };
       project.status = status;
       project.updatedAt = new Date().toISOString();
       return persist(next);
     },
     importRegistry(payload) {
       const errors = validateRegistry(payload);
-      if (errors.length) return { ok: false, error: errors.map(item => item.path + ': ' + item.message).join('\n') };
+      if (errors.length) return { ok: false, error: errors.map(item => item.path + ': ' + item.message).join('\n'), details: errors };
       const next = clone(payload);
       next.revision = registry ? registry.revision + 1 : Math.max(1, payload.revision);
       // Numbers are never reused: an older backup must not move the counters back.

@@ -44,7 +44,7 @@
       imported: '已导入 {n} 条会议。', saved: '已保存。', deleted: '已删除。',
       confirmDelete: '确定删除「{t}」吗？',
       reminderNote: '提示：Google 日历导入 .ics 时会忽略提醒设置，请在 Google 日历中自行设置通知；Apple 日历等会保留提醒。',
-      errTitle: '请填写名称。', errStart: '请填写开始日期。', errEnd: '结束日期不能早于开始日期。', errEndTime: '填写结束时间前请先填写开始时间。',
+      errTitle: '请填写名称。', errStart: '请填写开始日期。', errEnd: '结束日期不能早于开始日期。', errEndTime: '填写结束时间前请先填写开始时间。', errTimeOrder: '结束时间不能早于开始时间。',
       errJson: 'JSON 格式错误：{m}', errArray: 'JSON 必须是数组。', errNothing: '没有可导入的会议。', exportNone: '没有可导出的会议。',
       errLoad: '读取本地数据失败：{m}', errSave: '保存失败：{m}',
       jsonHint: '（请检查引号、逗号和括号是否完整匹配）',
@@ -79,7 +79,7 @@
       imported: 'Imported {n} meetings.', saved: 'Saved.', deleted: 'Deleted.',
       confirmDelete: 'Delete "{t}"?',
       reminderNote: 'Note: Google Calendar ignores reminders when importing .ics files, so set notifications in Google Calendar; Apple Calendar and others keep them.',
-      errTitle: 'Enter a title.', errStart: 'Enter a start date.', errEnd: 'The end date cannot be before the start date.', errEndTime: 'Enter a start time before the end time.',
+      errTitle: 'Enter a title.', errStart: 'Enter a start date.', errEnd: 'The end date cannot be before the start date.', errEndTime: 'Enter a start time before the end time.', errTimeOrder: 'The end time cannot be before the start time.',
       errJson: 'Invalid JSON: {m}', errArray: 'The JSON must be an array.', errNothing: 'Nothing to import.', exportNone: 'No meetings to export.',
       errLoad: 'Could not read local data: {m}', errSave: 'Could not save: {m}',
       jsonHint: ' (check that quotes, commas and brackets are complete and matched)',
@@ -114,7 +114,7 @@
       imported: '{n} 件取り込みました。', saved: '保存しました。', deleted: '削除しました。',
       confirmDelete: '「{t}」を削除しますか？',
       reminderNote: '注意：Google カレンダーは .ics 取り込み時にリマインダーを無視するため、通知は Google カレンダー側で設定してください。Apple カレンダーなどでは保持されます。',
-      errTitle: '名称を入力してください。', errStart: '開始日を入力してください。', errEnd: '終了日は開始日より前にできません。', errEndTime: '終了時刻の前に開始時刻を入力してください。',
+      errTitle: '名称を入力してください。', errStart: '開始日を入力してください。', errEnd: '終了日は開始日より前にできません。', errEndTime: '終了時刻の前に開始時刻を入力してください。', errTimeOrder: '終了時刻は開始時刻より前にできません。',
       errJson: 'JSON の形式が正しくありません：{m}', errArray: 'JSON は配列である必要があります。', errNothing: '取り込めるイベントがありません。', exportNone: '出力するイベントがありません。',
       errLoad: 'ローカルデータの読み込みに失敗しました：{m}', errSave: '保存に失敗しました：{m}',
       jsonHint: '（引用符・カンマ・括弧の対応を確認してください）',
@@ -143,6 +143,7 @@
   let pendingImport = null;
   let aiMonth = '';   // YYYY-MM selected in the AI helper
   let aiSource = '';  // raw event text pasted by the user
+  let aiPaste = '';  // JSON text in the import box; kept when the page is rendered again
   const filters = { format: 'all', fee: 'all', region: 'all' };
   let message = '', messageDanger = false;
 
@@ -287,7 +288,7 @@
       if (!file) return;
       const text = await file.text();
       view = 'ai';
-      try { pendingImport = Object.assign({ text }, parseImport(text)); message = ''; importError = ''; render(); }
+      try { aiPaste = text; pendingImport = Object.assign({ text }, parseImport(text)); message = ''; importError = ''; render(); }
       catch (e) { pendingImport = null; importError = e.message; message = ''; render(); }
     };
     input.click();
@@ -483,7 +484,7 @@
     const past = sorted.filter(isPast).reverse();
     const toolbar = h('div', { className: 'lm-toolbar' }, [
       h('button', { type: 'button', className: 'primary', text: T('add'), onclick: () => { editingId = null; view = 'form'; render(); } }),
-      h('button', { type: 'button', className: 'secondary', text: T('aiOpen'), onclick: () => { pendingImport = null; view = 'ai'; render(); } }),
+      h('button', { type: 'button', className: 'secondary', text: T('aiOpen'), onclick: () => { pendingImport = null; aiPaste = ''; view = 'ai'; render(); } }),
       h('button', { type: 'button', className: 'secondary', text: T('exportAll'), onclick: () => download(upcoming.length ? upcoming : sorted, 'learning-meetings-' + todayJst() + '.ics') }),
       h('button', { type: 'button', className: 'secondary', text: T('exportJson'), onclick: exportJson }),
       h('button', { type: 'button', className: 'secondary', text: T('importJson'), onclick: importJsonFile }),
@@ -542,7 +543,8 @@
     source.value = aiSource;
     const promptBox = h('textarea', { className: 'lm-prompt', rows: 8, readonly: true });
     const details = h('details', { className: 'lm-prompt-details', ontoggle: () => { promptBox.value = aiPrompt(aiMonth, aiSource); } }, [h('summary', { text: T('showPrompt') }), promptBox]);
-    const paste = h('textarea', { className: 'lm-paste', rows: 8, placeholder: T('pastePlaceholder') });
+    const paste = h('textarea', { className: 'lm-paste', rows: 8, placeholder: T('pastePlaceholder'), oninput: e => { aiPaste = e.target.value; } });
+    paste.value = aiPaste;
     const children = [
       h('h3', { text: T('aiTitle') }),
       h('div', { className: 'lm-import-box' }, [
@@ -569,7 +571,6 @@
       ])
     ];
     if (pendingImport) {
-      paste.value = pendingImport.text;
       const info = pendingImport.month
         ? T('previewInfoMonth', { ok: pendingImport.ok.length, outside: pendingImport.outside, skip: pendingImport.skip })
         : T('previewInfo', { ok: pendingImport.ok.length, skip: pendingImport.skip });
@@ -609,6 +610,15 @@
     root.replaceChildren(...parts.filter(Boolean));
   }
 
+  // A language change rebuilds the page: put back what the user already typed in the form.
+  function renderKeepingForm() {
+    const form = view === 'form' ? root.querySelector('.lm-form') : null;
+    const values = form ? [...form.elements].filter(e => e.name).map(e => [e.name, e.value]) : [];
+    render();
+    const next = root.querySelector('.lm-form');
+    if (next) values.forEach(([name, value]) => { next.elements[name].value = value; });
+  }
+
   // ---------- actions ----------
   async function submitForm(form, existing) {
     const data = Object.fromEntries(new FormData(form).entries());
@@ -616,6 +626,7 @@
     if (!data.startDate) { setMessage(T('errStart'), true); return; }
     if (data.endDate && data.endDate < data.startDate) { setMessage(T('errEnd'), true); return; }
     if (data.endTime && !data.startTime) { setMessage(T('errEndTime'), true); return; }
+    if (data.endTime && (!data.endDate || data.endDate === data.startDate) && data.endTime < data.startTime) { setMessage(T('errTimeOrder'), true); return; }
     data.reminderMinutes = Number(data.reminderMinutes);
     const m = normalize(data, existing);
     if (!m) { setMessage(T('errStart'), true); return; }
@@ -634,7 +645,16 @@
   async function importPending() {
     if (!pendingImport || !pendingImport.ok.length) { setMessage(T('errNothing'), true); return; }
     const n = pendingImport.ok.length;
-    if (await persist(meetings.concat(pendingImport.ok), T('imported', { n }), { recovery: !loaded })) { pendingImport = null; aiSource = ''; view = 'list'; render(); }
+    if (!loaded && !saveUnreadableData()) return;
+    if (await persist(meetings.concat(pendingImport.ok), T('imported', { n }), { recovery: !loaded })) { pendingImport = null; aiSource = ''; aiPaste = ''; view = 'list'; render(); }
+  }
+  // Recovery replaces the unreadable data, so the original text is downloaded first.
+  function saveUnreadableData() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw !== null) saveFile(raw, 'learning-meetings-before-recovery-' + todayJst() + '.txt', 'text/plain;charset=utf-8');
+      return true;
+    } catch (e) { setMessage(T('errLoad', { m: e.message }), true); return false; }
   }
 
   let previousModuleButtonId = null, previousDocumentTitle = '';
@@ -663,7 +683,7 @@
     workspace.hidden = false;
     document.body.classList.add('learning-meetings-mode');
     document.title = T('title');
-    view = 'list'; editingId = null; pendingImport = null; importError = ''; message = ''; messageDanger = false;
+    view = 'list'; editingId = null; pendingImport = null; aiPaste = ''; importError = ''; message = ''; messageDanger = false;
     load();
     render();
   }
@@ -677,7 +697,7 @@
     $('open-learning-meetings')?.addEventListener('click', openWorkspace);
     document.querySelectorAll('[id^="workspace-"]').forEach(button => button.addEventListener('click', closeWorkspace));
     window.addEventListener('planner-auth-change', () => { message = ''; closeWorkspace(); });
-    window.addEventListener('planner-language-change', () => { if (!workspace.hidden) { document.title = T('title'); render(); } });
+    window.addEventListener('planner-language-change', () => { if (!workspace.hidden) { document.title = T('title'); renderKeepingForm(); } });
   }
 
   // Public API stays defined at script load: planner-core calls closeWorkspace() when switching modules.
