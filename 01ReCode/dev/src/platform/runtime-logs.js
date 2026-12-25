@@ -2,6 +2,7 @@
 // Source baseline: repository root runtime-logs.js.
 // This module intentionally preserves the existing public API and runtime behavior.
 // It is imported for side effects by platform/bootstrap.js; do not load the root copy alongside it.
+import { createElement } from './shared/dom.js';
 
 (function () {
   'use strict';
@@ -10,8 +11,8 @@
   const dateValue = value => value ? new Date(value).toLocaleString() : '';
   const label = value => String(value == null ? '' : value);
   function node(tag, className, value) {
-    const el = document.createElement(tag);
-    if (className) el.className = className;
+    const el = createElement(tag, className ? { className } : {});
+    // Preserve the viewer's original undefined check and textContent coercion.
     if (value !== undefined) el.textContent = value;
     return el;
   }
