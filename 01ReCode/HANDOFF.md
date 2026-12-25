@@ -288,3 +288,12 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 不修改同步元数据结构、LocalStorage Key、云端字段、RPC/API、认证、备份、迁移或任何正式源码。
 - 未测试、未构建、未运行页面、未发布。报告：[WP-06j](reports/WP-06j-planner-sync-timestamp-formatter.md)。
 - 下一步：继续盘点 Planner Core 中可安全分离的纯展示/数据转换，并完成其他模块的消费者扫描；受保护的数据/接口/认证区域保持只读。
+
+
+## 2.1 最新交接（WP-03f Repository Management 卡片 DOM 复用，2026-12-25）
+
+- Repository Management 的 `render()` 将卡片、标题、链接、元信息、段落、空状态与操作区的重复 DOM 创建改为复用 `platform/shared/dom.js` 的 `createElement()`。
+- 继续复用模块自身 `pill()`、`button()`、`stat()`；动态文本仍经 `textContent` 写入，链接属性、事件回调、筛选/排序规则和卡片结构保持原样。
+- 不修改仓库记录字段、导入导出、云端 API、认证、持久化或数据契约；正式源码保持只读。
+- 未测试、未构建、未运行页面、未发布。报告：[WP-03f](reports/WP-03f-repository-card-dom-reuse.md)。
+- 下一步：继续完成其他模块的 DOM/公共能力复用审查，并推进 Planner 非存储展示逻辑；全仓消费者扫描和 WP-00 目录核对并行补齐。
