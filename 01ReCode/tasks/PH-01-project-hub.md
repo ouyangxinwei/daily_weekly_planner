@@ -1,12 +1,12 @@
-# PH-01｜Project Hub 项目中心
+# PH-01｜Project Hub 原型任务记录（已作废）
 
-- 状态：基础页面与核心数据模块已写入；未测试、未构建、未运行
+- 状态：**原型任务已作废**；仅保留历史实现记录，不作为正式版开发依据
 - 设计基线：[Project Hub 正式开发设计书 v1.0](../design/project-hub/project-hub-design-v1.0.md)
 - JSON Schema：[project-registry.schema.json](../design/project-hub/schemas/project-registry.schema.json)
 - 示例数据：[project-registry.example.json](../design/project-hub/examples/project-registry.example.json)
-- 工作区：`01ReCode/dev/`
-- 正式源码：只读，不修改
-- 测试/构建/部署：按现有项目所有者约束后置；当前不执行
+- 原型工作区：`01ReCode/dev/`（仅供参考）
+- 正式开发位置：根目录 `index.html`、`project-hub.html`、`src/project-hub/`
+- 本任务不得继续用于指导正式版代码修改
 
 ## 目标
 
@@ -20,8 +20,8 @@
 4. 项目允许先登记为空项目，repository 可为 null。
 5. 支持 standalone 与 monorepo 两种 GitHub 仓库关联。
 6. 首期 LocalStorage 持久化 + JSON 导入导出，不做云同步和自动建仓。
-7. 仅在 `01ReCode/dev/` 内开发，不修改正式版、正式入口和部署。
-8. 不改变 Planner 既有存储 Key/schema，不触碰 B1/B2 门禁。
+7. 该条原开发位置决策已被项目所有者 2026-12-25 的最新指示取代：正式功能必须直接在当前运行版追加。
+8. 保持 Planner 既有存储 Key/schema 不变；Project Hub 使用独立 LocalStorage Key。
 
 ## 当前进度（2026-12-25）
 
@@ -52,3 +52,8 @@
 ## 验收
 
 以设计书第 11 节 A–E 为准。代码开发结束后统一执行集中测试与人工验收；在此之前保留“未测试”状态。
+
+
+## 方向更正
+
+本任务对应的是早期 `01ReCode/dev/` 原型，不代表正式版已集成。最新正式实施位置与方案以 [正式版 Project Hub 设计书](../design/project-hub/project-hub-design-v1.0.md) 和 `feature/project-hub-formal` 分支为准。旧原型代码不得直接视为已验证的正式功能。
