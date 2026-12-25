@@ -73,3 +73,21 @@ export function getPlannerGreeting(module, hour) {
   if (module === 'future') return '为想去的方向留下一份记录。';
   return hour < 11 ? '给今天留一点空间。' : hour < 18 ? '慢慢来，进度刚刚好。' : '今天也辛苦了。';
 }
+
+// Pure module-specific labels used throughout Planner UI copy.
+export function getModuleNoun(module) {
+  return ({
+    plan: '计划',
+    work: '工作',
+    language: '学习记录',
+    organize: '整理项目',
+    results: '成绩记录',
+    future: '未来目标',
+    memo: '备忘'
+  })[module] || '计划';
+}
+
+export function getModuleRecordLabel(module) {
+  const noun = getModuleNoun(module);
+  return noun.endsWith('记录') ? noun : noun + '记录';
+}
