@@ -49,3 +49,5 @@
 - [WP-03f：Repository Management 卡片 DOM 构造复用](WP-03f-repository-card-dom-reuse.md)
 
 - [WP-03g：Diary 日期显示格式化抽离](WP-03g-diary-date-display-formatter.md)
+
+- [WP-03h：Stock View 共享 DOM 构造器复用](WP-03h-stock-view-shared-dom-reuse.md)
