@@ -111,3 +111,10 @@
 - 通过 `window.PlannerRecodeBootstrap` 提供只读状态查询，并发布 `recode-bootstrap-state` 事件。
 - 既有导入顺序、Planner Domain 全局桥接、业务模块入口均保持不变。
 - 代码已写入，**未测试、未构建、未运行页面**。见 [WP-04a 报告](../reports/WP-04a-recode-bootstrap-observability.md)。
+
+
+## WP-03i｜Company 共享 DOM 工厂复用
+
+- Company 的 `el(tag, className, text)` 改为复用 `platform/shared/dom.js` 的 `createElement()` 创建节点；Company wrapper 保留原参数、导出接口与文本赋值语义。
+- Company button、option、form field 等现有消费者继续使用原 helper，不改业务调用点；Company 专用日期、locale、表单与状态消息仍留在 Company 层。
+- 仅修改 `01ReCode/dev/src/company/shared/company-dom.js`；未测试、未构建、未运行页面。详见 [WP-03i 报告](../reports/WP-03i-company-shared-dom-factory-reuse.md)。
