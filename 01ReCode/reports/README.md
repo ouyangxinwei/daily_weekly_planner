@@ -19,3 +19,5 @@
 - [R0-G0-001 进度报告 02](R0-G0-001-progress-02.md)：源码台账、设计对照、剩余缺口与 G0 判断（当前）。
 
 - [WP-01c：独立 Recode 开发宿主页与 Planner Core 迁入](WP-01c-recode-host-and-planner-core.md)
+
+- [WP-06b：Planner Domain 职责拆分](WP-06b-planner-domain-split.md)
