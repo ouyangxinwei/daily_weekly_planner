@@ -288,6 +288,8 @@ async function importFile(file) {
   const result = service.importRegistry(payload);
   if (!result.ok) return showMessage(result.error || t('importInvalid'), true);
   $('ph-recovery').hidden = true;
+  $('ph-new').disabled = false;
+  $('ph-export').disabled = false;
   render(); showMessage(t('importDone'));
 }
 function bindEvents() {
