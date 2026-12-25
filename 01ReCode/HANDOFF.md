@@ -124,3 +124,13 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - Agent 工作区已在打开、连接、刷新、创建任务、Run 操作中捕获请求异常并显示状态；本批无需改动其 DOM/事件流程。
 - 未访问 Agent API、数据库或远程服务；未运行 smoke test、测试、构建或页面验证。
 - 下一步按顺序评估 Planner 非存储逻辑；B1/B2 与 Planner 存储层仍然阻塞。
+
+
+## 0.4 最新交接（WP-06a Planner 非存储域第一步，2026-12-25）
+
+- 新增 `dev/src/planner/planner-domain.js`：从只读正式源码 `src/planner/planner-domain.js` 迁移纯业务规则，改为 ES module 导出 `PlannerDomain` 默认对象。函数实现与公开成员名称保持不变。
+- 新增 `dev/src/planner/README.md`，明确纯 domain 与存储/接口/渲染边界。
+- 已覆盖周期键、完成状态、回收站、归档、排序、全局检索、优先级统计、计划规范化、分类和分页等现有纯规则。
+- 未迁移 Planner Core、DOM、LocalStorage、云端同步、RPC/API、认证、备份或迁移；未处理 B1/B2。Planner 存储层仍阻塞。
+- 未运行测试、语法检查、构建或页面验证；未接入宿主页。
+- 下一步：继续盘点 Planner Core 中可独立迁移的纯展示/计算逻辑；凡涉及持久化、同步、备份或认证的代码先排除。
