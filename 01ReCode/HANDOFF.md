@@ -183,3 +183,13 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 未测试、未构建、未运行页面；诊断接口及事件尚未经过浏览器验证。正式入口、正式源码、Service Worker、缓存清单和部署配置未修改。
 - 报告：[WP-04a｜Recode 宿主启动生命周期可观测性](reports/WP-04a-recode-bootstrap-observability.md)。
 - 下一步：继续静态梳理九个业务模块的注册入口、挂载点、ctx 依赖和生命周期；同时识别 Planner Core 可独立抽离的纯展示/格式化函数。存储、同步、认证、备份、迁移和 B1/B2 仍不处理。
+
+
+## 1.0 最新交接（WP-06c Planner 日期格式化纯函数抽离，2026-12-25）
+
+- 新增 `dev/src/planner/planner-formatters.js`，导出纯函数 `formatDueAt(value, locale)` 与 `formatDateTime(value, locale)`。
+- Planner Core 通过 ES Module 引入；原包装函数仍负责从 PlannerI18n 读取 locale、校验同步时间和提供“暂无可用时间”翻译。
+- Intl 格式化选项保持原样；未修改任何数据字段、存储 Key、同步/API、认证或备份行为。
+- 正式 Planner Core 保持只读；开发副本未测试、未构建、未运行页面。
+- 报告：[WP-06c｜Planner 日期格式化纯函数抽离](reports/WP-06c-planner-formatters.md)。
+- 下一步：继续梳理 Planner Core 的纯展示辅助函数，优先提取不依赖 DOM/存储/认证的格式化和视图模型；复杂渲染与持久化继续留在 Core，B1/B2 门禁不变。
