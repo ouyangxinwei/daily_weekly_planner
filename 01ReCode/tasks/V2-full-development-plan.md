@@ -396,3 +396,10 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - Platform 运行日志面板复用 `shared/dom.js` 的 `createElement()`；保留本地 `node()` wrapper 的文本赋值判断和 `textContent` coercion。
 - 不改变日志面板 DOM/事件、筛选、详情、导出、日志字段、IndexedDB 或 AppLogger API。
 - 仅修改 `01ReCode/dev/src/platform/runtime-logs.js` 与配套文档；未测试、未构建、未运行页面。详见 [WP-02c 报告](../reports/WP-02c-runtime-log-viewer-shared-dom-reuse.md)。
+
+
+## 28. WP-02d 进度补充（2026-12-25）
+
+- Platform 健康检查结果列表复用 `shared/dom.js` 的 `createElement()`，通过本地 wrapper 保留 class 与文本赋值语义。
+- DOM 结构、链接属性、检查顺序、只读检查、Supabase、IndexedDB、Service Worker、GitHub Actions 与日志行为未调整。
+- 仅修改 `01ReCode/dev/src/platform/health-check.js` 与配套文档；未测试、未构建、未运行页面。详见 [WP-02d 报告](../reports/WP-02d-health-check-shared-dom-reuse.md)。
