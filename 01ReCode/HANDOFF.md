@@ -203,3 +203,14 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 未测试、未构建、未运行页面。
 - 报告：[WP-03d / WP-06d｜模块生命周期诊断与 Planner HTML 转义复用](reports/WP-03d-06d-module-lifecycle-and-html-reuse.md)。
 - 下一步：继续完善模块映射与依赖边界文档，并静态识别业务模块内可复用的纯函数；涉及真实数据和契约的部分继续保持只读。
+
+
+## 1.2 最新交接（WP-03e 共享 DOM 构造，2026-12-25）
+
+- 新增 `dev/src/platform/shared/dom.js`，集中提供 `createElement(tag, attrs, children)`，统一节点创建、文本写入、事件绑定和属性设置。
+- Learning Meetings 的原 `h()` 改为共享函数别名并继续导出，保持现有模块入口的命名兼容。
+- Repository Management 的 option、stat、pill、button 辅助函数改用同一共享实现；模块专属结构与 CSS class 保持原样。
+- 动态文字仍通过 `textContent` 写入；本次不改静态 shell HTML、数据行为、LocalStorage、云端 API、认证或数据契约。
+- 仅修改 `01ReCode/dev/` 与配套文档；未测试、未构建、未运行页面、未发布。
+- 报告：[WP-03e｜共享 DOM 构造复用](reports/WP-03e-shared-dom-construction.md)。
+- 下一步：继续审查模块之间可证明一致的纯函数与 DOM 边界；优先完成目录/模块/入口/ctx 依赖映射，再评估 Planner Core 的下一批纯展示职责抽离。存储、同步、认证、备份、迁移和 B1/B2 仍保持保护边界。
