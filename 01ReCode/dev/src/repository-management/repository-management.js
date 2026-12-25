@@ -1,4 +1,5 @@
 // Entry: state, editor, import/export and lifecycle. Shared capabilities come only from the registry ctx.
+import { createElement } from '../platform/shared/dom.js';
 import { T, setI18n } from './repository-text.js';
 import { mergeImport, normalizeRepo, now, validateEnvelope } from './repository-model.js';
 import { createRepositoryApi } from './repository-api.js';
@@ -13,21 +14,31 @@ function applyTranslations(){dialog.querySelectorAll('[data-rm-i18n]').forEach(e
 
 let records=[];
 let pendingImport=null;
-let initialized=false;
+let initialized=false;   // true only while records holds the list read from the cloud
+let session=0;           // changes on open, close and account change; late responses are ignored
 
+// Saving replaces the whole cloud list, so it is refused until that list has been read.
 async function persist(next){
+ if(!initialized)throw new Error('云端清单尚未读取成功，不能保存。请关闭后重新打开仓库管理。');
+ const current=session;
  await api.save(next);
- records=next;
+ if(current===session)records=next;
 }
 function setMessage(message,danger){const el=$('repository-status-message');el.textContent=message||'';el.classList.toggle('rm-danger',Boolean(danger))}
-async function initialize(){
- if(initialized)return;
+// The buttons that need the cloud list stay disabled until it has been read.
+function updateAccess(){['repository-add','repository-import','repository-export'].forEach(id=>{$(id).disabled=!initialized})}
+// Returns false when the dialog was closed or the account changed while loading.
+async function initialize(current){
  try{
   const cloud=await api.load();
-  const list=cloud&&Array.isArray(cloud.repositories)?cloud.repositories:[];
+  if(current!==session)return false;
+  // null means that nothing has been saved yet; anything else without a list is an error.
+  if(cloud!==null&&!Array.isArray(cloud?.repositories)){const error=new Error('云端返回了无法识别的数据。');reportError(error,'load');throw error}
+  const list=cloud?cloud.repositories:[];
   try{records=validateEnvelope({type:'oooo.repository-management',version:1,repositories:list})}catch(error){reportError(error,'load');throw error}
   initialized=true;
- }catch(error){setMessage(error.message||'云端仓库资料加载失败。',true);throw error}
+  return true;
+ }catch(error){if(current!==session)return false;throw error}
 }
 function updateFilters(){
  const category=$('repository-category-filter'),status=$('repository-status-filter'),tag=$('repository-tag-filter');
@@ -40,7 +51,7 @@ function updateFilters(){
  if([...tag.options].some(x=>x.value===selectedTag))tag.value=selectedTag;
 }
 function render(){
- applyTranslations();updateFilters();
+ applyTranslations();updateFilters();updateAccess();
  const clearButton=$('repository-clear');if(clearButton)clearButton.disabled=records.length===0;
  const stats=$('repository-stats');stats.textContent='';
  stats.append(stat(T('total'),records.length),stat(T('active'),records.filter(x=>x.status==='进行中').length),stat(T('paused'),records.filter(x=>x.status==='已暂停').length),stat(T('done'),records.filter(x=>x.status==='已完成').length),stat(T('unfinished'),records.filter(x=>x.tags.includes('未完成')||x.status==='未完成').length));
@@ -131,7 +142,7 @@ function exportJson(){
  const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='oooo_repositories_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-async function openManager(){setMessage('');initialized=false;dialog.showModal();try{await initialize();render()}catch(error){records=[];render();setMessage(error.message||'无法读取个人云端仓库资料。',true)}}
+async function openManager(){const current=++session;setMessage('');initialized=false;records=[];pendingImport=null;updateAccess();$('repository-list').textContent='';dialog.showModal();try{if(await initialize(current))render()}catch(error){records=[];render();setMessage(error.message||'无法读取个人云端仓库资料。',true)}}
 function init(ctx){
  dialog=ctx.root;
  reportError=ctx.reportError;
@@ -151,7 +162,8 @@ $('repository-import-confirm').addEventListener('click',confirmImport);
 $('repository-import-cancel').addEventListener('click',()=>{pendingImport=null;$('repository-import-preview').classList.add('rm-hidden')});
 ['repository-search','repository-category-filter','repository-status-filter','repository-tag-filter'].forEach(id=>$(id).addEventListener(id==='repository-search'?'input':'change',render));
 window.addEventListener('planner-language-change',()=>{if(dialog.open)render();else applyTranslations()});
-window.addEventListener('planner-auth-change',()=>{initialized=false;records=[];pendingImport=null;if(dialog.open){render();setMessage('登录状态已变化，请重新打开仓库管理。',true)}});
-dialog.addEventListener('close',()=>{initialized=false;records=[];pendingImport=null});
+window.addEventListener('planner-auth-change',()=>{session++;initialized=false;records=[];pendingImport=null;closeEditor();$('repository-import-preview').classList.add('rm-hidden');if(dialog.open){render();setMessage('登录状态已变化，请重新打开仓库管理。',true)}});
+// A native close event can arrive after the dialog has been opened again; ignore it then.
+dialog.addEventListener('close',()=>{if(dialog.open)return;session++;initialized=false;records=[];pendingImport=null});
 }
 window.PlannerModules.register({id:'repository-management',name:'仓库管理',owner:'项目所有者',mount:'#repository-management-dialog',init});
