@@ -45,3 +45,31 @@ export function normalizeVersionDisplay(value) {
   if (parts.length < 2 || parts.length > 4 || parts.some(part => part === '' || !Number.isInteger(Number(part)))) return null;
   return 'V' + parts.join('.');
 }
+
+// Parse release-note Markdown without touching the DOM. Keep the host's existing heading
+// and bullet recognition rules; callers remain responsible for rendering textContent safely.
+export function parseReleaseHistory(markdown) {
+  const entries = [];
+  let current = null;
+  for (const line of String(markdown ?? '').split(/\r?\n/)) {
+    const heading = line.match(/^#{1,2}\s+(V\d+(?:\.\d+)?[^\n]*)/);
+    if (heading) {
+      current = { title: heading[1].replace(/\s+—\s+/, ' · '), items: [] };
+      entries.push(current);
+      continue;
+    }
+    if (current && /^[-*]\s+/.test(line)) current.items.push(line.replace(/^[-*]\s+/, ''));
+  }
+  return entries;
+}
+
+// Pure copy selection for the Planner's time-of-day greeting.
+export function getPlannerGreeting(module, hour) {
+  if (module === 'memo') return '把重要的事情先记下来。';
+  if (module === 'organize') return '把值得保留的内容整理起来。';
+  if (module === 'work') return '把工作事项有序推进。';
+  if (module === 'language') return '记录每一次语言学习。';
+  if (module === 'results') return '记录成绩，也记录每一步进步。';
+  if (module === 'future') return '为想去的方向留下一份记录。';
+  return hour < 11 ? '给今天留一点空间。' : hour < 18 ? '慢慢来，进度刚刚好。' : '今天也辛苦了。';
+}
