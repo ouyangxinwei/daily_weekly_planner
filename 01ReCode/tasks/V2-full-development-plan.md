@@ -340,3 +340,10 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - 新增 `getModuleNoun(module)` 与 `getModuleRecordLabel(module)`，统一七个 Planner 子模块显示名称及记录后缀规则。
 - Core 保留原本地函数包装，未改调用点；模块键、存储键、云端分区、数据字段和接口保持不变。
 - 仅修改 Recode Planner Core/formatters 与文档；未测试、未构建、未运行页面。详见 [WP-06h 报告](../reports/WP-06h-planner-module-display-labels.md)。
+
+
+## 20. WP-06i 进度补充（2026-12-25）
+
+- 新增 `formatModuleText(value, module)`，将 Planner 非 plan 模块文案的既有替换规则抽离为纯函数。
+- 保留字符串化、plan 原样返回及其他模块两阶段替换顺序；Core 保留本地包装函数，调用点不变。
+- 不涉及任何数据/存储/同步/备份/认证/API 契约；未测试、未构建、未运行页面。详见 [WP-06i 报告](../reports/WP-06i-planner-module-copy-formatter.md)。
