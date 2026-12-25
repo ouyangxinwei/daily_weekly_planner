@@ -306,3 +306,10 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - 不修改日期 key、周起始日、日期运算、日记查询/保存、API、数据字段或认证；正式源码保持只读。
 - 未测试、未构建、未运行页面、未发布。报告：[WP-03g](reports/WP-03g-diary-date-display-formatter.md)。
 - 下一步：继续审查 Diary/Company 展示层与公共能力复用，推进 Planner 非存储展示逻辑；全项目目录核对与消费者扫描继续并行。
+
+
+## 2.3 最新交接（WP-03h Stock View 共享 DOM 复用，2026-12-25）
+
+- Stock View 移除本地 `el(tag, className, value)` helper，改为导入 `platform/shared/dom.js` 的 `createElement` 并沿用 `el` 调用名。
+- 保持 tag、className、动态文本 textContent、节点追加顺序与渲染逻辑；不改行情、缓存、计算、货币/百分比/日期格式或 API。
+- 正式源码保持只读；未测试、未构建、未运行页面、未发布。报告：[WP-03h](reports/WP-03h-stock-view-shared-dom-reuse.md)。
