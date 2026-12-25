@@ -21,3 +21,5 @@
 - [WP-01c：独立 Recode 开发宿主页与 Planner Core 迁入](WP-01c-recode-host-and-planner-core.md)
 
 - [WP-06b：Planner Domain 职责拆分](WP-06b-planner-domain-split.md)
+
+- [WP-04a：Recode 宿主启动生命周期可观测性](WP-04a-recode-bootstrap-observability.md)
