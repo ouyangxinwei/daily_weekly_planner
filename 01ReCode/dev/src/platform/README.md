@@ -60,3 +60,10 @@
 - 该清单基于当前 Recode 源码记录各模块 id、mount、workspace、hook、ctx 消费方式和 bootstrap 顺序。
 - 特别标记 Weather 的 IIFE 双启动路径、Company 三部分固定初始化顺序，以及 Learning Meetings 的 Planner 兼容出口。
 - 映射是静态源码事实，不代表浏览器运行、模块接入或生命周期测试已完成。
+
+
+## WP-02c｜运行日志面板复用共享 DOM 工厂
+
+- `runtime-logs.js` 的私有 `node(tag, className, value)` helper 改为复用 `shared/dom.js` 的 `createElement()` 创建节点；本地 wrapper 保留原文本赋值判断与 coercion。
+- 日志面板原有节点、class、调用点、事件、筛选、详情、导出及 AppLogger 使用不变。
+- 不改日志字段、IndexedDB、全局 API 或存储行为。仅开发副本修改；未测试、未构建、未运行页面。
