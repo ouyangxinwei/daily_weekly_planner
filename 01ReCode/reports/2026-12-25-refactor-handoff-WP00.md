@@ -210,6 +210,8 @@
 
 ### 10.2 仓库结构基线
 
+完整路径范围、文件类型统计与目录边界见独立清单：[WP00 仓库全量结构与范围清单](WP00-repository-scope-inventory.md)。
+
 基于 main 提交 65727d4a5f0996dbd4fdd9c24107bf873825848f 的 Git tree（递归结果 truncated=false）：共 **552 个文件条目**。顶层主要组成如下：
 
 | 路径 | 文件数 | 初步归类 |
