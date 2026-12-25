@@ -1,4 +1,5 @@
 # 01ReCode 设计文档索引
+
 本目录是 V2.1 的下位实施设计资料，不是新的总体架构基线。
 
 | 文档 | 主题 | 状态 |
@@ -9,6 +10,20 @@
 | [04 接口契约](04-interface-contracts.md) | ctx、生命周期、事件、API/RPC | R0/R1 核验 |
 | [05 迁移策略](05-migration-strategy.md) | 分批迁移、切换、验证、回滚 | 草案 |
 
-权威来源：[V2.1 架构](../../docs/architecture/slowly-planner-v2-architecture.md)、[实施任务书](../../docs/implementation/slowly-planner-v2-refactoring-taskbook.md)、[R0 报告](../../docs/architecture/architecture-baseline-2026-12-23.md)、[G0 计划](../../docs/architecture/r0-g0-completion-plan-2026-12-23.md)、[依赖矩阵](../../docs/architecture/appendices/module-dependency-matrix.md)、[数据清单](../../docs/architecture/appendices/data-ownership-inventory.md)、[API/RPC 清单](../../docs/architecture/appendices/module-api-inventory.md)。
+## 历史设计来源（仅作出处记录）
 
-维护规则：设计写明做什么、边界和验收；状态使用草案/待确认/已批准/已实现/已废弃。只有项目所有者批准后才成为实施依据。改变 V2.1 基线须走正式决策与版本更新流程。
+以下链接记录本设计资料形成时引用的仓库文档位置，属于历史来源标记：
+
+- [V2.1 架构](../../docs/architecture/slowly-planner-v2-architecture.md)
+- [实施任务书](../../docs/implementation/slowly-planner-v2-refactoring-taskbook.md)
+- [R0 报告](../../docs/architecture/architecture-baseline-2026-12-23.md)
+- [G0 计划](../../docs/architecture/r0-g0-completion-plan-2026-12-23.md)
+- [依赖矩阵](../../docs/architecture/appendices/module-dependency-matrix.md)
+- [数据清单](../../docs/architecture/appendices/data-ownership-inventory.md)
+- [API/RPC 清单](../../docs/architecture/appendices/module-api-inventory.md)
+
+**当前维护限制：** 上述路径位于 `01ReCode/` 之外。它们仅用于识别历史出处，不代表当前任务获准打开、读取、检查、修改或以其补充证据。当前工作默认只维护和查阅 `01ReCode/`；确需使用目录外资料时，必须先由项目所有者明确批准具体路径、操作和范围。
+
+## 设计维护规则
+
+设计写明做什么、边界和验收；状态使用草案/待确认/已批准/已实现/已废弃。只有项目所有者批准后才成为实施依据。改变 V2.1 基线须走正式决策与版本更新流程。
