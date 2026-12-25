@@ -36,3 +36,11 @@
 - planner-domain.js 保留为稳定聚合出口，Planner Core 仍通过同一个 PlannerDomain 对象读取原公开成员。
 - 规则函数体来自原已迁入版本，按职责移动；不改规则、字段、数据结构或持久化行为。
 - 未测试、未运行页面；导入依赖和 API 成员等价性待集中验证。
+
+
+## WP-06c｜纯日期格式化函数
+
+- 新增 `planner-formatters.js`，导出 `formatDueAt(value, locale)` 与 `formatDateTime(value, locale)`。
+- 两个函数只依赖参数和 Intl，不读取 DOM、全局状态、存储或网络。
+- Planner Core 继续负责读取当前语言、校验同步时间以及提供无效时间的翻译文案；显示格式选项保持原样。
+- 本次没有抽离同步、持久化或数据校验逻辑；未测试、未构建、未运行页面。见 [WP-06c 报告](../../reports/WP-06c-planner-formatters.md)。
