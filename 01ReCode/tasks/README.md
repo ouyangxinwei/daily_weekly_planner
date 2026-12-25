@@ -57,3 +57,5 @@
 - **WP-03b｜Weather / Stock 本地缓存错误可观测性：代码已调整，未测试**。不改变缓存 Key、格式、TTL 或业务回退行为。
 
 - **WP-03c｜Repository Management API 响应处理：代码已调整，未测试**。仅明确处理无效成功响应，不改变请求或数据契约。
+
+- **WP-01c｜独立 Recode 宿主页与 Planner Core：代码已写入，未测试**。新增 `dev/index.html`、`dev/src/platform/app-bootstrap.js`、`dev/src/planner/planner-core.js`；完整记录见 [WP-01c 报告](../reports/WP-01c-recode-host-and-planner-core.md)。
