@@ -86,3 +86,5 @@
 ## 最近开发批次
 
 - **WP-02b｜平台基础能力：代码已写入，未测试。** 已把根目录 i18n、logger、runtime-logs、health-check 迁入 `src/platform/`，并新增有序加载入口 `bootstrap.js`。源文件只读，正式入口与缓存清单未改。
+
+- **WP-03a｜Agent API 错误处理：代码已调整，未测试。** 网络失败、HTTP 失败和成功响应 JSON 无效现在会写入脱敏运行日志；保留独立 Agent 登录、Basic 认证、请求路径和既有错误提示映射。
