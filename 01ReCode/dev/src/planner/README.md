@@ -76,3 +76,10 @@
 - Core 的 `renderReleaseHistory()` 负责按解析结果创建 section/h3/ul/li，并继续使用 `textContent`；空结果仍使用原 i18n 提示。
 - Core 的 `updateDate()` 负责提供当前时间和模块，formatter 只做文案选择。
 - 未测试、未构建、未运行页面。见 [WP-06g 报告](../../reports/WP-06g-planner-release-and-greeting-formatters.md)。
+
+
+## WP-06h｜模块显示名称
+
+- 新增 `getModuleNoun(module)` 与 `getModuleRecordLabel(module)`，集中管理 Planner 七个子模块的既有中文名称与记录后缀规则。
+- Core 继续保留 `moduleNoun()` / `moduleRecordLabel()` 本地包装函数，因此现有调用点不变。
+- 未改变模块 key、存储 key、云端分区或任何数据/API 契约；未测试、未构建、未运行页面。见 [WP-06h 报告](../../reports/WP-06h-planner-module-display-labels.md)。
