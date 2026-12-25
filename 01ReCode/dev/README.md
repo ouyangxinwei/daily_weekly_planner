@@ -124,3 +124,9 @@
 
 - Platform 运行日志面板的 `node()` helper 改为复用 `shared/dom.js` 的 `createElement()`；本地 wrapper 保留原文本赋值条件和 coercion。
 - 不改日志字段、IndexedDB、筛选、详情、导出或全局 API。未测试、未构建、未运行页面。详见 [WP-02c 报告](../reports/WP-02c-runtime-log-viewer-shared-dom-reuse.md)。
+
+
+## WP-02d｜健康检查面板共享 DOM 复用
+
+- 健康检查结果列表的节点创建改为复用 Platform `shared/dom.js` 的 `createElement()`，保留本地 wrapper 的 class/text 赋值语义。
+- 检查执行顺序、只读数据检查、Supabase、IndexedDB、Service Worker、GitHub Actions 与日志行为未调整。未测试、未构建、未运行页面。详见 [WP-02d 报告](../reports/WP-02d-health-check-shared-dom-reuse.md)。
