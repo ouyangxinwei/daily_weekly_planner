@@ -110,3 +110,6 @@
 
 
 - **WP-02c｜运行日志面板复用共享 DOM 工厂：代码已写入，未测试。** `runtime-logs.js` 复用 Platform `createElement()`，本地 wrapper 保留原文本赋值语义；不改日志字段、IndexedDB 或 AppLogger API。见 [WP-02c 报告](../reports/WP-02c-runtime-log-viewer-shared-dom-reuse.md)。
+
+
+- **WP-02d｜健康检查面板复用共享 DOM 工厂：代码已写入，未测试。** 结果列表渲染复用 Platform `createElement()`，保留 class/text 赋值语义；不改健康检查顺序和只读行为。见 [WP-02d 报告](../reports/WP-02d-health-check-shared-dom-reuse.md)。
