@@ -278,3 +278,11 @@ WP-00 不修改正式源码，不访问数据库或生产环境，不执行部�
 - 原有模块导入顺序、Planner Domain 全局桥接、业务初始化参数不变。
 - 代码仅写入 `01ReCode/dev/src/platform/app-bootstrap.js`；未测试、未构建、未运行页面。
 - 详见 [WP-04a 报告](../reports/WP-04a-recode-bootstrap-observability.md)。
+
+
+## 12. WP-06c 进度补充（2026-12-25）
+
+- 新增 Planner 纯日期格式化模块 `dev/src/planner/planner-formatters.js`，导出到期时间与完整日期时间格式化函数。
+- Planner Core 使用新模块；locale、时间有效性校验和 i18n fallback 仍由 Core 提供，Intl 选项不变。
+- 不涉及存储、同步、认证、备份、迁移、API 或数据契约。
+- 未测试、未构建、未运行页面。详见 [WP-06c 报告](../reports/WP-06c-planner-formatters.md)。
