@@ -233,3 +233,13 @@ DOC-02 与 DOC-03 已建立模板，但它们不应成为整体代码重构的�
 - Core 的 `applyRuntimeVersion` 仍负责向原两个 DOM 节点写入版本；网络读取、fallback 和请求序号控制不变。
 - 未测试、未构建、未运行页面；未改正式源码、存储、同步、认证、备份和 API 契约。
 - 报告：[WP-06f｜Planner 日期显示与版本号纯函数](reports/WP-06f-planner-display-formatters.md)。
+
+
+## 1.5 最新交接（WP-04b 模块注册与宿主整合映射，2026-12-25）
+
+- 新增 [模块注册、挂载与生命周期映射](dev/module-integration-map.md)，登记九个业务模块的注册 id、mount、workspace、hook、ctx 与 bootstrap 顺序。
+- 已确认仅 Weather、Stock、AI Management、Language Learning、Company 声明 workspace；Diary、Repository Management、Learning Meetings、Agent 依赖内部按钮/dialog/事件控制显示。未声明不直接视为缺陷。
+- Weather 仍为 IIFE，保留 registry 与 DOMReady/立即 init 双路径；Company 由单入口按 customers → business → records 顺序启动；Learning Meetings 仍暴露 Planner 兼容出口。
+- 本批只读静态梳理并补充文档，未改模块代码、注册定义、ctx、事件、数据或接口。
+- 未测试、未构建、未运行页面、未发布。报告：[WP-04b](reports/WP-04b-module-integration-map.md)。
+- 下一步：继续建立 Planner Core 跨模块 window API 调用清单、模块宿主 DOM 选择器清单，并在源码证据充分后推进可独立的接入整理；workspace hook 和 Weather IIFE 迁移不得在缺乏交互证据时直接实施。
