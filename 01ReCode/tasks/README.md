@@ -75,3 +75,5 @@
 - **WP-03e｜共享 DOM 构造复用：代码已写入，未测试。** 新增 `dev/src/platform/shared/dom.js`；Learning Meetings 保留 `h()` 兼容导出，Repository Management 复用同一 DOM 构造能力。见 [WP-03e 报告](../reports/WP-03e-shared-dom-construction.md)。
 
 - **WP-06e｜Planner 本地日期格式化：代码已写入，未测试。** 新增 `formatLocalDate(date)`，Core PDF 导出标题复用；不改格式、时区或数据行为。见 [WP-06e 报告](../reports/WP-06e-planner-local-date-formatter.md)。
+
+- **WP-06f｜Planner 日期显示与版本号纯函数：代码已写入，未测试。** 抽离日期标题 Intl 格式与版本字符串校验/展示格式，Core 保留 DOM 和网络职责。见 [WP-06f 报告](../reports/WP-06f-planner-display-formatters.md)。
