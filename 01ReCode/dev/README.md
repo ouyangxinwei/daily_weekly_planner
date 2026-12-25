@@ -92,3 +92,5 @@
 - **WP-06a｜Planner 非存储域：第一步已写入，未测试。** 新增 `src/planner/planner-domain.js`，从只读正式源码迁移纯规则并改为 ES module 导出；未涉及存储、API、备份、认证、DOM 或正式入口。
 
 - **WP-03b｜Weather / Stock 本地缓存错误可观测性：代码已调整，未测试。** 缓存读取/写入失败通过模块 `ctx.reportError` 记录；缓存 Key、数据结构、TTL、返回值和离线回退行为不变。
+
+- **WP-03c｜Repository Management API 响应解析：代码已调整，未测试。** 成功响应若不是有效 JSON 对象，会明确上报错误；非成功响应继续使用原有错误映射。
