@@ -107,3 +107,6 @@
 
 
 - **WP-03i｜Company 共享 DOM 工厂复用：代码已写入，未测试。** Company 的 `el()` 委托共享 `createElement()` 创建节点，同时保留原 helper 接口和文本语义；Company 专用日期/表单等能力不合并。见 [WP-03i 报告](../reports/WP-03i-company-shared-dom-factory-reuse.md)。
+
+
+- **WP-02c｜运行日志面板复用共享 DOM 工厂：代码已写入，未测试。** `runtime-logs.js` 复用 Platform `createElement()`，本地 wrapper 保留原文本赋值语义；不改日志字段、IndexedDB 或 AppLogger API。见 [WP-02c 报告](../reports/WP-02c-runtime-log-viewer-shared-dom-reuse.md)。
