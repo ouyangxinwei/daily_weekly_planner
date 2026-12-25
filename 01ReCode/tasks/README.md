@@ -20,7 +20,7 @@
 - [设计实施候选任务路线图](design-implementation-candidates.md)：候选排序，不构成任务批准或实施授权。
 - **DOC-01｜设计文档内部完整性审查：已完成文档审查并提交报告**（[审查报告](../reports/DOC-01-design-document-review.md)）。仅为五份设计文本的内部交叉审查，不代表设计完整、R0/G0 通过或具备开发条件。
 - **DOC-02｜模块设计卡模板：已完成并提交**（[模板](../design/templates/module-design-card-template.md)）。本任务仅建立空白模板与填写/评审规则，不代表任何模块已完成设计、事实核验或获批实施。
-- **DOC-03｜数据/接口契约模板：候选，待项目所有者明确批准。**
+- **DOC-03｜数据/接口契约模板：已完成并提交**（[模板](../design/templates/data-interface-contract-template.md)）。本任务仅建立模板及填写/评审规则，不代表任何数据对象、接口或运行行为已核验，也不构成数据访问或实施授权。
 
 ## 任务卡字段
 
