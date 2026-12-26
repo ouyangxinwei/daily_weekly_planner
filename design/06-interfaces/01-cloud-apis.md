@@ -1,7 +1,7 @@
 # 06-01 云端接口与外部请求
 
 - 状态：草案，待项目所有者确认
-- 核对基准：`main` 提交 `eea5ffa`（2026-12-25）
+- 核对基准：`main` 提交 `8c6b319`（2026-12-26）
 - 依据：前端调用代码、`supabase/functions/`、仓库 SQL。**线上部署未核验**；提到线上时，均指 [2026-12-23 快照](../../docs/architecture/architecture-baseline-2026-12-23.md)
 - 本文只记录现有接口，不授权修改或部署后端
 
@@ -15,7 +15,7 @@
 | `stock-market-api` | Stock | 无 |
 | `ai-work-management-api` | 网页不使用 | Basic |
 | Open-Meteo | Weather | 无 |
-| GitHub 公开接口 | Planner、健康检查 | 无 |
+| GitHub 公开接口 | 版本窗口、自动化测试窗口、健康检查 | 无 |
 
 四个 Edge Function 都设为 `verify_jwt = false`；除行情外，由函数代码自行验证账号。除行情外，请求来源带 `Origin` 时必须在函数的允许名单内。
 
@@ -47,7 +47,7 @@
 | `/auth/verify` | POST | 验证账号 |
 | `/customers`、`/customers/:id` | GET POST / GET PATCH DELETE | 客户 |
 | `/records`、`/records/:id` | GET POST / GET PATCH DELETE | 其他记录；不能改类型 |
-| `/projects/:id/tasks` | GET | 项目任务；前端有代码，但执行不到 |
+| `/projects/:id/tasks` | GET | 项目任务；网页不调用 |
 | `/status-history`、`/activity-history` | GET | 状态和活动历史 |
 | `/files/upload-url`、`/files`、`/files/abort` | POST | 上传三步，见下 |
 | `/files`、`/files/:id/download-url` | GET | 附件列表、下载地址（300 秒有效） |
@@ -106,17 +106,17 @@
 
 ## 6. 前端封装
 
-| 项目 | 正式版 | 重构版 |
-|---|---|---|
-| company-api 请求 | 4 份 | 2 份：Company 共用 `company/shared/company-api.js`，仓库管理用 `repository-api.js` |
-| RPC 请求 | 2 份 | 2 份：`planner-core.js`、`diary-api.js` |
-| Basic 编码 | 5 份 | 1 份：`platform/shared/basic-auth.js` |
-| 项目地址 | 各处写死 | `platform/shared/project.js` |
+| 项目 | 位置 |
+|---|---|
+| company-api 请求 | Company 用 `company/shared/company-api.js`，仓库管理用 `repository-api.js` |
+| RPC 请求 | `planner-core.js`、`diary-api.js` |
+| Basic 编码 | `platform/shared/basic-auth.js` |
+| 项目地址 | Edge Function 用 `platform/shared/project.js`；登录页和同步窗口另有默认值 |
 
 规则：
 
-- 页面代码不直接调用 `fetch`，由模块的 `*-api.js` 负责。Planner、健康检查和 Weather 尚未做到。
-- 错误在请求层记录一次。未登录、账号错误等属于用户状态，不记为程序错误；Agent 正式版会记录账号错误，与此不一致；重构版已改正。
+- 页面代码不直接调用 `fetch`，由模块的 `*-api.js` 负责。Planner、健康检查、版本信息和 Weather 尚未做到。
+- 错误在请求层记录一次。未登录、账号错误等属于用户状态，不记为程序错误。
 - 日志不写请求正文、密码或签名地址。
 - 写请求不自动重试，因为接口没有防重复机制，重试可能产生重复记录。
 

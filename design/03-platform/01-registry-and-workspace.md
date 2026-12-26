@@ -1,8 +1,8 @@
 # 03-01 模块注册与工作区
 
 - 状态：草案，待项目所有者确认
-- 核对基准：`main` 提交 `eea5ffa`（2026-12-25）
-- 代码：正式版 `module-registry.js`、`workspace-shell.js`；重构版 `src/platform/` 下同名文件
+- 核对基准：`main` 提交 `8c6b319`（2026-12-26）
+- 代码：`src/platform/module-registry.js`、`workspace-shell.js`、`shared/workspaces.js`
 
 ## 1. 注册表的职责
 
@@ -92,13 +92,9 @@ Project Hub 是独立页面，不注册。
 
 工作区为 `plan` 时，`data-workspace` 属性会被删除，而不是设为 `plan`。
 
-## 7. 重构版的差异
+## 7. 诊断信息
 
-| 项目 | 差异 |
-|---|---|
-| 诊断信息 | `list()` 增加注册、启动、失败时间，最近一次动作和错误摘要；原字段不变 |
-| 工作区清单 | 集中到 `shared/workspaces.js`，注册表和切换共用 |
-| 接口、状态和事件 | 不变 |
+`window.PlannerModules.list()` 返回各模块的 `id`、`name`、`owner`、`mount`、`status`、`workspace`、`active`，以及注册、启动、失败时间、最近一次动作和错误摘要。工作区清单在 `shared/workspaces.js`，注册表和工作区切换共用。
 
 ## 8. 已知问题
 

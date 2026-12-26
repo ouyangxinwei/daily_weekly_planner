@@ -1,23 +1,23 @@
 # 05-03 其他模块数据
 
 - 状态：草案，待项目所有者确认
-- 核对基准：`main` 提交 `eea5ffa`（2026-12-25）
+- 核对基准：`main` 提交 `8c6b319`（2026-12-26）
 - Key 的完整列表见[存储总表](01-storage-map.md)，Planner 见 [Planner 数据与同步](02-planner-data-and-sync.md)
 
 ## 1. 对比
 
 | 模块 | 存放位置 | 导入方式 | 数据损坏时 |
 |---|---|---|---|
-| 外语学习 | 本地 | 整份替换，≤5 MB | 只读，可导出原文；重构版导入恢复前自动下载原文 |
-| AI 管理 | 本地 | 按 id 合并，≤5 MB | 只读，可用备份整份恢复；重构版恢复前自动下载原文 |
-| 学习会议 | 本地 | 追加，按标题和开始日期去重 | 禁止保存，可导入恢复 |
+| 外语学习 | 本地 | 整份替换，≤5 MB | 只读，可导出原文；导入恢复前自动下载原文 |
+| AI 管理 | 本地 | 按 id 合并，≤5 MB | 只读，可用备份整份恢复，恢复前自动下载原文 |
+| 学习会议 | 本地 | 追加，按标题和开始日期去重 | 禁止保存，可导入恢复，恢复前自动下载原文 |
 | Project Hub | 本地 | 整份替换 | 禁止编辑，可导入恢复，恢复前自动下载原文 |
 | Diary、Company、Repository Management、Agent | 云端 | 见模块设计 | 不适用 |
 | Weather、Stock | 本地缓存 | 无 | 忽略缓存，重新请求 |
 
 ## 2. 外语学习
 
-代码：正式版 `src/language-learning/language-workspace.js`；重构版 `language-store.js`、`language-model.js`。
+代码：`src/language-learning/language-store.js`、`language-model.js`。
 
 顶层：`schemaVersion: 2`、`items`、`records`、`notes`、`settings { activeTab, toeic? }`。
 
@@ -32,11 +32,11 @@
 - item 和 record 保留未识别的字段。无效的 item 或 record 使整份被拒绝；无效的 note 会被丢弃，导入时先提示数量，确认后才写入。
 - 从版本 1 升级时，先把原文存到 `…:pre-v2-backup` 再写入；写入失败则进入只读。
 - 备份带有 `moduleType: 'language-workspace'`；导入时没有这一项也可以，是其他值则拒绝。
-- 重构版读取时，重复的 `id` 改用新编号，数字时间改为文字格式（2026-12-26）。
+- 读取时，重复的 `id` 改用新编号，数字时间改为文字格式。
 
 ## 3. AI 管理
 
-代码：正式版 `src/ai-management/ai-management-workspace.js`；重构版 `ai-management-workspace.js`、`ai-data.js`。
+代码：`src/ai-management/ai-management-workspace.js`、`ai-data.js`。
 
 顶层：`schemaVersion: 2`、`updatedAt`、`categories`、`tools`。
 
@@ -45,12 +45,12 @@ tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`�
 - 没有数据时，页面加载就会写入 10 条预设工具。
 - 备份：`{ format: 'planner-ai-work-management-backup', formatVersion: 1, exportedAt, data }`。
 - 从版本 1 升级时删除 `accounts` 并直接覆盖，**没有保存原文**，与总表的规则不符。
-- 监听 `storage`，其他标签页保存后会更新显示。重构版另外在每次操作前采用最新数据（2026-12-26）。
-- 重构版读取时，重复的 `id` 改用新编号（`a` → `a-2`），整数 `id` 和数字时间改为文字格式（2026-12-26）。字段和格式没有变化。
+- 监听 `storage`，其他标签页保存后会更新显示；每次操作前也采用最新数据。
+- 读取时，重复的 `id` 改用新编号（`a` → `a-2`），整数 `id` 和数字时间改为文字格式。
 
 ## 4. 学习会议
 
-代码：正式版 `src/learning-meetings/learning-meetings.js`；重构版 `learning-meetings.js`、`meetings-model.js`。
+代码：`src/learning-meetings/learning-meetings.js`、`meetings-model.js`。
 
 数据是**没有外层结构和版本号的数组**，JSON 备份也是同样的数组。
 
@@ -67,11 +67,11 @@ tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`�
 
 任一条无效则取消整个导入。日历文件（ICS）只能导出。
 
-重构版读取时，重复的 `id` 改用新编号（`a` → `a-2`），数字时间改为文字格式（2026-12-26）。字段和格式没有变化。
+读取时，重复的 `id` 改用新编号（`a` → `a-2`），数字时间改为文字格式。
 
 ## 5. Project Hub
 
-代码：`src/project-hub/`，两版路径相同。结构以 [JSON Schema](../project-hub/schemas/project-registry.schema.json) 和[设计书](../project-hub/project-hub-design-v1.0.md)为准。
+代码：`src/project-hub/`。结构以 [JSON Schema](../project-hub/schemas/project-registry.schema.json) 和[设计书](../project-hub/project-hub-design-v1.0.md)为准。
 
 - 顶层：`schemaVersion: '1.0.0'`、`registryId`、`revision`、`updatedAt`、`numbering { nextApp, nextGame }`、`projects`。
 - **不允许未知字段**，加字段必须升级版本。

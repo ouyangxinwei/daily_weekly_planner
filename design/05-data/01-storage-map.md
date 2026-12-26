@@ -1,13 +1,13 @@
 # 05-01 存储总表与数据规则
 
 - 状态：草案，待项目所有者确认
-- 核对基准：`main` 提交 `eea5ffa`（2026-12-25）
+- 核对基准：`main` 提交 `8c6b319`（2026-12-26）
 - 范围：浏览器存储、服务端表和文件存储各归谁。字段见 [Planner 数据与同步](02-planner-data-and-sync.md) 和[其他模块数据](03-module-data.md)
 
 ## 1. 规则
 
 1. 每份业务数据只有一个归属模块，其他模块不得直接写入。
-2. 重构版使用与正式版**相同的 Key、schema 和备份格式**。同一浏览器、同一来源下，两版读写的是同一份数据。
+2. 保持现有的 Key、schema 和备份格式，使浏览器中已有的数据能直接使用。
 3. 改 Key、schema、备份格式或同步含义，须单独批准，并按第 6 节的步骤迁移。
 4. 读到无法识别的数据时保留原文，不用空数据覆盖。
 5. 密码、令牌和签名地址不得写入存储、备份或日志。
@@ -39,7 +39,7 @@
 | Key | 内容 | 归属 |
 |---|---|---|
 | `personal-planner:sync-meta:v1` | 七分区的本地更新时间 | Planner |
-| `personal-planner:memo-migration:v1` | 备忘迁移标记 `'1'` | Planner |
+| `personal-planner:memo-migration:v1` | 备忘迁移标记 `'1'`（整体下载时写入，代码不读取它决定行为） | Planner |
 | `personal-planner:active-module:v1` | 当前分区 | Planner |
 | `personal-planner:sort-mode:v1` | 排序方式 | Planner |
 | `personal-planner:theme:v1` | `light` / `dark` | 平台；Planner 和 Project Hub 读写 |
@@ -58,7 +58,7 @@
 | 介质 | 名称 | 内容 |
 |---|---|---|
 | IndexedDB | `manman-planner-runtime-logs` | 运行日志，见[公共能力](../03-platform/03-shared-services.md) |
-| Cache Storage | 由 `sw.js` 管理 | 页面资源；仅正式版 |
+| Cache Storage | `slowly-planner-recode-v1`，由 `sw.js` 管理 | 页面资源，供离线打开 |
 
 Diary、Company、Repository Management 和 Agent 不在浏览器中持久化业务数据。登录状态和 Agent 凭据只在内存中。
 
@@ -96,13 +96,12 @@ Planner 的表和 RPC 只写在 `docs/*.sql`，不在 `supabase/migrations/`。�
 | switch | 切换到新结构，同一时间只有一处写入 |
 | contract | 回滚期结束并获批准后，才清理旧结构 |
 
-当前重构**不包含**任何 schema 迁移。
+目前没有进行中的 schema 迁移。
 
 ## 7. 已知问题
 
 | 问题 | 影响 |
 |---|---|
-| 多标签页整份覆盖 | 只有 AI 管理和 Project Hub 监听 `storage`。外语学习，以及重构版的学习会议和 AI 管理（2026-12-26），在每次操作前采用最新数据。Planner 在两个标签页同时编辑时，后保存的会覆盖先保存的；正式版的学习会议也是如此 |
-| 同时打开正式版和重构版 | 与上一条相同，因为两版共用数据。对比时只在一版中编辑，或使用不同来源 |
+| 多标签页整份覆盖 | 只有 AI 管理和 Project Hub 监听 `storage`。外语学习、学习会议和 AI 管理在每次操作前采用最新数据。Planner 在两个标签页同时编辑时，后保存的会覆盖先保存的 |
 | 学习会议没有版本号 | 将来改结构时，只能靠内容判断新旧 |
-| 整体备份不能导入 | 所有者已决定不增加该功能，因此不能把整体备份当作一键恢复手段 |
+| 整体备份不能导入 | 不能把整体备份当作一键恢复手段；是否增加整体导入待所有者研究（2026-12-26） |

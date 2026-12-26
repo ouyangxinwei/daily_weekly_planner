@@ -3,12 +3,11 @@
 - 文档编号：PH-DESIGN-001
 - 版本：1.0
 - 日期：2026-12-25（JST）
-- 状态：设计基线；正式版追加功能实施依据（2026-12-25 方向更正）
+- 状态：设计基线；追加功能实施依据（2026-12-25 方向更正）
 - 所属项目：daily_weekly_planner / 慢慢计划
-- 实施位置：正式运行版根目录 `index.html`、`project-hub.html` 与 `src/project-hub/`
-- 代码边界：允许在正式运行版增加 Project Hub；不得重构或改变既有 Planner 业务逻辑、数据契约和其他模块行为
-- 早期原型已作废并删除
-- 修订：2026-12-25 统一了实施位置的说法，并按正式代码更正了入口文件；功能和数据约定不变。从 Project Hub 返回主应用的登录问题见[登录与入口](../03-platform/02-auth-and-entry.md)第 4 节
+- 实施位置：仓库根目录 `index.html`、`project-hub.html` 与 `src/project-hub/`
+- 代码边界：允许增加 Project Hub；不得重构或改变既有 Planner 业务逻辑、数据契约和其他模块行为
+- 修订：2026-12-25～26 按当前代码更正了实施位置、入口和文件结构；功能和数据约定不变。从 Project Hub 返回主应用的登录问题见[登录与入口](../03-platform/02-auth-and-entry.md)第 4 节
 
 ## 1. 项目目标
 
@@ -42,7 +41,7 @@ Project Hub 管理的是“项目注册信息”，不是所有项目的源代�
 - Supabase 表、RLS、RPC、Edge Function 或认证改造；
 - 跨设备自动同步；
 - 修改现有 Planner 存储结构、Key、数据格式或 B1/B2 门禁；
-- 除新增 `project-hub.html`、在 `index.html` 增加入口、在 `sw.js` 登记新文件外，修改正式版的其他页面、入口、构建和部署流程。
+- 除新增 `project-hub.html`、在 `index.html` 增加入口、在 `sw.js` 登记新文件外，修改其他页面、入口、构建和部署流程。
 
 ## 2. 术语与编号规则
 
@@ -176,15 +175,20 @@ Schema 采用 JSON Schema Draft 2020-12。页面导入必须先通过 Schema 校
 
 ## 6. 目标目录结构
 
-以下为正式运行版 Project Hub 的目标结构；以当前 main 正式源码为基线，优先复用现有页面样式、主题和语言服务，不改变 Planner 核心模块结构。
+以下为 Project Hub 的目录结构；优先复用现有页面样式、主题和语言服务，不改变 Planner 核心模块结构。
 
 ```text
 daily_weekly_planner/
-├── index.html                              # 个人工作区新增项目中心入口
+├── index.html                              # 页面上方的“项目管理中心”入口
 ├── project-hub.html                        # Project Hub 独立页面
 └── src/
     └── project-hub/
-        ├── project-hub-page.js              # 页面与交互
+        ├── project-hub-page.js              # 页面入口
+        ├── project-hub-list.js              # 列表与筛选
+        ├── project-hub-editor.js            # 新建和编辑窗口
+        ├── project-hub-files.js             # 导入导出
+        ├── project-hub-text.js              # 三种语言的文字
+        ├── project-hub-errors.js            # 错误提示
         ├── project-hub-service.js            # 注册表业务操作
         ├── project-hub-storage.js            # LocalStorage adapter
         ├── project-hub-validation.js         # Schema/业务规则校验
@@ -239,9 +243,9 @@ Project Hub 是慢慢计划个人入口中的独立页面，与现有计划、�
 
 ### 7.2 页面导航与模块接入
 
-- 在正式版 `index.html` 的个人导航中增加“项目中心”同源链接，目标为 `./project-hub.html`。
+- `index.html` 页面上方的“项目管理中心”按钮是唯一入口，在新标签页打开同源的 `./project-hub.html`；模块栏有意不放“项目中心”按钮（所有者 2026-12-26 决定）。
 - 新增独立页面 `project-hub.html`，提供返回慢慢计划的入口；项目中心可通过 URL 直接打开。
-- 页面加载根目录 `i18n.js` 和 `src/project-hub/project-hub-page.js`；页面结构写在 `project-hub.html` 的 `<main class="ph-shell">` 中，没有单独的入口文件。
+- 页面加载 `src/project-hub/project-hub-page.js`（它引入 `src/platform/i18n.js`）；页面结构写在 `project-hub.html` 的 `<main class="ph-shell">` 中，没有单独的入口文件。
 - 不把 Project Hub 注册到现有 Module Registry，不修改 Planner Core 的 MODULE_KEYS、moduleCache、switchModule 或 Cloud partitions。
 - 不扩展现有 workspace enum，不修改 registry、ctx、auth、workspace 或全局 API 契约。
 - 项目中心页面只操作自身 DOM；通过同源 LocalStorage 与慢慢计划其他页面共享浏览器存储空间，但使用完全独立的专属 Key。
@@ -340,8 +344,8 @@ Project Hub 是慢慢计划个人入口中的独立页面，与现有计划、�
 
 ### E. 架构与保护边界
 
-- [ ] 模块位于正式版 `src/project-hub/`，独立页面为根目录 `project-hub.html`。
-- [ ] 正式版 `index.html` 仅增加个人工作区入口；既有 Planner 业务逻辑和存储契约不变。
+- [ ] 模块位于 `src/project-hub/`，独立页面为根目录 `project-hub.html`。
+- [ ] `index.html` 仅增加个人工作区入口；既有 Planner 业务逻辑和存储契约不变。
 - [ ] 不新增 Supabase/API/RPC/Edge Function 或认证权限变更。
 - [ ] 不引入 GitHub Token 或任何长期凭据。
 - [ ] 不改变现有 workspace enum、ctx 契约和其他模块业务行为。
@@ -355,9 +359,9 @@ Project Hub 是慢慢计划个人入口中的独立页面，与现有计划、�
 | PH-02 | 项目列表、筛选、概览和详情 | 可浏览项目 |
 | PH-03 | 新建、编辑、归档、恢复 | 项目生命周期管理 |
 | PH-04 | JSON 导入、导出和恢复提示 | 数据迁移与备份 |
-| PH-05 | 正式版个人入口接入、i18n、主题和响应式完善 | 正式运行版可操作功能 |
+| PH-05 | 个人入口接入、i18n、主题和响应式完善 | 可操作功能 |
 
-开发遵循“优先开发、集中测试”的既有工作方式；本设计书的验收清单是最终集中验收标准，不表示当前已测试。每批开发记录可以保留在 `01ReCode/` 文档区，但所有正式功能代码必须写入根目录正式运行版。
+开发遵循“优先开发、集中测试”的既有工作方式；本设计书的验收清单是最终集中验收标准，不表示当前已测试。功能代码写在仓库根目录。
 
 ## 13. 设计决策记录
 
@@ -368,4 +372,4 @@ Project Hub 是慢慢计划个人入口中的独立页面，与现有计划、�
 | ADR-PH-03 | 空项目 | 允许 repository=null，先登记后建仓 |
 | ADR-PH-04 | 首期数据持久化 | LocalStorage + JSON 导入导出 |
 | ADR-PH-05 | 云同步与自动建仓 | 不在首期范围，另行设计批准 |
-| ADR-PH-06 | 代码隔离 | 正式版新增 Project Hub；既有 Planner 核心逻辑与数据契约保持不变 |
+| ADR-PH-06 | 代码隔离 | 新增 Project Hub；既有 Planner 核心逻辑与数据契约保持不变 |
