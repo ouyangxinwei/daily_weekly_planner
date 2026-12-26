@@ -58,6 +58,7 @@
 | 切回中文后，一部分文字仍是外文（C10） | [多语言](../03-platform/03-shared-services.md) |
 | 用户填写的项目名称等被自动翻译 | [Project Hub](../04-modules/11-project-hub.md) |
 | 执行操作时不能关闭 | [Agent](../04-modules/10-agent.md) |
+| **退出主应用后 Agent 仍然连着（安全问题）**；任务内容被自动翻译、没有 Run 的任务仍能操作其他任务的 Run、标准仓库留空的任务无法创建 Run 等 10 项（测试发现） | 同上 |
 | 退出后业务内容仍留在页面中、登录后不刷新、用户内容被自动翻译等（测试发现） | [Company](../04-modules/02-company.md) |
 | 确认删除时标题被改写、每分钟刷新列表等 5 项 | [Planner](../04-modules/01-planner.md) |
 | 学习的单词被自动翻译、导入重复编号后误删、写到一半的笔记消失等 10 项（测试发现） | [Language Learning](../04-modules/05-language-learning.md) |

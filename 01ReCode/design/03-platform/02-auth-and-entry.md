@@ -32,12 +32,12 @@
 
 - 登录状态只在内存中，刷新或离开页面后需要重新登录。
 - `window.PlannerCompanyContext.getAuth()` 是兼容别名。`ctx.auth.getAuth()` 每次都通过它读取，因为 E2E 会替换它来注入测试账号，**不能冻结或删除**。
-- Agent 模块不使用这里的状态，有自己的登录。
+- Agent 模块不使用这里的状态，有自己的登录；重构版在主应用登出时同时断开 Agent。
 
 | 事件 | 时机 | 接收方 |
 |---|---|---|
 | `planner-cloud-authenticated` | 在入口页登录成功 | 入口流程 |
-| `planner-auth-change` | 登出 | 入口流程、Company、Diary、Learning Meetings、Repository Management |
+| `planner-auth-change` | 登出 | 入口流程、Company、Diary、Learning Meetings、Repository Management、AI Management（关闭窗口）、Agent（只在重构版） |
 
 在“账号与同步”窗口中登录时，只更新登录状态，不发出事件。其他模块不会收到通知，要等用户重新打开或刷新才会读取数据；对各模块的影响尚未逐一实测。
 

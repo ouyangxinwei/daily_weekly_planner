@@ -1,8 +1,7 @@
 // Entry: task and run workflow, lifecycle. ctx.auth is not used: Agent has separate credentials.
-import { connect, disconnect, isConnected, request } from './agent-api.js';
+import { connect, disconnect, request } from './agent-api.js';
 import { mountShell, stepListHtml, taskListHtml } from './agent-view.js';
 
-const DEFAULT_STANDARD_REPOSITORY = 'ouyangxinwei/oooo_Dev_Standard';
 const MAX_STEPS_PER_CLICK = 5;
 
 let dialog = null;
@@ -43,6 +42,16 @@ async function runAction(action) {
   }
 }
 
+// The change is saved; a failure to reload the page content must not look like a failed change.
+async function finishChange(message, reload) {
+  try {
+    await reload();
+    showStatus(message);
+  } catch (error) {
+    showStatus(message + '（页面内容刷新失败：' + error.message + '）', true);
+  }
+}
+
 // ---------- Loading ----------
 async function refreshTasks() {
   const data = await request('/agent/tasks?limit=50');
@@ -65,6 +74,11 @@ async function loadRun(id) {
 }
 
 // ---------- Actions ----------
+function hideRun() {
+  runId = null;
+  $('agent-run-panel').hidden = true;
+}
+
 function connectAccount() {
   const username = read('agent-username'), password = $('agent-password').value;
   if (!username || !password) return showStatus('请输入账号和密码。', true);
@@ -83,54 +97,65 @@ function connectAccount() {
 }
 
 async function createTask() {
+  const standardRepository = read('agent-standard-repository');
   const task = await request('/agent/tasks', 'POST', {
     title: read('agent-task-title'),
     description: read('agent-task-description'),
     task_type: 'repository_audit',
     target_repository: read('agent-target-repository'),
-    scope: { standard_repository: read('agent-standard-repository') }
+    // An empty name would stop every run of the task; without it the service uses its default.
+    scope: standardRepository ? { standard_repository: standardRepository } : {}
   });
-  $('agent-create-task').reset();
-  $('agent-standard-repository').value = DEFAULT_STANDARD_REPOSITORY;
-  await refreshTasks();
-  showStatus('Task 已创建：' + task.id);
+  resetTaskForm();
+  await finishChange('Task 已创建：' + task.id, refreshTasks);
 }
 
 async function createRun(taskId) {
   const run = await request(taskPath(taskId) + '/runs', 'POST', { reason: 'manual' });
-  await loadRun(run.id);
-  showStatus('Run 已创建。');
-  await refreshTasks();
+  await finishChange('Run 已创建。', async () => {
+    await loadRun(run.id);
+    await refreshTasks();
+  });
 }
 
 async function showLatestRun(taskId) {
   const task = await request(taskPath(taskId));
-  if (task.runs?.length) await loadRun(task.runs[0].id);
-  else showStatus('该任务尚无 Run。');
+  if (task.runs?.length) {
+    await loadRun(task.runs[0].id);
+  } else {
+    hideRun(); // the panel would still act on the run of another task
+    showStatus('该任务尚无 Run。');
+  }
   await refreshTasks();
 }
 
 async function executeSteps() {
-  let count = 0, hasNext = true;
+  const current = session, id = runId;
+  let count = 0, failed = 0, hasNext = true;
   try {
     while (hasNext && count < MAX_STEPS_PER_CLICK) {
-      const result = await request(runPath(runId) + '/execute', 'POST', {});
+      const result = await request(runPath(id) + '/execute', 'POST', {});
       hasNext = result.next_step_available;
+      if (result.step_status === 'failed') failed++;
       count++;
     }
   } catch (error) {
-    await loadRun(runId).catch(() => {}); // show the steps that did finish
+    if (current === session) await loadRun(id).catch(() => {}); // show the steps that did finish
     throw error;
   }
-  await loadRun(runId);
-  await refreshTasks();
-  showStatus('本次执行 ' + count + ' 个 Step。每次最多 ' + MAX_STEPS_PER_CLICK + ' 步，可继续点击。');
+  const failures = failed ? '其中 ' + failed + ' 个失败，请查看步骤和报告。' : '';
+  await finishChange(
+    '本次执行 ' + count + ' 个 Step。' + failures + '每次最多 ' + MAX_STEPS_PER_CLICK + ' 步，可继续点击。',
+    async () => {
+      await loadRun(id);
+      await refreshTasks();
+    });
 }
 
 async function changeRun(action, message) {
-  await request(runPath(runId) + '/' + action, 'POST', {});
-  await loadRun(runId);
-  showStatus(message);
+  const id = runId;
+  await request(runPath(id) + '/' + action, 'POST', {});
+  await finishChange(message, () => loadRun(id));
 }
 
 // ---------- Lifecycle ----------
@@ -141,15 +166,30 @@ function onTaskListClick(event) {
   else if (detail) runAction(() => showLatestRun(detail.dataset.agentDetail));
 }
 
+function resetTaskForm() {
+  $('agent-create-task').reset(); // also restores the default standard repository
+}
+
+// Nothing that was read with the account stays in the page.
 function onDialogClose() {
   session++;
   disconnect();
-  runId = null;
+  hideRun();
   setLocked(false);
   $('agent-password').value = '';
+  $('agent-task-list').replaceChildren();
+  $('agent-run-title').textContent = '';
+  $('agent-run-steps').replaceChildren();
+  $('agent-report').textContent = '';
   showConnected(false);
-  $('agent-run-panel').hidden = true;
   showStatus('已断开连接，密码已从页面内存清除。');
+}
+
+// Signing out of the app also ends the Agent connection, so the next user cannot continue it.
+function onAppSignOut() {
+  if (dialog.open) dialog.close();
+  $('agent-username').value = '';
+  resetTaskForm();
 }
 
 function init(ctx) {
@@ -160,11 +200,9 @@ function init(ctx) {
   const onClick = (id, handler) => $(id).addEventListener('click', handler);
   const onRunClick = (id, action) => onClick(id, () => { if (runId) runAction(action); });
 
-  openButton.addEventListener('click', () => {
-    dialog.showModal();
-    if (isConnected()) refreshTasks().catch(error => showStatus(error.message, true));
-  });
+  openButton.addEventListener('click', () => dialog.showModal());
   dialog.addEventListener('close', onDialogClose);
+  window.addEventListener('planner-auth-change', onAppSignOut);
   onClick('agent-close', () => dialog.close());
   onClick('agent-connect', connectAccount);
   onClick('agent-refresh', () => runAction(async () => {
