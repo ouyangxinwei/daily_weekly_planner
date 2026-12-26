@@ -66,6 +66,8 @@ tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`�
 
 任一条无效则取消整个导入。日历文件（ICS）只能导出。
 
+重构版读取时，重复的 `id` 改用新编号（`a` → `a-2`），数字时间改为文字格式（2026-12-26）。字段和格式没有变化。
+
 ## 5. Project Hub
 
 代码：`src/project-hub/`，两版路径相同。结构以 [JSON Schema](../project-hub/schemas/project-registry.schema.json) 和[设计书](../project-hub/project-hub-design-v1.0.md)为准。

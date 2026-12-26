@@ -1,6 +1,6 @@
 // List, form and AI import views. Views read the shared state and call the actions passed in.
-import { T } from './meetings-text.js';
-import { FEE_TYPES, FORMATS, REGIONS, aiPrompt, isPast, monthRange, parseImport, sortKey, todayJst } from './meetings-model.js';
+import { T, show } from './meetings-text.js';
+import { FEE_TYPES, FORMATS, REGIONS, aiPrompt, isPast, monthRange, sortKey, todayJst } from './meetings-model.js';
 import { state } from './meetings-state.js';
 import { createElement as h } from '../platform/shared/dom.js';
 
@@ -13,7 +13,7 @@ export function mountShell(host) {
 export { h };
 const safeName = s => s.replace(/[\\/:*?"<>|\s]+/g, '-').slice(0, 40);
 
-export function createViews({ render, setMessage, download, exportJson, importJsonFile, submitForm, removeMeeting, clearAll, importPending }) {
+export function createViews({ render, setMessage, exportCalendar, exportJson, importJsonFile, submitForm, editMeeting, removeMeeting, clearAll, previewImport, importPending }) {
   function badge(text, cls) { return h('span', { className: 'lm-badge ' + (cls || ''), text }); }
   function whenText(m) {
     const range = m.endDate ? m.startDate + ' – ' + m.endDate : m.startDate;
@@ -32,8 +32,8 @@ export function createViews({ render, setMessage, download, exportJson, importJs
       m.description ? h('p', { className: 'lm-desc', text: m.description }) : null,
       h('div', { className: 'lm-actions' }, [
         m.url ? h('a', { className: 'lm-link', href: m.url, target: '_blank', rel: 'noopener noreferrer', text: T('open') }) : null,
-        h('button', { type: 'button', className: 'secondary', text: T('exportOne'), onclick: () => download([m], 'meeting-' + safeName(m.title) + '-' + m.startDate + '.ics') }),
-        h('button', { type: 'button', className: 'secondary', text: T('edit'), onclick: () => { state.editingId = m.id; state.view = 'form'; render(); } }),
+        h('button', { type: 'button', className: 'secondary', text: T('exportOne'), onclick: () => exportCalendar([m], 'meeting-' + safeName(m.title) + '-' + m.startDate + '.ics') }),
+        h('button', { type: 'button', className: 'secondary', text: T('edit'), onclick: () => editMeeting(m.id) }),
         h('button', { type: 'button', className: 'secondary lm-danger', text: T('remove'), onclick: () => removeMeeting(m) })
       ])
     ]);
@@ -60,14 +60,21 @@ export function createViews({ render, setMessage, download, exportJson, importJs
       h('span', { className: 'lm-filter-count', text: T('filterCount', { n: shown, total }) })
     ]);
   }
-  function listView() {
+  function shownMeetings() {
     const sorted = state.meetings.filter(matchesFilters).sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
-    const upcoming = sorted.filter(m => !isPast(m));
-    const past = sorted.filter(isPast).reverse();
+    return { sorted, upcoming: sorted.filter(m => !isPast(m)), past: sorted.filter(isPast).reverse() };
+  }
+  function exportAll() {
+    render(); // the file must contain what the list shows: take over what another page has saved
+    const { sorted, upcoming } = shownMeetings();
+    exportCalendar(upcoming.length ? upcoming : sorted, 'learning-meetings-' + todayJst() + '.ics');
+  }
+  function listView() {
+    const { sorted, upcoming, past } = shownMeetings();
     const toolbar = h('div', { className: 'lm-toolbar' }, [
       h('button', { type: 'button', className: 'primary', text: T('add'), onclick: () => { state.editingId = null; state.view = 'form'; render(); } }),
-      h('button', { type: 'button', className: 'secondary', text: T('aiOpen'), onclick: () => { state.pendingImport = null; state.aiPaste = ''; state.view = 'ai'; render(); } }),
-      h('button', { type: 'button', className: 'secondary', text: T('exportAll'), onclick: () => download(upcoming.length ? upcoming : sorted, 'learning-meetings-' + todayJst() + '.ics') }),
+      h('button', { type: 'button', className: 'secondary', text: T('aiOpen'), onclick: () => { Object.assign(state, { pendingImport: null, aiPaste: '', view: 'ai' }); render(); } }),
+      h('button', { type: 'button', className: 'secondary', text: T('exportAll'), onclick: exportAll }),
       h('button', { type: 'button', className: 'secondary', text: T('exportJson'), onclick: exportJson }),
       h('button', { type: 'button', className: 'secondary', text: T('importJson'), onclick: importJsonFile }),
       h('button', { type: 'button', className: 'secondary lm-danger', id: 'btn-clear-meetings', text: T('clearAll'), onclick: clearAll }),
@@ -115,16 +122,38 @@ export function createViews({ render, setMessage, download, exportJson, importJs
         h('button', { type: 'submit', className: 'primary', text: T('save') })
       ])
     ]);
-    form.addEventListener('submit', event => { event.preventDefault(); submitForm(form, m); });
+    form.addEventListener('submit', event => { event.preventDefault(); submitForm(form); });
     return [form];
+  }
+  async function copyPrompt() {
+    if (!monthRange(state.aiMonth)) { setMessage('errMonth', {}, true); return; }
+    if (!state.aiSource.trim()) { setMessage('errSource', {}, true); return; }
+    try { await navigator.clipboard.writeText(aiPrompt(state.aiMonth, state.aiSource)); }
+    catch (e) {
+      if (!copyShownPrompt()) { setMessage('errCopy', {}, true); return; }
+    }
+    setMessage('copied');
+  }
+  // The older way to copy, for browsers that refuse the first one. It needs the visible, selected text.
+  function copyShownPrompt() {
+    state.promptOpen = true;
+    render();
+    document.querySelector('.lm-prompt').select();
+    return document.execCommand('copy');
+  }
+  function previewPasted() {
+    if (!monthRange(state.aiMonth)) { setMessage('errMonth', {}, true); return; }
+    previewImport(state.aiMonth);
   }
   function aiView() {
     if (!state.aiMonth) state.aiMonth = todayJst().slice(0, 7);
-    const monthInput = h('input', { type: 'month', id: 'meeting-filter-month', value: state.aiMonth, oninput: e => { state.aiMonth = e.target.value; } });
-    const source = h('textarea', { className: 'lm-source', id: 'meeting-input-text', rows: 8, placeholder: T('sourcePlaceholder'), oninput: e => { state.aiSource = e.target.value; } });
-    source.value = state.aiSource;
     const promptBox = h('textarea', { className: 'lm-prompt', rows: 8, readonly: true });
-    const details = h('details', { className: 'lm-prompt-details', ontoggle: () => { promptBox.value = aiPrompt(state.aiMonth, state.aiSource); } }, [h('summary', { text: T('showPrompt') }), promptBox]);
+    const showPrompt = () => { promptBox.value = aiPrompt(state.aiMonth, state.aiSource); };
+    showPrompt();
+    const monthInput = h('input', { type: 'month', id: 'meeting-filter-month', value: state.aiMonth, oninput: e => { state.aiMonth = e.target.value; showPrompt(); } });
+    const source = h('textarea', { className: 'lm-source', id: 'meeting-input-text', rows: 8, placeholder: T('sourcePlaceholder'), oninput: e => { state.aiSource = e.target.value; showPrompt(); } });
+    source.value = state.aiSource;
+    const details = h('details', { className: 'lm-prompt-details', open: state.promptOpen, ontoggle: e => { state.promptOpen = e.target.open; } }, [h('summary', { text: T('showPrompt') }), promptBox]);
     const paste = h('textarea', { className: 'lm-paste', rows: 8, placeholder: T('pastePlaceholder'), oninput: e => { state.aiPaste = e.target.value; } });
     paste.value = state.aiPaste;
     const children = [
@@ -136,20 +165,13 @@ export function createViews({ render, setMessage, download, exportJson, importJs
       ]),
       h('div', { className: 'lm-import-box' }, [
         h('p', { className: 'lm-note', text: T('aiStep2') }),
-        h('div', { className: 'lm-toolbar' }, [h('button', { type: 'button', className: 'secondary', text: T('copy'), onclick: async () => {
-          if (!monthRange(state.aiMonth)) { setMessage(T('errMonth'), true); return; }
-          if (!state.aiSource.trim()) { setMessage(T('errSource'), true); return; }
-          const text = aiPrompt(state.aiMonth, state.aiSource);
-          try { await navigator.clipboard.writeText(text); }
-          catch (e) { details.open = true; promptBox.value = text; promptBox.select(); document.execCommand('copy'); }
-          setMessage(T('copied'));
-        } })]),
+        h('div', { className: 'lm-toolbar' }, [h('button', { type: 'button', className: 'secondary', text: T('copy'), onclick: copyPrompt })]),
         details
       ]),
       h('div', { className: 'lm-import-box' }, [
         h('p', { className: 'lm-note', text: T('aiStep3') }),
         paste,
-        state.importError ? h('p', { id: 'parse-error-area', className: 'lm-message lm-danger-text', role: 'alert', text: state.importError }) : null
+        state.importError ? h('p', { id: 'parse-error-area', className: 'lm-message lm-danger-text', role: 'alert', text: show(state.importError) }) : null
       ])
     ];
     if (state.pendingImport) {
@@ -161,11 +183,7 @@ export function createViews({ render, setMessage, download, exportJson, importJs
     }
     children.push(h('div', { className: 'dialog-actions' }, [
       h('button', { type: 'button', className: 'secondary', text: T('back'), onclick: () => { state.pendingImport = null; state.view = 'list'; render(); } }),
-      h('button', { type: 'button', className: 'secondary', text: T('preview'), onclick: () => {
-        if (!monthRange(state.aiMonth)) { setMessage(T('errMonth'), true); return; }
-        try { state.pendingImport = Object.assign({ text: paste.value }, parseImport(paste.value, state.aiMonth, state.meetings)); state.message = ''; state.importError = ''; render(); }
-        catch (e) { state.pendingImport = null; state.importError = e.message; state.message = ''; render(); }
-      } }),
+      h('button', { type: 'button', className: 'secondary', text: T('preview'), onclick: previewPasted }),
       state.pendingImport && state.pendingImport.ok.length ? h('button', { type: 'button', className: 'primary', text: T('importConfirm', { n: state.pendingImport.ok.length }), onclick: importPending }) : null
     ]));
     return children;

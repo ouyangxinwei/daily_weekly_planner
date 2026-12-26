@@ -61,12 +61,14 @@
 | 退出后业务内容仍留在页面中、登录后不刷新、用户内容被自动翻译等（测试发现） | [Company](../04-modules/02-company.md) |
 | 确认删除时标题被改写、每分钟刷新列表等 5 项 | [Planner](../04-modules/01-planner.md) |
 | 学习的单词被自动翻译、导入重复编号后误删、写到一半的笔记消失等 10 项（测试发现） | [Language Learning](../04-modules/05-language-learning.md) |
+| 两个页面同时编辑，后保存的覆盖先保存的（A9 的学习会议部分） | [Learning Meetings](../04-modules/04-learning-meetings.md) |
+| 用户内容被自动翻译、打开时点日记没有反应、导入的时间识别错误等 13 项（测试发现） | 同上 |
 
 ## 2. 未修复：可能丢失或弄错数据
 
 | 编号 | 问题 | 模块 | 依据 |
 |---|---|---|---|
-| A9 | 两个页面同时编辑，后保存的覆盖先保存的 | [Planner、学习会议](../05-data/01-storage-map.md) | 代码 |
+| A9 | 两个页面同时编辑，后保存的覆盖先保存的 | [Planner](../05-data/01-storage-map.md)；学习会议只有正式版，重构版已修复 | 代码；学习会议：实测 |
 | A10 | 两处同时编辑云端数据，后保存的覆盖先保存的 | [Planner 同步](../05-data/02-planner-data-and-sync.md)、[仓库管理](../04-modules/09-repository-management.md) | Planner：代码；仓库管理：实测 |
 
 ## 3. 未修复：显示错误或容易误解

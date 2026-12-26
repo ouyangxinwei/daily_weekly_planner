@@ -11,7 +11,16 @@ function jstToUtc(dateStr, timeStr, plusMinutes) {
   const t = new Date(Date.UTC(y, mo - 1, d, hh - 9, mm + (plusMinutes || 0)));
   return t.getUTCFullYear() + pad(t.getUTCMonth() + 1) + pad(t.getUTCDate()) + 'T' + pad(t.getUTCHours()) + pad(t.getUTCMinutes()) + '00Z';
 }
-function icsEscape(v) { return String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+// The end must be after the start. Without an end time a meeting takes 60 minutes. Imported meetings may end
+// "before" they start, for example 22:00 to 01:00: these end on the next day.
+function endUtc(m) {
+  if (!m.endTime || (!m.endDate && m.endTime === m.startTime)) return jstToUtc(m.startDate, m.startTime, 60);
+  const pastMidnight = !m.endDate && m.endTime < m.startTime;
+  return jstToUtc(m.endDate || (pastMidnight ? addDays(m.startDate, 1) : m.startDate), m.endTime);
+}
+// Control characters in a value would break the file or add lines to it.
+const withoutControls = line => line.replace(/[\u0000-\u0008\u000a-\u001f\u007f]/g, '');
+function icsEscape(v) { return String(v).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r\n|\r|\n/g, '\\n'); }
 // Fold lines at 75 octets without splitting multi-byte characters (RFC 5545 3.1).
 function fold(line) {
   const enc = new TextEncoder();
@@ -32,12 +41,8 @@ export function toIcs(list) {
     lines.push('BEGIN:VEVENT', 'UID:' + m.id + '@daily-weekly-planner', 'DTSTAMP:' + stamp);
     let description = m.description || '';
     if (m.startTime) {
-      lines.push('DTSTART:' + jstToUtc(m.startDate, m.startTime));
-      if (m.endTime) lines.push('DTEND:' + jstToUtc(m.endDate || m.startDate, m.endTime));
-      else {
-        lines.push('DTEND:' + jstToUtc(m.startDate, m.startTime, 60));
-        if (m.endDate) description = (description ? description + '\n' : '') + '(' + T('untilPrefix') + m.endDate + ')';
-      }
+      lines.push('DTSTART:' + jstToUtc(m.startDate, m.startTime), 'DTEND:' + endUtc(m));
+      if (m.endDate && !m.endTime) description = (description ? description + '\n' : '') + '(' + T('untilPrefix') + m.endDate + ')';
     } else {
       // All-day: DTEND is exclusive, so add one day after the last day.
       lines.push('DTSTART;VALUE=DATE:' + icsDate(m.startDate));
@@ -52,5 +57,5 @@ export function toIcs(list) {
     lines.push('END:VEVENT');
   }
   lines.push('END:VCALENDAR');
-  return lines.map(fold).join('\r\n') + '\r\n';
+  return lines.map(withoutControls).map(fold).join('\r\n') + '\r\n';
 }

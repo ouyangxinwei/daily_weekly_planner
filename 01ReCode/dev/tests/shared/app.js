@@ -42,9 +42,13 @@ export async function openPage(path, { storage = {}, cloud = createCloud(), widt
   document.getElementById('app-frame').append(frame);
   await new Promise(resolve => { frame.onload = resolve; });
 
-  const page = frame.contentWindow; // stays the same when the page reloads; its document does not
+  return pageActions(frame.contentWindow, cloud);
+}
+
+// What a test can do with an open page.
+function pageActions(page, cloud) {
   const app = {
-    page, cloud,
+    page, cloud, // the page stays the same when it reloads; its document does not
     get doc() { return page.document; },
     get errors() { return page.testing.errors; },
     questions: [],        // texts shown by confirm()
@@ -93,12 +97,16 @@ export async function openPage(path, { storage = {}, cloud = createCloud(), widt
   return app;
 }
 
+function modulesStarted(page) {
+  const started = () => (page.PlannerModules?.list() || []).filter(module => module.status === 'started').length;
+  return until(() => started() >= MODULE_COUNT, 'all modules to start', 15000);
+}
+
 // Opens the planner with all its modules. signedIn: false stays on the entry page.
 export async function openApp({ signedIn = true, ...options } = {}) {
   const app = await openPage('index.html', options);
   const { page } = app;
-  const started = () => (page.PlannerModules?.list() || []).filter(module => module.status === 'started').length;
-  await until(() => started() >= MODULE_COUNT, 'all modules to start', 15000);
+  await modulesStarted(page);
   app.signOut = async () => {
     page.PlannerAuth.signOut();
     page.PlannerAuth.announceSignedOut();
@@ -112,4 +120,36 @@ export async function openApp({ signedIn = true, ...options } = {}) {
   }
   await wait(120);
   return app;
+}
+
+// Opens the app a second time, next to the first and with the same storage.
+// Call close() at the end.
+export async function openAgain() {
+  const second = document.createElement('iframe');
+  second.style.cssText = 'height:900px;width:1200px';
+  second.src = '../index.html?test';
+  document.getElementById('app-frame').append(second);
+  await new Promise(resolve => { second.onload = resolve; });
+  const app = pageActions(second.contentWindow, window.fakeCloud);
+  await modulesStarted(app.page);
+  return Object.assign(app, { close: () => second.remove() });
+}
+
+// Every save of the page fails, as with a full storage. Returns a function that ends this.
+export function stopSaving(app) {
+  const { prototype } = app.page.Storage, original = prototype.setItem;
+  prototype.setItem = () => { throw new Error('storage is full'); };
+  return () => { prototype.setItem = original; };
+}
+
+// Keeps downloads instead of saving files: [{ name, text }].
+export function catchFiles(app) {
+  const files = [], blobs = new Map();
+  app.page.URL.createObjectURL = blob => { const url = 'blob:' + blobs.size; blobs.set(url, blob); return url; };
+  app.page.HTMLAnchorElement.prototype.click = function () {
+    const file = { name: this.download };
+    files.push(file);
+    blobs.get(this.href)?.text().then(text => { file.text = text; });
+  };
+  return files;
 }

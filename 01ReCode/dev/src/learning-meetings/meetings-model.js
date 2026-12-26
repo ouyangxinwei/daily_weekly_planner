@@ -1,5 +1,5 @@
 // Meeting records: normalisation, import parsing and the AI prompt. No DOM and no storage.
-import { T } from './meetings-text.js';
+import { textError } from './meetings-text.js';
 
 export const REGIONS = ['tokyo', 'yokohama', 'online', 'other'];
 export const FORMATS = ['offline', 'live', 'recorded', 'hybrid'];
@@ -10,63 +10,102 @@ export function todayJst() {
   const d = new Date(Date.now() + 9 * 3600 * 1000);
   return d.toISOString().slice(0, 10);
 }
-function normTime(v) {
-  const m = /^(\d{1,2}):(\d{2})/.exec(String(v || '').trim());
+// Full-width digits and signs become the usual ones: AI answers and web pages often contain them.
+const plain = value => String(value ?? '').normalize('NFKC').trim();
+
+// '9:00', '14:00:00', '2:30 PM', '14時30分', '午後2時' -> 'HH:MM'; '' when it is no time of the day.
+function normTime(value) {
+  const m = /^(上午|午前|下午|午後)?\s*(\d{1,2})(?::(\d{2})|\s*[時时点]\s*(半|\d{1,2}(?=\s*分))?|(?=\s*[ap]m))(?::\d{2})?\s*([ap]m)?/i.exec(plain(value));
   if (!m) return '';
-  const hh = Number(m[1]), mm = Number(m[2]);
-  if (hh > 23 || mm > 59) return '';
-  return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  const [, before, hourText, minutes, minutesInWords, after] = m;
+  let hour = Number(hourText);
+  const minute = minutesInWords === '半' ? 30 : Number(minutes || minutesInWords || 0);
+  const half = /下午|午後|pm/i.test(before || after) ? 'pm' : (before || after ? 'am' : '');
+  if (half === 'pm' && hour < 12) hour += 12;
+  if (half === 'am' && hour === 12) hour = 0;
+  if (hour > 23 || minute > 59) return '';
+  return String(hour).padStart(2, '0') + ':' + String(minute).padStart(2, '0');
 }
-function normDate(v) {
-  const m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(String(v || '').trim());
+// '2026-12-01', '2026/12/1', '2026年12月1日' -> 'YYYY-MM-DD'; '' when there is no such day.
+function normDate(value) {
+  const m = /^(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/.exec(plain(value));
   if (!m) return '';
   const s = m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0');
   const d = new Date(s + 'T00:00:00Z');
   return Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s ? '' : s;
 }
-const REGION_ALIASES = { '线下-东京': 'tokyo', '东京': 'tokyo', '東京': 'tokyo', '线下-横滨': 'yokohama', '横滨': 'yokohama', '横浜': 'yokohama', '线上': 'online', 'オンライン': 'online' };
-const FORMAT_ALIASES = { '线下': 'offline', '線下': 'offline', '会場': 'offline', '线上直播': 'live', '直播': 'live', 'ライブ配信': 'live', '录播': 'recorded', '録画': 'recorded', '混合': 'hybrid', 'ハイブリッド': 'hybrid' };
+// ISO time from a text or a number of milliseconds, or `fallback`.
+function normStamp(value, fallback) {
+  if (typeof value === 'string' && !Number.isNaN(Date.parse(value))) return value;
+  const date = new Date(typeof value === 'number' ? value : NaN);
+  return Number.isNaN(date.getTime()) ? fallback : date.toISOString();
+}
+// Only web addresses are kept. 'example.com/x' gets the missing https://.
+export function normUrl(value) {
+  const text = String(value ?? '').trim().slice(0, 2000);
+  const url = /^[\w-]+(\.[\w-]+)+([/?#]|$)/.test(text) ? 'https://' + text : text;
+  try { return /^https?:$/.test(new URL(url).protocol) ? url : ''; } catch (e) { return ''; }
+}
+export const isReminder = minutes => Number.isInteger(minutes) && minutes >= 0 && minutes <= 10080;
 
-// Normalize one record (from the form, the cloud, or AI JSON in snake_case or camelCase).
+// Other names of a region or format, in lower case. They include the names that the page shows.
+const REGION_NAMES = new Map(Object.entries({
+  '线下-东京': 'tokyo', '东京': 'tokyo', '东京都': 'tokyo', '東京': 'tokyo', '東京都': 'tokyo',
+  '线下-横滨': 'yokohama', '横滨': 'yokohama', '横滨市': 'yokohama', '横浜': 'yokohama', '横浜市': 'yokohama',
+  '线上': 'online', '線上': 'online', 'オンライン': 'online'
+}));
+const FORMAT_NAMES = new Map(Object.entries({
+  '线下': 'offline', '線下': 'offline', '会場': 'offline', 'オフライン': 'offline', 'in person': 'offline',
+  '线上直播': 'live', '直播': 'live', 'ライブ配信': 'live', 'live online': 'live',
+  '录播': 'recorded', '録画': 'recorded', '録画配信': 'recorded',
+  '混合': 'hybrid', '线上线下': 'hybrid', 'ハイブリッド': 'hybrid'
+}));
+function named(value, known, names) {
+  const name = String(value).trim().toLowerCase();
+  return known.includes(name) ? name : names.get(name);
+}
+
 export const FEE_TYPES = ['unknown', 'free', 'paid'];
-function feeFromCost(cost) {
-  const c = String(cost || '');
-  if (/無料|免费|免費|free|無償|(^|[^\d,])0\s*円/i.test(c)) return 'free';
-  if (/有料|円|¥|￥|yen|元|\$|\d/i.test(c)) return 'paid';
+// Reads the fee from a text such as '無料', '1,000円' or '¥0'.
+function feeFrom(value) {
+  const text = plain(value);
+  if (/無料|无料|免费|免費|free|無償|(^|[^\d,.])0\s*(円|元|yen|$)/i.test(text)) return 'free';
+  if (/有料|付费|付費|paid|円|¥|yen|元|\$|\d/i.test(text)) return 'paid';
   return 'unknown';
 }
+
+// Normalize one record: from the form, from storage or from an imported file, in snake_case or camelCase.
+// Returns null when the title or the start date is missing.
 export function normalize(input, existing) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
-  const pick = (...keys) => { for (const k of keys) if (input[k] !== undefined && input[k] !== null) return input[k]; return ''; };
-  const title = String(pick('title', 'name', 'summary')).trim().slice(0, 300);
+  // The first of these fields that has a value.
+  const pick = (...keys) => keys.map(key => input[key]).find(value => value !== undefined && value !== null && value !== '') ?? '';
+  const text = (limit, ...keys) => String(pick(...keys)).trim().slice(0, limit);
+  const title = text(300, 'title', 'name', 'summary');
   const startDate = normDate(pick('startDate', 'start_date', 'date'));
   if (!title || !startDate) return null;
   const startTime = normTime(pick('startTime', 'start_time'));
-  let endDate = normDate(pick('endDate', 'end_date'));
-  if (endDate && endDate < startDate) endDate = '';
-  if (endDate === startDate) endDate = '';
-  const endTime = startTime ? normTime(pick('endTime', 'end_time')) : '';
-  const regionRaw = String(pick('region', 'category')).trim();
-  const formatRaw = String(pick('format', 'format_type')).trim();
-  const region = REGIONS.includes(regionRaw.toLowerCase()) ? regionRaw.toLowerCase() : (REGION_ALIASES[regionRaw] || 'other');
-  const format = FORMATS.includes(formatRaw.toLowerCase()) ? formatRaw.toLowerCase() : (FORMAT_ALIASES[formatRaw] || (region === 'online' ? 'live' : 'offline'));
-  let url = String(pick('url')).trim().slice(0, 2000);
-  try { if (url && !/^https?:$/.test(new URL(url).protocol)) url = ''; } catch (e) { url = ''; }
-  const reminderRaw = Number(pick('reminderMinutes', 'reminder_minutes'));
-  const reminderMinutes = Number.isInteger(reminderRaw) && reminderRaw >= 0 && reminderRaw <= 10080 ? reminderRaw : 15;
-  const cost = String(pick('cost')).trim().slice(0, 200);
-  const feeRaw = String(pick('feeType', 'fee_type')).trim().toLowerCase();
-  const feeType = feeRaw === 'free' || feeRaw === 'paid' ? feeRaw : feeFromCost(cost);
-  const stamp = nowIso();
+  const endDate = normDate(pick('endDate', 'end_date'));
+  const region = named(pick('region', 'category'), REGIONS, REGION_NAMES) || 'other';
+  const reminder = pick('reminderMinutes', 'reminder_minutes');
+  const cost = text(200, 'cost');
+  const fee = feeFrom(pick('feeType', 'fee_type'));
+  const now = nowIso();
   return {
     id: existing ? existing.id : (typeof input.id === 'string' && input.id.startsWith('lm-') ? input.id : uid()),
-    title, startDate, startTime, endDate, endTime,
-    location: String(pick('location')).trim().slice(0, 500),
-    cost, feeType,
-    description: String(pick('description')).trim().slice(0, 5000),
-    url, region, format, reminderMinutes,
-    createdAt: existing ? existing.createdAt : (typeof input.createdAt === 'string' && !Number.isNaN(Date.parse(input.createdAt)) ? input.createdAt : stamp),
-    updatedAt: typeof input.updatedAt === 'string' && !existing && !Number.isNaN(Date.parse(input.updatedAt)) ? input.updatedAt : stamp
+    title, startDate, startTime,
+    endDate: endDate > startDate ? endDate : '',
+    endTime: startTime ? normTime(pick('endTime', 'end_time')) : '',
+    location: text(500, 'location'),
+    cost,
+    feeType: fee === 'unknown' ? feeFrom(cost) : fee,
+    description: text(5000, 'description'),
+    url: normUrl(pick('url')),
+    region,
+    format: named(pick('format', 'format_type'), FORMATS, FORMAT_NAMES) || (region === 'online' ? 'live' : 'offline'),
+    reminderMinutes: reminder !== '' && isReminder(Number(reminder)) ? Number(reminder) : 15,
+    createdAt: normStamp((existing || input).createdAt, now),
+    updatedAt: existing ? now : normStamp(input.updatedAt, now)
   };
 }
 export const sortKey = m => m.startDate + 'T' + (m.startTime || '00:00');
@@ -104,30 +143,43 @@ export function aiPrompt(month, source) {
     '"""'
   ].join('\n');
 }
-// Every meeting needs its own id: editing and deleting work by id. A taken id is replaced.
-export function withUniqueId(meeting, ids) {
-  if (ids.has(meeting.id)) meeting.id = uid();
-  ids.add(meeting.id);
-  return meeting;
+// Reads the stored text. Throws when any record is invalid, so that nothing is lost by saving the rest.
+export function readStored(text) {
+  const list = JSON.parse(text);
+  if (!Array.isArray(list)) throw textError('errArray');
+  const ids = new Set();
+  return list.map((record, index) => {
+    const meeting = normalize(record);
+    if (!meeting) throw textError('errRecord', { n: index + 1 });
+    // Older versions could leave an id twice. Every page must give the second one the same new id: a-2.
+    const id = record.id ? String(record.id) : meeting.id;
+    let free = id;
+    for (let number = 2; ids.has(free); number++) free = id + '-' + number;
+    ids.add(free);
+    return { ...meeting, id: free };
+  });
 }
 // meetings: current records, used to skip duplicates.
 // month: 'YYYY-MM' to keep only events overlapping that month, or null for no month filter.
 export function parseImport(text, month, meetings) {
   const cleaned = String(text || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '');
   let data;
-  try { data = JSON.parse(cleaned); } catch (e) { throw new Error(T('errJson', { m: e.message }) + T('jsonHint')); }
-  if (!Array.isArray(data)) throw new Error(T('errArray'));
+  try { data = JSON.parse(cleaned); } catch (e) { throw textError('errJson', { m: e.message }); }
+  if (!Array.isArray(data)) throw textError('errArray');
   const range = month ? monthRange(month) : null;
   const existing = new Set(meetings.map(m => m.title + '|' + m.startDate));
   const ids = new Set(meetings.map(m => m.id));
   const ok = []; let skip = 0; let outside = 0;
-  for (const raw of data) {
+  for (const [index, raw] of data.entries()) {
     const m = normalize(raw);
-    if (!m) throw new TypeError('导入数据第 ' + (ok.length + skip + outside + 1) + ' 条记录格式无效；为避免静默丢失，未生成导入预览。');
+    if (!m) throw textError('errRecord', { n: index + 1 });
     if (range && (m.startDate > range.end || (m.endDate || m.startDate) < range.start)) { outside++; continue; }
     const key = m.title + '|' + m.startDate;
     if (existing.has(key)) { skip++; continue; }
-    existing.add(key); ok.push(withUniqueId(m, ids));
+    existing.add(key);
+    if (ids.has(m.id)) m.id = uid(); // editing and deleting work by id
+    ids.add(m.id);
+    ok.push(m);
   }
   return { ok, skip, outside, month: range ? month : null };
 }
