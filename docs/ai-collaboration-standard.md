@@ -4,7 +4,7 @@
 - 适用：本仓库所有参与需求分析、设计、编码、修复、重构、测试、审查、文档维护和交付的 AI / Agent / 开发者。
 - L0 权威来源：共同规范库 [AI 编码行为七项基本规定](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。本文件不得削弱或替代 L0。
 - 入口：[CLAUDE.md](../CLAUDE.md)。
-- 配套权威文件：[项目执行摘要](ai-coding-behavior-standard.md)、[Git 分支与日常开发规则](git-branching-workflow.md)、[Agent 工作流实施指南](agent-workflow.md)、[工程规范治理](engineering/standards-governance.md)。
+- 配套权威文件：[项目执行摘要](ai-coding-behavior-standard.md)、[Git 分支与日常开发规则](git-branching-workflow.md)、[Agent 工作流实施指南](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/agent-workflow.md)、[工程规范治理](engineering/standards-governance.md)。
 
 ## 1. 规范层级与冲突处理
 

@@ -30,13 +30,11 @@
 - 审核实际 Diff 和证据，不以 Agent 自述代替；区分测试通过、审核通过、用户验收和部署成功。
 - 报告修改文件、文档/行为变化、验证证据、未验证事项、风险及下一步。
 
-## 4. Git、发布和 Agent 实验
+## 4. Git、发布和 Agent
 
 - 日常文档、代码、修复和版本维护直接在最新 main 进行；不自行创建日常功能分支或 PR。
 - 永久备份分支及受保护的 Agent 实验分支按 [Git 分支与日常开发规则](docs/git-branching-workflow.md) 保留，禁止清理或重置。
 - commit / push 不等于部署；只有核实目标提交对应的 Pages 部署成功，才能报告已部署。
-- PLAN 五步实验仅在用户明确要求执行该实验时启动；普通开发、修复、重构和文档任务不得自动运行脚本或套用实验流程。
-- PLAN 实验的命令、Worker 权限、脚本约束、恢复和实验分支规则，以 [Agent 工作流实施指南](docs/agent-workflow.md) 为唯一详细依据。
 - Master / Worker 的通用拆分、隔离、Diff 审查和最小权限要求，以 [AI 通用协作与编码执行规范](docs/ai-collaboration-standard.md) 为准。
 
 ## 5. 规范入口
@@ -46,7 +44,6 @@
 | L0 核心行为 | [AI 编码行为七项基本规定](docs/ai-coding-behavior-standard.md) |
 | 项目级协作、授权、Agent、恢复和交付 | [AI 通用协作与编码执行规范](docs/ai-collaboration-standard.md) |
 | 分支、验证、Actions、部署和版本 | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
-| PLAN 五步 Agent 实验 | [Agent 工作流实施指南](docs/agent-workflow.md) |
 | 规范映射与跨仓库同步 | [工程规范治理](docs/engineering/standards-governance.md) |
 | V2.1 架构基线 | [V2 总体架构设计书](docs/architecture/slowly-planner-v2-architecture.md) · [V2.1 实施任务书](docs/implementation/slowly-planner-v2-refactoring-taskbook.md) |
 | **设计与重构记录** | [重构总览](docs/rebuild/README.md) · [设计索引](design/README.md) · [工程规范](standards/README.md) · [测试说明](tests/README.md) |

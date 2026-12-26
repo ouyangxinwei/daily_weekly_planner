@@ -319,7 +319,7 @@
 - 该数据不写入公司业务记录、计划模块或 Supabase 计划同步快照。
 - Yahoo Finance Chart 为非官方接口，不承诺交易所实时性、SLA 或持续可用性；行情展示不构成投资建议。
 
-**状态：已实现；接口稳定性与展示授权边界见[功能与系统说明：美股行情](feature_and_system_guide.md#美股七巨头行情看板详细说明)。**
+**状态：已实现；接口稳定性与展示授权边界见[功能与系统说明：美股行情](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/feature_and_system_guide.md#美股七巨头行情看板详细说明)。**
 
 ### 3.15 管理员工作台、Agent 管理与测试画面
 
@@ -448,10 +448,10 @@
 | 文档 | 维护内容 | 不负责的内容 |
 |---|---|---|
 | 本文档：产品功能与业务规范 | 产品目标、工作区职责、业务规则、核心概念、数据生命周期、跨语言契约和状态 | 具体代码、表结构、框架、部署命令 |
-| [功能与系统说明](feature_and_system_guide.md) | 当前应用各模块功能入口和当前行为的简明索引 | 作为未来重建时唯一的完整业务规格 |
-| [技术手册](technical_manual.md) | 当前 JavaScript/Supabase 实现、存储键、API/RPC、资源组织和技术约束 | 规定未来其他语言必须照搬当前实现 |
-| [专项文档](company-website/README.md) 等 | 独立子系统的详细字段、设计、阶段实施与验收 | 重复维护整套产品总规范 |
-| [开发历史档案](development-history.md) | 历史需求、设计决策、影响分析、验收和交付原文 | 表示这些历史功能目前仍全部有效 |
+| [功能与系统说明](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/feature_and_system_guide.md) | 当前应用各模块功能入口和当前行为的简明索引 | 作为未来重建时唯一的完整业务规格 |
+| [技术手册](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/technical_manual.md) | 当前 JavaScript/Supabase 实现、存储键、API/RPC、资源组织和技术约束 | 规定未来其他语言必须照搬当前实现 |
+| [专项文档](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/company-website/README.md) 等 | 独立子系统的详细字段、设计、阶段实施与验收 | 重复维护整套产品总规范 |
+| [开发历史档案](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/development-history.md) | 历史需求、设计决策、影响分析、验收和交付原文 | 表示这些历史功能目前仍全部有效 |
 | 三语 CHANGELOG | 面向使用者的版本变化摘要 | 详细业务规则或技术设计 |
 
 ## 11. 后续维护与多语言实现指南计划

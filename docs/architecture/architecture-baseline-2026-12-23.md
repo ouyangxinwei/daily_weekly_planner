@@ -51,7 +51,7 @@
 | `repository-management` | `src/repository-management/repository-management.js` | `company-api /repositories`、独立云端表 | 复用主系统认证上下文；客户端使用 Basic 认证 |
 | `agent` | `src/agent/agent-workspace.js` | `agent-api` 云端 Task/Run/Step | 独立登录和 Basic 认证；不使用主系统 `ctx.auth` |
 
-**审计当时的模块 owner 尚未落实：** 在本报告最初审计快照中，10 个注册调用的 `owner` 字段均为空字符串；模块 README 也普遍标记“负责人：待指定”。该状态已于 2026-12-22 按项目所有者决定修正，当前统一登记为“项目所有者”，详见 §10 和 [责任归属登记表](ownership-register.md)。
+**审计当时的模块 owner 尚未落实：** 在本报告最初审计快照中，10 个注册调用的 `owner` 字段均为空字符串；模块 README 也普遍标记“负责人：待指定”。该状态已于 2026-12-22 按项目所有者决定修正，当前统一登记为“项目所有者”，详见 §10 和 [责任归属登记表](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/architecture/ownership-register.md)。
 
 ### 2.2 主系统与启动顺序
 
@@ -257,7 +257,7 @@ V2.1 任务书规定 B1、B2 必须作为独立缺陷修复批次完成并经项
 
 | G0 条件 | 本次结论 | 说明 |
 |---|---|---|
-| 所有模块及平台能力有明确 owner | **已满足（2026-12-23 决策后登记）** | 10 个模块注册元数据、10 个模块 README 与平台公共能力责任表统一登记为“项目所有者”；详见 [责任归属登记表](ownership-register.md) |
+| 所有模块及平台能力有明确 owner | **已满足（2026-12-23 决策后登记）** | 10 个模块注册元数据、10 个模块 README 与平台公共能力责任表统一登记为“项目所有者”；详见 [责任归属登记表](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/architecture/ownership-register.md) |
 | 关键 DOM、全局对象、事件和跨模块调用方向清楚 | **部分完成** | 主启动顺序、6 个事件和主要跨模块耦合已核实；还需逐模块补齐所有 DOM/全局调用点及行号 |
 | 数据 Key、schema、备份格式、API 来源可定位 | **部分完成** | 主要 LocalStorage Key、Planner schema/备份、主要 RPC/Edge Function 已核实；仍需补齐所有模块完整字段级 schema、API 请求/响应契约和完整调用点 |
 | 生产 DB 与仓库源码状态明确区分 | **通过** | 已单独只读核验生产表、RLS、Migration、Storage 和部署函数；明确记录 company-api 源码/部署差异 |
@@ -269,7 +269,7 @@ V2.1 任务书规定 B1、B2 必须作为独立缺陷修复批次完成并经项
 
 R0 剩余 G0 核验按[《R0 G0 剩余基线核验执行计划》](./r0-g0-completion-plan-2026-12-23.md)执行；开始前必须重新核对最新 main HEAD。
 
-1. **已完成：** 项目所有者确认 10 个模块和平台公共能力统一登记为“项目所有者”，详见 [责任归属登记表](ownership-register.md)。
+1. **已完成：** 项目所有者确认 10 个模块和平台公共能力统一登记为“项目所有者”，详见 [责任归属登记表](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/architecture/ownership-register.md)。
 2. 补齐模块 DOM/global 调用点、数据 schema 和 API/RPC 字段级台账，完成 G0。
 3. 将 B1、B2 单独登记、修复、验证和手动验收；完成前不进入 R5。
 4. G0 通过且对应批次另行授权后，按 V2.1 顺序执行 R3 Weather 试点，再逐个评估 R4 低耦合模块。
@@ -283,7 +283,7 @@ R0 剩余 G0 核验按[《R0 G0 剩余基线核验执行计划》](./r0-g0-compl
 
 - 10 个模块注册调用的 `owner` 字段；
 - 10 个模块各自的 `README.md` 负责人字段；
-- [模块与平台公共能力责任归属登记表](ownership-register.md)；
+- [模块与平台公共能力责任归属登记表](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/architecture/ownership-register.md)；
 - [模块依赖与耦合矩阵](appendices/module-dependency-matrix.md)。
 
 此登记只明确维护责任，不改变数据 owner、服务端权限、认证协议或模块之间的访问边界。G0 中“明确 Owner”这一子项现已满足；**G0 整体仍未通过**，因为 DOM/global/跨模块调用台账和字段级数据/API 契约仍需补齐。B1/B2 未解决，R5 继续阻塞。本次仅更新 owner 元数据和文档，没有执行业务功能测试、生产写入或部署。
@@ -296,7 +296,7 @@ R0 剩余 G0 核验按[《R0 G0 剩余基线核验执行计划》](./r0-g0-compl
 - 本轮复核确认的最新业务代码基线为 [`1f98f54`](https://github.com/ouyangxinwei/daily_weekly_planner/commit/1f98f54cfbb1ec93989b8ee324e61ac4067a0e87)。其后的本轮提交只更新 R0 计划、报告、模块依赖矩阵和文档导航，没有新增业务代码变化；main 的文档提交继续按 GitHub 提交记录追踪。
 - GitHub Compare 显示从原报告审计起点 `b522656` 到业务代码提交 `1f98f54` 共前进 34 个提交。期间包含 Owner 元数据登记、R0 报告/附件补充，以及 Company 输入转义修复；因此本轮 G0 不能只沿用原报告的代码基线。
 - `1f98f54` 涉及 `src/company/company-business.js`、`scripts/validate-v10.56.mjs`、`scripts/validate-module-registry.mjs` 和 `sw.js`：Company select option 的 value/label 改为转义用户输入，增加针对恶意内容的 helper 校验，并更新 Service Worker 缓存名。该提交未显示数据 schema 或 API 契约变更。
-- 当前 10 个模块注册元数据和各自 README 的 Owner 已统一为“项目所有者”；平台公共能力责任范围见 [责任归属登记表](ownership-register.md)。
+- 当前 10 个模块注册元数据和各自 README 的 Owner 已统一为“项目所有者”；平台公共能力责任范围见 [责任归属登记表](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/architecture/ownership-register.md)。
 - 对最新 main 的初步静态调用点扫描已补入[附件 A](appendices/module-dependency-matrix.md)。该扫描提供模块入口、DOM 查询、全局回退和事件的定位线索，**不是完整调用图**；还需逐项检查函数调用上下文、定义/读写点、运行时必要性和行号。
 - 本次只读取 GitHub 文件和提交元数据；未运行构建、测试或页面操作，未写生产数据库，未修改业务代码或部署。
 
@@ -321,4 +321,4 @@ R0 剩余 G0 核验按[《R0 G0 剩余基线核验执行计划》](./r0-g0-compl
 
 **主要新事实：** 平台认证读取依赖 Planner 的 DOM，并会写入连接配置；AI 工作管理接口的 RPC 参数名与 SQL 不一致（线上行为待核验）；会议云端路由不接受当前客户端的 `feeType` 字段。B1、B2 仍然存在。
 
-**G0 更新：** §8 中两个“部分完成”的子项在源码范围内已满足。但线上函数、RPC、迁移历史和 `planner_sync` 的现状未核验，且会影响后续重构安全，因此 **G0 仍未通过**。缺口、所需权限和设计对照见[进度报告 02](../../reports/R0-G0-001-progress-02.md)。
+**G0 更新：** §8 中两个“部分完成”的子项在源码范围内已满足。但线上函数、RPC、迁移历史和 `planner_sync` 的现状未核验，且会影响后续重构安全，因此 **G0 仍未通过**。缺口、所需权限和设计对照见[进度报告 02](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/01ReCode/reports/R0-G0-001-progress-02.md)。

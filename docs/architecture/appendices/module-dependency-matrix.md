@@ -98,7 +98,7 @@ R0 补充每个事件的实际触发时机、同步/异步行为和异常处理�
 本节的当前事实以[真实代码基线报告](../architecture-baseline-2026-12-23.md)为准；原矩阵属于 2026-12-16 设计前静态盘点，不能单独作为当前代码事实。
 
 - 当前 main 仍注册 10 个模块：Planner、Weather、Stock、Diary、Learning Meetings、Language Learning、AI Management、Company、Repository Management、Agent。
-- 当前 10 个注册调用的 `owner` 字段统一为 `项目所有者`；10 个模块 README 的负责人也已统一登记为 `项目所有者`。平台公共能力的责任范围见[责任归属登记表](../ownership-register.md)。
+- 当前 10 个注册调用的 `owner` 字段统一为 `项目所有者`；10 个模块 README 的负责人也已统一登记为 `项目所有者`。平台公共能力的责任范围见[责任归属登记表](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/architecture/ownership-register.md)。
 - 注册表当前提供 `init`、可选 `activate/deactivate`、mount 检查、错误隔离和 ctx（root/i18n/logger/workspace/auth/reportError）；部分模块仍保留 window 全局回退。
 - 已复核 6 个唯一事件：`planner-cloud-authenticated`、`planner-auth-change`、`planner-language-change`、`planner-workspace-change`、`planner-workspace-entry`、`company-business-tab-change`。其中 `planner-workspace-entry` 当前未发现接收者。
 - 当前主要直接耦合包括 Planner Core 调用 `PlannerLearningMeetings.closeWorkspace()`；Company 的 Website/Business/Records 通过内部全局对象和 `company-business-tab-change` 协作；Diary/Company/Repository Management 通过认证上下文读取用户名/密码。
@@ -161,7 +161,7 @@ R0 补充每个事件的实际触发时机、同步/异步行为和异常处理�
 
 - 核验 HEAD：`193075460e709df22dd52bb5d72a4bc2ea82fa62`；`1f98f54` 之后没有业务代码变化，只有文档和 `CLAUDE.md` 变化。
 - 方法：逐文件阅读，并对全部受版本管理的 `*.js`、`*.html` 静态检索定义、调用、事件和存储。未运行页面。
-- 本节取代 §6 中“初步扫描”的结论；§1～§5 为历史记录。发现与设计对照见[进度报告 02](../../../reports/R0-G0-001-progress-02.md)。
+- 本节取代 §6 中“初步扫描”的结论；§1～§5 为历史记录。发现与设计对照见[进度报告 02](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/01ReCode/reports/R0-G0-001-progress-02.md)。
 
 ### 7.1 全局对象：定义与实际使用方
 

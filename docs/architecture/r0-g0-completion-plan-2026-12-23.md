@@ -5,7 +5,7 @@
 - 目标分支：`main`
 - 状态：**只读核验计划；不构成任何代码重构或生产变更授权**
 - 前置报告：[V2.1 R0 真实代码基线报告](./architecture-baseline-2026-12-23.md)
-- 责任归属：[模块与平台公共能力责任归属登记表](./ownership-register.md)
+- 责任归属：[模块与平台公共能力责任归属登记表](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/architecture/ownership-register.md)
 
 ## 1. 当前基线与启动条件
 

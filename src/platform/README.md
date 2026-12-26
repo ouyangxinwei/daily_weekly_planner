@@ -57,7 +57,7 @@
 
 ## WP-04b｜业务模块整合映射
 
-- 参见 [模块注册、挂载与生命周期映射](../../reports/module-integration-map.md)。
+- 参见 [模块注册、挂载与生命周期映射](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/01ReCode/reports/module-integration-map.md)。
 - 该清单基于当前 Recode 源码记录各模块 id、mount、workspace、hook、ctx 消费方式和 bootstrap 顺序。
 - 特别标记 Weather 的 IIFE 双启动路径、Company 三部分固定初始化顺序，以及 Learning Meetings 的 Planner 兼容出口。
 - 映射是静态源码事实，不代表浏览器运行、模块接入或生命周期测试已完成。

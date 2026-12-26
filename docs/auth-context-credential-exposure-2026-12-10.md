@@ -120,9 +120,9 @@
 
 ## 8. 关联文档
 
-- [模块化框架重构总方案与交接](modular-framework-refactoring-handoff-2026-12-10.md)
-- [E2E Run #217 失败分析与后续验证记录](e2e-run-217-analysis-and-followup-2026-12-10.md)
-- [未完成事项总表](project-management/pending-work.md)
+- [模块化框架重构总方案与交接](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/modular-framework-refactoring-handoff-2026-12-10.md)
+- [E2E Run #217 失败分析与后续验证记录](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/e2e-run-217-analysis-and-followup-2026-12-10.md)
+- [未完成事项总表](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/project-management/pending-work.md)
 
 ---
 最后更新：2026-12-10（新增 §7 盘点）

@@ -74,10 +74,6 @@
 - Planner 的纯规则在 `src/planner/planner-domain.js` 及其拆分文件中，通过 `window.PlannerDomain` 提供给 `planner-core.js`。
 - 启动状态可用 `window.PlannerRecodeBootstrap` 查看。
 
-## 早期批次记录
-
-WP-01c 至 WP-06j 各批次做了什么，见 [`reports/`](../../reports/README.md)。那些记录里的“未测试”是当时的状态，现状以上面的进度表为准。
-
 ## Project Hub｜独立项目管理页面（PH-01）
 
 - 正式设计：[Project Hub v1.0](../../design/project-hub/project-hub-design-v1.0.md)。

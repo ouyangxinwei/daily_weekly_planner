@@ -16,28 +16,18 @@
 | 想了解 | 文档 |
 |---|---|
 | 全部项目文档、专题资料与文档职责 | [文档中心](docs/README.md) |
-| 当前项目定位、组成模块和数据边界 | [项目总览](docs/project-overview.md) |
 | **V2 总体架构目标与渐进重构路线** | [V2 架构设计书](docs/architecture/slowly-planner-v2-architecture.md) · [V2 实施任务书](docs/implementation/slowly-planner-v2-refactoring-taskbook.md) · [R0 真实代码基线报告](docs/architecture/architecture-baseline-2026-12-23.md) |
-| 当前各模块功能和使用行为 | [功能与系统说明](docs/feature_and_system_guide.md) |
-| 版本需求、设计、验收和交付历史 | [开发历史与历史交付档案](docs/development-history.md) |
-| 技术架构、数据结构和关键实现 | [技术手册](docs/technical_manual.md) |
-| 部署、更新和故障排查 | [部署与故障排查](docs/deployment_and_troubleshooting.md) |
 | 跨仓库统一代码审查标准 | [REVIEW.md](REVIEW.md) |
+| 重构版的设计、测试和替换决定 | [设计索引](design/README.md) · [测试说明](tests/README.md) · [重构总览](docs/rebuild/README.md) |
+| 更早的文档和代码 | [备份分支](https://github.com/ouyangxinwei/daily_weekly_planner/tree/Code_Refactoring_BK261226) |
 | 日常开发规则（只使用 main） | [Git 分支与日常开发规则](docs/git-branching-workflow.md) |
 | **AI 协作、授权、恢复与 Agent 执行规范** | [AI 通用协作与编码执行规范](docs/ai-collaboration-standard.md) |
 | 仓库管理模块 | [仓库管理说明](docs/repository-management.md) |
-| 五个 Planner 参考仓库迁移评估、未执行原因与安全风险 | [迁移与安全审查记录](docs/repository-migration-and-security-review.md) |
-| 当前开发状态与未完成事项 | [未完成事项索引](docs/project-management/pending-work.md) · [Planner Domain 重构专项交接](docs/planner-domain-refactoring-handoff-2026-12-10.md) |
-| 既有模块化框架重构交接（历史实施批次） | [总方案与接手步骤](docs/modular-framework-refactoring-handoff-2026-12-10.md) |
-| 项目目录结构调查、模块归位和 2026-12-02 暂停点（已归档） | [项目结构评估与整理状态](docs/archive/historical-design/project-structure-assessment.md) · [旧交接快照](docs/archive/old-handoffs/current-handoff.md) |
-| 共同规范库关联机制（L0/L1/L2、映射、双向同步与反馈） | [工程规范治理](docs/engineering/standards-governance.md) · [基线审查记录](docs/engineering/ai-coding-standard-audit.md) |
-| Agent 自动化工作流（PLAN.md + run-plan.ps1） | [Agent 工作流实施指南](docs/agent-workflow.md) |
 | AI Agent 管理、独立调度与文档审查系统（2026-11-28 起暂停；agent-api 与 3 张表已部署） | [AI Agent 系统设计](docs/ai-agent-system.md) |
-| 个人公司网站的设计、数据库、API 和阶段记录 | [公司网站开发文档](docs/company-website/README.md) |
 
 ## 未来规划
 
-- **ooooMac 浏览器控制中心：** 规划在未来提供页面入口，用于连接个人 Mac mini 上的受控浏览器；当前仅作文档登记，未实现入口、API 对接或认证/网络配置。待 ooooMac 浏览器服务开发并验收后再启动集成。详见[浏览器控制入口未来规划](docs/browser-integration-roadmap.md)。
+- **ooooMac 浏览器控制中心：** 规划在未来提供页面入口，用于连接个人 Mac mini 上的受控浏览器；当前仅作文档登记，未实现入口、API 对接或认证/网络配置。待 ooooMac 浏览器服务开发并验收后再启动集成。详见[浏览器控制入口未来规划](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/browser-integration-roadmap.md)。
 
 ## 独立项目
 
@@ -49,27 +39,27 @@
 - **外语与学习：** 外语任务管理，以及独立的外语学习工作区；学习工作区的数据管理和学习流程见对应文档。
 - **整理：** 独立资料列表，用于管理书籍、电子产品、软件/APP、网站等资料。
 - **成绩与未来：** 独立工作区入口，承载相应的个人记录与规划功能。
-- **个人公司网站：** 客户、项目、任务、业务跟进、业务工作台、经营分析与交付分析，以及交易收支、业务文档和私有附件；业务数据经 `company-api` 保存，附件在私有 Storage，与计划模块数据分离。详见 [公司网站开发文档](docs/company-website/README.md)。
+- **个人公司网站：** 客户、项目、任务、业务跟进、业务工作台、经营分析与交付分析，以及交易收支、业务文档和私有附件；业务数据经 `company-api` 保存，附件在私有 Storage，与计划模块数据分离。详见 [Company 设计](design/04-modules/02-company.md)。
 - **AI 工作管理（schema v2）：** 独立 AI 工具资料库，只使用浏览器 LocalStorage 和 JSON 文件备份/恢复，不提供云端同步。详见 [AI 工作管理设计](docs/ai-work-management.md)。
 - **开发日记：** 按天记录已经发生的活动、按周回顾；复用现有账号认证，数据独立于计划备份和云端快照。详见 [开发日记](docs/development-diary.md)。
 - **仓库管理：** 独立维护 GitHub 仓库清单（Supabase 独立私有表），支持 JSON 预览合并导入/导出；删除或清空只影响管理资料，不删除 GitHub 仓库。部署和验收状态见 [仓库管理说明](docs/repository-management.md)。
 - **首页天气看板与美股七巨头行情：** 东京、横滨天气，以及最近交易周的七只美股行情。
 - **学习会议：** 页面内管理想参加的学习会议、讲座和展会，支持 AI 解析导入、筛选和 `.ics` 导出；当前只保存在浏览器本地，用 JSON 在设备间迁移，云端方案暂不使用。
-- **启动入口与界面模式：** 启动页只有「个人入口」「管理员入口」两张主卡片；「测试画面」是右下角的辅助链接，直接打开 `test-screens.html`（当前只有 [testNisa 演练区](docs/testnisa-lab-preview.md)；新增测试画面时追加到 `TEST_SCREENS` 列表）。个人/管理员选择只调整界面，不授予服务端权限。
+- **启动入口与界面模式：** 启动页只有「个人入口」「管理员入口」两张主卡片；「测试画面」是右下角的辅助链接，直接打开 `test-screens.html`（当前只有 [testNisa 演练区](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/testnisa-lab-preview.md)；新增测试画面时追加到 `TEST_SCREENS` 列表）。个人/管理员选择只调整界面，不授予服务端权限。
 - **运行日志与健康检查：** 在当前设备查看诊断信息；日志不作为业务数据上传云端。
 
-天气、股票、学习会议和入口模式的细节见[功能与系统说明](docs/feature_and_system_guide.md)。
+各模块的细节见[模块设计](design/README.md)。
 
 ## 数据与安全边界
 
-各工作区的数据分区、备份范围和隔离规则见[项目总览：核心数据边界](docs/project-overview.md#核心数据边界)。另外两条提醒：
+各工作区的数据分区、备份范围和隔离规则见[存储总表](design/05-data/01-storage-map.md)。另外两条提醒：
 
 - 不要把 Supabase `service_role` 密钥、真实密码或 Token 提交到仓库。
 - 重要操作前建议先导出 JSON 备份；云端上传/下载行为及覆盖边界以应用提示和技术文档为准。
 
 ## 版本记录
 
-简要版本变化分别维护在 [中文 CHANGELOG](CHANGELOG.md)、[English CHANGELOG](CHANGELOG.en.md) 和 [日本語 CHANGELOG](CHANGELOG.ja.md)。完整历史需求、影响分析、验收记录和交付说明集中在 [development-history.md](docs/development-history.md)，不再为每个版本重复创建多份 Markdown 文件。
+简要版本变化分别维护在 [中文 CHANGELOG](CHANGELOG.md)、[English CHANGELOG](CHANGELOG.en.md) 和 [日本語 CHANGELOG](CHANGELOG.ja.md)。
 
 ## 测试
 
@@ -85,7 +75,7 @@ npm test
 
 > [!WARNING]
 > **Agent 测试分支 `feat/agent-plan-steps` 必须保留。**
-> 该分支保存了 Agent 工作流（`run-plan.ps1` + Claude Code）首次真实执行 PLAN.md Step 1～5 的结果，用于 Agent 测试和验证留档（提交 `9295d0b`…`54c058c`，见 [Agent 工作流实施指南](docs/agent-workflow.md) 第 15、16 节）。
+> 该分支保存了早期 Agent 工作流首次真实执行的结果，用于测试和验证留档（提交 `9295d0b`…`54c058c`）。相关脚本和指南在备份分支 `Code_Refactoring_BK261226` 中。
 > - 没有特殊需求不要删除该分支，包括本地和远程；合并到 `main` 后也不按常规自动清理。
 > - 确需删除时，必须先获得仓库所有者的明确确认；AI 助手不得自行删除。
 
