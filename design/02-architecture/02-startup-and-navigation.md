@@ -16,13 +16,18 @@
 6. role-control → entry-flow
 7. Learning Meetings → Agent → AI Management → Language Learning → Company
 
-每个模块一注册就启动，所以书写顺序就是启动顺序。多语言最先初始化，模块首次显示就能使用保存的语言。全部成功后注册 `sw.js`。
+每个模块一注册就启动，所以书写顺序就是启动顺序。多语言最先初始化，模块首次显示就能使用保存的语言。启动完成后注册 `sw.js`。
 
 ## 2. 启动失败与诊断
 
-任一步加载失败就停止，页面顶部显示提示，后面的步骤不再执行。因此非关键模块（例如 Stock）加载失败，会让 Planner 也无法启动。**建议**改为只有平台和 Planner 失败才停止，其他模块失败时记录错误并继续。此项待确认。
+步骤清单在 `app-bootstrap.js` 的 `STEPS`，执行规则在 `startup-steps.js`。
 
-`window.PlannerRecodeBootstrap.getStatus()` 返回整体状态（`pending`、`loading`、`ready`、`failed`）和每一步的结果，状态变化时发出 `recode-bootstrap-state`。
+- 带 `label`（功能名）的步骤可以缺少：加载失败时记下来，后面的步骤照常执行。启动完成后页面顶部列出没有加载成功的功能，并写入运行日志。模块启动时出错也列在这里。
+- 不带 `label` 的步骤是登录和使用计划所必需的：i18n、module-registry、workspace-shell、auth-context、credential-fields、Planner Domain、Planner Core、role-control、entry-flow。任一步失败就停止启动，页面顶部显示“应用启动失败”。
+
+新增模块时给它加 `label`，并在 `NOTICE_TEXTS` 或模块文字里提供英文和日文。
+
+`window.PlannerRecodeBootstrap.getStatus()` 返回整体状态（`pending`、`loading`、`ready`、`failed`；缺少可选功能时仍是 `ready`）和每一步的结果，状态变化时发出 `recode-bootstrap-state`。
 
 行情接口只允许正式站点访问，本地打开时请求会被 CORS 拒绝。
 

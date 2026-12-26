@@ -40,7 +40,7 @@
 ├── sw.js                         离线缓存
 └── src/
     ├── platform/
-    │   ├── app-bootstrap.js      启动入口
+    │   ├── app-bootstrap.js      启动入口（步骤清单；执行规则在 startup-steps.js）
     │   ├── module-registry.js    模块注册与生命周期
     │   ├── workspace-shell.js    工作区切换
     │   ├── auth-context.js       登录状态

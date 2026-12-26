@@ -128,6 +128,7 @@ const APP_FILES = [
   './src/platform/role-control.js',
   './src/platform/runtime-logs.js',
   './src/platform/shared/basic-auth.js',
+  './src/platform/startup-steps.js',
   './src/platform/shared/dom.js',
   './src/platform/shared/html.js',
   './src/platform/shared/project.js',
