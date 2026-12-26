@@ -67,7 +67,7 @@ npm test
 
 ## 开发协作
 
-**日常开发直接在 `main` 进行**，不要求功能分支或 PR；`development` 暂停维护。**Claude（包括 Claude Code 会话）所做的代码和文档修改同样直接提交并推送到 `main`**（2026-12-10 用户确认）；旧的 `claude/update-plan` 分支不再作为 Claude 的提交目标。修改后优先在真实页面验证，本地测试和 GitHub Actions 按风险决定，未执行的验证必须如实标记；只有确认目标提交对应的 GitHub Pages 部署成功，才能报告已部署。版本号、CHANGELOG、Release 和缓存版本继续按版本规范维护。详见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
+**日常开发直接在 `main` 进行**，不要求功能分支或 PR；`development` 暂停维护。**Claude（包括 Claude Code 会话）所做的代码和文档修改同样直接在 `main` 上进行。推送 `main` 即上线，每次推送前都须经项目所有者批准，批准前只在本地提交**（2026-12-26 用户确认）；旧的 `claude/update-plan` 分支不再作为 Claude 的提交目标。修改后优先在真实页面验证，本地测试和 GitHub Actions 按风险决定，未执行的验证必须如实标记；只有确认目标提交对应的 GitHub Pages 部署成功，才能报告已部署。版本号、`releases.json`、Release 和缓存版本继续按版本规范维护。详见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
 
 > [!WARNING]
 > **Agent 测试分支 `feat/agent-plan-steps` 必须保留。**
@@ -76,5 +76,5 @@ npm test
 > - 确需删除时，必须先获得仓库所有者的明确确认；AI 助手不得自行删除。
 
 > [!CAUTION]
-> **永久重构备份分支：`Code_Refactoring_BK261209` 和 `Code_Refactoring_BK261210` 均禁止删除或修改。**
-> 两个分支分别保存不同时间点的完整恢复基线；新备份不替代旧备份。重构出现问题时应从备份读取或以其创建新的恢复分支，不得移动、重置或覆盖备份分支。具体提交 SHA、保留规则及 GitHub 服务端保护状态见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
+> **永久重构备份分支：`Code_Refactoring_BK261209`、`Code_Refactoring_BK261210` 和 `Code_Refactoring_BK261226` 均禁止删除或修改。**
+> 三个分支分别保存不同时间点的完整恢复基线；新备份不替代旧备份。重构出现问题时应从备份读取或以其创建新的恢复分支，不得移动、重置或覆盖备份分支。具体提交 SHA、保留规则及 GitHub 服务端保护状态见 [Git 分支与日常开发规则](docs/git-branching-workflow.md)。
