@@ -9,7 +9,7 @@
 | 模块 | 存放位置 | 导入方式 | 数据损坏时 |
 |---|---|---|---|
 | 外语学习 | 本地 | 整份替换，≤5 MB | 只读，可导出原文；重构版导入恢复前自动下载原文 |
-| AI 管理 | 本地 | 按 id 合并，≤5 MB | 只读，可用备份整份恢复 |
+| AI 管理 | 本地 | 按 id 合并，≤5 MB | 只读，可用备份整份恢复；重构版恢复前自动下载原文 |
 | 学习会议 | 本地 | 追加，按标题和开始日期去重 | 禁止保存，可导入恢复 |
 | Project Hub | 本地 | 整份替换 | 禁止编辑，可导入恢复，恢复前自动下载原文 |
 | Diary、Company、Repository Management、Agent | 云端 | 见模块设计 | 不适用 |
@@ -36,7 +36,7 @@
 
 ## 3. AI 管理
 
-代码：正式版 `src/ai-management/ai-management-workspace.js`；重构版 `ai-data.js`。
+代码：正式版 `src/ai-management/ai-management-workspace.js`；重构版 `ai-management-workspace.js`、`ai-data.js`。
 
 顶层：`schemaVersion: 2`、`updatedAt`、`categories`、`tools`。
 
@@ -45,7 +45,8 @@ tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`�
 - 没有数据时，页面加载就会写入 10 条预设工具。
 - 备份：`{ format: 'planner-ai-work-management-backup', formatVersion: 1, exportedAt, data }`。
 - 从版本 1 升级时删除 `accounts` 并直接覆盖，**没有保存原文**，与总表的规则不符。
-- 监听 `storage`，其他标签页保存后会更新显示。
+- 监听 `storage`，其他标签页保存后会更新显示。重构版另外在每次操作前采用最新数据（2026-12-26）。
+- 重构版读取时，重复的 `id` 改用新编号（`a` → `a-2`），整数 `id` 和数字时间改为文字格式（2026-12-26）。字段和格式没有变化。
 
 ## 4. 学习会议
 

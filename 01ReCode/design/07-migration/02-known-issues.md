@@ -63,6 +63,7 @@
 | 学习的单词被自动翻译、导入重复编号后误删、写到一半的笔记消失等 10 项（测试发现） | [Language Learning](../04-modules/05-language-learning.md) |
 | 两个页面同时编辑，后保存的覆盖先保存的（A9 的学习会议部分） | [Learning Meetings](../04-modules/04-learning-meetings.md) |
 | 用户内容被自动翻译、打开时点日记没有反应、导入的时间识别错误等 13 项（测试发现） | 同上 |
+| 更新通知没到时覆盖另一个页面的数据、恢复前没有保存原文、提示被编辑窗口挡住、用户内容被自动翻译等 12 项（测试发现） | [AI Management](../04-modules/06-ai-management.md) |
 
 ## 2. 未修复：可能丢失或弄错数据
 

@@ -1,100 +1,147 @@
-// Entry: state, user actions and lifecycle. Shared capabilities come only from the registry ctx.
+// Entry: storage, user actions and lifecycle. Shared capabilities come only from the registry ctx.
+// Data stays in this browser's localStorage and moves between devices with JSON export / import.
 import {
-  KEY, MAX_BACKUP_BYTES, isCurrentData, mergeData, newToolId, now, parseBackup, readStored, safeUrl, seedData, toBackup, writeStored
+  allCategories, DEFAULT_CATEGORY, KEY, MAX_BACKUP_BYTES, mergeData, newToolId, now, parseBackup, parseStored, safeUrl, seedData, toBackup
 } from './ai-data.js';
-import { pageHtml, setI18n, toolFormHtml, tr, unreadableHtml } from './ai-view.js';
+import { categoryFromName, setI18n, tr } from './ai-text.js';
+import { pageHtml, rowsHtml, toolFormHtml, unreadableHtml } from './ai-view.js';
 
 const SAVE_FAILED = '本地保存失败，原数据已保留。';
-// Actions that stay available while stored data cannot be written.
-const READ_ONLY_ACTIONS = ['close', 'toggle-hidden', 'import-json', 'sort-rating'];
 
 const filter = { q: '', category: '', rating: '', sort: 'rating', ratingDirection: -1, hidden: false };
 let root = null;
 let reportError = () => {};
-let state = null;
-let readOnly = false;
-let renderPending = false;
+let state = null;         // the tools and categories; null while the stored data cannot be read
+let lastRaw;              // the stored text that `state` comes from; undefined before the first read
+let pageOutdated = false; // the page does not show the latest state yet
 
 const $ = id => root.querySelector('#' + id);
-const findTool = id => state?.tools.find(tool => tool.id === id);
+const findTool = (id, data = state) => data?.tools.find(tool => tool.id === id);
 
 // ---------- storage ----------
-function save(keepUpdatedAt = false) {
-  if (readOnly || !state) return false;
-  try {
-    if (!keepUpdatedAt) state.updatedAt = now();
-    writeStored(state);
+// Another page may have saved since this one last read or wrote the data. Take over that version before
+// acting, so that saving here never overwrites it. Returns true when the data changed.
+// Data that is not understood stays as it is: state is null then, and only a restore can save.
+function syncFromStorage() {
+  let raw;
+  try { raw = localStorage.getItem(KEY); }
+  catch (error) {
+    reportError(error, 'load');
+    return false;
+  }
+  if (raw === lastRaw || (raw === null && lastRaw !== undefined)) return false;
+  lastRaw = raw;
+  pageOutdated = true;
+  if (raw === null) {
+    state = seedData();
+    save(state);
     return true;
+  }
+  try {
+    const { data, migrated } = parseStored(raw);
+    state = data;
+    if (migrated && !save(data)) state = null; // version 1 stays as it is, read-only
   } catch (error) {
+    state = null;
+    reportError(error, 'load');
+  }
+  return true;
+}
+
+// The only place that writes. Returns false when nothing was saved; `state` is unchanged then.
+function save(data) {
+  if (lastRaw === undefined) return false; // the storage refused reading: nobody knows what is in it
+  const raw = JSON.stringify(data);
+  try { localStorage.setItem(KEY, raw); }
+  catch (error) {
     reportError(error, 'save');
     return false;
   }
+  lastRaw = raw;
+  state = data;
+  pageOutdated = true;
+  return true;
 }
 
-// Applies a change and saves it; restores the previous state when saving fails.
+// Applies a change to the latest data and saves it. Returns false, with a message, when nothing was saved.
 function commit(change) {
-  const before = JSON.stringify(state);
-  change();
-  if (save()) return true;
-  state = JSON.parse(before);
-  return false;
+  syncFromStorage();
+  if (!state) return fail('本地数据无法读取，更改没有保存。请先从 JSON 恢复。');
+  const next = structuredClone(state);
+  change(next);
+  next.updatedAt = now();
+  return save(next) || fail(SAVE_FAILED);
 }
 
-function load() {
-  try {
-    state = readStored();
-    if (state) return;
-    state = seedData();
-    if (!save()) readOnly = true;
-  } catch (error) {
-    state = null;
-    readOnly = true;
-    reportError(error, 'load');
-  }
+// The same for one tool, which another page may have deleted meanwhile.
+function commitTool(id, change) {
+  return toolExists(id) && commit(data => change(findTool(id, data)));
+}
+function toolExists(id) {
+  syncFromStorage();
+  return Boolean(findTool(id)) || fail('此工具已不存在，可能已在其他页面删除。');
 }
 
 // ---------- page ----------
+// An open window covers the page, so its messages appear inside it.
 function toast(text) {
-  const box = $('aiwm-toast');
-  if (!box) return;
+  const dialog = $('aiwm-dialog');
+  const box = (dialog?.open ? dialog : root).querySelector('.aiwm-toast');
   box.textContent = tr(text);
   box.hidden = false;
 }
+function fail(text) {
+  if (pageOutdated) render();
+  toast(text);
+  return false;
+}
 
-// Rendering replaces the edit dialog too, so it waits until an open dialog is closed.
+// Rendering replaces the edit window too, so it waits until an open window is closed.
 function render() {
-  if ($('aiwm-dialog')?.open) {
-    renderPending = true;
-    return;
-  }
-  renderPending = false;
+  syncFromStorage();
+  pageOutdated = true;
+  if ($('aiwm-dialog')?.open) return;
+  pageOutdated = false;
+  if (state && !allCategories(state).includes(filter.category)) filter.category = '';
   root.innerHTML = state ? pageHtml(state, filter) : unreadableHtml();
+}
+function renderIfOutdated() {
+  if (pageOutdated) render();
 }
 
 function openForm(tool) {
+  renderIfOutdated();
   const dialog = $('aiwm-dialog');
+  if (!dialog) return; // the data has just become unreadable: the page says so
   dialog.innerHTML = toolFormHtml(state, tool);
   dialog.showModal();
 }
-
 function closeDialog() {
   const dialog = $('aiwm-dialog');
   if (dialog?.open) dialog.close();
-  if (renderPending) render();
+  renderIfOutdated();
 }
 
-// ---------- backup ----------
+// ---------- files ----------
+const fileTime = () => now().replace(/[:.]/g, '-').slice(0, 19);
+
+function saveFile(text, name, type) {
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 function exportJson() {
-  if (!state || readOnly) return toast('当前数据不可导出。');
+  syncFromStorage();
+  renderIfOutdated();
+  if (!state) return toast('当前数据不可导出。');
   try {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(toBackup(state), null, 2)], { type: 'application/json;charset=utf-8' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'ai-work-management-' + now().replace(/[:.]/g, '-').slice(0, 19) + '.json';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    saveFile(JSON.stringify(toBackup(state), null, 2), 'ai-work-management-' + fileTime() + '.json', 'application/json');
     toast('JSON 备份已导出。');
   } catch (error) {
     reportError(error, 'export');
@@ -102,56 +149,61 @@ function exportJson() {
   }
 }
 
-// Used only when the stored data is unreadable: the file replaces it after confirmation.
-function restore(incoming) {
-  if (!confirm(tr('当前本地数据无法读取。将使用此 JSON 文件恢复 AI 工具资料，继续吗？'))) return;
-  const wasReadOnly = readOnly;
-  state = incoming;
-  readOnly = false;
-  const saved = save(true);
-  if (!saved) {
-    state = null;
-    readOnly = wasReadOnly;
-  }
-  render();
-  toast(saved ? 'JSON 数据恢复完成。' : SAVE_FAILED);
-}
-
-function mergeImport(incoming) {
-  const updated = incoming.tools.filter(tool => findTool(tool.id)).length;
-  const message = tr('导入采用按 ID 合并：文件中不存在的本地工具会保留；相同 ID 的工具会以文件内容更新。') + '\n'
-    + tr('新增工具') + '：' + (incoming.tools.length - updated) + '，' + tr('更新工具') + '：' + updated + '\n'
-    + tr('旧版本中的账号资料将被忽略，不会导入。') + '\n\n' + tr('确认导入吗？');
-  if (!confirm(message)) return;
-  const saved = commit(() => mergeData(state, incoming));
-  render();
-  toast(saved ? 'JSON 数据导入完成。' : SAVE_FAILED);
-}
-
 async function importJsonFile(file) {
-  if (!file) return;
+  let incoming;
   try {
     if (file.size > MAX_BACKUP_BYTES) throw Error('Backup too large');
-    const incoming = parseBackup(await file.text());
-    if (state) mergeImport(incoming); else restore(incoming);
+    incoming = parseBackup(await file.text());
   } catch (error) {
     // An invalid file is a user error: shown on the page, not reported.
-    console.error('[AI Work Management] import failed', error);
+    console.warn('[AI Work Management] import refused', error);
     toast('JSON 文件无效或版本不兼容，未修改本地数据。');
+    return;
   }
+  importData(incoming);
+}
+
+function mergeQuestion(incoming) {
+  const updated = incoming.tools.filter(tool => findTool(tool.id)).length;
+  return tr('导入采用按 ID 合并：文件中不存在的本地工具会保留；相同 ID 的工具会以文件内容更新。') + '\n'
+    + tr('新增工具：{added}，更新工具：{updated}', { added: incoming.tools.length - updated, updated }) + '\n'
+    + tr('旧版本中的账号资料将被忽略，不会导入。') + '\n\n' + tr('确认导入吗？');
+}
+
+// Merges the file, or replaces data that cannot be read.
+function importData(incoming) {
+  syncFromStorage();
+  const restoring = !state;
+  const agreed = confirm(restoring ? tr('当前本地数据无法读取。将使用此 JSON 文件恢复 AI 工具资料，继续吗？') : mergeQuestion(incoming));
+  if (!agreed) return renderIfOutdated();
+  if (syncFromStorage()) return importData(incoming); // the question was about older data: ask again
+  if (restoring) return restore(incoming);
+  if (!commit(data => mergeData(data, incoming))) return;
+  render();
+  toast('JSON 数据导入完成。');
+}
+
+function restore(incoming) {
+  if (lastRaw) saveFile(lastRaw, 'ai-work-management-before-recovery-' + fileTime() + '.txt', 'text/plain');
+  if (!save(incoming)) return fail(SAVE_FAILED);
+  render();
+  toast('JSON 数据恢复完成。');
 }
 
 // ---------- actions ----------
 const actions = {
   'export-json': exportJson,
-  'import-json': () => $('aiwm-import-file')?.click(),
-  'add-tool': () => openForm(null),
-  'edit-tool': id => openForm(findTool(id)),
+  'import-json': () => $('aiwm-import-file').click(),
+  'add-tool'() {
+    syncFromStorage();
+    openForm(null);
+  },
+  'edit-tool'(id) {
+    if (toolExists(id)) openForm(findTool(id));
+  },
   close: closeDialog,
   'set-rating'(id, button) {
-    if (!findTool(id)) return;
-    if (!commit(() => { findTool(id).rating = Number(button.dataset.rating); })) return toast(SAVE_FAILED);
-    render();
+    if (commitTool(id, tool => { tool.rating = Number(button.dataset.rating); })) render();
   },
   'sort-rating'() {
     filter.ratingDirection = filter.sort === 'rating' ? -filter.ratingDirection : -1;
@@ -163,122 +215,103 @@ const actions = {
     render();
   },
   visibility(id) {
-    if (!commit(() => { const tool = findTool(id); tool.visible = tool.visible === false; })) return toast(SAVE_FAILED);
-    render();
+    if (commitTool(id, tool => { tool.visible = tool.visible === false; })) render();
   },
   'delete-tool'(id) {
     if (!confirm(tr('确定删除此 AI 工具吗？'))) return;
-    if (!commit(() => { state.tools = state.tools.filter(tool => tool.id !== id); })) return toast(SAVE_FAILED);
+    if (!commit(data => { data.tools = data.tools.filter(tool => tool.id !== id); })) return;
     render();
     toast('工具已删除');
   }
 };
 
 function countClick(link) {
-  const id = link.dataset.aiToolLink;
-  if (readOnly || !findTool(id)) return;
-  commit(() => {
-    const tool = findTool(id);
+  const counted = commitTool(link.dataset.aiToolLink, tool => {
     tool.clickCount = (tool.clickCount || 0) + 1;
     tool.lastClickedAt = now();
   });
-  const cell = link.closest('tr')?.querySelector('.aiwm-number');
-  if (cell) cell.textContent = String(findTool(id).clickCount || 0);
+  if (counted) render();
 }
 
 function onClick(event) {
   const link = event.target.closest('[data-ai-tool-link]');
   if (link) countClick(link);
   const button = event.target.closest('[data-ai]');
-  if (!button) return;
-  const action = button.dataset.ai;
-  if (readOnly && !READ_ONLY_ACTIONS.includes(action)) return toast('暂时无法保存。');
-  actions[action]?.(button.dataset.id, button);
+  if (button) actions[button.dataset.ai](button.dataset.id, button);
+}
+// The middle button opens a link too, but it does not cause a 'click'.
+function onOtherButton(event) {
+  const link = event.target.closest('[data-ai-tool-link]');
+  if (link && event.button === 1) countClick(link);
 }
 
 function onSubmit(event) {
   const form = event.target;
   if (form.id !== 'aiwm-tool-form') return;
   event.preventDefault();
-  if (readOnly) return toast('暂时无法保存。');
-  const values = Object.fromEntries(new FormData(form).entries());
+  const values = Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
   const url = safeUrl(values.url);
-  const rating = values.rating === '' ? null : Number(values.rating);
-  if (!values.shortName.trim()) return toast('工具名称不能为空。');
+  if (!values.shortName) return toast('工具名称不能为空。');
   if (!url) return toast('请填写有效的官网网址。');
-  if (rating !== null && (!Number.isInteger(rating) || rating < 1 || rating > 5)) return toast('评分必须为 1～5 星。');
 
-  const saved = commit(() => {
+  const saved = commit(data => {
     const stamp = now();
-    const old = findTool(form.dataset.id);
+    // A tool that another page has deleted meanwhile is added again: what was typed must not be lost.
+    const old = findTool(form.dataset.id, data);
+    // The form shows the built-in categories in the language of the page.
+    const { value: categoryShown, defaultValue: categoryBefore } = form.elements.category;
+    const category = categoryShown === categoryBefore ? old?.category || DEFAULT_CATEGORY : categoryFromName(values.category, allCategories(data));
     const tool = {
-      id: old?.id || newToolId(), shortName: values.shortName.trim(), fullName: values.fullName.trim(), url,
-      primaryFunction: values.primaryFunction.trim(), category: values.category.trim() || '其他',
-      voiceSupport: values.voiceSupport, note: values.note.trim(), rating,
+      id: old?.id || newToolId(), shortName: values.shortName, fullName: values.fullName, url,
+      primaryFunction: values.primaryFunction, category, voiceSupport: values.voiceSupport, note: values.note, rating: values.rating ? Number(values.rating) : null,
       visible: old?.visible !== false, clickCount: old?.clickCount || 0, lastClickedAt: old?.lastClickedAt || null,
       createdAt: old?.createdAt || stamp, updatedAt: stamp
     };
-    if (old) Object.assign(old, tool); else state.tools.push(tool);
-    if (!state.categories.includes(tool.category)) state.categories.push(tool.category);
+    if (old) Object.assign(old, tool); else data.tools.push(tool);
+    if (!data.categories.includes(tool.category)) data.categories.push(tool.category);
   });
-  if (!saved) return toast(SAVE_FAILED);
+  if (!saved) return;
   closeDialog();
-  render();
   toast('工具已保存');
 }
 
+// Only the rows change: replacing the search field would break off typing with an input method.
 function onInput(event) {
   if (event.target.id !== 'aiwm-search') return;
   filter.q = event.target.value;
-  const position = event.target.selectionStart;
-  render();
-  const search = $('aiwm-search');
-  search?.focus();
-  search?.setSelectionRange(position, position);
+  $('aiwm-rows').innerHTML = rowsHtml(state, filter);
 }
 
 function onChange(event) {
-  const { id, value } = event.target;
+  const { id, value, files } = event.target;
   if (id === 'aiwm-import-file') {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    importJsonFile(file);
+    const [file] = files;
+    event.target.value = ''; // the same file can be chosen again
+    if (file) importJsonFile(file);
     return;
   }
   if (id === 'aiwm-category') filter.category = value;
   else if (id === 'aiwm-rating') filter.rating = value;
-  else if (id === 'aiwm-sort') {
-    if (filter.sort !== 'rating' && value === 'rating') filter.ratingDirection = -1;
-    filter.sort = value;
-  } else return;
+  else if (id === 'aiwm-sort') Object.assign(filter, { sort: value, ratingDirection: -1 });
+  else return;
   render();
 }
 
-// Another tab saved newer data: show it here instead of overwriting it later.
-function onStorage(event) {
-  if (event.key !== KEY || !event.newValue) return;
-  try {
-    const data = JSON.parse(event.newValue);
-    if (!isCurrentData(data)) return;
-    state = data;
-    readOnly = false; // another tab has saved valid data again
-    render();
-  } catch (_) { /* ignore unreadable data from another tab */ }
-}
-
+// ---------- lifecycle ----------
 function init(ctx) {
   root = ctx.root;
   reportError = ctx.reportError;
   setI18n(ctx.i18n);
+  root.dataset.noTranslate = ''; // what the user typed must not be translated; own texts go through tr()
   root.addEventListener('click', onClick);
+  root.addEventListener('auxclick', onOtherButton);
   root.addEventListener('submit', onSubmit);
-  // Escape closes the dialog without closeDialog(). The event does not bubble, so it is captured here.
-  root.addEventListener('close', () => { if (renderPending) render(); }, true);
   root.addEventListener('input', onInput);
   root.addEventListener('change', onChange);
+  root.addEventListener('close', renderIfOutdated, true); // Escape closes the window without closeDialog(); this event does not bubble
   window.addEventListener('planner-language-change', render);
-  window.addEventListener('storage', onStorage);
-  load();
+  window.addEventListener('planner-auth-change', closeDialog); // an open window would block the sign-in page
+  window.addEventListener('storage', event => { if (event.key === KEY && syncFromStorage()) render(); });
   render();
 }
 

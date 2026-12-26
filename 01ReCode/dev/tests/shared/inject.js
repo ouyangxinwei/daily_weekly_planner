@@ -11,6 +11,8 @@
     const url = new URL(input?.url || input, location.href);
     return url.origin === location.origin ? realFetch(url, options) : window.parent.fakeCloud.fetch(url.href, options);
   };
+  // Registered before the listeners of the app: missStorageEvents() in app.js keeps the messages from them.
+  window.addEventListener('storage', event => { if (testing.missStorageEvents) event.stopImmediatePropagation(); });
   const { refuseSaving } = window.parent;
   if (refuseSaving) {
     const realSetItem = Storage.prototype.setItem;

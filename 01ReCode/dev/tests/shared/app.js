@@ -142,6 +142,9 @@ export function stopSaving(app) {
   return () => { prototype.setItem = original; };
 }
 
+// The page no longer hears that another page has saved, as when the user is faster than the message.
+export const missStorageEvents = app => { app.page.testing.missStorageEvents = true; };
+
 // Keeps downloads instead of saving files: [{ name, text }].
 export function catchFiles(app) {
   const files = [], blobs = new Map();
