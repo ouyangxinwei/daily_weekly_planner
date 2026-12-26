@@ -33,7 +33,7 @@
 
 ## 项目协作与实施约定
 
-本节吸收原《AI 协作开发指南》中仍有效的规则。项目背景、分支和 Agent 工作流的权威说明分别以项目总览、[Git 分支与日常开发规则](git-branching-workflow.md)及[Agent 工作流实施指南](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/agent-workflow.md)为准，不在此复制维护第二份流程说明。
+本节吸收原《AI 协作开发指南》中仍有效的规则。分支和发布的权威说明见 [Git 分支与日常开发规则](git-branching-workflow.md)，当前实现见[设计文档](../design/README.md)，不在此复制维护第二份说明。
 
 ### 需求描述模板
 
@@ -59,11 +59,11 @@
 
 ### 页面、资源与文档维护
 
-- 修改页面功能后，只更新本次变更实际影响的产品规范、[功能与系统说明](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/feature_and_system_guide.md)、[技术手册](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/technical_manual.md)及 CHANGELOG；不要机械复制整份功能描述。
+- 修改代码后，在同一次修改中更新受影响的[设计文档](../design/README.md)和产品规范；不要机械复制整份功能描述。
 - 修改静态资源后检查 Service Worker 缓存标识，避免客户端持续使用旧资源。
 - 说明功能是否依赖 HTTPS、真实手机、特定浏览器或外部服务；不能声称已验证未实际检查的环境。
 - 参考网址仅允许 HTTP/HTTPS，并通过安全的新标签页打开。
-- 应用版本发布时才执行 VERSION、三语 CHANGELOG、Release 和缓存版本等发布步骤；纯文档整理不升级应用版本。
+- 应用版本发布时才修改版本号和 `releases.json`，做法见 [Git 分支与日常开发规则](git-branching-workflow.md)第 8 节；纯文档整理不升级应用版本。
 
 ### PDF 导出约定
 

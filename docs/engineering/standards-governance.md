@@ -150,8 +150,8 @@
 ## 6. 日常维护入口与边界
 
 - 项目侧七项规定摘要：[AI 编码行为七项基本规定](../ai-coding-behavior-standard.md)。
-- 基线审查与当前暂停点：[AI 编码行为规范基线审查与进度记录](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/engineering/ai-coding-standard-audit.md)。
-- 未完成事项索引：[pending-work.md](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/project-management/pending-work.md)。
+- 历史记录（只读，不再更新）：[AI 编码行为规范基线审查与进度记录](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/engineering/ai-coding-standard-audit.md)。
+- 历史记录（只读，不再更新）：[pending-work.md](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/project-management/pending-work.md)。
 - 共同规范库 L0：[0920 — AI 编码行为](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。
 - 共同规范库跨仓库试点：[1650 — 跨仓库实践反馈试点](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1600-STANDARD-MAINTENANCE/1650-CROSS-REPOSITORY-PRACTICE-PILOT.md)。
 - 共同规范库待办：[1610 — 开放问题与验证待办](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/1600-STANDARD-MAINTENANCE/1610-OPEN-QUESTIONS-AND-VALIDATION-BACKLOG.md)。

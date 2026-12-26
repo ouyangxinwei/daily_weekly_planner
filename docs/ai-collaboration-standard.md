@@ -4,7 +4,7 @@
 - 适用：本仓库所有参与需求分析、设计、编码、修复、重构、测试、审查、文档维护和交付的 AI / Agent / 开发者。
 - L0 权威来源：共同规范库 [AI 编码行为七项基本规定](https://github.com/ouyangxinwei/oooo_Dev_Standard/blob/main/docs/0900-AI-AGENT-DEVELOPMENT/0920-AI-CODING-BEHAVIOR-STANDARD.md)。本文件不得削弱或替代 L0。
 - 入口：[CLAUDE.md](../CLAUDE.md)。
-- 配套权威文件：[项目执行摘要](ai-coding-behavior-standard.md)、[Git 分支与日常开发规则](git-branching-workflow.md)、[Agent 工作流实施指南](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/docs/agent-workflow.md)、[工程规范治理](engineering/standards-governance.md)。
+- 配套权威文件：[项目执行摘要](ai-coding-behavior-standard.md)、[Git 分支与日常开发规则](git-branching-workflow.md)、[工程规范治理](engineering/standards-governance.md)。
 
 ## 1. 规范层级与冲突处理
 
@@ -62,6 +62,7 @@
 - 业务规则和架构边界由相应权威文档维护；代码不得悄悄创造或改变规则。
 - 发现设计缺失、冲突或范围扩大时，提出最小修订建议；未经批准不把建议写成正式规则。
 - 能由配置、数据或现有接口解决的问题，不重复建设系统代码。
+- 代码改变了行为、接口、数据或页面时，在同一次修改中更新 [设计文档](../design/README.md)；不需要更新时，在交付报告中说明。
 
 ### 4.3 任务与进度记录
 
@@ -132,7 +133,7 @@
 
 ## 7. Master Agent / Worker Agent 协作
 
-具体脚本和实验命令以 Agent 工作流实施指南为准。本节只规定通用原则。
+本节只规定通用原则。
 
 **Master Agent：**
 - 阅读仓库规则、任务、基线和依赖。
@@ -164,7 +165,7 @@
 5. 不得擅自写入生产数据库、修改 RLS / RPC / Edge Function、改变认证协议或部署后端。
 6. 模块重构遵循现有 owner、接口、生命周期和数据边界；不以“模块独立”为由建设未批准的通用框架。
 7. 手动页面操作仍是重要验收依据；自动化测试不能代替项目所有者验收。
-8. 本次规范升级不触发应用版本升级、三语 CHANGELOG、Release、Service Worker 缓存更新或 Pages 功能验收。
+8. 本次规范升级不触发应用版本升级、`releases.json`、Release、Service Worker 缓存更新或 Pages 功能验收。
 
 V2.1 的设计和实施状态只以 [V2 架构设计书](architecture/slowly-planner-v2-architecture.md) 与 [V2.1 实施任务书](implementation/slowly-planner-v2-refactoring-taskbook.md) 为准。
 
@@ -176,7 +177,7 @@ V2.1 的设计和实施状态只以 [V2 架构设计书](architecture/slowly-pla
 | ai-coding-behavior-standard.md | L0 项目执行摘要及数据安全、协作补充 |
 | 本文件 | L1 任务协作、授权、恢复、Agent 执行和交付 |
 | git-branching-workflow.md | main-only、备份分支、测试、Actions、部署和版本 |
-| agent-workflow.md | PLAN 五步实验的实现、命令、脚本约束和实验记录 |
+| design/ | 当前实现的设计：模块、数据、接口和上线记录 |
 | V2 架构设计书 / 实施任务书 | V2.1 架构目标、阶段、交付物和门禁 |
 
 共同规范库 L0 更新后，按工程规范治理文件检查适用性并维护同步记录。本文件不复制 ooooGame99 的制作人、章节、游戏设计基线、MPG 或集中开发专属规则。
