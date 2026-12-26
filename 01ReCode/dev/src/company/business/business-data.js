@@ -10,9 +10,9 @@ export const LOOKUP_MAX_AGE_MS = 60000;   // filters, pagination, selectors and 
 // Refresh buttons use 0; every write calls invalidateRecords().
 
 export const request = createRequest('business', {
-  loginRequired: () => '请先在计划工作区登录现有账号。',
-  wrongProject: () => '公司网站只能连接慢慢计划的 Supabase 项目。',
-  network: null,
+  loginRequired: () => t('loginRequired'),
+  wrongProject: () => t('wrongProject'),
+  network: () => t('networkFailed'),
   failure: errorMessage
 });
 
@@ -20,9 +20,13 @@ const cache = createRecordCache({ request });
 export const invalidateRecords = () => cache.invalidate();
 
 // Partial data is never returned: an incomplete read becomes an error the user can understand.
+// The same goes for data of an account that has signed out in the meantime.
 async function complete(reading, label = '') {
+  const { session } = state;
   try {
-    return await reading;
+    const records = await reading;
+    if (session !== state.session) throw new Error(t('loginRequired'));
+    return records;
   } catch (error) {
     if (error?.code !== 'INCOMPLETE_DATA') throw error;
     const translated = new Error(t('incompleteData') + (label ? ' (' + label + ')' : ''));

@@ -30,7 +30,7 @@ const CASHFLOW_PANEL = `
 const EDITOR_DIALOG = `
   <form id="cw-records-form" class="cw-editor-form" novalidate>
     <div class="cw-dialog-head">
-      <div><p class="cw-eyebrow" id="cw-records-editor-eyebrow"></p><h2 id="cw-records-editor-title"></h2></div><button class="close-btn" id="cw-records-editor-close" type="button" aria-label="Close">×</button></div>
+      <div><p class="cw-eyebrow" id="cw-records-editor-eyebrow"></p><h2 id="cw-records-editor-title"></h2></div><button class="close-btn" id="cw-records-editor-close" type="button">×</button></div>
     <div id="cw-records-fields" class="cw-form-grid"></div><p class="cw-form-error" id="cw-records-error" role="alert"></p>
     <div class="cw-dialog-actions"><button class="secondary" id="cw-records-cancel" type="button"></button><button class="primary" id="cw-records-save" type="submit"></button></div></form>
 `;
@@ -38,7 +38,7 @@ const EDITOR_DIALOG = `
 const FILES_DIALOG = `
   <div class="cw-editor-form">
     <div class="cw-dialog-head">
-      <div><p class="cw-eyebrow" id="cw-files-eyebrow"></p><h2 id="cw-files-title"></h2></div><button class="close-btn" id="cw-files-close" type="button" aria-label="Close">×</button></div><p class="cw-form-hint" id="cw-files-limit"></p>
+      <div><p class="cw-eyebrow" id="cw-files-eyebrow"></p><h2 id="cw-files-title"></h2></div><button class="close-btn" id="cw-files-close" type="button">×</button></div><p class="cw-form-hint" id="cw-files-limit"></p>
     <div class="cw-files-upload"><input type="file" id="cw-files-input"><button class="primary" id="cw-files-upload" type="button"></button></div>
     <div id="cw-files-feedback" class="cw-feedback" role="status" aria-live="polite"></div>
     <ul id="cw-files-list" class="cw-files-list"></ul></div>
@@ -82,6 +82,11 @@ export function showPanels() {
 
 export function feedback(message, kind) {
   showMessage(state.tab === 'cashflowTrends' ? 'cw-cashflow-feedback' : 'cw-records-feedback', message, kind);
+}
+
+export const hasError = () => $(state.tab === 'cashflowTrends' ? 'cw-cashflow-feedback' : 'cw-records-feedback').classList.contains('error');
+export function showLoaded(count) {
+  if (!hasError()) feedback(t('loaded') + ' · ' + count);
 }
 
 // ---------- Labels and filters ----------
@@ -131,7 +136,7 @@ export function renderList(actions) {
   $('cw-records-list').replaceChildren(...(records.length
     ? records.slice(filters.offset, filters.offset + PAGE_SIZE).map(record => recordCard(record, transactions, actions))
     : [emptyState(transactions, filters, actions)]));
-  if (records.length && !$('cw-records-feedback').classList.contains('error')) feedback(t('loaded') + ' · ' + records.length);
+  if (records.length) showLoaded(records.length);
   renderPagination(pages, filters, actions);
 }
 

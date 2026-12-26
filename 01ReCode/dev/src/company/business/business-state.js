@@ -6,6 +6,7 @@ export const state = {
   tab: 'customers',
   customers: [],
   projects: [],
+  session: 0,           // changes on sign-in and sign-out; replies to earlier reads are then dropped
   editing: null,        // record open in the editor, null for a new one
   lists: {
     projects: { offset: 0, query: '', status: '', due: '', customerId: '' },

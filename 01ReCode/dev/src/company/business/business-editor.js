@@ -24,7 +24,7 @@ export function mountEditor(host) {
   dialog.id = 'cw-business-editor';
   dialog.innerHTML = `
     <form id="cw-business-form" class="cw-editor-form">
-      <div class="cw-dialog-head"><div><p class="cw-eyebrow">BUSINESS RECORD</p><h2 id="cw-business-editor-title"></h2></div><button class="close-btn" id="cw-business-close" type="button" aria-label="Close">×</button></div>
+      <div class="cw-dialog-head"><div><p class="cw-eyebrow">BUSINESS RECORD</p><h2 id="cw-business-editor-title"></h2></div><button class="close-btn" id="cw-business-close" type="button">×</button></div>
       <div id="cw-business-fields" class="cw-form-grid"></div>
       <p class="cw-form-error" id="cw-business-error" role="alert"></p>
       <div class="cw-dialog-actions"><button class="secondary" id="cw-business-cancel" type="button"></button><button class="primary" id="cw-business-save" type="submit"></button></div>
@@ -60,17 +60,19 @@ const FORMS = {
 };
 
 export async function openEditor(record = null) {
+  const { tab } = state;
   try {
     await loadReferences();
   } catch (error) {
     listFeedback(error.message, true);
     return;
   }
-  const form = FORMS[state.tab];
-  if (!form) return; // the tab changed while loading
-  if (state.tab !== 'tasks' && !state.customers.length) { listFeedback(t('customerMissing')); return; }
+  if (state.tab !== tab) return; // the tab changed while loading
+  const form = FORMS[tab];
+  if (tab !== 'tasks' && !state.customers.length) { listFeedback(t('customerMissing')); return; }
   state.editing = record;
   $('cw-business-editor-title').textContent = t(record ? 'edit' : form.title);
+  $('cw-business-close').setAttribute('aria-label', t('close'));
   $('cw-business-cancel').textContent = t('cancel');
   $('cw-business-save').textContent = t('save');
   $('cw-business-error').textContent = '';
@@ -119,7 +121,7 @@ function fillTask(record, data) {
   add({ label: t('taskTitle') + ' *', id: 'cw-biz-title', value: record?.title, wide: true });
   add({
     label: t('taskProject') + ' *', id: 'cw-biz-project', type: 'select',
-    choices: [['', t('chooseCustomer')], ...state.projects.map(project => [project.id, project.title])],
+    choices: [['', t('chooseProject')], ...state.projects.map(project => [project.id, project.title])],
     value: record?.parent_record_id || state.lists.tasks.projectId || ''
   });
   add({ label: t('taskStatus'), id: 'cw-biz-status', type: 'select', choices: doneChoices(TASK_STATUSES), value: record?.status || 'todo' });

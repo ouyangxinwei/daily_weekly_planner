@@ -1,5 +1,5 @@
 // Business: the second Company part. Adds the navigation, the analysis pages, the lists and the dialogs.
-import { isCompanyWorkspace, root } from '../shared/company-context.js';
+import { isCompanyWorkspace, onAuthChange, root } from '../shared/company-context.js';
 import { parts } from '../shared/company-parts.js';
 import { contributionPage } from './analysis/contribution.js';
 import { customerHealthPage } from './analysis/customer-health.js';
@@ -12,11 +12,13 @@ import { trendsPage } from './analysis/trends.js';
 import { invalidateRecords, loadCustomerRelations, loadRecords } from './business-data.js';
 import { mountDialogs, openActivityHistory, openProjectById } from './business-dialogs.js';
 import { mountEditor, openRelatedRecord } from './business-editor.js';
-import { bindLists, createListsPanel, listPages } from './business-lists.js';
+import { bindLists, clearLists, createListsPanel, listPages } from './business-lists.js';
 import {
-  mountNav, openCustomer, refreshCurrentTab, registerPages, relabelNav,
+  mountNav, openCustomer, refreshCurrentTab, refreshPage, registerPages, relabelNav,
   showCustomerFollowups, showCustomerProjects, showProjectFollowups, showProjectTasks, switchTab
 } from './business-nav.js';
+import { state } from './business-state.js';
+import { statusText } from './business-text.js';
 
 // In the order of the navigation.
 const analysisPages = [
@@ -42,12 +44,17 @@ export function init() {
   parts.business = Object.freeze({
     refresh: refreshCurrentTab, switchTab, openCustomer, openProject: openProjectById, openRelatedRecord, openActivityHistory,
     showCustomerProjects, showCustomerFollowups, showProjectFollowups, showProjectTasks,
-    loadCustomerRelations, loadRecords, invalidateRelations: invalidateRecords
+    loadCustomerRelations, loadRecords, invalidateRelations: invalidateRecords, statusText
   });
   window.addEventListener('planner-language-change', relabelNav);
-  window.addEventListener('planner-auth-change', () => {
+  // Nothing of the previous account may stay visible.
+  onAuthChange(() => {
+    state.session++;
+    Object.assign(state, { customers: [], projects: [] });
     invalidateRecords();
-    if (isCompanyWorkspace()) refreshCurrentTab();
+    analysisPages.forEach(page => page.clear());
+    clearLists();
+    if (isCompanyWorkspace()) refreshPage(); // the customers and records parts do the same for theirs
   });
   switchTab('customers');
 }

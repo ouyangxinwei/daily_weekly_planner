@@ -1,7 +1,7 @@
 // Texts of the records part in Chinese, English and Japanese. Missing texts fall back to Chinese.
 import { locale } from '../shared/company-dom.js';
 
-const WORDS = {
+export const WORDS = {
   zh: {
     transactions: '交易收支',
     documents: '业务文档',

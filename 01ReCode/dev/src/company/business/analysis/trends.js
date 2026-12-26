@@ -46,6 +46,7 @@ function showPeriod() {
 
 function render(data) {
   const { metrics, periods, currentPeriod } = getBusinessTrendReport(data, period, getLocalDateKey());
+  $('cw-trends-period').setAttribute('aria-label', t('trendsPeriod'));
   $('cw-trends-range').textContent = t('trendsCurrent') + ': ' + dateText(currentPeriod.start) + ' – ' + dateText(currentPeriod.end);
   fill('cw-trends-kpis', metrics.map(({ key, current, change }) => {
     const card = el('article', 'cw-trends-kpi');
@@ -69,7 +70,7 @@ export const trendsPage = createPage({
       <div><h3 id="cw-trends-title"></h3><p id="cw-trends-subtitle"></p></div><button class="secondary" id="cw-trends-refresh" type="button"></button></header>
     <div id="cw-trends-feedback" class="cw-feedback" role="status" aria-live="polite"></div>
     <div class="cw-trends-controls">
-      <div class="cw-trends-period" role="group" aria-label="Trend period"><button type="button" id="cw-trends-week" class="secondary"></button><button type="button" id="cw-trends-month" class="secondary"></button></div><p id="cw-trends-range" class="cw-trends-range"></p></div>
+      <div class="cw-trends-period" id="cw-trends-period" role="group"><button type="button" id="cw-trends-week" class="secondary"></button><button type="button" id="cw-trends-month" class="secondary"></button></div><p id="cw-trends-range" class="cw-trends-range"></p></div>
     <section id="cw-trends-kpis" class="cw-trends-kpis"></section>
     <section class="cw-trends-section"><h4 id="cw-trends-review-title"></h4>
       <div id="cw-trends-review" class="cw-trends-review"></div></section>

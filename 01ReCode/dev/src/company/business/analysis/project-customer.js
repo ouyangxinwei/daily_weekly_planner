@@ -24,7 +24,7 @@ function projectRow({ project, customer, progress, taskCompleted, taskTotal }) {
 function customerRow({ customer, projectCount, activeProjectCount, followupCount }) {
   const row = button('', 'cw-pc-customer', () => openCustomer(customer.id));
   row.append(el('strong', '', customer.title || '—'), el('span', '', [
-    t('pcCustomersWithProjects') + ': ' + projectCount,
+    t('project') + ': ' + projectCount,
     t('activeProjects') + ': ' + activeProjectCount,
     t('relatedFollowupCount') + ': ' + followupCount
   ].join(' · ')));

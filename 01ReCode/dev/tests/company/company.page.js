@@ -1,6 +1,10 @@
 import { openApp, until, wait } from '../shared/app.js';
 import { check, contains, equal, noErrors } from '../shared/check.js';
 import { day } from '../shared/data.js';
+import { tests as analysisTests } from './company-analysis.page.js';
+import { tests as listTests } from './company-lists.page.js';
+import { tests as recordTests } from './company-records.page.js';
+import { tests as sessionTests } from './company-session.page.js';
 
 const CUSTOMERS = '/customers?';
 
@@ -73,5 +77,6 @@ export const tests = {
     await wait(150);
     check(!app.text('#cw-records-list').includes('X-ONE'), 'the list is empty', app.text('#cw-records-list'));
     noErrors(app);
-  }
+  },
+  ...listTests, ...recordTests, ...analysisTests, ...sessionTests
 };

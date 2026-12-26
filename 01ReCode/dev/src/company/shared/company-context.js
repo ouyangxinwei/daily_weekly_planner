@@ -8,8 +8,11 @@ export const auth = () => context.auth?.getAuth?.() ?? null;
 export const isCompanyWorkspace = () => context.workspace?.current?.() === 'company';
 export const reportError = (error, action) => context.reportError(error, action);
 
-// Translation of a Chinese UI string; the original text when no translation is available.
-export const translate = text => context.i18n?.t?.(text) || text;
+// Calls `handler` after every sign-in and sign-out. The two have separate events.
+export function onAuthChange(handler) {
+  window.addEventListener('planner-cloud-authenticated', handler);
+  window.addEventListener('planner-auth-change', handler);
+}
 
 // Codes that describe the user's input or account state. They are shown but not reported.
 const USER_STATE_CODES = new Set([

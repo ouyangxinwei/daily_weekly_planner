@@ -30,6 +30,7 @@ export function openAttachments(record) {
   state.attachmentsFor = record;
   $('cw-files-eyebrow').textContent = 'ATTACHMENTS';
   $('cw-files-title').textContent = t('attachmentsTitle') + ' · ' + record.title;
+  $('cw-files-close').setAttribute('aria-label', t('close'));
   $('cw-files-limit').textContent = t('attachmentLimit');
   $('cw-files-upload').textContent = t('upload');
   $('cw-files-input').setAttribute('aria-label', t('upload'));

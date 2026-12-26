@@ -1,9 +1,9 @@
 // Read-only dialogs: project details with related records, and the activity history of any record.
 import { $, button, dateLocale, dateText, el, showMessage } from '../shared/company-dom.js';
-import { loadActivityHistory, loadProjectRelations } from './business-data.js';
+import { loadActivityHistory, loadProjectRelations, loadReferences } from './business-data.js';
 import { openRelatedRecord } from './business-editor.js';
 import { listFeedback, openCustomer, showCustomerProjects, showProjectFollowups, showProjectTasks } from './business-nav.js';
-import { customerName, dataOf, findProject, projectProgress } from './business-state.js';
+import { customerName, dataOf, findCustomer, findProject, projectProgress } from './business-state.js';
 import { fieldName, statusText, t } from './business-text.js';
 
 const RELATED_LIMIT = 6;
@@ -11,7 +11,7 @@ const RELATED_LIMIT = 6;
 const DETAILS_DIALOG = `
   <div class="cw-editor-form">
     <div class="cw-dialog-head">
-      <div><p class="cw-eyebrow">PROJECT DETAILS</p><h2 id="cw-project-details-title"></h2></div><button class="close-btn" id="cw-project-details-close" type="button" aria-label="Close">×</button></div>
+      <div><p class="cw-eyebrow">PROJECT DETAILS</p><h2 id="cw-project-details-title"></h2></div><button class="close-btn" id="cw-project-details-close" type="button">×</button></div>
     <div class="cw-project-detail-progress">
       <div class="cw-project-progress-label"><span id="cw-project-details-progress-label"></span><strong id="cw-project-details-progress-value"></strong></div>
       <div class="cw-project-progress-track">
@@ -33,7 +33,7 @@ const DETAILS_DIALOG = `
 const HISTORY_DIALOG = `
   <div class="cw-editor-form">
     <div class="cw-dialog-head">
-      <div><p class="cw-eyebrow">BUSINESS HISTORY</p><h2 id="cw-status-history-title"></h2></div><button class="close-btn" id="cw-status-history-close" type="button" aria-label="Close">×</button></div><p id="cw-status-history-feedback" class="cw-feedback" role="status" aria-live="polite"></p>
+      <div><p class="cw-eyebrow">BUSINESS HISTORY</p><h2 id="cw-status-history-title"></h2></div><button class="close-btn" id="cw-status-history-close" type="button">×</button></div><p id="cw-status-history-feedback" class="cw-feedback" role="status" aria-live="polite"></p>
     <ol id="cw-status-history-list" class="cw-status-history-list"></ol><p id="cw-status-history-note" class="cw-form-hint"></p>
     <div class="cw-dialog-actions"><button class="primary" id="cw-status-history-done" type="button"></button></div></div>
 `;
@@ -65,7 +65,9 @@ export function mountDialogs(host) {
 }
 
 // ---------- Project details ----------
-export function openProjectById(id) {
+export async function openProjectById(id) {
+  // The names may not have been read yet. After a failure the dialog shows what is known.
+  if (!findCustomer(findProject(id)?.parent_record_id)) await loadReferences().catch(() => {});
   const project = findProject(id);
   if (project) { openProjectDetails(project); return; }
   showCustomerProjects('');
@@ -91,6 +93,7 @@ export function openProjectDetails(project) {
     setText(name + '-label', t(label));
     setText(name, text || '—');
   }
+  $('cw-project-details-close').setAttribute('aria-label', t('close'));
   setText('edit', t('edit'));
   setText('close-action', t('close'));
   setText('tasks', t('manageTasks'));
@@ -154,6 +157,7 @@ export async function openActivityHistory(record) {
   const feedback = (message, kind) => showMessage('cw-status-history-feedback', message, kind);
   $('cw-status-history-title').textContent = t('statusHistoryTitle') + ' · ' + (record.title || '');
   $('cw-status-history-note').textContent = t('activityHistoryNote');
+  $('cw-status-history-close').setAttribute('aria-label', t('close'));
   $('cw-status-history-done').textContent = t('close');
   feedback(t('activityHistoryLoading'));
   list.replaceChildren();

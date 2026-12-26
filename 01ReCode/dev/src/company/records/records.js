@@ -1,4 +1,5 @@
 // Records: the third Company part. Transactions, documents, attachments and cashflow.
+import { isCompanyWorkspace, onAuthChange } from '../shared/company-context.js';
 import { $ } from '../shared/company-dom.js';
 import { parts } from '../shared/company-parts.js';
 import { FILE_MAX_BYTES, groupFilesByParent, sortByBusinessDate } from '../rules/company-records-rules.js';
@@ -8,15 +9,17 @@ import { closeEditor, openEditor, readForm } from './records-editor.js';
 import { initFiles, openAttachments } from './records-files.js';
 import { clearRecords, currentFilters, filesOf, isTransactions, state, TABS } from './records-state.js';
 import { t } from './records-text.js';
-import { clearList, feedback, mountRecords, renderList, showPanels, updateListLabels, updateTabLabels } from './records-view.js';
+import { clearList, feedback, hasError, mountRecords, renderList, showLoaded, showPanels, updateListLabels, updateTabLabels } from './records-view.js';
 
 const recordPath = record => '/records/' + encodeURIComponent(record.id);
 const byTitle = (a, b) => String(a.title).localeCompare(String(b.title));
 const listActions = { edit: openEditor, remove: removeRecord, attachments: openAttachments };
 
 function render() {
-  if (state.tab === 'cashflowTrends') renderCashflow();
-  else if (state.tab) renderList(listActions);
+  if (state.tab === 'cashflowTrends') {
+    renderCashflow();
+    showLoaded(state.cashflowTransactions.length);
+  } else if (state.tab) renderList(listActions);
 }
 
 // ---------- Loading ----------
@@ -32,8 +35,8 @@ async function loadCashflow() {
   if (session !== state.session) return;
   state.cashflowTransactions = transactions;
   if (state.tab !== 'cashflowTrends') return;
-  renderCashflow();
-  feedback(t('loaded') + ' · ' + state.cashflowTransactions.length);
+  feedback('');
+  render();
 }
 
 async function loadList(tab) {
@@ -52,16 +55,21 @@ async function loadList(tab) {
   if (state.tab === tab) render();
 }
 
+// Returns the reason when the records could not be read.
 async function load() {
-  if (!state.tab) return;
-  if (state.busy) { state.reloadPending = true; return; }
+  if (!state.tab) return '';
+  if (state.busy) { state.reloadPending = true; return ''; }
   const { tab, session } = state;
   setLoading(true);
   feedback(t('loading'));
   try {
     await (tab === 'cashflowTrends' ? loadCashflow() : loadList(tab));
+    return '';
   } catch (error) {
-    if (session === state.session) feedback(error.message || t('failed'), 'error');
+    if (session !== state.session) return '';
+    const reason = error.message || t('failed');
+    feedback(reason, 'error');
+    return reason;
   } finally {
     setLoading(false);
     if (session !== state.session) feedback('');
@@ -74,6 +82,13 @@ async function load() {
 }
 
 // ---------- Saving and deleting ----------
+// After a change: its result and, when the records could not be read again, the reason.
+async function reloadAfter(doneKey) {
+  parts.business?.invalidateRelations();
+  const failed = await load();
+  feedback([t(doneKey), failed].filter(Boolean).join(' '), failed ? 'error' : 'success');
+}
+
 async function saveEditor(event) {
   event.preventDefault();
   const message = $('cw-records-error'), saveButton = $('cw-records-save');
@@ -88,9 +103,7 @@ async function saveEditor(event) {
       await request('/records', 'POST', payload);
     }
     closeEditor();
-    parts.business?.invalidateRelations();
-    await load();
-    feedback(t('saved'), 'success');
+    await reloadAfter('saved');
   } catch (error) {
     message.textContent = error.message || t('failed');
   } finally {
@@ -103,9 +116,7 @@ async function removeRecord(record) {
   if (!window.confirm(t(isTransactions() ? 'confirmDeleteTransaction' : 'confirmDeleteDocument') + '\n' + record.title)) return;
   try {
     await request(recordPath(record), 'DELETE');
-    parts.business?.invalidateRelations();
-    await load();
-    feedback(t('deleted'), 'success');
+    await reloadAfter('deleted');
   } catch (error) {
     feedback(error.code === 'RECORD_IN_USE_OR_INVALID_RELATION' ? t('hasAttachments') : error.message || t('failed'), 'error');
   }
@@ -136,11 +147,17 @@ function bindEvents() {
   on('cw-records-editor', 'click', event => { if (event.target.id === 'cw-records-editor') closeEditor(); }); // backdrop
 
   window.addEventListener('company-business-tab-change', event => showTab(event.detail?.tab));
-  window.addEventListener('planner-language-change', () => { updateTabLabels(); render(); });
-  window.addEventListener('planner-auth-change', () => {
+  window.addEventListener('planner-language-change', () => {
+    updateTabLabels();
+    if (state.tab && hasError()) load(); // shows the message again
+    else render();
+  });
+  onAuthChange(() => {
     clearRecords();
     clearList();
     clearCashflow();
+    if (state.tab) updateListLabels(); // its filters name customers
+    if (isCompanyWorkspace()) load();
   });
 }
 

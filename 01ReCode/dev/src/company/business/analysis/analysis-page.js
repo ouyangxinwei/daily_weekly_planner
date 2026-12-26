@@ -23,7 +23,7 @@ export async function loadSets(types, maxAgeMs) {
 // Creates a page for the navigation.
 //   prefix    id prefix of the page elements; `<prefix>-refresh` and `<prefix>-feedback` must exist
 //   labels    { id suffix: text key or function }
-//   contents  id suffixes emptied after a failure
+//   contents  id suffixes emptied after a failure and by clear()
 //   loading / failed   text keys
 //   load(maxAgeMs)     reads the data
 //   render(data)       fills the page; also called again when the language changes
@@ -77,14 +77,21 @@ export function createPage({ tab, label = tab, panelId, panelClass, prefix, mark
     },
     open: () => { reload(); },
     refresh: () => reload(),
-    relabel: rerender
+    relabel: () => { if (data) rerender(); else reload(); }, // without data: shows the message again
+    clear() {
+      latest++;
+      data = null;
+      contents.forEach(suffix => node(suffix).replaceChildren());
+      showMessage(prefix + '-feedback');
+      node('refresh').disabled = false;
+    }
   };
 }
 
 // ---------- Building blocks ----------
 export const upperFirst = text => text[0].toUpperCase() + text.slice(1);
 
-export const RECORD_TYPE_LABELS = { customer: 'customer', project: 'project', task: 'task', follow_up: 'followup' };
+export const RECORD_TYPE_LABELS = { customer: 'customerRecord', project: 'project', task: 'task', follow_up: 'followup' };
 
 export function openRecord(type, record) {
   if (type === 'customer') openCustomer(record.id);

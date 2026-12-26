@@ -32,6 +32,7 @@ export function openEditor(record = null) {
   state.editing = record;
   $('cw-records-editor-eyebrow').textContent = transactions ? 'TRANSACTION' : 'BUSINESS DOCUMENT';
   $('cw-records-editor-title').textContent = t((record ? 'edit' : 'new') + (transactions ? 'Transaction' : 'Document'));
+  $('cw-records-editor-close').setAttribute('aria-label', t('close'));
   $('cw-records-cancel').textContent = t('cancel');
   $('cw-records-save').textContent = t('save');
   $('cw-records-error').textContent = '';

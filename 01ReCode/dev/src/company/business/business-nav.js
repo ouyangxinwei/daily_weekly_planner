@@ -20,7 +20,7 @@ export function registerPages(list) {
 export function mountNav(before) {
   const nav = el('nav', 'cw-business-nav');
   nav.id = 'cw-business-nav';
-  nav.setAttribute('aria-label', 'Company sections');
+  nav.setAttribute('aria-label', t('sections'));
   for (const page of pages.values()) {
     const tab = button(t(page.label), 'cw-business-tab', () => { switchTab(page.tab); page.onClick?.(); });
     tab.dataset.tab = page.tab;
@@ -39,12 +39,12 @@ export function switchTab(tab) {
   page?.open?.();
 }
 
-export function refreshCurrentTab() {
-  const page = pages.get(state.tab);
-  return page ? page.refresh?.() : parts.records?.reload();
-}
+// Only the pages of this part; refreshCurrentTab() includes the tabs of the records part.
+export const refreshPage = () => pages.get(state.tab)?.refresh?.();
+export const refreshCurrentTab = () => (pages.has(state.tab) ? refreshPage() : parts.records?.reload());
 
 export function relabelNav() {
+  $('cw-business-nav').setAttribute('aria-label', t('sections'));
   $('cw-business-nav').querySelectorAll('button').forEach(item => {
     const page = pages.get(item.dataset.tab);
     if (page) item.textContent = t(page.label);

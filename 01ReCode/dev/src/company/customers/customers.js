@@ -1,88 +1,109 @@
 // Customers: the first Company part. Loads, filters and edits customer records.
 import { createRequest } from '../shared/company-api.js';
-import { auth, isCompanyWorkspace, root, translate } from '../shared/company-context.js';
+import { auth, isCompanyWorkspace, onAuthChange, root } from '../shared/company-context.js';
 import { $ } from '../shared/company-dom.js';
 import { parts } from '../shared/company-parts.js';
-import { apiMessage } from './customers-text.js';
-import { clearCustomers, mountShell, readForm, renderCustomers, setFeedback, setSessionMessage, showEditor } from './customers-view.js';
+import { errorKey, t } from './customers-text.js';
+import { clearCustomers, mountShell, readForm, renderCustomers, setFeedback, setSessionMessage, showEditor, updateLabels } from './customers-view.js';
 
 const PAGE_SIZE = 20;
 const state = {
-  verifiedFor: '', items: [], total: 0, offset: 0, query: '', businessType: '', status: '',
-  editing: null, busy: false, reloadPending: false, relationSummaries: {}
+  verifiedFor: '', loaded: false, items: [], total: 0, offset: 0, query: '', businessType: '', status: '',
+  editing: null, busy: false, reloadPending: false, relationSummaries: {},
+  session: 0              // changes on sign-in and sign-out; replies to earlier reads are then dropped
 };
 
 const request = createRequest('website', {
-  loginRequired: () => '请先在计划工作区登录现有账号，再进入个人公司网站。',
-  wrongProject: () => '个人公司网站固定使用慢慢计划的 Supabase 项目。请恢复正确的项目 URL 后重新登录。',
-  network: () => '无法连接公司网站服务，请检查网络后重试。',
-  failure: apiMessage
+  loginRequired: () => 'loginRequired',
+  wrongProject: () => 'wrongProject',
+  network: () => 'networkFailed',
+  failure: code => code
 });
 const customerPath = id => '/customers/' + encodeURIComponent(id);
 const loadRelations = customers => parts.business?.loadCustomerRelations(customers) ?? {};
+const showText = (key, kind) => setFeedback(() => t(key), kind);
+const showError = error => showText(errorKey(error), 'error');
 
 // ---------- Loading ----------
-const render = () => renderCustomers(state, PAGE_SIZE, { edit: openEditor, remove: deleteCustomer, page: changePage });
+function render() {
+  if (state.loaded) renderCustomers(state, PAGE_SIZE, { edit: openEditor, remove: deleteCustomer, page: changePage });
+}
 
 async function verifySession() {
   const account = auth();
   if (!account) {
     state.verifiedFor = '';
-    setSessionMessage('请先在计划工作区使用现有账号登录，再进入个人公司网站。', 'warning');
-    setFeedback('公司网站使用慢慢计划现有账号，不需要重新注册。');
-    clearCustomers();
+    setSessionMessage(() => t('loginRequired'), 'warning');
+    showText('accountHint');
     return false;
   }
   if (state.verifiedFor === account.username) return true;
-  setSessionMessage('正在验证当前账号…');
-  setFeedback('');
+  setSessionMessage(() => t('verifying'));
+  setFeedback(() => '');
   try {
     const result = await request('/auth/verify', 'POST', {});
-    if (!result?.authenticated) throw new Error('账号验证失败，请重新登录。');
+    if (!result?.authenticated) throw new Error('verifyFailed');
     state.verifiedFor = account.username;
-    setSessionMessage(translate('已连接公司业务数据库') + ' · ' + account.username, 'success');
+    setSessionMessage(() => t('connected') + ' · ' + account.username, 'success');
     return true;
   } catch (error) {
     state.verifiedFor = '';
-    setSessionMessage(error.message || '账号验证失败。', 'warning');
+    setSessionMessage(() => t(errorKey(error)), 'warning');
     return false;
   }
 }
 
 // A filter or page change while loading is remembered and read right afterwards.
+// Returns the text key of the reason when the customers could not be read.
 async function loadCustomers() {
-  if (state.busy) { state.reloadPending = true; return; }
+  if (state.busy) { state.reloadPending = true; return ''; }
+  let failed = '';
   state.busy = true;
   $('cw-refresh').disabled = true;
   try {
     do {
       state.reloadPending = false;
-      await readCustomers();
+      failed = await readCustomers();
     } while (state.reloadPending);
   } finally {
     state.busy = false;
     $('cw-refresh').disabled = false;
   }
+  return failed;
 }
 
 async function readCustomers() {
-  if (!await verifySession()) return;
-  setFeedback('正在读取客户资料…');
+  const { session } = state;
+  const outdated = () => state.reloadPending || session !== state.session; // other filters or another account
+  if (!await verifySession()) return '';
+  showText('loading');
   try {
     const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(state.offset) });
     if (state.query) params.set('q', state.query);
     if (state.businessType) params.set('business_type', state.businessType);
     if (state.status) params.set('status', state.status);
     const result = await request('/customers?' + params.toString());
-    if (state.reloadPending) return; // the filters have changed: this list is out of date
-    state.items = Array.isArray(result?.items) ? result.items : [];
-    state.total = Number(result?.total || 0);
-    state.relationSummaries = await loadRelations(state.items);
-    setFeedback(state.total ? '客户资料已加载。' : '');
+    const items = Array.isArray(result?.items) ? result.items : [];
+    if (outdated()) return '';
+    const relationSummaries = await loadRelations(items);
+    if (outdated()) return '';
+    Object.assign(state, { loaded: true, items, total: Number(result?.total || 0), relationSummaries });
+    if (state.total) showText('loaded');
+    else setFeedback(() => '');
     render();
+    return '';
   } catch (error) {
-    setFeedback(error.message || '读取客户资料失败。', 'error');
+    if (outdated()) return '';
+    showError(error);
+    return errorKey(error);
   }
+}
+
+// After a change: its result and, when the list could not be read again, the reason.
+async function reloadAfter(doneKey) {
+  parts.business?.invalidateRelations();
+  const failed = await loadCustomers();
+  setFeedback(() => [doneKey, failed].filter(Boolean).map(t).join(' '), failed ? 'error' : 'success');
 }
 
 function changePage(step) {
@@ -123,44 +144,41 @@ async function saveCustomer(event) {
       $('cw-search').value = '';
     }
     closeEditor();
-    parts.business?.invalidateRelations();
-    await loadCustomers();
-    setFeedback(updating ? '客户资料已更新。' : '客户已新增。', 'success');
+    await reloadAfter(updating ? 'updated' : 'added');
   } catch (error) {
-    $('cw-form-error').textContent = error.message || '保存失败，请稍后重试。';
+    $('cw-form-error').textContent = t(errorKey(error));
   } finally {
     saveButton.disabled = false;
   }
 }
 
 async function deleteCustomer(customer) {
-  if (!window.confirm(translate('确定删除客户吗？此操作无法撤销。') + '\n' + customer.title)) return;
+  if (!window.confirm(t('confirmDelete') + '\n' + customer.title)) return;
   try {
     await request(customerPath(customer.id), 'DELETE');
-    parts.business?.invalidateRelations();
     if (state.items.length === 1 && state.offset > 0) state.offset = Math.max(0, state.offset - PAGE_SIZE);
-    await loadCustomers();
-    setFeedback('客户已删除。', 'success');
+    await reloadAfter('deleted');
   } catch (error) {
-    setFeedback(error.message || '删除失败，请稍后重试。', 'error');
+    showError(error);
   }
 }
 
 // ---------- Used by the other Company parts ----------
 async function focusCustomer(id) {
+  const { session } = state;
   try {
     const customer = await request(customerPath(id));
-    if (!customer?.id) throw new Error('Customer not found');
+    if (!customer?.id) throw new Error('RECORD_NOT_FOUND');
+    const relationSummaries = await loadRelations([customer]);
+    if (session !== state.session) return;
     resetFilters();
-    state.items = [customer];
-    state.total = 1;
-    state.relationSummaries = await loadRelations([customer]);
+    Object.assign(state, { loaded: true, items: [customer], total: 1, relationSummaries });
     render();
-    setFeedback('');
+    setFeedback(() => '');
     requestAnimationFrame(() => root().querySelector('[data-customer-id="' + CSS.escape(String(id)) + '"]')
       ?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
   } catch (error) {
-    setFeedback(error.message || '读取客户资料失败。', 'error');
+    showError(error);
   }
 }
 
@@ -188,20 +206,24 @@ function bindEvents() {
   onFilter('cw-status-filter', 'change', () => { state.status = $('cw-status-filter').value; });
   $('cw-editor-form').addEventListener('submit', saveCustomer);
 
-  window.addEventListener('planner-auth-change', () => {
-    state.verifiedFor = '';
+  // Nothing of the previous account may stay visible.
+  onAuthChange(() => {
+    state.session++;
+    Object.assign(state, { verifiedFor: '', loaded: false, items: [], total: 0, offset: 0, relationSummaries: {} });
+    clearCustomers();
     if (isCompanyWorkspace()) loadCustomers();
-    else if (!auth()) setSessionMessage('请先在计划工作区登录。', 'warning');
+    else if (!auth()) setSessionMessage(() => t('loginRequired'), 'warning');
   });
-  window.addEventListener('planner-language-change', () => { if (isCompanyWorkspace()) render(); });
+  window.addEventListener('planner-language-change', () => { updateLabels(); render(); });
 }
 
 export function init() {
   mountShell();
+  updateLabels();
   bindEvents();
   parts.customers = Object.freeze({ version: '1.0.0', refresh: loadCustomers, focusCustomer, showAllCustomers });
   if (isCompanyWorkspace()) loadCustomers();
-  else setSessionMessage('选择「个人公司网站」工作区即可开始管理客户。');
+  else setSessionMessage(() => t('chooseWorkspace'));
 }
 
 // Called when the company workspace is entered again.

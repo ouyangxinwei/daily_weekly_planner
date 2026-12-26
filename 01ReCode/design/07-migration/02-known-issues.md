@@ -58,7 +58,7 @@
 | 切回中文后，一部分文字仍是外文（C10） | [多语言](../03-platform/03-shared-services.md) |
 | 用户填写的项目名称等被自动翻译 | [Project Hub](../04-modules/11-project-hub.md) |
 | 执行操作时不能关闭 | [Agent](../04-modules/10-agent.md) |
-| 退出后业务记录仍留在页面中 | [Company](../04-modules/02-company.md) |
+| 退出后业务内容仍留在页面中、登录后不刷新、用户内容被自动翻译等（测试发现） | [Company](../04-modules/02-company.md) |
 | 确认删除时标题被改写、每分钟刷新列表等 5 项 | [Planner](../04-modules/01-planner.md) |
 
 ## 2. 未修复：可能丢失或弄错数据

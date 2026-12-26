@@ -119,19 +119,20 @@ let pendingMaxAge = null; // a load asked for while another one was running
 export async function loadList(maxAgeMs = LOOKUP_MAX_AGE_MS) {
   if (!isListTab()) return;
   if (busy) { pendingMaxAge = Math.min(maxAgeMs, pendingMaxAge ?? maxAgeMs); return; }
-  const tab = state.tab;
+  const { tab, session } = state;
+  const outdated = () => state.tab !== tab || state.session !== session;
   busy = true;
   listFeedback(t('loading'));
   try {
     await loadReferences(maxAgeMs);
-    if (state.tab === tab) updateToolbar();
+    if (!outdated()) updateToolbar();
     const { records, total } = await fetchPage(tab, maxAgeMs);
+    if (outdated()) return;
     if (tab === 'projects') rememberProjects(records);
-    if (state.tab !== tab) return;
     listFeedback(total ? t('loaded') + ' · ' + total : '');
     renderList(records, total);
   } catch (error) {
-    if (state.tab === tab) listFeedback(error.message || t('failed'), true);
+    if (!outdated()) listFeedback(error.message || t('failed'), true);
   } finally {
     busy = false;
     if (pendingMaxAge !== null) {
@@ -142,6 +143,15 @@ export async function loadList(maxAgeMs = LOOKUP_MAX_AGE_MS) {
   }
 }
 
+export function clearLists() {
+  $('cw-business-list').replaceChildren();
+  $('cw-business-pagination').replaceChildren();
+  listFeedback();
+  if (isListTab()) updateToolbar(); // its filters name customers and projects
+}
+
+const lastOffset = total => Math.max(0, Math.ceil(total / PAGE_SIZE) - 1) * PAGE_SIZE;
+
 // Without extra filters the API returns one page. The filters it does not know (relations, dates)
 // need the complete set, which is then filtered and paged here.
 async function fetchPage(tab, maxAgeMs) {
@@ -151,13 +161,17 @@ async function fetchPage(tab, maxAgeMs) {
     if (filters.query) params.set('q', filters.query);
     if (filters.status) params.set('status', filters.status);
     const result = await request('/records?' + params.toString());
-    return { records: Array.isArray(result?.items) ? result.items : [], total: Number(result?.total || 0) };
+    const total = Number(result?.total || 0);
+    if (filters.offset > lastOffset(total)) { // the last record of the last page has been deleted
+      filters.offset = lastOffset(total);
+      return fetchPage(tab, maxAgeMs);
+    }
+    return { records: Array.isArray(result?.items) ? result.items : [], total };
   }
   // Tasks are always read in full, so changing a task filter needs no new request.
   const all = await loadRecords(type, maxAgeMs, tab === 'tasks' ? {} : { q: filters.query, status: filters.status });
   const matches = all.filter(record => MATCHES[tab](record, filters, getLocalDateKey()));
-  const lastPage = Math.max(0, Math.ceil(matches.length / PAGE_SIZE) - 1);
-  filters.offset = Math.min(filters.offset, lastPage * PAGE_SIZE);
+  filters.offset = Math.min(filters.offset, lastOffset(matches.length));
   return { records: matches.slice(filters.offset, filters.offset + PAGE_SIZE), total: matches.length };
 }
 
@@ -187,11 +201,11 @@ function renderList(records, total) {
 
 function emptyState(list) {
   const { offset, ...criteria } = filtersOf();
-  const filtered = state.tab === 'tasks' && Object.values(criteria).some(Boolean);
+  const filtered = Object.values(criteria).some(Boolean);
   const empty = el('div', 'cw-empty');
   empty.append(
     el('div', 'cw-empty-icon', '◇'),
-    el('h3', '', t(filtered ? 'noMatchingTasks' : list.empty)),
+    el('h3', '', t(filtered ? 'noMatches' : list.empty)),
     el('p', '', t(list.hint)),
     button('＋ ' + t(list.add), 'primary', () => openEditor())
   );

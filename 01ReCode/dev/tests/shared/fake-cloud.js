@@ -28,7 +28,7 @@ function normalAnswer(url, method, records) {
 export function createCloud() {
   const rules = [];
   const cloud = {
-    requests: [], // { method, url, body }
+    requests: [], // { method, url, body }; JSON bodies are parsed, files stay as they are
     records: companyRecords(),
     // Answers requests whose address contains `part`. `answer` may return nothing to get the normal answer.
     // The newest rule is asked first.
@@ -51,7 +51,7 @@ export function createCloud() {
     find: (part, method) => cloud.requests.filter(request => request.url.includes(part) && (!method || request.method === method)),
     async fetch(url, options = {}) {
       const method = options.method || 'GET';
-      const request = { method, url, body: options.body ? JSON.parse(options.body) : null };
+      const request = { method, url, body: typeof options.body === 'string' ? JSON.parse(options.body) : options.body ?? null };
       cloud.requests.push(request);
       for (const rule of rules) {
         const answer = url.includes(rule.part) ? await rule.answer(request) : undefined;

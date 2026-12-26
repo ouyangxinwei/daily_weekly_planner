@@ -8,9 +8,8 @@ const API_URL = functionUrl('company-api');
 
 // Creates request(path, method, body) for one part.
 //   part      prefix of the reported action, e.g. 'website' -> 'website-get'
-//   messages  functions returning the text for the current language:
-//             loginRequired(), wrongProject(), network() (null keeps the browser's own error),
-//             failure(code, status)
+//   messages  functions returning the message of the error:
+//             loginRequired(), wrongProject(), network(), failure(code, status)
 export function createRequest(part, messages) {
   return async function request(path, method = 'GET', body) {
     const account = auth();
@@ -28,7 +27,7 @@ export function createRequest(part, messages) {
       response = await fetch(API_URL + path, options);
     } catch (error) {
       reportError(error, action);
-      throw messages.network ? new Error(messages.network()) : error;
+      throw new Error(messages.network());
     }
     let payload = null;
     try { payload = await response.json(); } catch { /* handled below through the status */ }

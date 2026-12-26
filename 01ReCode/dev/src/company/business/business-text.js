@@ -1,7 +1,7 @@
 // Texts of the business part in Chinese, English and Japanese. Missing texts fall back to Chinese.
 import { locale } from '../shared/company-dom.js';
 
-const WORDS = {
+export const WORDS = {
   zh: {
     customerHealth: '客户关系健康',
     customerHealthTitle: '客户关系健康度与跟进机会',
@@ -234,7 +234,7 @@ const WORDS = {
     dueToday: '今日到期',
     dueNext7Days: '未来 7 天',
     noDueDate: '无截止日期',
-    noMatchingTasks: '没有符合当前筛选条件的任务',
+    noMatches: '没有符合当前筛选条件的记录',
     searchFollowup: '搜索跟进内容',
     allStatus: '全部状态',
     customer: '所属客户',
@@ -284,7 +284,7 @@ const WORDS = {
     loading: '正在加载…',
     loaded: '已加载',
     failed: '操作失败，请稍后重试。',
-    relationError: '该项目仍有关联的任务或跟进记录，请先调整或删除相关记录。',
+    relationError: '该记录仍有关联的任务、跟进、交易、文档或附件，请先调整或删除。',
     required: '请填写必填项目并选择客户。',
     customerMissing: '请先创建客户，再创建项目或跟进记录。',
     refresh: '刷新',
@@ -329,6 +329,14 @@ const WORDS = {
     loadingRelations: '正在读取关联信息…',
     relationLoadFailed: '关联信息暂时无法读取。',
     rateLimited: '请求过于频繁，请等待约 1 分钟后再刷新。',
+    chooseProject: '选择项目',
+    customerRecord: '客户',
+    sections: '公司功能',
+    trendsPeriod: '统计周期',
+    loginRequired: '请先在计划工作区登录现有账号。',
+    wrongProject: '公司网站只能连接慢慢计划的 Supabase 项目。',
+    authFailed: '账号验证失败，请重新登录。',
+    networkFailed: '无法连接公司网站服务，请检查网络后重试。',
     search: '搜索'
   },
   en: {
@@ -563,7 +571,7 @@ const WORDS = {
     dueToday: 'Due today',
     dueNext7Days: 'Next 7 days',
     noDueDate: 'No due date',
-    noMatchingTasks: 'No tasks match the current filters',
+    noMatches: 'No records match the current filters',
     searchFollowup: 'Search follow-up',
     allStatus: 'All statuses',
     customer: 'Customer',
@@ -613,7 +621,7 @@ const WORDS = {
     loading: 'Loading…',
     loaded: 'Loaded',
     failed: 'Operation failed. Please try again.',
-    relationError: 'This project still has linked tasks or follow-ups. Reassign or delete them first.',
+    relationError: 'This record still has linked tasks, follow-ups, transactions, documents or attachments. Reassign or delete them first.',
     required: 'Complete required fields and select a customer.',
     customerMissing: 'Create a customer before adding projects or follow-ups.',
     refresh: 'Refresh',
@@ -658,6 +666,14 @@ const WORDS = {
     loadingRelations: 'Loading related information…',
     relationLoadFailed: 'Related information is temporarily unavailable.',
     rateLimited: 'Too many requests. Please wait about a minute and refresh.',
+    chooseProject: 'Select project',
+    customerRecord: 'Customer',
+    sections: 'Company sections',
+    trendsPeriod: 'Trend period',
+    loginRequired: 'Sign in from the planner workspace first.',
+    wrongProject: 'The company website only works with the Manman Planner Supabase project.',
+    authFailed: 'Authentication failed. Please sign in again.',
+    networkFailed: 'Could not connect to the company service. Check your connection and retry.',
     search: 'Search'
   },
   ja: {
@@ -892,7 +908,7 @@ const WORDS = {
     dueToday: '今日が期限',
     dueNext7Days: '今後7日間',
     noDueDate: '期限なし',
-    noMatchingTasks: '条件に一致するタスクはありません',
+    noMatches: '条件に一致する記録はありません',
     searchFollowup: 'フォロー内容を検索',
     allStatus: 'すべての状態',
     customer: '顧客',
@@ -942,7 +958,7 @@ const WORDS = {
     loading: '読み込み中…',
     loaded: '読み込み完了',
     failed: '処理に失敗しました。もう一度お試しください。',
-    relationError: 'タスクまたはフォロー記録が関連付けられています。先に関連を変更または削除してください。',
+    relationError: '関連するタスク・フォロー記録・取引・文書・添付ファイルが残っています。先に変更または削除してください。',
     required: '必須項目を入力し、顧客を選択してください。',
     customerMissing: '先に顧客を登録してください。',
     refresh: '更新',
@@ -987,6 +1003,14 @@ const WORDS = {
     loadingRelations: '関連情報を読み込み中…',
     relationLoadFailed: '関連情報を一時的に読み込めません。',
     rateLimited: 'リクエストが多すぎます。1分ほど待ってから更新してください。',
+    chooseProject: 'プロジェクトを選択',
+    customerRecord: '顧客',
+    sections: '会社の機能',
+    trendsPeriod: '集計期間',
+    loginRequired: '先に計画ワークスペースでログインしてください。',
+    wrongProject: '会社サイトは Manman Planner の Supabase プロジェクトにのみ接続できます。',
+    authFailed: '認証に失敗しました。再ログインしてください。',
+    networkFailed: '会社サイトのサービスに接続できません。ネットワークを確認してください。',
     search: '検索'
   }
 };
@@ -996,7 +1020,7 @@ export const choicesOf = values => values.map(value => [value, t(value)]);
 
 export function errorMessage(code, status) {
   if (code === 'RECORD_IN_USE_OR_INVALID_RELATION') return t('relationError');
-  if (code === 'AUTHENTICATION_FAILED') return '账号验证失败，请重新登录。';
+  if (code === 'AUTHENTICATION_FAILED') return t('authFailed');
   if (code === 'RATE_LIMITED' || status === 429) return t('rateLimited');
   if (code === 'LIST_INCOMPLETE') return t('incompleteData');
   return t('failed');
