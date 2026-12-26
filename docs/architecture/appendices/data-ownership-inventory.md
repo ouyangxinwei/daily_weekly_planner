@@ -300,9 +300,7 @@ Diary、Company、Repository Management、Agent 没有本地持久化。Company 
 
 | 页面 | 存储 |
 |---|---|
-| `88WordGame/visual-demo.html:38` | LocalStorage `pixelHero.techDemo.v02` |
 | `testnisa-lab/js/indexeddb.js:1` | IndexedDB `testnisa-technical-lab` v2 |
 | `testnisa-lab/js/wiki.js:3` | IndexedDB `testnisa-wiki-lab` v1 |
-| `99aiweb/` | 未发现持久化 |
 
 均不属于主应用业务数据。

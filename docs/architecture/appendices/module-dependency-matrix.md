@@ -289,4 +289,4 @@ R0 补充每个事件的实际触发时机、同步/异步行为和异常处理�
 
 ### 7.7 独立页面
 
-`99aiweb/`、`88WordGame/`、`testnisa-lab/` 是独立页面，不加载主应用脚本；主页面只以链接打开（`index.html:211,226,227`）。它们与主应用同源，因此共享 LocalStorage / IndexedDB 配额，但未发现读写主应用 Key。其自有存储见[附件 B §8.6](data-ownership-inventory.md)。
+`testnisa-lab/` 是独立页面，不加载主应用脚本；主页面只以链接打开（`index.html:211,226,227`）。它们与主应用同源，因此共享 LocalStorage / IndexedDB 配额，但未发现读写主应用 Key。其自有存储见[附件 B §8.6](data-ownership-inventory.md)。

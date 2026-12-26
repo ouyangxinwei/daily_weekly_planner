@@ -15,6 +15,12 @@
       "ja": "コード全体を整理し直しました。これまでのデータはそのまま使えます。"
     },
     {
+      "type": "improved",
+      "zh": "去掉 aiTool 和 wordGame 入口；项目管理中心只保留页面上方的按钮。",
+      "en": "Removed the aiTool and wordGame links. The project hub keeps only the button at the top.",
+      "ja": "aiTool と wordGame の入口を削除。プロジェクト管理センターは上部のボタンだけにしました。"
+    },
+    {
       "type": "fixed",
       "zh": "公司网站的跟进时间每保存一次就提前 9 小时。",
       "en": "A follow-up time on the company page moved 9 hours earlier with every save.",
