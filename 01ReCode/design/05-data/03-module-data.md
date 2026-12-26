@@ -85,7 +85,7 @@ tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`�
 | 数据 | 主要字段 |
 |---|---|
 | `diary_entries` | `id`、`date`、`title`（1～200）、`content`、`category`、`tags[]`、`duration_min`、时间 |
-| `repository_cloud_data` | 每个账号一份 `repositories` 数组，≤1000 条，整份替换 |
+| `repository_cloud_data` | 每个账号一份 `repositories` 数组，≤1000 条，整份替换；字段限制见[模块设计](../04-modules/09-repository-management.md) |
 | `agent_tasks` → `agent_task_runs` → `agent_run_steps` | 任务、运行、步骤三级 |
 
 ### 公司记录

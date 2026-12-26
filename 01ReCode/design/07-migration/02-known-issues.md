@@ -64,13 +64,14 @@
 | 两个页面同时编辑，后保存的覆盖先保存的（A9 的学习会议部分） | [Learning Meetings](../04-modules/04-learning-meetings.md) |
 | 用户内容被自动翻译、打开时点日记没有反应、导入的时间识别错误等 13 项（测试发现） | 同上 |
 | 更新通知没到时覆盖另一个页面的数据、恢复前没有保存原文、提示被编辑窗口挡住、用户内容被自动翻译等 12 项（测试发现） | [AI Management](../04-modules/06-ai-management.md) |
+| 两处同时编辑，后保存的覆盖先保存的（A10 的仓库管理部分，仍有很小的间隔，见第 2 节）；导入预览后覆盖后来的修改、导入时丢失一条、用户内容被自动翻译等 17 项（测试发现） | [Repository Management](../04-modules/09-repository-management.md) |
 
 ## 2. 未修复：可能丢失或弄错数据
 
 | 编号 | 问题 | 模块 | 依据 |
 |---|---|---|---|
 | A9 | 两个页面同时编辑，后保存的覆盖先保存的 | [Planner](../05-data/01-storage-map.md)；学习会议只有正式版，重构版已修复 | 代码；学习会议：实测 |
-| A10 | 两处同时编辑云端数据，后保存的覆盖先保存的 | [Planner 同步](../05-data/02-planner-data-and-sync.md)、[仓库管理](../04-modules/09-repository-management.md) | Planner：代码；仓库管理：实测 |
+| A10 | 两处同时编辑云端数据，后保存的覆盖先保存的 | [Planner 同步](../05-data/02-planner-data-and-sync.md)、[仓库管理](../04-modules/09-repository-management.md) | Planner：代码；仓库管理：实测。重构版的仓库管理已改为保存前重新读取并合并，只剩读取和写回之间的间隔；完全避免要改接口，由所有者决定 |
 
 ## 3. 未修复：显示错误或容易误解
 

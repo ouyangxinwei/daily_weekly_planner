@@ -35,7 +35,7 @@
 
 **规则：** 新代码用第二种。模块显示用户输入的内容时，要确认不会被自动翻译误改：只要内容恰好等于词典中的一条，就会被替换。
 
-重构版中，自己处理全部文字的页面或区域可以加上 `data-no-translate`，自动翻译会跳过它和它里面的内容（2026-12-26 增加，目前用于 Project Hub、Company、AI Management、Language Learning 和 Learning Meetings）。
+重构版中，自己处理全部文字的页面或区域可以加上 `data-no-translate`，自动翻译会跳过它和它里面的内容（2026-12-26 增加，目前用于 Project Hub、Company、AI Management、Language Learning、Learning Meetings 和 Repository Management）。
 
 ### 已知问题
 

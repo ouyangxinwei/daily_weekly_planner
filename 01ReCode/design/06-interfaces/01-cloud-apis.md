@@ -52,7 +52,7 @@
 | `/files/upload-url`、`/files`、`/files/abort` | POST | 上传三步，见下 |
 | `/files`、`/files/:id/download-url` | GET | 附件列表、下载地址（300 秒有效） |
 | `/files/:id` | DELETE | 删除附件 |
-| `/repositories` | GET PUT | 仓库清单，整份替换，≤1000 条、≤1 MB |
+| `/repositories` | GET PUT | 仓库清单，整份替换，≤1000 条、≤1 MB；没有版本检查。没有保存过时 `GET` 返回 `null`，否则返回 `{ repositories, updated_at }` |
 | `/learning-meetings` | GET PUT | 网页不使用；线上 v10 没有该路由 |
 
 ### 上传附件

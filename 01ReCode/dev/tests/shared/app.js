@@ -102,6 +102,14 @@ function modulesStarted(page) {
   return until(() => started() >= MODULE_COUNT, 'all modules to start', 15000);
 }
 
+// Signs in without the sign-in page; a second page and a change of the account need it too.
+export function signIn({ page, $ }, username = ACCOUNT.username) {
+  page.PlannerAuth.setConfigProvider(() => CONFIG);
+  page.PlannerAuth.signIn({ ...ACCOUNT, username });
+  $('#access-gate').hidden = true;
+  $('#app-shell').hidden = false;
+}
+
 // Opens the planner with all its modules. signedIn: false stays on the entry page.
 export async function openApp({ signedIn = true, ...options } = {}) {
   const app = await openPage('index.html', options);
@@ -112,18 +120,13 @@ export async function openApp({ signedIn = true, ...options } = {}) {
     page.PlannerAuth.announceSignedOut();
     await wait(80);
   };
-  if (signedIn) {
-    page.PlannerAuth.setConfigProvider(() => CONFIG);
-    page.PlannerAuth.signIn(ACCOUNT);
-    app.$('#access-gate').hidden = true;
-    app.$('#app-shell').hidden = false;
-  }
+  if (signedIn) signIn(app);
   await wait(120);
   return app;
 }
 
 // Opens the app a second time, next to the first and with the same storage.
-// Call close() at the end.
+// It is not signed in yet: call signIn() when needed. Call close() at the end.
 export async function openAgain() {
   const second = document.createElement('iframe');
   second.style.cssText = 'height:900px;width:1200px';

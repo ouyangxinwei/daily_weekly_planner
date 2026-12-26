@@ -28,19 +28,19 @@ function normalAnswer(url, method, records) {
 export function createCloud() {
   const rules = [];
   const cloud = {
-    requests: [], // { method, url, body }; JSON bodies are parsed, files stay as they are
+    requests: [], // { method, url, body, headers }; JSON bodies are parsed, files stay as they are
     records: companyRecords(),
     // Answers requests whose address contains `part`. `answer` may return nothing to get the normal answer.
     // The newest rule is asked first.
     on(part, answer) { rules.unshift({ part, answer }); },
-    // Holds the next request to `part` until release() is called.
-    hold(part) {
+    // Holds the next request to `part` until release() is called. `method`: only a request of this kind.
+    hold(part, method) {
       let release, arrived;
       const gate = new Promise(resolve => { release = resolve; });
       const reached = new Promise(resolve => { arrived = resolve; });
       let used = false;
-      cloud.on(part, async () => {
-        if (used) return undefined;
+      cloud.on(part, async request => {
+        if (used || (method && request.method !== method)) return undefined;
         used = true;
         arrived();
         await gate;
@@ -51,7 +51,7 @@ export function createCloud() {
     find: (part, method) => cloud.requests.filter(request => request.url.includes(part) && (!method || request.method === method)),
     async fetch(url, options = {}) {
       const method = options.method || 'GET';
-      const request = { method, url, body: typeof options.body === 'string' ? JSON.parse(options.body) : options.body ?? null };
+      const request = { method, url, body: typeof options.body === 'string' ? JSON.parse(options.body) : options.body ?? null, headers: options.headers || {} };
       cloud.requests.push(request);
       for (const rule of rules) {
         const answer = url.includes(rule.part) ? await rule.answer(request) : undefined;
