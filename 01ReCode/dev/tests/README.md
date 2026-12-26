@@ -10,7 +10,7 @@
 node --test "01ReCode/dev/tests/**/*.test.mjs"
 ```
 
-页面测试（在浏览器中自动点击和输入，全部约 30 秒）：
+页面测试（在浏览器中自动点击和输入，全部约 40 秒）：
 
 ```powershell
 node 01ReCode/dev/tests/serve.mjs
@@ -42,7 +42,7 @@ node 01ReCode/dev/tests/serve.mjs
 
 ## 目前的范围
 
-2026-12-26：页面测试 42 项、规则测试 6 项全部通过。同一套页面测试在当天修正之前的代码上有 20 项失败，说明能发现这些问题。
+2026-12-26：页面测试 53 项、规则测试 23 项全部通过。除 project-hub 外的 42 项页面测试在当天修正之前的代码上有 20 项失败，说明能发现这些问题。
 
 | 模块 | 页面 | 规则 | 还没有覆盖的主要内容 |
 |---|---|---|---|
@@ -57,4 +57,4 @@ node 01ReCode/dev/tests/serve.mjs
 | stock | 5 | — | 手机宽度 |
 | repository-management | 2 | — | 新增、编辑、删除、导入导出、切换账号 |
 | agent | 5 | — | 重复创建 Run、网络失败 |
-| project-hub | — | — | 重构版还没有可用的代码 |
+| project-hub | 11 | 17 | 两个真实标签页之间的返回 |

@@ -52,7 +52,7 @@
     └── language-learning/        learning-meetings/
 ```
 
-`platform/bootstrap.js` 是较早的四文件加载入口，已被 `app-bootstrap.js` 取代，目前没有页面使用。`dev/project-hub.html` 和 `dev/src/project-hub/` 是作废的原型。两者建议清理，尚未执行。
+`platform/bootstrap.js` 是较早的四文件加载入口，已被 `app-bootstrap.js` 取代，目前没有页面使用，建议清理，尚未执行。
 
 ### 模块内的文件划分
 

@@ -79,6 +79,7 @@ function trimTranslate(value,lang){
 }
 function skipText(node){
  const p=node.parentElement;if(!p)return true;
+ if(p.closest('[data-no-translate]'))return true; // the module has its own texts
  if(p.closest('.user-category-name,[data-user-category="true"]'))return true;
  if(p.closest('script,style,textarea,input,.task-title,.task-note,.task-reference a'))return true;
  if(p.closest('.manage-item')&&p.matches('div')&&p.querySelector('small'))return true;
@@ -98,6 +99,7 @@ function translateNode(node){
  if(current!==translated)node.nodeValue=translated;
 }
 function attrEligible(el,name){
+ if(el.closest('[data-no-translate]'))return false;
  if(el.matches('input,textarea'))return name==='placeholder'||name==='aria-label';
  if(name==='value')return false;
  if(el.closest('.task-title,.task-note,.task-reference a'))return false;

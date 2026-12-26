@@ -42,7 +42,6 @@
 
 | 项目 | 现状 | 需要做的 |
 |---|---|---|
-| Project Hub | 入口已改为在新标签页打开，但页面仍是作废的原型 | 按正式版整理，见[Project Hub](../04-modules/11-project-hub.md) |
 | 离线缓存 | 重构版不注册 `sw.js` | 恢复注册 |
 | 版本号 | 从 `../../VERSION` 读取 | 改回正式路径 |
 | `index.html` | 没有 `manifest`，带有 `noindex` | 以正式版为准，只改脚本加载方式 |

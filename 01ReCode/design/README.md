@@ -21,7 +21,7 @@
 ## Project Hub
 
 - [正式开发设计书 v1.0](project-hub/project-hub-design-v1.0.md) · [JSON Schema](project-hub/schemas/project-registry.schema.json) · [空注册表示例](project-hub/examples/project-registry.example.json)
-- 正式实现位于根目录 `project-hub.html` 和 `src/project-hub/`。`01ReCode/dev/` 中的原型已作废。
+- 正式实现位于根目录 `project-hub.html` 和 `src/project-hub/`。重构版位于 `01ReCode/dev/project-hub.html` 和 `dev/src/project-hub/`。
 - 编号固定为 `ooooApp01`……和 `ooooGame01`……，两类独立递增。
 - 首期采用 LocalStorage 和 JSON 导入导出，不做云同步或自动建仓。
 

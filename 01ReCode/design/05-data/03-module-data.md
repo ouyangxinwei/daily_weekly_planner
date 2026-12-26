@@ -67,7 +67,7 @@ tool：`id`、`shortName`、`fullName`、`url`、`primaryFunction`、`category`�
 
 ## 5. Project Hub
 
-代码：`src/project-hub/`，仅正式版。结构以 [JSON Schema](../project-hub/schemas/project-registry.schema.json) 和[设计书](../project-hub/project-hub-design-v1.0.md)为准。
+代码：`src/project-hub/`，两版路径相同。结构以 [JSON Schema](../project-hub/schemas/project-registry.schema.json) 和[设计书](../project-hub/project-hub-design-v1.0.md)为准。
 
 - 顶层：`schemaVersion: '1.0.0'`、`registryId`、`revision`、`updatedAt`、`numbering { nextApp, nextGame }`、`projects`。
 - **不允许未知字段**，加字段必须升级版本。

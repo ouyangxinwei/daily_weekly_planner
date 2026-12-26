@@ -3,7 +3,7 @@ import { closeApp } from './app.js';
 
 export const MODULES = [
   'platform', 'planner', 'company', 'diary', 'learning-meetings', 'language-learning',
-  'ai-management', 'weather', 'stock', 'repository-management', 'agent'
+  'ai-management', 'weather', 'stock', 'repository-management', 'agent', 'project-hub'
 ];
 const output = document.getElementById('results');
 const summary = document.getElementById('summary');

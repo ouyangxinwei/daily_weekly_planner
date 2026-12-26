@@ -1,5 +1,5 @@
 // Local server for the page tests: node 01ReCode/dev/tests/serve.mjs
-// It only answers this computer, and adds shared/inject.js to the app page when the page is opened with ?test.
+// It only answers this computer, and adds shared/inject.js to a page of the app when it is opened with ?test.
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
@@ -19,7 +19,7 @@ async function answer(url) {
   const hidden = path.split(/[\\/]/).some(part => part.startsWith('.')); // .env, .git and similar
   if (hidden || !file.startsWith(ROOT + sep)) return null;
   const content = await readFile(file);
-  if (!path.endsWith('/index.html') || !url.searchParams.has('test')) return content;
+  if (!path.endsWith('.html') || !url.searchParams.has('test')) return content;
   return content.toString().replace('<head>', '<head><script src="' + TESTS + 'shared/inject.js"></script>');
 }
 

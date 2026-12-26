@@ -1,149 +1,125 @@
-import { createEmptyRegistry, loadRegistry, saveRegistry } from './project-hub-storage.js';
-import { validateRegistry } from './project-hub-validation.js';
+// Creates, changes and imports projects. Knows nothing about the page.
+// Every change returns { ok: true } or { ok: false, code, details }; `code` is a key of project-hub-text.js.
+import { loadRegistry, saveRegistry } from './project-hub-storage.js';
+import { parseGithubUrl, validateRegistry } from './project-hub-validation.js';
 
-const clone = value => JSON.parse(JSON.stringify(value));
-const cleanList = value => [...new Set(String(value || '').split(',').map(item => item.trim()).filter(Boolean))];
+const NUMBERING = {
+  app: { prefix: 'ooooApp', counter: 'nextApp' },
+  game: { prefix: 'ooooGame', counter: 'nextGame' }
+};
+const trimmed = value => String(value || '').trim();
+const splitList = value => [...new Set(String(value || '').split(/[，,]/).map(trimmed).filter(Boolean))];
+const failed = (code, details = []) => ({ ok: false, code, details });
 
-export function getNextProjectId(registry, type) {
-  const key = type === 'app' ? 'nextApp' : 'nextGame';
-  const prefix = type === 'app' ? 'ooooApp' : 'ooooGame';
-  const number = registry.numbering[key];
-  return prefix + String(number).padStart(2, '0');
+export function nextProjectId(registry, type) {
+  const { prefix, counter } = NUMBERING[type];
+  return prefix + String(registry.numbering[counter]).padStart(2, '0');
 }
 
-function repositoryFromInput(input) {
-  if (input.repoMode === 'none') return null;
-  let url;
-  try { url = new URL(input.repoUrl); } catch { throw new Error('Please enter a valid GitHub repository URL.'); }
-  if (url.protocol !== 'https:' || url.hostname !== 'github.com') throw new Error('Repository URL must use https://github.com/.');
-  const parts = url.pathname.split('/').filter(Boolean);
-  if (parts.length < 2) throw new Error('Repository URL must include owner and repository name.');
-  const owner = parts[0];
-  const name = parts[1].replace(/\.git$/i, '');
-  const projectPath = input.repoMode === 'monorepo' ? String(input.projectPath || '').trim() : '';
+// `address` comes from parseGithubUrl(). An address with extra parts is stored in its short form.
+function repositoryFrom(input, address) {
+  const { owner, name } = address;
   return {
-    provider: 'github',
-    mode: input.repoMode,
-    owner,
-    name,
-    url: `https://github.com/${owner}/${name}`,
-    defaultBranch: String(input.defaultBranch || 'main').trim() || 'main',
+    provider: 'github', mode: input.repoMode, owner, name,
+    url: 'https://github.com/' + owner + '/' + name,
+    defaultBranch: trimmed(input.defaultBranch) || 'main',
     visibility: input.visibility || 'unknown',
-    projectPath
+    projectPath: input.repoMode === 'monorepo' ? trimmed(input.projectPath) : ''
   };
 }
 
 export function createProjectHubService() {
-  const loaded = loadRegistry();
-  let registry = loaded.ok ? loaded.registry : null;
+  const loadResult = loadRegistry();
+  let registry = loadResult.registry; // null while the stored data cannot be read
 
-  function persist(next) {
+  // Applies `edit` to a copy, checks the whole registry and saves it.
+  // `edit` may return an error code to stop.
+  function change(edit) {
+    if (!registry) return failed('noData');
+    const next = structuredClone(registry);
+    const code = edit(next);
+    if (code) return failed(code);
     next.revision = registry.revision + 1;
     next.updatedAt = new Date().toISOString();
-    const errors = validateRegistry(next);
-    if (errors.length) return { ok: false, error: errors.map(item => `${item.path}: ${item.message}`).join('\n') };
-    const result = saveRegistry(next);
-    if (!result.ok) return { ok: false, error: result.error, details: result.details };
-    registry = next;
-    return { ok: true, registry: clone(registry) };
+    const details = validateRegistry(next);
+    if (details.length) return failed('saveFailed', details);
+    return store(next);
+  }
+  function store(next) {
+    const saved = saveRegistry(next);
+    if (saved.ok) registry = next;
+    return saved;
   }
 
-  function requireRegistry() {
-    if (!registry) throw new Error('Project registry is unavailable. Import a valid JSON backup to recover it.');
+  // Writes what the user can fill in. Returns an error code when the repository address is wrong.
+  function applyInput(project, input) {
+    const address = input.repoMode === 'none' ? null : parseGithubUrl(input.repoUrl);
+    if (input.repoMode !== 'none' && !address) return 'invalidRepo';
+    Object.assign(project, {
+      name: trimmed(input.name) || project.id,
+      description: trimmed(input.description),
+      status: input.status || project.status,
+      repository: address && repositoryFrom(input, address),
+      techStack: splitList(input.techStack),
+      tags: splitList(input.tags),
+      priority: input.priority || 'normal',
+      notes: trimmed(input.notes)
+    });
+    return '';
   }
 
   return {
-    loadResult: loaded,
-    getRegistry: () => registry ? clone(registry) : null,
-    getNextId(type) {
-      requireRegistry();
-      return getNextProjectId(registry, type);
+    loadResult,
+    getRegistry: () => registry && structuredClone(registry),
+    getProject: id => structuredClone(registry?.projects.find(project => project.id === id)),
+    getNextId: type => nextProjectId(registry, type),
+
+    // Stores the empty registry on the first visit.
+    initialize: () => (loadResult.isNew ? saveRegistry(registry) : { ok: true }),
+
+    // Adopts data saved by another tab. Returns false when it cannot be used; the current data is then kept.
+    refresh() {
+      const latest = loadRegistry();
+      if (!latest.ok || latest.isNew) return false;
+      registry = latest.registry;
+      return true;
     },
-    initializeEmpty() {
-      requireRegistry();
-      if (!loaded.isNew) return { ok: true };
-      const result = saveRegistry(registry);
-      return result.ok ? { ok: true } : result;
-    },
-    create(input) {
-      requireRegistry();
-      const next = clone(registry);
-      const type = input.type === 'game' ? 'game' : 'app';
-      const id = getNextProjectId(next, type);
+
+    create: input => change(next => {
       const now = new Date().toISOString();
-      const project = {
-        id,
-        type,
-        name: String(input.name || id).trim() || id,
-        description: String(input.description || '').trim(),
-        status: input.status || 'planned',
-        repository: repositoryFromInput(input),
-        techStack: cleanList(input.techStack),
-        tags: cleanList(input.tags),
-        priority: input.priority || 'normal',
-        createdAt: now,
-        updatedAt: now,
-        notes: String(input.notes || '').trim()
-      };
+      const project = { id: nextProjectId(next, input.type), type: input.type, status: 'planned', createdAt: now, updatedAt: now };
       next.projects.push(project);
-      if (type === 'app') next.numbering.nextApp += 1;
-      else next.numbering.nextGame += 1;
-      return persist(next);
-    },
-    update(id, input) {
-      requireRegistry();
-      const next = clone(registry);
-      const index = next.projects.findIndex(project => project.id === id);
-      if (index < 0) return { ok: false, error: 'Project not found.' };
-      const current = next.projects[index];
-      next.projects[index] = {
-        ...current,
-        name: String(input.name || current.id).trim() || current.id,
-        description: String(input.description || '').trim(),
-        status: input.status === 'archived' ? current.status : (input.status || current.status),
-        repository: repositoryFromInput(input),
-        techStack: cleanList(input.techStack),
-        tags: cleanList(input.tags),
-        priority: input.priority || 'normal',
-        updatedAt: new Date().toISOString(),
-        notes: String(input.notes || '').trim()
-      };
-      return persist(next);
-    },
-    setArchived(id, archived) {
-      requireRegistry();
-      const next = clone(registry);
+      next.numbering[NUMBERING[input.type].counter] += 1;
+      return applyInput(project, input);
+    }),
+
+    update: (id, input) => change(next => {
       const project = next.projects.find(item => item.id === id);
-      if (!project) return { ok: false, error: 'Project not found.' };
-      project.status = archived ? 'archived' : 'planned';
+      if (!project) return 'noProject';
       project.updatedAt = new Date().toISOString();
-      return persist(next);
-    },
+      return applyInput(project, input);
+    }),
+
+    setStatus: (id, status) => change(next => {
+      const project = next.projects.find(item => item.id === id);
+      if (!project) return 'noProject';
+      Object.assign(project, { status, updatedAt: new Date().toISOString() });
+      return '';
+    }),
+
+    // Replaces everything. Counters never move back, so an older backup cannot make numbers be used again.
     importRegistry(payload) {
-      const errors = validateRegistry(payload);
-      if (errors.length) return { ok: false, error: errors.map(item => `${item.path}: ${item.message}`).join('\n') };
-      const next = clone(payload);
-      if (registry) next.revision = registry.revision + 1;
+      const details = validateRegistry(payload);
+      if (details.length) return failed('importInvalid', details);
+      const next = structuredClone(payload);
+      next.revision = registry ? registry.revision + 1 : Math.max(1, payload.revision);
       next.updatedAt = new Date().toISOString();
-      const result = saveRegistry(next);
-      if (!result.ok) return result;
-      registry = next;
-      return { ok: true, registry: clone(registry) };
-    },
-    exportRegistry() {
-      requireRegistry();
-      return clone(registry);
-    },
-    summary() {
-      const projects = registry?.projects || [];
-      return {
-        total: projects.length,
-        active: projects.filter(item => item.status === 'active').length,
-        planned: projects.filter(item => item.status === 'planned').length,
-        archived: projects.filter(item => item.status === 'archived').length
-      };
+      if (registry) {
+        for (const { counter } of Object.values(NUMBERING)) {
+          next.numbering[counter] = Math.max(next.numbering[counter], registry.numbering[counter]);
+        }
+      }
+      return store(next);
     }
   };
 }
-
-export { createEmptyRegistry };

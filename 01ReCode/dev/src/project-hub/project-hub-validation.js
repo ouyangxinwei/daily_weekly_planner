@@ -1,317 +1,128 @@
-const ID_PATTERN = /^oooo(App|Game)([0-9]{2,})$/;
-const STATUSES = new Set(['planned', 'initialized', 'active', 'paused', 'completed', 'archived']);
-const PRIORITIES = new Set(['low', 'normal', 'high']);
+// Checks a whole registry against the JSON schema and the rules between projects.
+// Returns [{ path, message }]; an empty list means the data can be used.
+const ID_PATTERN = /^oooo(App|Game)(0[1-9]|[1-9][0-9]+)$/;
+const COUNTERS = { app: 'nextApp', game: 'nextGame' };
+const STATUSES = ['planned', 'initialized', 'active', 'paused', 'completed', 'archived'];
+const PRIORITIES = ['low', 'normal', 'high'];
+const ROOT_KEYS = ['schemaVersion', 'registryId', 'revision', 'updatedAt', 'numbering', 'projects'];
+const PROJECT_KEYS = ['id', 'type', 'name', 'description', 'status', 'repository', 'techStack', 'tags', 'priority', 'createdAt', 'updatedAt', 'notes'];
+const REPOSITORY_KEYS = ['provider', 'mode', 'owner', 'name', 'url', 'defaultBranch', 'visibility', 'projectPath'];
+
+export const DIRECTORY_TAKEN = 'This directory is already assigned in the same repository.';
 
 const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isDateTime = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
+const isFilled = value => typeof value === 'string' && value.trim() !== '';
+const isText = (value, maxLength) => typeof value === 'string' && value.length <= maxLength;
+const hasOnlyKeys = (value, allowed) => Object.keys(value).every(key => allowed.includes(key));
+const sameName = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
 
-export function validateRegistry(registry) {
-  const errors = [];
-  const add = (path, message) => errors.push({ path, message });
-  if (!isObject(registry)) return [{ path: ' !== '1.0.0') add('schemaVersion', 'Unsupported schema version.');
-  if (registry.registryId !== 'personal-project-hub') add('registryId', 'Invalid registry ID.');
-  if (!Number.isInteger(registry.revision) || registry.revision < 0) add('revision', 'Revision must be a non-negative integer.');
-  if (!isDateTime(registry.updatedAt)) add('updatedAt', 'A valid date-time is required.');
-
-  const numbering = registry.numbering;
-  if (!isObject(numbering)) {
-    add('numbering', 'Numbering counters are required.');
-  } else {
-    checkKeys(numbering, ['nextApp','nextGame'], 'numbering', add);
-    for (const key of ['nextApp', 'nextGame']) {
-      if (!Number.isInteger(numbering[key]) || numbering[key] < 1) add(`numbering.${key}`, 'Counter must be a positive integer.');
-    }
-  }
-
-  if (!Array.isArray(registry.projects)) {
-    add('projects', 'Projects must be an array.');
-    return errors;
-  }
-
-  const ids = new Set();
-  const projectPaths = new Set();
-  let maxApp = 0;
-  let maxGame = 0;
-
-  registry.projects.forEach((project, index) => {
-    const base = `projects[${index}]`;
-    if (!isObject(project)) {
-      add(base, 'Project must be an object.');
-      return;
-    }
-    checkKeys(project, ['id','type','name','description','status','repository','techStack','tags','priority','createdAt','updatedAt','notes'], base, add);
-    const match = typeof project.id === 'string' ? ID_PATTERN.exec(project.id) : null;
-    if (!match) add(`${base}.id`, 'ID must match ooooAppNN or ooooGameNN.');
-    else {
-      if (ids.has(project.id)) add(`${base}.id`, 'Duplicate project ID.');
-      ids.add(project.id);
-      const number = Number(match[2]);
-      if (number < 1 || match[2] !== String(number).padStart(2, '0')) add(`${base}.id`, 'Project number must be canonical, start at 01, and use at least two digits.');
-      if (match[1] === 'App') {
-        maxApp = Math.max(maxApp, number);
-        if (project.type !== 'app') add(`${base}.type`, 'ID prefix and project type do not match.');
-      } else {
-        maxGame = Math.max(maxGame, number);
-        if (project.type !== 'game') add(`${base}.type`, 'ID prefix and project type do not match.');
-      }
-    }
-    if (!['app', 'game'].includes(project.type)) add(`${base}.type`, 'Type must be app or game.');
-    if (typeof project.name !== 'string' || !project.name.trim() || project.name.length > 120) add(`${base}.name`, 'Name is required and must be at most 120 characters.');
-    if (typeof project.description !== 'string' || project.description.length > 2000) add(`${base}.description`, 'Description must be a string up to 2000 characters.');
-    if (!STATUSES.has(project.status)) add(`${base}.status`, 'Invalid project status.');
-    if (!PRIORITIES.has(project.priority)) add(`${base}.priority`, 'Invalid priority.');
-    if (!Array.isArray(project.techStack) || project.techStack.some(x => typeof x !== 'string' || !x.trim() || x.length > 60) || (Array.isArray(project.techStack) && new Set(project.techStack).size !== project.techStack.length)) add(`${base}.techStack`, 'Tech stack must contain unique non-empty strings up to 60 characters.');
-    if (!Array.isArray(project.tags) || project.tags.some(x => typeof x !== 'string' || !x.trim() || x.length > 40) || (Array.isArray(project.tags) && new Set(project.tags).size !== project.tags.length)) add(`${base}.tags`, 'Tags must contain unique non-empty strings up to 40 characters.');
-    if (typeof project.notes !== 'string' || project.notes.length > 10000) add(`${base}.notes`, 'Notes must be a string up to 10000 characters.');
-    if (!isDateTime(project.createdAt)) add(`${base}.createdAt`, 'A valid creation date-time is required.');
-    if (!isDateTime(project.updatedAt)) add(`${base}.updatedAt`, 'A valid update date-time is required.');
-    if (isDateTime(project.createdAt) && isDateTime(project.updatedAt) && Date.parse(project.createdAt) > Date.parse(project.updatedAt)) {
-      add(base, 'createdAt cannot be later than updatedAt.');
-    }
-
-    if (project.repository !== null) {
-      const repo = project.repository;
-      if (!isObject(repo)) {
-        add(`${base}.repository`, 'Repository must be null or an object.');
-      } else {
-        checkKeys(repo, ['provider','mode','owner','name','url','defaultBranch','visibility','projectPath'], `${base}.repository`, add);
-        if (repo.provider !== 'github') add(`${base}.repository.provider`, 'Only GitHub is supported.');
-        if (!['standalone', 'monorepo'].includes(repo.mode)) add(`${base}.repository.mode`, 'Invalid repository mode.');
-        if (typeof repo.owner !== 'string' || !repo.owner.trim()) add(`${base}.repository.owner`, 'Repository owner is required.');
-        if (typeof repo.name !== 'string' || !repo.name.trim()) add(`${base}.repository.name`, 'Repository name is required.');
-        let parsed;
-        try { parsed = new URL(repo.url); } catch { /* reported below */ }
-        if (!parsed || parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || parsed.pathname.split('/').filter(Boolean).length !== 2) {
-          add(`${base}.repository.url`, 'A valid https://github.com/owner/repository URL is required.');
-        } else {
-          const urlParts = parsed.pathname.split('/').filter(Boolean);
-          if (urlParts[0] !== repo.owner || urlParts[1]?.replace(/\\.git$/i, '') !== repo.name) {
-            add(`${base}.repository`, 'Repository owner/name must match the URL.');
-          }
-        }
-        if (typeof repo.defaultBranch !== 'string' || !repo.defaultBranch.trim()) add(`${base}.repository.defaultBranch`, 'Default branch is required.');
-        if (!['public', 'private', 'unknown'].includes(repo.visibility)) add(`${base}.repository.visibility`, 'Invalid repository visibility.');
-        if (repo.mode === 'standalone' && repo.projectPath !== '') add(`${base}.repository.projectPath`, 'Standalone repositories must have an empty projectPath.');
-        if (repo.mode === 'monorepo') {
-          const path = repo.projectPath;
-          if (typeof path !== 'string' || !path.trim() || path.startsWith('/') || path.split('/').some(part => part === '..' || part === '.' || !part)) {
-            add(`${base}.repository.projectPath`, 'Monorepo projectPath must be a safe relative path.');
-          } else {
-            const key = `${String(repo.url).replace(/\/$/, '').toLowerCase()}::${path.toLowerCase()}`;
-            if (projectPaths.has(key)) add(`${base}.repository.projectPath`, 'This project directory is already assigned in the same repository.');
-            projectPaths.add(key);
-          }
-        }
-      }
-    }
-  });
-
-  if (isObject(numbering)) {
-    if (Number.isInteger(numbering.nextApp) && numbering.nextApp <= maxApp) add('numbering.nextApp', 'Next APP number must exceed all registered APP IDs.');
-    if (Number.isInteger(numbering.nextGame) && numbering.nextGame <= maxGame) add('numbering.nextGame', 'Next GAME number must exceed all registered GAME IDs.');
-  }
-  return errors;
+// { owner, name } of https://github.com/owner/repository, or null for any other address.
+export function parseGithubUrl(value) {
+  let url;
+  try { url = new URL(value); } catch { return null; }
+  const parts = url.pathname.split('/').filter(Boolean);
+  if (url.protocol !== 'https:' || url.hostname !== 'github.com' || parts.length !== 2) return null;
+  return { owner: parts[0], name: parts[1].replace(/\.git$/i, '') };
 }
 
-export function isValidRegistry(registry) {
-  return validateRegistry(registry).length === 0;
-}, message: 'Registry must be an object.' }];
-  checkKeys(registry, ['schemaVersion','registryId','revision','updatedAt','numbering','projects'], ' !== '1.0.0') add('schemaVersion', 'Unsupported schema version.');
-  if (registry.registryId !== 'personal-project-hub') add('registryId', 'Invalid registry ID.');
-  if (!Number.isInteger(registry.revision) || registry.revision < 0) add('revision', 'Revision must be a non-negative integer.');
-  if (!isDateTime(registry.updatedAt)) add('updatedAt', 'A valid date-time is required.');
-
-  const numbering = registry.numbering;
-  if (!isObject(numbering)) {
-    add('numbering', 'Numbering counters are required.');
-  } else {
-    for (const key of ['nextApp', 'nextGame']) {
-      if (!Number.isInteger(numbering[key]) || numbering[key] < 1) add(`numbering.${key}`, 'Counter must be a positive integer.');
-    }
-  }
-
-  if (!Array.isArray(registry.projects)) {
-    add('projects', 'Projects must be an array.');
-    return errors;
-  }
-
-  const ids = new Set();
-  const projectPaths = new Set();
-  let maxApp = 0;
-  let maxGame = 0;
-
-  registry.projects.forEach((project, index) => {
-    const base = `projects[${index}]`;
-    if (!isObject(project)) {
-      add(base, 'Project must be an object.');
-      return;
-    }
-    const match = typeof project.id === 'string' ? ID_PATTERN.exec(project.id) : null;
-    if (!match) add(`${base}.id`, 'ID must match ooooAppNN or ooooGameNN.');
-    else {
-      if (ids.has(project.id)) add(`${base}.id`, 'Duplicate project ID.');
-      ids.add(project.id);
-      const number = Number(match[2]);
-      if (match[1] === 'App') {
-        maxApp = Math.max(maxApp, number);
-        if (project.type !== 'app') add(`${base}.type`, 'ID prefix and project type do not match.');
-      } else {
-        maxGame = Math.max(maxGame, number);
-        if (project.type !== 'game') add(`${base}.type`, 'ID prefix and project type do not match.');
-      }
-    }
-    if (!['app', 'game'].includes(project.type)) add(`${base}.type`, 'Type must be app or game.');
-    if (typeof project.name !== 'string' || !project.name.trim() || project.name.length > 120) add(`${base}.name`, 'Name is required and must be at most 120 characters.');
-    if (typeof project.description !== 'string' || project.description.length > 2000) add(`${base}.description`, 'Description must be a string up to 2000 characters.');
-    if (!STATUSES.has(project.status)) add(`${base}.status`, 'Invalid project status.');
-    if (!PRIORITIES.has(project.priority)) add(`${base}.priority`, 'Invalid priority.');
-    if (!Array.isArray(project.techStack) || project.techStack.some(x => typeof x !== 'string' || !x.trim())) add(`${base}.techStack`, 'Tech stack must be an array of non-empty strings.');
-    if (!Array.isArray(project.tags) || project.tags.some(x => typeof x !== 'string' || !x.trim())) add(`${base}.tags`, 'Tags must be an array of non-empty strings.');
-    if (typeof project.notes !== 'string' || project.notes.length > 10000) add(`${base}.notes`, 'Notes must be a string up to 10000 characters.');
-    if (!isDateTime(project.createdAt)) add(`${base}.createdAt`, 'A valid creation date-time is required.');
-    if (!isDateTime(project.updatedAt)) add(`${base}.updatedAt`, 'A valid update date-time is required.');
-    if (isDateTime(project.createdAt) && isDateTime(project.updatedAt) && Date.parse(project.createdAt) > Date.parse(project.updatedAt)) {
-      add(base, 'createdAt cannot be later than updatedAt.');
-    }
-
-    if (project.repository !== null) {
-      const repo = project.repository;
-      if (!isObject(repo)) {
-        add(`${base}.repository`, 'Repository must be null or an object.');
-      } else {
-        if (repo.provider !== 'github') add(`${base}.repository.provider`, 'Only GitHub is supported.');
-        if (!['standalone', 'monorepo'].includes(repo.mode)) add(`${base}.repository.mode`, 'Invalid repository mode.');
-        if (typeof repo.owner !== 'string' || !repo.owner.trim()) add(`${base}.repository.owner`, 'Repository owner is required.');
-        if (typeof repo.name !== 'string' || !repo.name.trim()) add(`${base}.repository.name`, 'Repository name is required.');
-        let parsed;
-        try { parsed = new URL(repo.url); } catch { /* reported below */ }
-        if (!parsed || parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || parsed.pathname.split('/').filter(Boolean).length < 2) {
-          add(`${base}.repository.url`, 'A valid https://github.com/owner/repository URL is required.');
-        }
-        if (typeof repo.defaultBranch !== 'string' || !repo.defaultBranch.trim()) add(`${base}.repository.defaultBranch`, 'Default branch is required.');
-        if (!['public', 'private', 'unknown'].includes(repo.visibility)) add(`${base}.repository.visibility`, 'Invalid repository visibility.');
-        if (repo.mode === 'standalone' && repo.projectPath !== '') add(`${base}.repository.projectPath`, 'Standalone repositories must have an empty projectPath.');
-        if (repo.mode === 'monorepo') {
-          const path = repo.projectPath;
-          if (typeof path !== 'string' || !path.trim() || path.startsWith('/') || path.split('/').some(part => part === '..' || !part)) {
-            add(`${base}.repository.projectPath`, 'Monorepo projectPath must be a safe relative path.');
-          } else {
-            const key = `${String(repo.url).replace(/\/$/, '').toLowerCase()}::${path.toLowerCase()}`;
-            if (projectPaths.has(key)) add(`${base}.repository.projectPath`, 'This project directory is already assigned in the same repository.');
-            projectPaths.add(key);
-          }
-        }
-      }
-    }
-  });
-
-  if (isObject(numbering)) {
-    if (Number.isInteger(numbering.nextApp) && numbering.nextApp <= maxApp) add('numbering.nextApp', 'Next APP number must exceed all registered APP IDs.');
-    if (Number.isInteger(numbering.nextGame) && numbering.nextGame <= maxGame) add('numbering.nextGame', 'Next GAME number must exceed all registered GAME IDs.');
-  }
-  return errors;
+function isSafeRelativePath(path) {
+  return isFilled(path) && !path.startsWith('/') && !path.includes('\\')
+    && path.split('/').every(part => part && part !== '.' && part !== '..');
 }
 
-export function isValidRegistry(registry) {
-  return validateRegistry(registry).length === 0;
-}, add);
-
+function checkRoot(registry, add) {
+  if (!hasOnlyKeys(registry, ROOT_KEYS)) add('$', 'Registry contains unsupported fields.');
   if (registry.schemaVersion !== '1.0.0') add('schemaVersion', 'Unsupported schema version.');
   if (registry.registryId !== 'personal-project-hub') add('registryId', 'Invalid registry ID.');
   if (!Number.isInteger(registry.revision) || registry.revision < 0) add('revision', 'Revision must be a non-negative integer.');
   if (!isDateTime(registry.updatedAt)) add('updatedAt', 'A valid date-time is required.');
 
-  const numbering = registry.numbering;
-  if (!isObject(numbering)) {
-    add('numbering', 'Numbering counters are required.');
-  } else {
-    for (const key of ['nextApp', 'nextGame']) {
-      if (!Number.isInteger(numbering[key]) || numbering[key] < 1) add(`numbering.${key}`, 'Counter must be a positive integer.');
-    }
+  const { numbering } = registry;
+  if (!isObject(numbering)) return add('numbering', 'Numbering counters are required.');
+  if (!hasOnlyKeys(numbering, Object.values(COUNTERS))) add('numbering', 'Unsupported numbering fields.');
+  for (const counter of Object.values(COUNTERS)) {
+    if (!Number.isInteger(numbering[counter]) || numbering[counter] < 1) add('numbering.' + counter, 'Counter must be a positive integer.');
   }
+}
 
+function checkId(project, base, seen, add) {
+  const match = typeof project.id === 'string' ? ID_PATTERN.exec(project.id) : null;
+  if (!match) return add(base + '.id', 'ID must match ooooApp01 or ooooGame01 and cannot use 00.');
+  if (seen.ids.has(project.id)) add(base + '.id', 'Duplicate project ID.');
+  seen.ids.add(project.id);
+  const type = match[1].toLowerCase();
+  seen.highestNumber[type] = Math.max(seen.highestNumber[type], Number(match[2]));
+  if (project.type !== type) add(base + '.type', 'ID prefix and project type do not match.');
+}
+
+function checkRepository(repository, base, seen, add) {
+  if (!isObject(repository)) return add(base, 'Repository must be null or an object.');
+  const { mode, owner, name, projectPath } = repository;
+  if (!hasOnlyKeys(repository, REPOSITORY_KEYS)) add(base, 'Unsupported repository fields.');
+  if (repository.provider !== 'github') add(base + '.provider', 'Only GitHub is supported.');
+  if (!['standalone', 'monorepo'].includes(mode)) add(base + '.mode', 'Invalid repository mode.');
+  if (!isFilled(owner)) add(base + '.owner', 'Repository owner is required.');
+  if (!isFilled(name)) add(base + '.name', 'Repository name is required.');
+
+  const address = parseGithubUrl(repository.url);
+  if (!address) add(base + '.url', 'Use https://github.com/owner/repository.');
+  else if (!sameName(address.owner, owner) || !sameName(address.name, name)) add(base + '.url', 'URL owner/name must match repository owner/name fields.');
+
+  if (!isFilled(repository.defaultBranch)) add(base + '.defaultBranch', 'Default branch is required.');
+  if (!['public', 'private', 'unknown'].includes(repository.visibility)) add(base + '.visibility', 'Invalid visibility.');
+  if (mode === 'standalone' && projectPath !== '') add(base + '.projectPath', 'Standalone repositories must have an empty projectPath.');
+  if (mode !== 'monorepo') return;
+  if (!isSafeRelativePath(projectPath)) return add(base + '.projectPath', 'Monorepo path must be a safe relative path.');
+  const directory = (owner + '/' + name + '::' + projectPath).toLowerCase();
+  if (seen.directories.has(directory)) add(base + '.projectPath', DIRECTORY_TAKEN);
+  seen.directories.add(directory);
+}
+
+function checkProject(project, base, seen, add) {
+  if (!isObject(project)) return add(base, 'Project must be an object.');
+  if (!hasOnlyKeys(project, PROJECT_KEYS)) add(base, 'Unsupported project fields; nested project collections are not supported.');
+  checkId(project, base, seen, add);
+  if (!Object.keys(COUNTERS).includes(project.type)) add(base + '.type', 'Type must be app or game.');
+  if (!isFilled(project.name) || !isText(project.name, 120)) add(base + '.name', 'Name is required and limited to 120 characters.');
+  if (!isText(project.description, 2000)) add(base + '.description', 'Description must be a string up to 2000 characters.');
+  if (!STATUSES.includes(project.status)) add(base + '.status', 'Invalid project status.');
+  if (!PRIORITIES.includes(project.priority)) add(base + '.priority', 'Invalid priority.');
+  for (const key of ['techStack', 'tags']) {
+    const list = project[key];
+    if (!Array.isArray(list) || !list.every(isFilled)) add(base + '.' + key, key + ' must contain non-empty strings.');
+    else if (new Set(list).size !== list.length) add(base + '.' + key, key + ' must not contain duplicates.');
+  }
+  if (!isText(project.notes, 10000)) add(base + '.notes', 'Notes must be a string up to 10000 characters.');
+
+  const { createdAt, updatedAt } = project;
+  if (!isDateTime(createdAt)) add(base + '.createdAt', 'A valid creation date-time is required.');
+  if (!isDateTime(updatedAt)) add(base + '.updatedAt', 'A valid update date-time is required.');
+  if (isDateTime(createdAt) && isDateTime(updatedAt) && Date.parse(createdAt) > Date.parse(updatedAt)) add(base, 'createdAt cannot be later than updatedAt.');
+  if (project.repository !== null) checkRepository(project.repository, base + '.repository', seen, add);
+}
+
+export function validateRegistry(registry) {
+  const errors = [];
+  const add = (path, message) => { errors.push({ path, message }); };
+  if (!isObject(registry)) {
+    add('$', 'Registry must be a JSON object.');
+    return errors;
+  }
+  checkRoot(registry, add);
   if (!Array.isArray(registry.projects)) {
     add('projects', 'Projects must be an array.');
     return errors;
   }
+  const seen = { ids: new Set(), directories: new Set(), highestNumber: { app: 0, game: 0 } };
+  registry.projects.forEach((project, index) => checkProject(project, 'projects[' + index + ']', seen, add));
 
-  const ids = new Set();
-  const projectPaths = new Set();
-  let maxApp = 0;
-  let maxGame = 0;
-
-  registry.projects.forEach((project, index) => {
-    const base = `projects[${index}]`;
-    if (!isObject(project)) {
-      add(base, 'Project must be an object.');
-      return;
+  // Numbers are never reused, so each counter must be above every registered number.
+  for (const [type, counter] of Object.entries(COUNTERS)) {
+    const next = registry.numbering?.[counter];
+    if (Number.isInteger(next) && next <= seen.highestNumber[type]) {
+      add('numbering.' + counter, 'Next ' + type.toUpperCase() + ' number must exceed every registered ' + type.toUpperCase() + ' ID.');
     }
-    const match = typeof project.id === 'string' ? ID_PATTERN.exec(project.id) : null;
-    if (!match) add(`${base}.id`, 'ID must match ooooAppNN or ooooGameNN.');
-    else {
-      if (ids.has(project.id)) add(`${base}.id`, 'Duplicate project ID.');
-      ids.add(project.id);
-      const number = Number(match[2]);
-      if (match[1] === 'App') {
-        maxApp = Math.max(maxApp, number);
-        if (project.type !== 'app') add(`${base}.type`, 'ID prefix and project type do not match.');
-      } else {
-        maxGame = Math.max(maxGame, number);
-        if (project.type !== 'game') add(`${base}.type`, 'ID prefix and project type do not match.');
-      }
-    }
-    if (!['app', 'game'].includes(project.type)) add(`${base}.type`, 'Type must be app or game.');
-    if (typeof project.name !== 'string' || !project.name.trim() || project.name.length > 120) add(`${base}.name`, 'Name is required and must be at most 120 characters.');
-    if (typeof project.description !== 'string' || project.description.length > 2000) add(`${base}.description`, 'Description must be a string up to 2000 characters.');
-    if (!STATUSES.has(project.status)) add(`${base}.status`, 'Invalid project status.');
-    if (!PRIORITIES.has(project.priority)) add(`${base}.priority`, 'Invalid priority.');
-    if (!Array.isArray(project.techStack) || project.techStack.some(x => typeof x !== 'string' || !x.trim())) add(`${base}.techStack`, 'Tech stack must be an array of non-empty strings.');
-    if (!Array.isArray(project.tags) || project.tags.some(x => typeof x !== 'string' || !x.trim())) add(`${base}.tags`, 'Tags must be an array of non-empty strings.');
-    if (typeof project.notes !== 'string' || project.notes.length > 10000) add(`${base}.notes`, 'Notes must be a string up to 10000 characters.');
-    if (!isDateTime(project.createdAt)) add(`${base}.createdAt`, 'A valid creation date-time is required.');
-    if (!isDateTime(project.updatedAt)) add(`${base}.updatedAt`, 'A valid update date-time is required.');
-    if (isDateTime(project.createdAt) && isDateTime(project.updatedAt) && Date.parse(project.createdAt) > Date.parse(project.updatedAt)) {
-      add(base, 'createdAt cannot be later than updatedAt.');
-    }
-
-    if (project.repository !== null) {
-      const repo = project.repository;
-      if (!isObject(repo)) {
-        add(`${base}.repository`, 'Repository must be null or an object.');
-      } else {
-        if (repo.provider !== 'github') add(`${base}.repository.provider`, 'Only GitHub is supported.');
-        if (!['standalone', 'monorepo'].includes(repo.mode)) add(`${base}.repository.mode`, 'Invalid repository mode.');
-        if (typeof repo.owner !== 'string' || !repo.owner.trim()) add(`${base}.repository.owner`, 'Repository owner is required.');
-        if (typeof repo.name !== 'string' || !repo.name.trim()) add(`${base}.repository.name`, 'Repository name is required.');
-        let parsed;
-        try { parsed = new URL(repo.url); } catch { /* reported below */ }
-        if (!parsed || parsed.protocol !== 'https:' || parsed.hostname !== 'github.com' || parsed.pathname.split('/').filter(Boolean).length < 2) {
-          add(`${base}.repository.url`, 'A valid https://github.com/owner/repository URL is required.');
-        }
-        if (typeof repo.defaultBranch !== 'string' || !repo.defaultBranch.trim()) add(`${base}.repository.defaultBranch`, 'Default branch is required.');
-        if (!['public', 'private', 'unknown'].includes(repo.visibility)) add(`${base}.repository.visibility`, 'Invalid repository visibility.');
-        if (repo.mode === 'standalone' && repo.projectPath !== '') add(`${base}.repository.projectPath`, 'Standalone repositories must have an empty projectPath.');
-        if (repo.mode === 'monorepo') {
-          const path = repo.projectPath;
-          if (typeof path !== 'string' || !path.trim() || path.startsWith('/') || path.split('/').some(part => part === '..' || !part)) {
-            add(`${base}.repository.projectPath`, 'Monorepo projectPath must be a safe relative path.');
-          } else {
-            const key = `${String(repo.url).replace(/\/$/, '').toLowerCase()}::${path.toLowerCase()}`;
-            if (projectPaths.has(key)) add(`${base}.repository.projectPath`, 'This project directory is already assigned in the same repository.');
-            projectPaths.add(key);
-          }
-        }
-      }
-    }
-  });
-
-  if (isObject(numbering)) {
-    if (Number.isInteger(numbering.nextApp) && numbering.nextApp <= maxApp) add('numbering.nextApp', 'Next APP number must exceed all registered APP IDs.');
-    if (Number.isInteger(numbering.nextGame) && numbering.nextGame <= maxGame) add('numbering.nextGame', 'Next GAME number must exceed all registered GAME IDs.');
   }
   return errors;
-}
-
-export function isValidRegistry(registry) {
-  return validateRegistry(registry).length === 0;
 }

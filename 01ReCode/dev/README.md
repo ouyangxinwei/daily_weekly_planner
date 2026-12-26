@@ -28,7 +28,7 @@
 
 状态口径（2026-12-25 对齐）：下表的“代码完成”只表示 `dev/src/` 对应模块代码已整理，不表示已接入正式入口、构建通过、功能测试通过或人工验收。除 Company 曾用假数据做过点检外，所有模块仍按“未测试”管理；Company 的假数据点检也不等于完整测试。Weather 早先在正式页面通过的相关测试，不代表 `dev/src/` 版本通过测试。当前 `dev/src/` 不接入 `index.html`、`sw.js`、正式构建或 Pages 部署。
 
-2026-12-26：每个模块的测试放在 [`tests/`](tests/README.md)，那里写明已覆盖和未覆盖的范围；下表的“未测试”指未覆盖的功能。正式版到提交 `b683e43` 为止的修复都已包含，Project Hub 除外。
+2026-12-26：每个模块的测试放在 [`tests/`](tests/README.md)，那里写明已覆盖和未覆盖的范围；下表的“未测试”指未覆盖的功能。正式版到提交 `b683e43` 为止的修复都已包含。
 
 | 模块 | 代码 | 测试 | 主要变化 |
 |---|---|---|---|
@@ -44,6 +44,7 @@
 | Language Learning | 完成 | 未测试 | 拆为入口、数据规则、存储、托业题库、页面、状态；去掉旧启动方式的回退代码 |
 | Company | 完成 | 未测试（只用假数据点过一遍） | 拆为公共代码、规则、客户、业务（列表、编辑、详情、8 个概览和分析页面）、记录五部分；各部分之间用内部对象 `parts` 互相调用；分析页面共用一个页面框架 |
 | Planner | 非存储域第一步：纯 domain 规则已迁入 | 未测试 | 存储、同步、备份、迁移和 Core 接入仍未开始；B1/B2 门禁不变 |
+| Project Hub | 完成 | 验收项目已覆盖 | 独立页面；页面文件拆成列表、窗口、文件、文字等 |
 
 ## 集中测试清单
 
@@ -141,7 +142,5 @@
 - 正式设计：[Project Hub v1.0](../design/project-hub/project-hub-design-v1.0.md)。
 - 入口：`dev/project-hub.html`；`dev/index.html` 个人导航新增 Project Hub 链接。
 - 模块目录：`dev/src/project-hub/`。
-- 当前已有：独立页面、项目注册 service、LocalStorage adapter、运行时校验、zh/en/ja 文案、项目列表/筛选/新建/编辑/归档/恢复、JSON 导入导出入口、响应式样式。
-- 数据 Key：`planner:project-hub:registry:v1`，与 Planner 原有存储隔离。
-- 不接入 Planner Core 的 MODULE_KEYS/moduleCache/switchModule，不扩展 workspace enum，不接入云同步或 GitHub 自动建仓。
-- 状态：代码已写入，未测试、未构建、未运行页面；以 [PH-01 进度报告](../reports/PH-01-project-hub-progress-01.md) 为准。
+- 数据 Key：`planner:project-hub:registry:v1`，与正式版相同，与 Planner 的存储分开。
+- 状态：2026-12-26 按正式版重新整理，旧原型已删除；测试结果见[模块设计](../design/04-modules/11-project-hub.md)。PH-01 进度报告只是旧原型的记录。

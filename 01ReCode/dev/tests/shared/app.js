@@ -1,7 +1,6 @@
-// Opens the rebuilt app in a frame and offers what a test needs to use it like a person.
+// Opens a page of the rebuilt app in a frame and offers what a test needs to use it like a person.
 import { createCloud } from './fake-cloud.js';
 
-const APP_PAGE = '../index.html?test';
 const MODULE_COUNT = 10;
 export const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
@@ -26,49 +25,47 @@ export function closeApp() {
 }
 
 /**
+ * Opens a page of the rebuilt code, for example 'project-hub.html'.
  * storage: localStorage before the start; nothing else is kept from earlier tests.
  * cloud:   from createCloud(), when the answers at start matter.
- * signedIn: false stays on the entry page.
  */
-export async function openApp({ storage = {}, cloud = createCloud(), signedIn = true, width = 1200 } = {}) {
+export async function openPage(path, { storage = {}, cloud = createCloud(), width = 1200 } = {}) {
   closeApp();
   localStorage.clear();
   Object.entries(storage).forEach(([key, value]) => localStorage.setItem(key, value));
   window.fakeCloud = cloud;
   frame = document.createElement('iframe');
   frame.style.cssText = 'height:900px;border:1px solid #999;width:' + width + 'px';
-  frame.src = APP_PAGE;
+  frame.src = '../' + path + '?test';
   document.getElementById('app-frame').append(frame);
   await new Promise(resolve => { frame.onload = resolve; });
 
-  const page = frame.contentWindow, doc = page.document;
-  const started = () => (page.PlannerModules?.list() || []).filter(module => module.status === 'started').length;
-  await until(() => started() >= MODULE_COUNT, 'all modules to start', 15000);
-
+  const page = frame.contentWindow; // stays the same when the page reloads; its document does not
   const app = {
-    page, cloud, doc,
-    errors: page.testing.errors,
+    page, cloud,
+    get doc() { return page.document; },
+    get errors() { return page.testing.errors; },
     questions: [],        // texts shown by confirm()
     answer: true,         // answer to confirm()
-    $: selector => doc.querySelector(selector),
-    $$: selector => [...doc.querySelectorAll(selector)],
-    text: selector => (doc.querySelector(selector)?.textContent || '').replace(/\s+/g, ' ').trim(),
-    visible: selector => Boolean(doc.querySelector(selector)?.offsetParent),
+    $: selector => app.doc.querySelector(selector),
+    $$: selector => [...app.doc.querySelectorAll(selector)],
+    text: selector => (app.$(selector)?.textContent || '').replace(/\s+/g, ' ').trim(),
+    visible: selector => Boolean(app.$(selector)?.offsetParent),
     async click(target) {
-      const element = typeof target === 'string' ? doc.querySelector(target) : target;
+      const element = typeof target === 'string' ? app.$(target) : target;
       if (!element) throw new Error('Nothing to click: ' + target);
       element.click();
       await wait(80);
     },
-    button: (selector, label) => [...(doc.querySelector(selector)?.querySelectorAll('button') || [])].find(button => button.textContent.includes(label)),
+    button: (selector, label) => [...(app.$(selector)?.querySelectorAll('button') || [])].find(button => button.textContent.includes(label)),
     async type(selector, value, event = 'input') {
-      const field = doc.querySelector(selector);
+      const field = app.$(selector);
       field.value = value;
       field.dispatchEvent(new page.Event(event, { bubbles: true }));
       await wait(20);
     },
     async submit(selector) {
-      doc.querySelector(selector).requestSubmit();
+      app.$(selector).requestSubmit();
       await wait(120);
     },
     async language(code) {
@@ -87,15 +84,24 @@ export async function openApp({ storage = {}, cloud = createCloud(), signedIn = 
       const names = [];
       page.HTMLAnchorElement.prototype.click = function () { names.push(this.download); };
       return names;
-    },
-    async signOut() {
-      page.PlannerAuth.signOut();
-      page.PlannerAuth.announceSignedOut();
-      await wait(80);
     }
   };
   page.confirm = question => { app.questions.push(question); return app.answer; };
   page.alert = message => app.questions.push(message);
+  return app;
+}
+
+// Opens the planner with all its modules. signedIn: false stays on the entry page.
+export async function openApp({ signedIn = true, ...options } = {}) {
+  const app = await openPage('index.html', options);
+  const { page } = app;
+  const started = () => (page.PlannerModules?.list() || []).filter(module => module.status === 'started').length;
+  await until(() => started() >= MODULE_COUNT, 'all modules to start', 15000);
+  app.signOut = async () => {
+    page.PlannerAuth.signOut();
+    page.PlannerAuth.announceSignedOut();
+    await wait(80);
+  };
   if (signedIn) {
     page.PlannerAuth.setConfigProvider(() => CONFIG);
     page.PlannerAuth.signIn(ACCOUNT);
