@@ -1,5 +1,10 @@
+// Page tests of the Diary, in the order in which they run.
 import { openApp } from '../shared/app.js';
 import { check, contains, equal, noErrors } from '../shared/check.js';
+import { tests as editTests } from './diary-edit.page.js';
+import { tests as errorTests } from './diary-errors.page.js';
+import { tests as twoPagesTests } from './diary-two-pages.page.js';
+import { tests as viewTests } from './diary-views.page.js';
 
 const DIALOG = '#diary-dialog', FORM = '#diary-form';
 
@@ -16,7 +21,7 @@ async function fillEntry(app, { title = 'NEW', tags = '' }) {
 }
 const save = app => app.click(FORM + ' [type="submit"]');
 
-export const tests = {
+const basicTests = {
   async '每次进入都重新读取'() {
     const app = await openDiary();
     const count = () => app.cloud.find('planner_diary_list').length;
@@ -54,3 +59,5 @@ export const tests = {
     equal(app.cloud.find('planner_diary_create').length, 1, 'one entry');
   }
 };
+
+export const tests = { ...basicTests, ...viewTests, ...editTests, ...errorTests, ...twoPagesTests };
