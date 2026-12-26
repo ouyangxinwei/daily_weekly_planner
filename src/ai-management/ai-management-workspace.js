@@ -1,74 +1,321 @@
-(() => {
-'use strict';
-const KEY='planner:ai-work-management:v1',SCHEMA=2,$=id=>document.getElementById(id),aiwmRoot=$('aiwm-app');
-if(!aiwmRoot)return;
-// Registry ctx (rollout R1): root becomes ctx.root and failures go to ctx.reportError; without ctx they keep the old console.error.
-let root=aiwmRoot,reportError=null;
-const report=(e,step)=>{if(reportError)reportError(e,step);else console.error('[AI Work Management] '+step+' failed',e);};
-// i18n and workspace come from the module registry context (batch 4); globals remain the fallback.
-let i18n=null,workspace=null;
-const tr=s=>(i18n||window.PlannerI18n)?.t(s)||s,now=()=>new Date().toISOString();
-const uid=p=>p+'-'+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeUrl=v=>{try{const u=new URL(String(v));return ['https:','http:'].includes(u.protocol)?u.href:'';}catch(_){return '';}};
-const seeds=[['chatgpt','ChatGPT','https://chatgpt.com/'],['claude','Claude','https://claude.ai/'],['gemini','Gemini','https://gemini.google.com/'],['meta-ai','Meta AI','https://www.meta.ai/'],['perplexity','Perplexity','https://www.perplexity.ai/'],['deepseek','DeepSeek','https://chat.deepseek.com/'],['qwen','Qwen','https://chat.qwen.ai/'],['workbuddy','WorkBuddy','https://www.workbuddy.ai/'],['dola-ai','Dola AI','https://www.dola.com/'],['kimi-ai','Kimi AI','https://www.kimi.com/']];
-let state=null,readOnly=false,filter={q:'',category:'',rating:'',sort:'rating',ratingDirection:-1,hidden:false},dialog=null;
-function seed(){const stamp=now();return {schemaVersion:SCHEMA,updatedAt:stamp,categories:['通用助手','搜索与研究','代码开发','办公与效率','内容创作','其他'],tools:seeds.map(x=>({id:x[0],shortName:x[1],fullName:'',url:x[2],primaryFunction:'',category:'其他',voiceSupport:'pending',note:'',rating:null,visible:true,clickCount:0,lastClickedAt:null,createdAt:stamp,updatedAt:stamp}))};}
-function normalizeData(d){if(!d||![1,SCHEMA].includes(d.schemaVersion)||!Array.isArray(d.tools)||!Array.isArray(d.categories))throw Error('Invalid schema');if(d.schemaVersion===SCHEMA&&d.tools.some(t=>!t||!Object.prototype.hasOwnProperty.call(t,'rating')||!(t.rating===null||Number.isInteger(t.rating)&&t.rating>=1&&t.rating<=5)))throw Error('Invalid rating');const migrated={schemaVersion:SCHEMA,updatedAt:typeof d.updatedAt==='string'?d.updatedAt:now(),categories:d.categories.slice(),tools:d.tools.map(t=>({...t,rating:Number.isInteger(t.rating)&&t.rating>=1&&t.rating<=5?t.rating:null}))};delete migrated.accounts;if(!migrated.tools.every(t=>t&&typeof t.id==='string'&&typeof t.shortName==='string'&&typeof t.url==='string'))throw Error('Invalid tool');return migrated;}
-function valid(d){return !!d&&d.schemaVersion===SCHEMA&&!Object.prototype.hasOwnProperty.call(d,'accounts')&&Array.isArray(d.tools)&&Array.isArray(d.categories)&&d.tools.every(t=>t&&typeof t.id==='string'&&typeof t.shortName==='string'&&typeof t.url==='string'&&(t.rating===null||Number.isInteger(t.rating)&&t.rating>=1&&t.rating<=5));}
-function save(preserveUpdatedAt=false){if(readOnly||!state)return false;try{delete state.accounts;if(!preserveUpdatedAt)state.updatedAt=now();localStorage.setItem(KEY,JSON.stringify(state));return true;}catch(e){report(e,'save');return false;}}
-function load(){try{const raw=localStorage.getItem(KEY);if(raw===null){state=seed();if(!save())readOnly=true;return;}const parsed=JSON.parse(raw);state=normalizeData(parsed);if(parsed.schemaVersion!==SCHEMA||Object.prototype.hasOwnProperty.call(parsed,'accounts')||state.tools.some((t,i)=>t.rating!==parsed.tools[i].rating)){localStorage.setItem(KEY,JSON.stringify(state));}}catch(e){state=null;readOnly=true;report(e,'load');}}
+// Entry: storage, user actions and lifecycle. Shared capabilities come only from the registry ctx.
+// Data stays in this browser's localStorage and moves between devices with JSON export / import.
+import {
+  allCategories, DEFAULT_CATEGORY, KEY, MAX_BACKUP_BYTES, mergeData, newToolId, now, parseBackup, parseStored, safeUrl, seedData, toBackup
+} from './ai-data.js';
+import { categoryFromName, setI18n, tr } from './ai-text.js';
+import { pageHtml, rowsHtml, toolFormHtml, unreadableHtml } from './ai-view.js';
 
-function exportJson(){if(!state||readOnly)return toast('当前数据不可导出。');try{const clean=normalizeData(state),backup={format:'planner-ai-work-management-backup',formatVersion:1,exportedAt:now(),data:clean},blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ai-work-management-'+now().replace(/[:.]/g,'-').slice(0,19)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('JSON 备份已导出。');}catch(e){report(e,'export');toast('JSON 导出失败。')}}
-function parseBackup(raw){const parsed=JSON.parse(raw);if(!parsed||typeof parsed!=='object')throw Error('Invalid JSON object');if(parsed.format!==undefined&&(parsed.format!=='planner-ai-work-management-backup'||parsed.formatVersion!==1))throw Error('Unsupported backup format');const d=parsed.format==='planner-ai-work-management-backup'?parsed.data:parsed,incoming=normalizeData(d),ids=new Set();incoming.categories=incoming.categories.map(x=>{if(typeof x!=='string'||!x.trim()||x.length>80)throw Error('Invalid category');return x.trim()});incoming.tools=incoming.tools.map(t=>{if(!t||typeof t.id!=='string'||!t.id||ids.has(t.id)||typeof t.shortName!=='string'||!t.shortName.trim())throw Error('Invalid tool');ids.add(t.id);const url=safeUrl(t.url);if(!url)throw Error('Invalid URL');if(t.rating!==null&&(!Number.isInteger(t.rating)||t.rating<1||t.rating>5))throw Error('Invalid rating');if(t.clickCount!==undefined&&(!Number.isInteger(t.clickCount)||t.clickCount<0))throw Error('Invalid click count');if(t.voiceSupport!==undefined&&!['yes','no','pending'].includes(t.voiceSupport))throw Error('Invalid voice support');return {id:t.id,shortName:t.shortName.trim(),fullName:typeof t.fullName==='string'?t.fullName:'',url,primaryFunction:typeof t.primaryFunction==='string'?t.primaryFunction:'',category:typeof t.category==='string'&&t.category?t.category:'其他',voiceSupport:t.voiceSupport||'pending',note:typeof t.note==='string'?t.note:'',rating:t.rating,visible:t.visible!==false,clickCount:t.clickCount||0,lastClickedAt:t.lastClickedAt||null,createdAt:t.createdAt||now(),updatedAt:t.updatedAt||now()}});return {schemaVersion:SCHEMA,updatedAt:incoming.updatedAt,categories:Array.from(new Set(incoming.categories)),tools:incoming.tools};}
-async function importJsonFile(file){if(!file)return;try{if(file.size>5*1024*1024)throw Error('Backup too large');const incoming=parseBackup(await file.text());if(!state){if(!confirm(tr('当前本地数据无法读取。将使用此 JSON 文件恢复 AI 工具资料，继续吗？')))return;const prev=state,ro=readOnly;state=incoming;readOnly=false;if(!save(true)){state=prev;readOnly=ro;render();return toast('本地保存失败，原数据已保留。')}render();toast('JSON 数据恢复完成。');return;}const tm=new Map(state.tools.map(x=>[x.id,x]));let nt=0,ut=0;incoming.tools.forEach(x=>tm.has(x.id)?ut++:nt++);const msg=tr('导入采用按 ID 合并：文件中不存在的本地工具会保留；相同 ID 的工具会以文件内容更新。')+'\\n'+tr('新增工具')+'：'+nt+'，'+tr('更新工具')+'：'+ut+'\\n'+tr('旧版本中的账号资料将被忽略，不会导入。')+'\\n\\n'+tr('确认导入吗？');if(!confirm(msg))return;const old=JSON.stringify(state);incoming.categories.forEach(c=>{if(!state.categories.includes(c))state.categories.push(c)});incoming.tools.forEach(x=>{const i=state.tools.findIndex(y=>y.id===x.id);if(i<0)state.tools.push(x);else state.tools[i]=x});if(!save()){state=JSON.parse(old);render();return toast('本地保存失败，原数据已保留。')}render();toast('JSON 数据导入完成。')}catch(e){console.error('[AI Work Management] import failed',e);toast('JSON 文件无效或版本不兼容，未修改本地数据。')}}
-function toast(s){const el=$('aiwm-toast');if(el){el.textContent=tr(s);el.hidden=false;}}
-function date(v){if(!v)return tr('没有记录');const d=new Date(v);return isNaN(d.getTime())?tr('没有记录'):d.toLocaleString();}
-function shown(){return state.tools.filter(t=>filter.hidden||t.visible!==false).filter(t=>{const q=filter.q.trim().toLowerCase(),hit=!q||[t.shortName,t.fullName,t.primaryFunction,t.category,t.note].some(x=>String(x||'').toLowerCase().includes(q));return hit&&(!filter.category||filter.category===t.category)&&(!filter.rating||String(t.rating||'unrated')===filter.rating)}).sort((a,b)=>filter.sort==='rating'?((a.rating===null?0:a.rating)===0&&(b.rating===null?0:b.rating)!==0?1:(b.rating===null?0:b.rating)===0&&(a.rating===null?0:a.rating)!==0?-1:((a.rating||0)-(b.rating||0))*filter.ratingDirection)||a.shortName.localeCompare(b.shortName):filter.sort==='clicks'?(b.clickCount||0)-(a.clickCount||0):filter.sort==='recent'?String(b.lastClickedAt||'').localeCompare(String(a.lastClickedAt||'')):a.shortName.localeCompare(b.shortName));}
-// Rendering replaces the edit dialog too, so it waits until an open dialog is closed.
-let renderPending=false;
-function render(){
- if($('aiwm-dialog')?.open){renderPending=true;return;}
- renderPending=false;
- if(!state){root.innerHTML='<div class="aiwm-error" role="alert">'+esc(tr('本地数据读取失败，为避免覆盖，已进入只读状态。请先检查浏览器存储数据。'))+'<p>'+esc(tr('可选择 JSON 备份文件恢复数据。'))+'</p><button type="button" data-ai="import-json">'+esc(tr('从 JSON 导入'))+'</button><input id="aiwm-import-file" type="file" accept=".json,application/json" hidden></div>';return;}
- const tools=shown(),cats=Array.from(new Set(state.categories.concat(state.tools.map(t=>t.category).filter(Boolean))));
- const rated=state.tools.filter(t=>t.rating).length,average=rated?(state.tools.reduce((sum,t)=>sum+(t.rating||0),0)/rated).toFixed(1):'—';
- const last=state.tools.reduce((v,t)=>t.lastClickedAt&&(!v||t.lastClickedAt>v)?t.lastClickedAt:v,null);
- const rows=tools.map(t=>{const url=safeUrl(t.url),toolLink=url?'<a class="aiwm-tool-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" data-ai-tool-link="'+esc(t.id)+'">'+esc(t.shortName)+'</a>':'<span>'+esc(t.shortName)+'</span>';const stars='<div class="aiwm-rating" aria-label="'+(t.rating?esc(t.rating)+' / 5':'未评价')+'">'+[1,2,3,4,5].map(n=>'<button type="button" data-ai="set-rating" data-id="'+esc(t.id)+'" data-rating="'+n+'" aria-label="'+n+' 星" aria-pressed="'+(t.rating===n)+'" class="'+(t.rating&&n<=t.rating?'is-filled':'')+'">★</button>').join('')+'</div>';return '<tr><td>'+toolLink+'<small>'+esc(t.fullName||'')+'</small></td><td>'+esc(t.primaryFunction||tr('待填写'))+'<small>'+esc(t.category||'')+'</small></td><td>'+esc(tr(({yes:'是',no:'否',pending:'待确认'})[t.voiceSupport]||'待确认'))+'</td><td>'+stars+(t.rating?'<small>'+t.rating+' / 5</small>':'<small>'+esc(tr('未评价'))+'</small>')+'</td><td class="aiwm-note-cell">'+esc(t.note||'—')+'</td><td class="aiwm-number">'+Number(t.clickCount||0)+'</td><td><div class="aiwm-row-actions"><button data-ai="edit-tool" data-id="'+esc(t.id)+'">'+esc(tr('编辑'))+'</button><button data-ai="visibility" data-id="'+esc(t.id)+'">'+esc(tr(t.visible===false?'显示':'隐藏'))+'</button><button data-ai="delete-tool" data-id="'+esc(t.id)+'">'+esc(tr('删除'))+'</button></div></td></tr>'}).join('');
- root.innerHTML='<div class="aiwm-shell"><header class="aiwm-header"><div><h2>'+esc(tr('AI 工作管理'))+'</h2><p>'+esc(tr('AI 工具资料库'))+'</p></div><div class="aiwm-header-actions"><span class="aiwm-build-status">'+esc(tr('本地数据'))+'</span><button type="button" data-ai="export-json">'+esc(tr('导出 JSON'))+'</button><button type="button" data-ai="import-json">'+esc(tr('导入 JSON'))+'</button><button class="primary" type="button" data-ai="add-tool">＋ '+esc(tr('新增 AI 工具'))+'</button></div></header><input id="aiwm-import-file" type="file" accept=".json,application/json" hidden><div class="aiwm-notice"><strong>'+esc(tr('数据管理'))+'</strong><span>'+esc(tr('AI 工具资料保存在当前设备，可通过 JSON 文件备份和恢复；暂不提供云端同步。'))+'</span></div><section class="aiwm-stats"><div><small>'+esc(tr('AI 工具'))+'</small><strong>'+state.tools.length+'</strong></div><div><small>'+esc(tr('已评价'))+'</small><strong>'+rated+'</strong></div><div><small>'+esc(tr('平均评分'))+'</small><strong>'+average+'</strong></div><div><small>'+esc(tr('未评价'))+'</small><strong>'+(state.tools.length-rated)+'</strong></div></section><div class="aiwm-toolbar"><input id="aiwm-search" type="search" value="'+esc(filter.q)+'" placeholder="'+esc(tr('搜索工具名称、功能或备注'))+'"><select id="aiwm-category"><option value="">'+esc(tr('全部分类'))+'</option>'+cats.map(c=>'<option value="'+esc(c)+'"'+(filter.category===c?' selected':'')+'>'+esc(c)+'</option>').join('')+'</select><select id="aiwm-rating" aria-label="'+esc(tr('评分筛选'))+'"><option value="">'+esc(tr('全部评分'))+'</option><option value="unrated"'+(filter.rating==='unrated'?' selected':'')+'>'+esc(tr('未评价'))+'</option>'+[5,4,3,2,1].map(n=>'<option value="'+n+'"'+(filter.rating===String(n)?' selected':'')+'>'+n+' ★</option>').join('')+'</select><select id="aiwm-sort"><option value="name"'+(filter.sort==='name'?' selected':'')+'>'+esc(tr('按名称排序'))+'</option><option value="rating"'+(filter.sort==='rating'?' selected':'')+'>'+esc(tr('按评分排序'))+'</option><option value="clicks"'+(filter.sort==='clicks'?' selected':'')+'>'+esc(tr('按点击次数排序'))+'</option><option value="recent"'+(filter.sort==='recent'?' selected':'')+'>'+esc(tr('按最近点击排序'))+'</option></select><button data-ai="toggle-hidden">'+esc(tr(filter.hidden?'隐藏已隐藏工具':'显示隐藏工具'))+'</button></div><div class="aiwm-table-wrap"><table class="aiwm-table"><thead><tr>'+['AI 名称缩写','主要功能','语音支持'].map(x=>'<th>'+esc(tr(x))+'</th>').join('')+'<th aria-sort="'+(filter.sort==='rating'?(filter.ratingDirection===-1?'descending':'ascending'):'none')+'"><button type="button" class="aiwm-rating-sort" data-ai="sort-rating" aria-label="'+esc(tr('综合评分'))+'，'+esc(tr(filter.sort==='rating'?(filter.ratingDirection===-1?'降序':'升序'):'点击排序'))+'">'+esc(tr('综合评分'))+' <span aria-hidden="true">'+(filter.sort==='rating'?(filter.ratingDirection===-1?'▼':'▲'):'↕')+'</span></button></th>'+['备注','点击次数','操作'].map(x=>'<th>'+esc(tr(x))+'</th>').join('')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="7" class="aiwm-empty">'+esc(tr('暂无可显示的工具。'))+'</td></tr>')+'</tbody></table></div><div class="aiwm-footer"><span>'+esc(tr('本地保存（当前设备）')+' · '+tr('数据最后修改'))+'：'+esc(date(state.updatedAt))+'</span><span>'+esc(tr('最后点击'))+'：'+esc(date(last))+'</span></div><p class="aiwm-muted aiwm-data-note">数据独立保存在当前浏览器，不进入计划 JSON 备份或其他模块同步；请勿在备注中填写密码、Token 或 API Key。</p><div id="aiwm-toast" class="aiwm-toast" role="status" aria-live="polite" hidden></div></div><dialog id="aiwm-dialog" class="aiwm-dialog"></dialog>';
- dialog=$('aiwm-dialog');
+const SAVE_FAILED = '本地保存失败，原数据已保留。';
+
+const filter = { q: '', category: '', rating: '', sort: 'rating', ratingDirection: -1, hidden: false };
+let root = null;
+let reportError = () => {};
+let state = null;         // the tools and categories; null while the stored data cannot be read
+let lastRaw;              // the stored text that `state` comes from; undefined before the first read
+let pageOutdated = false; // the page does not show the latest state yet
+
+const $ = id => root.querySelector('#' + id);
+const findTool = (id, data = state) => data?.tools.find(tool => tool.id === id);
+
+// ---------- storage ----------
+// Another page may have saved since this one last read or wrote the data. Take over that version before
+// acting, so that saving here never overwrites it. Returns true when the data changed.
+// Data that is not understood stays as it is: state is null then, and only a restore can save.
+function syncFromStorage() {
+  let raw;
+  try { raw = localStorage.getItem(KEY); }
+  catch (error) {
+    reportError(error, 'load');
+    return false;
+  }
+  if (raw === lastRaw || (raw === null && lastRaw !== undefined)) return false;
+  lastRaw = raw;
+  pageOutdated = true;
+  if (raw === null) {
+    state = seedData();
+    save(state);
+    return true;
+  }
+  try {
+    const { data, migrated } = parseStored(raw);
+    state = data;
+    if (migrated && !save(data)) state = null; // version 1 stays as it is, read-only
+  } catch (error) {
+    state = null;
+    reportError(error, 'load');
+  }
+  return true;
 }
-function open(html,toolId){dialog=$('aiwm-dialog');dialog.dataset.toolId=toolId||'';dialog.innerHTML='<div class="aiwm-dialog-inner">'+html+'</div>';dialog.showModal();}
-function close(){if(dialog?.open)dialog.close();if(renderPending)render();}
-function toolForm(t){const edit=!!t,v=t||{shortName:'',fullName:'',url:'',primaryFunction:'',category:'其他',voiceSupport:'pending',note:'',rating:null},cats=Array.from(new Set(state.categories.concat(state.tools.map(x=>x.category).filter(Boolean))));
- open('<header class="aiwm-dialog-head"><div><h3>'+esc(tr(edit?'编辑工具':'新增工具'))+'</h3><p>'+esc(tr('工具资料'))+'</p></div><button data-ai="close" class="aiwm-close">×</button></header><form id="aiwm-tool-form" data-id="'+esc(t?.id||'')+'">'+
- '<label>'+esc(tr('AI 名称缩写'))+'<input name="shortName" required maxlength="80" value="'+esc(v.shortName)+'"></label><label>'+esc(tr('完整名称（选填）'))+'<input name="fullName" value="'+esc(v.fullName)+'"></label>'+
- '<label>'+esc(tr('官网网址'))+'<input name="url" type="url" required value="'+esc(v.url)+'"></label><label>'+esc(tr('主要功能（例如：日文修改、代码开发）'))+'<input name="primaryFunction" value="'+esc(v.primaryFunction)+'"></label>'+
- '<label>'+esc(tr('分类'))+'<input name="category" list="aiwm-cats" value="'+esc(v.category)+'"><datalist id="aiwm-cats">'+cats.map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist></label><label>'+esc(tr('语音支持'))+'<select name="voiceSupport">'+[['pending','待确认'],['yes','是'],['no','否']].map(x=>'<option value="'+x[0]+'"'+(v.voiceSupport===x[0]?' selected':'')+'>'+esc(tr(x[1]))+'</option>').join('')+'</select></label>'+
- '<label>'+esc(tr('综合评分'))+'<select name="rating"><option value="">'+esc(tr('未评价'))+'</option>'+[1,2,3,4,5].map(n=>'<option value="'+n+'"'+(v.rating===n?' selected':'')+'>'+n+' ★</option>').join('')+'</select></label><label>'+esc(tr('工具备注'))+'<textarea name="note" rows="4">'+esc(v.note)+'</textarea></label><div class="aiwm-dialog-actions"><button type="button" data-ai="close">'+esc(tr('取消'))+'</button><button class="primary">'+esc(tr('保存'))+'</button></div></form>');}
-function init(ctx){
-if(ctx){i18n=ctx.i18n||null;workspace=ctx.workspace||null;if(ctx.root)root=ctx.root;if(typeof ctx.reportError==='function')reportError=ctx.reportError;}
-root.addEventListener('click',e=>{
- const link=e.target.closest('[data-ai-tool-link]');if(link&&!readOnly){const t=state?.tools.find(x=>x.id===link.dataset.aiToolLink);if(t){const oldCount=t.clickCount||0,oldLast=t.lastClickedAt;t.clickCount=oldCount+1;t.lastClickedAt=now();if(!save()){t.clickCount=oldCount;t.lastClickedAt=oldLast;}const count=link.closest('tr')?.querySelector('.aiwm-number');if(count)count.textContent=String(t.clickCount);}}
- const b=e.target.closest('[data-ai]');if(!b)return;const a=b.dataset.ai,id=b.dataset.id;
- if(readOnly&&!['close','toggle-hidden','import-json','sort-rating'].includes(a))return toast('暂时无法保存。');
- if(a==='export-json')exportJson();else if(a==='import-json')$('aiwm-import-file')?.click();else if(a==='add-tool')toolForm(null);else if(a==='edit-tool')toolForm(state.tools.find(t=>t.id===id));else if(a==='close')close();else if(a==='set-rating'){const t=state.tools.find(x=>x.id===id);if(t){const old=t.rating;t.rating=Number(b.dataset.rating);if(!save()){t.rating=old;return toast('本地保存失败，原数据已保留。')}render();}}else if(a==='sort-rating'){filter.ratingDirection=filter.sort==='rating'?-filter.ratingDirection:-1;filter.sort='rating';render();}else if(a==='toggle-hidden'){filter.hidden=!filter.hidden;render();}
- else if(a==='visibility'){const t=state.tools.find(x=>x.id===id),old=t.visible;t.visible=t.visible===false;if(!save()){t.visible=old;return toast('本地保存失败，原数据已保留。');}render();}
- else if(a==='delete-tool'){const t=state.tools.find(x=>x.id===id);if(confirm(tr('确定删除此 AI 工具吗？'))){const oldTools=state.tools;state.tools=state.tools.filter(x=>x.id!==id);if(!save()){state.tools=oldTools;return toast('本地保存失败，原数据已保留。');}render();toast('工具已删除');}}
 
+// The only place that writes. Returns false when nothing was saved; `state` is unchanged then.
+function save(data) {
+  if (lastRaw === undefined) return false; // the storage refused reading: nobody knows what is in it
+  const raw = JSON.stringify(data);
+  try { localStorage.setItem(KEY, raw); }
+  catch (error) {
+    reportError(error, 'save');
+    return false;
+  }
+  lastRaw = raw;
+  state = data;
+  pageOutdated = true;
+  return true;
+}
+
+// Applies a change to the latest data and saves it. Returns false, with a message, when nothing was saved.
+function commit(change) {
+  syncFromStorage();
+  if (!state) return fail('本地数据无法读取，更改没有保存。请先从 JSON 恢复。');
+  const next = structuredClone(state);
+  change(next);
+  next.updatedAt = now();
+  return save(next) || fail(SAVE_FAILED);
+}
+
+// The same for one tool, which another page may have deleted meanwhile.
+function commitTool(id, change) {
+  return toolExists(id) && commit(data => change(findTool(id, data)));
+}
+function toolExists(id) {
+  syncFromStorage();
+  return Boolean(findTool(id)) || fail('此工具已不存在，可能已在其他页面删除。');
+}
+
+// ---------- page ----------
+// An open window covers the page, so its messages appear inside it.
+function toast(text) {
+  const dialog = $('aiwm-dialog');
+  const box = (dialog?.open ? dialog : root).querySelector('.aiwm-toast');
+  box.textContent = tr(text);
+  box.hidden = false;
+}
+function fail(text) {
+  if (pageOutdated) render();
+  toast(text);
+  return false;
+}
+
+// Rendering replaces the edit window too, so it waits until an open window is closed.
+function render() {
+  syncFromStorage();
+  pageOutdated = true;
+  if ($('aiwm-dialog')?.open) return;
+  pageOutdated = false;
+  if (state && !allCategories(state).includes(filter.category)) filter.category = '';
+  root.innerHTML = state ? pageHtml(state, filter) : unreadableHtml();
+}
+function renderIfOutdated() {
+  if (pageOutdated) render();
+}
+
+function openForm(tool) {
+  renderIfOutdated();
+  const dialog = $('aiwm-dialog');
+  if (!dialog) return; // the data has just become unreadable: the page says so
+  dialog.innerHTML = toolFormHtml(state, tool);
+  dialog.showModal();
+}
+function closeDialog() {
+  const dialog = $('aiwm-dialog');
+  if (dialog?.open) dialog.close();
+  renderIfOutdated();
+}
+
+// ---------- files ----------
+const fileTime = () => now().replace(/[:.]/g, '-').slice(0, 19);
+
+function saveFile(text, name, type) {
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(new Blob([text], { type: type + ';charset=utf-8' }));
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportJson() {
+  syncFromStorage();
+  renderIfOutdated();
+  if (!state) return toast('当前数据不可导出。');
+  try {
+    saveFile(JSON.stringify(toBackup(state), null, 2), 'ai-work-management-' + fileTime() + '.json', 'application/json');
+    toast('JSON 备份已导出。');
+  } catch (error) {
+    reportError(error, 'export');
+    toast('JSON 导出失败。');
+  }
+}
+
+async function importJsonFile(file) {
+  let incoming;
+  try {
+    if (file.size > MAX_BACKUP_BYTES) throw Error('Backup too large');
+    incoming = parseBackup(await file.text());
+  } catch (error) {
+    // An invalid file is a user error: shown on the page, not reported.
+    console.warn('[AI Work Management] import refused', error);
+    toast('JSON 文件无效或版本不兼容，未修改本地数据。');
+    return;
+  }
+  importData(incoming);
+}
+
+function mergeQuestion(incoming) {
+  const updated = incoming.tools.filter(tool => findTool(tool.id)).length;
+  return tr('导入采用按 ID 合并：文件中不存在的本地工具会保留；相同 ID 的工具会以文件内容更新。') + '\n'
+    + tr('新增工具：{added}，更新工具：{updated}', { added: incoming.tools.length - updated, updated }) + '\n'
+    + tr('旧版本中的账号资料将被忽略，不会导入。') + '\n\n' + tr('确认导入吗？');
+}
+
+// Merges the file, or replaces data that cannot be read.
+function importData(incoming) {
+  syncFromStorage();
+  const restoring = !state;
+  const agreed = confirm(restoring ? tr('当前本地数据无法读取。将使用此 JSON 文件恢复 AI 工具资料，继续吗？') : mergeQuestion(incoming));
+  if (!agreed) return renderIfOutdated();
+  if (syncFromStorage()) return importData(incoming); // the question was about older data: ask again
+  if (restoring) return restore(incoming);
+  if (!commit(data => mergeData(data, incoming))) return;
+  render();
+  toast('JSON 数据导入完成。');
+}
+
+function restore(incoming) {
+  if (lastRaw) saveFile(lastRaw, 'ai-work-management-before-recovery-' + fileTime() + '.txt', 'text/plain');
+  if (!save(incoming)) return fail(SAVE_FAILED);
+  render();
+  toast('JSON 数据恢复完成。');
+}
+
+// ---------- actions ----------
+const actions = {
+  'export-json': exportJson,
+  'import-json': () => $('aiwm-import-file').click(),
+  'add-tool'() {
+    syncFromStorage();
+    openForm(null);
+  },
+  'edit-tool'(id) {
+    if (toolExists(id)) openForm(findTool(id));
+  },
+  close: closeDialog,
+  'set-rating'(id, button) {
+    if (commitTool(id, tool => { tool.rating = Number(button.dataset.rating); })) render();
+  },
+  'sort-rating'() {
+    filter.ratingDirection = filter.sort === 'rating' ? -filter.ratingDirection : -1;
+    filter.sort = 'rating';
+    render();
+  },
+  'toggle-hidden'() {
+    filter.hidden = !filter.hidden;
+    render();
+  },
+  visibility(id) {
+    if (commitTool(id, tool => { tool.visible = tool.visible === false; })) render();
+  },
+  'delete-tool'(id) {
+    if (!confirm(tr('确定删除此 AI 工具吗？'))) return;
+    if (!commit(data => { data.tools = data.tools.filter(tool => tool.id !== id); })) return;
+    render();
+    toast('工具已删除');
+  }
+};
+
+function countClick(link) {
+  const counted = commitTool(link.dataset.aiToolLink, tool => {
+    tool.clickCount = (tool.clickCount || 0) + 1;
+    tool.lastClickedAt = now();
+  });
+  if (counted) render();
+}
+
+function onClick(event) {
+  const link = event.target.closest('[data-ai-tool-link]');
+  if (link) countClick(link);
+  const button = event.target.closest('[data-ai]');
+  if (button) actions[button.dataset.ai](button.dataset.id, button);
+}
+// The middle button opens a link too, but it does not cause a 'click'.
+function onOtherButton(event) {
+  const link = event.target.closest('[data-ai-tool-link]');
+  if (link && event.button === 1) countClick(link);
+}
+
+function onSubmit(event) {
+  const form = event.target;
+  if (form.id !== 'aiwm-tool-form') return;
+  event.preventDefault();
+  const values = Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
+  const url = safeUrl(values.url);
+  if (!values.shortName) return toast('工具名称不能为空。');
+  if (!url) return toast('请填写有效的官网网址。');
+
+  const saved = commit(data => {
+    const stamp = now();
+    // A tool that another page has deleted meanwhile is added again: what was typed must not be lost.
+    const old = findTool(form.dataset.id, data);
+    // The form shows the built-in categories in the language of the page.
+    const { value: categoryShown, defaultValue: categoryBefore } = form.elements.category;
+    const category = categoryShown === categoryBefore ? old?.category || DEFAULT_CATEGORY : categoryFromName(values.category, allCategories(data));
+    const tool = {
+      id: old?.id || newToolId(), shortName: values.shortName, fullName: values.fullName, url,
+      primaryFunction: values.primaryFunction, category, voiceSupport: values.voiceSupport, note: values.note, rating: values.rating ? Number(values.rating) : null,
+      visible: old?.visible !== false, clickCount: old?.clickCount || 0, lastClickedAt: old?.lastClickedAt || null,
+      createdAt: old?.createdAt || stamp, updatedAt: stamp
+    };
+    if (old) Object.assign(old, tool); else data.tools.push(tool);
+    if (!data.categories.includes(tool.category)) data.categories.push(tool.category);
+  });
+  if (!saved) return;
+  closeDialog();
+  toast('工具已保存');
+}
+
+// Only the rows change: replacing the search field would break off typing with an input method.
+function onInput(event) {
+  if (event.target.id !== 'aiwm-search') return;
+  filter.q = event.target.value;
+  $('aiwm-rows').innerHTML = rowsHtml(state, filter);
+}
+
+function onChange(event) {
+  const { id, value, files } = event.target;
+  if (id === 'aiwm-import-file') {
+    const [file] = files;
+    event.target.value = ''; // the same file can be chosen again
+    if (file) importJsonFile(file);
+    return;
+  }
+  if (id === 'aiwm-category') filter.category = value;
+  else if (id === 'aiwm-rating') filter.rating = value;
+  else if (id === 'aiwm-sort') Object.assign(filter, { sort: value, ratingDirection: -1 });
+  else return;
+  render();
+}
+
+// ---------- lifecycle ----------
+function init(ctx) {
+  root = ctx.root;
+  reportError = ctx.reportError;
+  setI18n(ctx.i18n);
+  root.dataset.noTranslate = ''; // what the user typed must not be translated; own texts go through tr()
+  root.addEventListener('click', onClick);
+  root.addEventListener('auxclick', onOtherButton);
+  root.addEventListener('submit', onSubmit);
+  root.addEventListener('input', onInput);
+  root.addEventListener('change', onChange);
+  root.addEventListener('close', renderIfOutdated, true); // Escape closes the window without closeDialog(); this event does not bubble
+  window.addEventListener('planner-language-change', render);
+  window.addEventListener('planner-auth-change', closeDialog); // an open window would block the sign-in page
+  window.addEventListener('storage', event => { if (event.key === KEY && syncFromStorage()) render(); });
+  render();
+}
+
+window.PlannerModules.register({
+  id: 'ai-management', name: 'AI 工作管理', owner: '项目所有者',
+  mount: '#aiwm-app', workspace: 'ai', init, activate: render
 });
-// Escape closes the dialog without close(). The event does not bubble, so it is captured here.
-root.addEventListener('close',()=>{if(renderPending)render();},true);
-root.addEventListener('submit',e=>{const f=e.target;if(f.id!=='aiwm-tool-form')return;e.preventDefault();if(readOnly)return toast('暂时无法保存。');const v=Object.fromEntries(new FormData(f).entries()),snapshot=JSON.stringify(state),stamp=now(),url=safeUrl(v.url);if(!v.shortName.trim())return toast('工具名称不能为空。');if(!url)return toast('请填写有效的官网网址。');const old=state.tools.find(t=>t.id===f.dataset.id),rating=v.rating===''?null:Number(v.rating);if(rating!==null&&(!Number.isInteger(rating)||rating<1||rating>5))return toast('评分必须为 1～5 星。');const rec={id:old?.id||uid('tool'),shortName:v.shortName.trim(),fullName:v.fullName.trim(),url,primaryFunction:v.primaryFunction.trim(),category:v.category.trim()||'其他',voiceSupport:v.voiceSupport,note:v.note.trim(),rating,visible:old?.visible!==false,clickCount:old?.clickCount||0,lastClickedAt:old?.lastClickedAt||null,createdAt:old?.createdAt||stamp,updatedAt:stamp};if(old)Object.assign(old,rec);else state.tools.push(rec);if(!state.categories.includes(rec.category))state.categories.push(rec.category);if(!save()){state=JSON.parse(snapshot);return toast('本地保存失败，原数据已保留。')}close();render();toast('工具已保存')});
-root.addEventListener('input',e=>{if(e.target.id==='aiwm-search'){filter.q=e.target.value;const pos=e.target.selectionStart;render();const x=$('aiwm-search');x?.focus();x?.setSelectionRange(pos,pos);}});
-root.addEventListener('change',e=>{if(e.target.id==='aiwm-import-file'){const file=e.target.files?.[0];e.target.value='';importJsonFile(file);}});
-root.addEventListener('change',e=>{if(e.target.id==='aiwm-category')filter.category=e.target.value;if(e.target.id==='aiwm-rating')filter.rating=e.target.value;if(e.target.id==='aiwm-sort'){if(filter.sort!=='rating'&&e.target.value==='rating')filter.ratingDirection=-1;filter.sort=e.target.value;}if(['aiwm-category','aiwm-rating','aiwm-sort'].includes(e.target.id))render();});
-window.addEventListener('planner-language-change',render);
-window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{const d=JSON.parse(e.newValue);if(valid(d)){state=d;readOnly=false;render();}}catch(_){}}});
-load();render();
-}
-// Lifecycle L2 (pilot): re-entering the AI workspace re-renders through the registry's activate hook.
-// The legacy path without the registry keeps its own workspace listener.
-if(window.PlannerModules)window.PlannerModules.register({id:'ai-management',name:'AI 工作管理',owner:'项目所有者',mount:'#aiwm-app',workspace:'ai',init,activate:()=>render()});
-else{init();window.addEventListener('planner-workspace-change',()=>{if((workspace||window.PlannerWorkspace)?.current()==='ai')render();});}
-})();

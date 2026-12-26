@@ -14,7 +14,7 @@
 
 - 用户明确决定和当前批准的权威文档优先；历史记录、提案和 AI 建议不能自动成为当前要求。
 - **V2.1 架构设计基线保持冻结。** 规范升级不代表架构开发授权；R0～R7、B1/B2 及其他开发批次均须项目所有者另行批准。
-- **正式版停止修复（2026-12-26）。** 正在运行的代码保持现状，问题在 `01ReCode/` 中解决；丢失数据或安全问题先询问。完整规定见 [01ReCode 工作区总览](01ReCode/README.md)。
+- **原地替换（2026-12-26）。** 根目录是重构版代码，旧代码只在备份分支 `Code_Refactoring_BK261226`。推送 `main` 即上线，所有者批准前不推送。完整规定见 [重构总览](docs/rebuild/README.md)。
 - 不得擅自改变业务规则、模块边界、数据所有权、LocalStorage / IndexedDB Key、schema、备份格式、接口、认证或权限含义。
 - 不得擅自写入生产数据库、修改 RLS / RPC / Edge Function、部署后端、修改密钥或执行可能破坏真实数据的操作。
 - 优先复用现有代码、配置、数据和公共能力；只做任务要求的最小必要修改。
@@ -49,4 +49,4 @@
 | PLAN 五步 Agent 实验 | [Agent 工作流实施指南](docs/agent-workflow.md) |
 | 规范映射与跨仓库同步 | [工程规范治理](docs/engineering/standards-governance.md) |
 | V2.1 架构基线 | [V2 总体架构设计书](docs/architecture/slowly-planner-v2-architecture.md) · [V2.1 实施任务书](docs/implementation/slowly-planner-v2-refactoring-taskbook.md) |
-| **01ReCode 重构工作区** | [工作区总览](01ReCode/README.md) · [设计索引](01ReCode/design/README.md) · [工程规范](01ReCode/standards/README.md) |
+| **设计与重构记录** | [重构总览](docs/rebuild/README.md) · [设计索引](design/README.md) · [工程规范](standards/README.md) · [测试说明](tests/README.md) |

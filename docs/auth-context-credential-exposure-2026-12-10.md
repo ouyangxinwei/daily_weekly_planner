@@ -12,7 +12,7 @@
 
 ### 2.1 核心实现
 
-- 文件：[auth-context.js](../auth-context.js)
+- 文件：[auth-context.js](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/auth-context.js)
 - 关键行为：
   - `signIn(next)` 将 `username` 和 `password` 保存到会话对象。
   - `getAuth()` 返回配置以及会话中的 `username`、`password`。
@@ -20,13 +20,13 @@
 
 ### 2.2 模块访问路径
 
-- 文件：[module-registry.js](../module-registry.js)
+- 文件：[module-registry.js](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/module-registry.js)
 - 注册表将认证上下文通过 `ctx.auth` 暴露给模块。
 - 模块可通过 `ctx.auth.getAuth()` 取得认证信息。因此这不是仅限登录弹窗内部的变量，而是模块运行上下文提供的可访问能力。
 
 ### 2.3 登录和 RPC 路径
 
-- 文件：[src/planner/planner-core.js](../src/planner/planner-core.js)
+- 文件：[src/planner/planner-core.js](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/src/planner/planner-core.js)
 - 初始登录流程读取登录表单中的用户名/密码，调用 `planner_login`，成功后调用 `PlannerAuth.signIn(...)`。
 - 云端账号对话框也有独立登录路径。
 - 部分云端 RPC 调用继续传递 `p_username` 和 `p_password`。因此不能只删除 `getAuth()` 中的密码字段就认为认证设计已完成修复；前后端认证契约需要一并评估。

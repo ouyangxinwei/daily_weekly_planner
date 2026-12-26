@@ -166,7 +166,7 @@
 7. 手动页面操作仍是重要验收依据；自动化测试不能代替项目所有者验收。
 8. 本次规范升级不触发应用版本升级、三语 CHANGELOG、Release、Service Worker 缓存更新或 Pages 功能验收。
 
-V2.1 的设计和实施状态只以 [V2 架构设计书](architecture/slowly-planner-v2-architecture.md) 与 [V2.1 实施任务书](../docs/implementation/slowly-planner-v2-refactoring-taskbook.md) 为准。
+V2.1 的设计和实施状态只以 [V2 架构设计书](architecture/slowly-planner-v2-architecture.md) 与 [V2.1 实施任务书](implementation/slowly-planner-v2-refactoring-taskbook.md) 为准。
 
 ## 9. 与其他规范的关系
 

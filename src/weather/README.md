@@ -1,31 +1,17 @@
-# Weather 模块（东京 · 横滨天气）
+# Weather（重构版）
 
-模块化框架试点模块。接入契约见 [模块化框架基线核对与最小接入契约方案](../../docs/modular-framework-baseline-and-contract-2026-12-10.md) 第 5 节；已按 Stock 独立性试点的做法接入 ctx，见 [契约差异表与试点方案](../../docs/modular-framework-contract-gap-and-pilot-2026-12-10.md) §9。
+- 状态：重构实现，**未接入正式系统**。当前生效的仍是 [`src/weather/`](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/src/weather/README.md)。
+- 来源：以提交 `20515e9` 的正式代码为基础；重构内容取自 `973abf1`（该提交对正式代码的改动已撤销）。
+- 批次：R3。
 
-| 项目 | 内容 |
-|---|---|
-| 模块 ID | `weather` |
-| 负责人 | 项目所有者 |
-| 职责 | 显示东京、横滨未来 7 天天气和“适合外出”排序，10 分钟缓存，失败时回退到离线缓存 |
-| 文件 | `weather-dashboard.js`、`weather-dashboard.css` |
-| 入口 | `window.PlannerModules.register({ id: 'weather', mount: '#weather-dashboard', init })`；注册表不存在时回退为原来的 `DOMContentLoaded` 启动 |
-| 挂载点 | 通过注册表启动时使用 `ctx.root`；只有没有注册表时才用 `getElementById` 查找。元素为 `index.html` 中的 `<section id="weather-dashboard">`，以及内部的 `data-weather-status`、`data-weather-time`、`data-weather-refresh`、`data-weather-cities` |
-| 使用的公共能力 | 多语言：语言来自 `ctx.i18n.getLanguage()`（没有 ctx 时回退到 `window.PlannerI18n`），界面文案由模块内的 `COPY` 维护（zh/en/ja），收到 `planner-language-change` 后按最后一次的数据和状态重新渲染（D5，2026-12-10）。模块注册表的 `ctx.root` 和 `ctx.reportError`：天气请求失败时调用 `ctx.reportError(error, 'refresh')` 写入 AppLogger（`Module:weather / refresh`），界面仍照常显示历史数据或失败提示。不使用认证或工作区事件<br>生命周期（L4，2026-12-10）：注册时声明 `workspace: 'plan'`，从其他工作区切回计划时调用 `refresh(false)`；10 分钟缓存有效时不发请求 |
-| 对外输出 | 无全局导出；只调用 `window.PlannerModules.register` |
-| 数据归属 | LocalStorage `planner:weather-dashboard:v2`（`{ fetchedAt, data }`），只由本模块读写 |
-| 后端 | 公共 API `https://api.open-meteo.com/v1/forecast`，不需要认证 |
-| 离线缓存 | `sw.js` 的 `APP_FILES` 包含本模块的 JS 和 CSS |
+## 与正式版的差异
 
-## 测试
+- 页面内部结构由模块的 `buildShell()` 生成，宿主页面只需提供空的 `<section class="weather-dashboard" id="weather-dashboard">`。
+- 页面里已有内部结构时直接沿用，因此也兼容现有 `index.html`。
+- 缓存读写失败时上报错误，正式版不记录。
+- CSS、天气请求、10 分钟缓存、多语言文案和存储 Key `planner:weather-dashboard:v2` 与正式版相同。
 
-- E2E：`tests/e2e/weather-dashboard.spec.js`（3 个用例：渲染、缓存复用和手动刷新、离线回退）
+## 切换前
 
-```powershell
-npx playwright test tests/e2e/weather-dashboard.spec.js
-```
-
-- 静态校验：`node scripts/validate-v10.39.mjs`（天气功能）、`node scripts/validate-module-registry.mjs`（注册表接入；含 ctx 接入的静态检查和一个用假 DOM 运行模块的行为测试）
-
-## 已知问题
-
-- 城市列表写死在代码里。
+- 正式代码与本目录不会自动同步；2026-12-26 已核对，正式版到提交 `31f27dc` 为止的修改都已包含。切换前再核对之后有无变化。
+- 切换正式入口、`index.html` 或 `sw.js` 须由项目所有者另行批准。

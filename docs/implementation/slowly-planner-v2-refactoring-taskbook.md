@@ -228,8 +228,8 @@ R7 不是把所有测试留到最后；每批都必须手动验收，R7 在所�
 ## 13. 当前状态（2026-12-25 对齐）
 
 - **设计基线：** V2.1 已冻结；不得将后续实施状态变化解释为设计自动解冻。
-- **R0/G0：** 源码侧核验已完成，G0 尚未通过；生产只读证据 E1–E5 等仍待授权/核验。详见 [R0-G0-001 进度报告](../../01ReCode/reports/R0-G0-001-progress-02.md)。
-- **dev/src 专项代码整理：** 项目所有者于 2026-12-23 明确授权在 `01ReCode/dev/src/` 整理重构代码，采用“优先开发、集中测试”；正式源码保持不动。该专项工作已完成 9 个模块的代码整理：Weather、Stock、Diary、Repository Management、Agent、AI Management、Learning Meetings、Language Learning、Company。状态细节见 [dev 进度表](../../01ReCode/dev/README.md)。
+- **R0/G0：** 源码侧核验已完成，G0 尚未通过；生产只读证据 E1–E5 等仍待授权/核验。详见 [R0-G0-001 进度报告](../../reports/R0-G0-001-progress-02.md)。
+- **dev/src 专项代码整理：** 项目所有者于 2026-12-23 明确授权在 `01ReCode/dev/src/` 整理重构代码，采用“优先开发、集中测试”；正式源码保持不动。该专项工作已完成 9 个模块的代码整理：Weather、Stock、Diary、Repository Management、Agent、AI Management、Learning Meetings、Language Learning、Company。状态细节见 [dev 进度表](../rebuild/progress.md)。
 - **测试状态：** dev/src 模块整体尚未完成集中测试；Company 曾用假数据点检不等于完整测试。不得将代码整理完成标记为测试通过或人工验收完成。
 - **Planner：** 尚未开始。B1、B2 必须先独立修复、验证并经项目所有者手动验收；在此前不得开始 Planner 存储层拆分。
 - **正式系统：** dev/src 尚未接入正式运行入口；正式源码、`index.html`、`sw.js`、构建与部署未因本专项授权而改变。正式系统切换须另行明确批准。

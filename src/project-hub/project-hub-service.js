@@ -1,61 +1,82 @@
-import { createEmptyRegistry, exportRawStoredValue, loadRegistry, saveRegistry } from './project-hub-storage.js';
-import { validateRegistry } from './project-hub-validation.js';
+// Creates, changes and imports projects. Knows nothing about the page.
+// Every change returns { ok: true } or { ok: false, code, details }; `code` is a key of project-hub-text.js.
+import { loadRegistry, saveRegistry } from './project-hub-storage.js';
+import { parseGithubUrl, validateRegistry } from './project-hub-validation.js';
 
-const clone = value => JSON.parse(JSON.stringify(value));
-const splitList = value => [...new Set(String(value || '').split(/[，,]/).map(item => item.trim()).filter(Boolean))];
+const NUMBERING = {
+  app: { prefix: 'ooooApp', counter: 'nextApp' },
+  game: { prefix: 'ooooGame', counter: 'nextGame' }
+};
+const trimmed = value => String(value || '').trim();
+const splitList = value => [...new Set(String(value || '').split(/[，,]/).map(trimmed).filter(Boolean))];
+const failed = (code, details = []) => ({ ok: false, code, details });
 
-// code is a key of the page's text table, so the page can show the error in the current language.
-const codedError = (code, message) => Object.assign(new Error(message), { code });
+export function nextProjectId(registry, type) {
+  const { prefix, counter } = NUMBERING[type];
+  return prefix + String(registry.numbering[counter]).padStart(2, '0');
+}
 
-function repositoryFromInput(input) {
-  if (input.repoMode === 'none') return null;
-  let url;
-  try { url = new URL(input.repoUrl); } catch { throw codedError('invalidRepo', '请输入有效的 GitHub 仓库 URL。'); }
-  if (url.protocol !== 'https:' || url.hostname !== 'github.com') throw codedError('invalidRepo', '仓库地址必须使用 https://github.com/。');
-  const parts = url.pathname.split('/').filter(Boolean);
-  if (parts.length !== 2) throw codedError('invalidRepo', '仓库地址必须是 https://github.com/owner/repository。');
-  const owner = parts[0], name = parts[1].replace(/\.git$/i, '');
+// `address` comes from parseGithubUrl(). An address with extra parts is stored in its short form.
+function repositoryFrom(input, address) {
+  const { owner, name } = address;
   return {
     provider: 'github', mode: input.repoMode, owner, name,
     url: 'https://github.com/' + owner + '/' + name,
-    defaultBranch: String(input.defaultBranch || 'main').trim() || 'main',
+    defaultBranch: trimmed(input.defaultBranch) || 'main',
     visibility: input.visibility || 'unknown',
-    projectPath: input.repoMode === 'monorepo' ? String(input.projectPath || '').trim() : ''
+    projectPath: input.repoMode === 'monorepo' ? trimmed(input.projectPath) : ''
   };
 }
 
-export function nextProjectId(registry, type) {
-  const app = type === 'app';
-  const number = registry.numbering[app ? 'nextApp' : 'nextGame'];
-  return (app ? 'ooooApp' : 'ooooGame') + String(number).padStart(2, '0');
-}
-
 export function createProjectHubService() {
-  const loaded = loadRegistry();
-  let registry = loaded.ok ? loaded.registry : null;
+  const loadResult = loadRegistry();
+  let registry = loadResult.registry; // null while the stored data cannot be read
 
-  function persist(next) {
+  // Applies `edit` to a copy, checks the whole registry and saves it.
+  // `edit` may return an error code to stop.
+  function change(edit) {
+    if (!registry) return failed('noData');
+    const next = structuredClone(registry);
+    const code = edit(next);
+    if (code) return failed(code);
     next.revision = registry.revision + 1;
     next.updatedAt = new Date().toISOString();
-    const errors = validateRegistry(next);
-    if (errors.length) return { ok: false, error: errors.map(item => item.path + ': ' + item.message).join('\n'), details: errors };
-    const saved = saveRegistry(next);
-    if (!saved.ok) return saved;
-    registry = next;
-    return { ok: true, registry: clone(registry) };
+    const details = validateRegistry(next);
+    if (details.length) return failed('saveFailed', details);
+    return store(next);
   }
-  function requireRegistry() {
-    if (!registry) throw codedError('noData', '项目注册表不可用，请先导入有效 JSON 备份恢复。');
+  function store(next) {
+    const saved = saveRegistry(next);
+    if (saved.ok) registry = next;
+    return saved;
+  }
+
+  // Writes what the user can fill in. Returns an error code when the repository address is wrong.
+  function applyInput(project, input) {
+    const address = input.repoMode === 'none' ? null : parseGithubUrl(input.repoUrl);
+    if (input.repoMode !== 'none' && !address) return 'invalidRepo';
+    Object.assign(project, {
+      name: trimmed(input.name) || project.id,
+      description: trimmed(input.description),
+      status: input.status || project.status,
+      repository: address && repositoryFrom(input, address),
+      techStack: splitList(input.techStack),
+      tags: splitList(input.tags),
+      priority: input.priority || 'normal',
+      notes: trimmed(input.notes)
+    });
+    return '';
   }
 
   return {
-    loadResult: loaded,
-    getRegistry: () => registry ? clone(registry) : null,
-    initialize() {
-      requireRegistry();
-      if (!loaded.isNew) return { ok: true };
-      return saveRegistry(registry);
-    },
+    loadResult,
+    getRegistry: () => registry && structuredClone(registry),
+    getProject: id => structuredClone(registry?.projects.find(project => project.id === id)),
+    getNextId: type => nextProjectId(registry, type),
+
+    // Stores the empty registry on the first visit.
+    initialize: () => (loadResult.isNew ? saveRegistry(registry) : { ok: true }),
+
     // Adopts data saved by another tab. Returns false when it cannot be used; the current data is then kept.
     refresh() {
       const latest = loadRegistry();
@@ -63,66 +84,42 @@ export function createProjectHubService() {
       registry = latest.registry;
       return true;
     },
-    getNextId(type) { requireRegistry(); return nextProjectId(registry, type); },
-    create(input) {
-      requireRegistry();
-      const next = clone(registry), type = input.type === 'game' ? 'game' : 'app';
-      const id = nextProjectId(next, type), now = new Date().toISOString();
-      next.projects.push({
-        id, type, name: String(input.name || id).trim() || id,
-        description: String(input.description || '').trim(), status: input.status || 'planned',
-        repository: repositoryFromInput(input), techStack: splitList(input.techStack), tags: splitList(input.tags),
-        priority: input.priority || 'normal', createdAt: now, updatedAt: now, notes: String(input.notes || '').trim()
-      });
-      next.numbering[type === 'app' ? 'nextApp' : 'nextGame'] += 1;
-      return persist(next);
-    },
-    update(id, input) {
-      requireRegistry();
-      const next = clone(registry), project = next.projects.find(item => item.id === id);
-      if (!project) return { ok: false, code: 'noProject', error: 'Project not found.' };
-      Object.assign(project, {
-        name: String(input.name || id).trim() || id,
-        description: String(input.description || '').trim(),
-        status: input.status || project.status,
-        repository: repositoryFromInput(input), techStack: splitList(input.techStack),
-        tags: splitList(input.tags), priority: input.priority || 'normal',
-        updatedAt: new Date().toISOString(), notes: String(input.notes || '').trim()
-      });
-      return persist(next);
-    },
-    setStatus(id, status) {
-      requireRegistry();
-      const next = clone(registry), project = next.projects.find(item => item.id === id);
-      if (!project) return { ok: false, code: 'noProject', error: 'Project not found.' };
-      if (status !== 'archived' && !['planned', 'initialized', 'active', 'paused', 'completed'].includes(status)) return { ok: false, code: 'statusError', error: 'Invalid project status.' };
-      project.status = status;
+
+    create: input => change(next => {
+      const now = new Date().toISOString();
+      const project = { id: nextProjectId(next, input.type), type: input.type, status: 'planned', createdAt: now, updatedAt: now };
+      next.projects.push(project);
+      next.numbering[NUMBERING[input.type].counter] += 1;
+      return applyInput(project, input);
+    }),
+
+    update: (id, input) => change(next => {
+      const project = next.projects.find(item => item.id === id);
+      if (!project) return 'noProject';
       project.updatedAt = new Date().toISOString();
-      return persist(next);
-    },
+      return applyInput(project, input);
+    }),
+
+    setStatus: (id, status) => change(next => {
+      const project = next.projects.find(item => item.id === id);
+      if (!project) return 'noProject';
+      Object.assign(project, { status, updatedAt: new Date().toISOString() });
+      return '';
+    }),
+
+    // Replaces everything. Counters never move back, so an older backup cannot make numbers be used again.
     importRegistry(payload) {
-      const errors = validateRegistry(payload);
-      if (errors.length) return { ok: false, error: errors.map(item => item.path + ': ' + item.message).join('\n'), details: errors };
-      const next = clone(payload);
+      const details = validateRegistry(payload);
+      if (details.length) return failed('importInvalid', details);
+      const next = structuredClone(payload);
       next.revision = registry ? registry.revision + 1 : Math.max(1, payload.revision);
-      // Numbers are never reused: an older backup must not move the counters back.
-      if (registry) ['nextApp', 'nextGame'].forEach(key => { next.numbering[key] = Math.max(next.numbering[key], registry.numbering[key]); });
       next.updatedAt = new Date().toISOString();
-      const saved = saveRegistry(next);
-      if (!saved.ok) return saved;
-      registry = next;
-      return { ok: true, registry: clone(registry) };
-    },
-    exportRegistry() { requireRegistry(); return clone(registry); },
-    exportRawStoredValue() { return exportRawStoredValue(); },
-    summary() {
-      const projects = registry?.projects || [];
-      return {
-        total: projects.length,
-        active: projects.filter(item => item.status === 'active').length,
-        planned: projects.filter(item => item.status === 'planned').length,
-        archived: projects.filter(item => item.status === 'archived').length
-      };
+      if (registry) {
+        for (const { counter } of Object.values(NUMBERING)) {
+          next.numbering[counter] = Math.max(next.numbering[counter], registry.numbering[counter]);
+        }
+      }
+      return store(next);
     }
   };
 }

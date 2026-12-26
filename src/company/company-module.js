@@ -1,39 +1,26 @@
-// Single entry of the Company module (modular framework batch 10a).
-// Design: docs/modular-framework-company-design-2026-12-10.md section 3.2.
-// The three parts used to boot themselves and relied on the order of three <script> tags
-// in index.html. The order is now explicit:
-//   1. website  - fills #company-workspace-root (customers)
-//   2. business - needs the root; installs #cw-business-nav and the business panels
-//   3. records  - needs the business nav; adds transactions, documents and cashflow
-// window.CompanyWebsite / CompanyBusiness / CompanyRecords are still defined when each file loads.
-import { setContext } from './company-context.js';
-import { init as initWebsite, activate as activateWebsite } from './company-website.js';
-import { init as initBusiness, activate as activateBusiness } from './company-business.js';
-import { init as initRecords } from './company-records-workspace.js';
+// Single entry of the Company module. The parts start in a fixed order:
+//   1. customers  fills the mount
+//   2. business   needs the mount; adds the navigation, analysis pages, lists and dialogs
+//   3. records    needs the navigation; adds transactions, documents, cashflow
+import { setContext } from './shared/company-context.js';
+import { parts } from './shared/company-parts.js';
+import { activate as activateBusiness, init as initBusiness } from './business/business.js';
+import { activate as activateCustomers, init as initCustomers } from './customers/customers.js';
+import { init as initRecords } from './records/records.js';
 
 function init(ctx) {
-  setContext(ctx); // batch 10b: the parts read auth, i18n and workspace through company-context.js
-  initWebsite(ctx);
-  initBusiness(ctx);
-  initRecords(ctx);
+  setContext(ctx);
+  initCustomers();
+  initBusiness();
+  initRecords();
+  // The existing E2E tests read these names; the module itself uses `parts`.
+  window.CompanyWebsite = parts.customers;
+  window.CompanyBusiness = parts.business;
+  window.CompanyRecords = parts.records;
 }
 
-// Lifecycle L3: one activate replaces the two workspace listeners of website and business (same order as before).
-// Each part still checks that the company workspace is current, so the legacy listener below can share it.
-function activate() {
-  activateWebsite();
-  activateBusiness();
-}
-
-function legacyInit() {
-  init();
-  window.addEventListener('planner-workspace-change', activate);
-}
-
-if (window.PlannerModules) {
-  window.PlannerModules.register({ id: 'company', name: '个人公司', owner: '项目所有者', mount: '#company-workspace-root', workspace: 'company', init, activate });
-} else if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', legacyInit, { once: true });
-} else {
-  legacyInit();
-}
+window.PlannerModules.register({
+  id: 'company', name: '个人公司', owner: '项目所有者',
+  mount: '#company-workspace-root', workspace: 'company',
+  init, activate: () => { activateCustomers(); activateBusiness(); }
+});

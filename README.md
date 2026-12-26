@@ -71,12 +71,13 @@
 
 简要版本变化分别维护在 [中文 CHANGELOG](CHANGELOG.md)、[English CHANGELOG](CHANGELOG.en.md) 和 [日本語 CHANGELOG](CHANGELOG.ja.md)。完整历史需求、影响分析、验收记录和交付说明集中在 [development-history.md](docs/development-history.md)，不再为每个版本重复创建多份 Markdown 文件。
 
-## Playwright 快速测试
+## 测试
 
-- 学习会议最小冒烟测试：`npm run test:e2e:learning-meetings-smoke`，只运行一个真实浏览器场景，不运行完整 E2E 套件。
-- 本地先执行 `npm install` 和 `npx playwright install chromium`；测试会启动本地静态服务器，并生成 `playwright-report/` HTML 报告及 `test-results/` 截图/JSON/失败 Trace。
-- GitHub Actions 会在相关文件推送到 `main` 后运行同一测试，并上传 `learning-meetings-smoke-*` 报告制品。报告和截图是本次运行生成的证据，不提交到仓库。
-- 当前试点验证页面加载、学习会议工作区显示、非 Popup 结构、导航选中状态及页面错误；不覆盖会议 CRUD、云端同步、生产登录或部署后验收。
+```powershell
+npm test
+```
+
+以上运行规则测试。页面测试的运行方法和覆盖范围见[测试说明](tests/README.md)。设计文档见[设计索引](design/README.md)。
 
 ## 开发协作
 

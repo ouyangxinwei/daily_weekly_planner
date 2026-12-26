@@ -98,7 +98,7 @@ html[data-theme="dark"] .field-hint,html[data-theme="dark"] .search-empty,html[d
 </style>
   <script data-workspace-boot>try{const ws=localStorage.getItem('personal-planner:active-workspace:v1');if(ws==='language'||ws==='company'||ws==='ai')document.documentElement.dataset.workspace=ws;const role=localStorage.getItem('planner:user_role');if(role==='personal'||role==='admin')document.documentElement.dataset.role=role}catch(e){}</script>
   <style>
-    .module-switch-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;flex-basis:100%;min-width:0;overflow-x:auto}.project-hub-entry{text-decoration:none;display:inline-flex;align-items:center}
+    .module-switch-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;flex-basis:100%;min-width:0;overflow-x:auto}
     .admin-management-tools{display:flex;align-items:center;gap:7px;flex-wrap:wrap;flex-basis:100%;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
     .admin-management-label{font-size:12px;font-weight:750;color:var(--muted);margin-right:4px}
     .admin-management-tools .secondary{font-size:12px;padding:8px 10px}
@@ -195,6 +195,7 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
 </style>
   <!-- D4: Language Learning styles are loaded here instead of being injected by the module; kept last in <head> so the cascade order is the same as before. -->
   <link rel="stylesheet" href="./src/language-learning/language-workspace.css" data-lw-style>
+  <meta name="robots" content="noindex,nofollow">
 </head>
 <body>
   <section class="access-gate" id="access-gate" aria-label="入口选择">
@@ -225,7 +226,7 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
         </div>
         <a class="secondary aitool-entry" id="workspace-aitool" data-personal-only href="./99aiweb/index.html" target="_blank" rel="noopener noreferrer">aiTool</a>
         <a class="secondary aitool-entry" id="workspace-wordgame" data-personal-only href="./88WordGame/index.html" target="_blank" rel="noopener noreferrer">wordGame</a>
-        <a class="secondary project-hub-entry" id="workspace-project-hub" data-personal-only href="./project-hub.html" target="_blank" rel="opener">项目管理中心</a>
+        <a class="secondary aitool-entry" id="workspace-project-hub" data-personal-only href="./project-hub.html" target="_blank" rel="opener">项目管理中心</a>
         <button class="secondary" id="workspace-logout" data-personal-only type="button">退出登录</button>
       </nav>
     </header>
@@ -233,7 +234,7 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
     <section id="language-workspace-root" aria-label="外语学习区"></section>
     <section class="top-secondary" id="top-secondary" aria-label="工作区功能">
       <div class="module-switch-row" data-personal-only role="group" aria-label="业务模块">
-        <button class="secondary" id="module-plan" type="button" aria-pressed="true">计划</button><button class="secondary" id="module-work" type="button" aria-pressed="false">工作</button><button class="secondary" id="module-language" type="button" aria-pressed="false">外语</button><button class="secondary" id="module-organize" type="button" aria-pressed="false">整理</button><button class="secondary" id="module-results" type="button" aria-pressed="false">成绩</button><button class="secondary" id="module-future" type="button" aria-pressed="false">未来</button><button class="secondary" id="module-memo" type="button" aria-pressed="false">备忘</button><button class="secondary" id="module-diary" type="button" aria-pressed="false">开发日记</button><button class="secondary" id="open-learning-meetings" type="button" aria-pressed="false" aria-controls="learning-meetings-workspace">学习会议</button><a class="secondary project-hub-entry" id="open-project-hub" data-personal-only href="./project-hub.html" target="_blank" rel="opener">项目中心</a>
+        <button class="secondary" id="module-plan" type="button" aria-pressed="true">计划</button><button class="secondary" id="module-work" type="button" aria-pressed="false">工作</button><button class="secondary" id="module-language" type="button" aria-pressed="false">外语</button><button class="secondary" id="module-organize" type="button" aria-pressed="false">整理</button><button class="secondary" id="module-results" type="button" aria-pressed="false">成绩</button><button class="secondary" id="module-future" type="button" aria-pressed="false">未来</button><button class="secondary" id="module-memo" type="button" aria-pressed="false">备忘</button><button class="secondary" id="module-diary" type="button" aria-pressed="false">开发日记</button><button class="secondary" id="open-learning-meetings" type="button" aria-pressed="false" aria-controls="learning-meetings-workspace">学习会议</button>
       </div>
       <div class="module-action-row" data-personal-only role="group" aria-label="当前模块操作">
         <button class="primary" id="new-plan" type="button">＋ 新建计划</button><button class="primary" id="diary-new-entry" type="button">＋ 记一笔</button>
@@ -329,15 +330,9 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
     </section>
     <p class="storage-note"><span aria-hidden="true">◉</span><span id="storage-note-text">计划保存在此浏览器；删除的计划在回收站保留 30 天，登录后可手动备份到 Supabase</span></p>
     <section class="weather-dashboard" id="weather-dashboard" aria-label="东京与横滨天气"><div class="weather-dashboard-head"><h2 class="weather-dashboard-title">东京 · 横滨天气</h2><div class="weather-dashboard-meta"><span data-weather-status role="status" aria-live="polite">正在准备天气数据…</span><span data-weather-time>时区：Asia/Tokyo</span><button class="secondary" type="button" data-weather-refresh>立即刷新</button></div></div><div class="weather-city-grid" data-weather-cities><p class="weather-loading">正在读取东京与横滨天气…</p></div></section>
-    <section class="stock-dashboard" id="stock-dashboard" aria-label="美股七巨头行情"><div class="stock-dashboard-head"><h2 class="stock-dashboard-title" data-stock-title>美股七巨头</h2><div class="stock-dashboard-meta"><span data-stock-status role="status" aria-live="polite">正在读取最近交易周行情…</span><span data-stock-time></span><button class="secondary" type="button" data-stock-refresh>立即刷新</button></div></div><p class="stock-period" data-stock-period></p><div class="stock-grid" data-stock-grid><p class="stock-loading">正在读取七只股票行情…</p></div><p class="stock-note" data-stock-note>日线行情可能延迟或暂时不可用，仅供信息参考，不构成投资建议。</p></section>
-    <section class="development-diary" id="development-diary" aria-label="开发日记">
-      <div class="diary-head"><div><h2>开发日记</h2><p>记录已经发生的事情，按天记录、按周回顾。</p></div></div>
-      <div class="diary-toolbar"><button class="secondary" type="button" data-prev>‹ 上一周</button><strong class="diary-week" data-week></strong><button class="secondary" type="button" data-next>下一周 ›</button><button class="secondary" type="button" data-today>回到本周</button><div class="diary-modes"><button class="secondary" type="button" data-mode-day aria-pressed="false">日视图</button><button class="secondary" type="button" data-mode-week aria-pressed="true">周视图</button></div></div>
-      <form class="diary-search" data-search><input type="search" data-keyword placeholder="搜索历史日记标题、详情或标签"><button class="secondary">搜索</button><button type="button" class="secondary" data-clear>清除</button><select data-category><option value="all">全部分类</option><option value="tech">技术</option><option value="invest">投资</option><option value="language">语言</option><option value="life">生活</option><option value="other">其他</option></select></form>
-      <p class="diary-label" data-label>本周记录</p><p class="diary-status" data-status role="status" aria-live="polite"></p><button class="secondary" type="button" data-retry hidden>重试</button><div data-days></div>
-    </section>
+    <section class="stock-dashboard" id="stock-dashboard"></section>
+    <section class="development-diary" id="development-diary" aria-label="开发日记"></section>
   </main>
-  <dialog id="diary-dialog" class="diary-dialog" aria-labelledby="diary-dialog-title"><form class="diary-form" id="diary-form"><div class="diary-head"><h2 id="diary-dialog-title" data-dialog-title>记一笔</h2><button type="button" class="close-btn" data-close-diary aria-label="关闭">×</button></div><div class="diary-form-grid"><label>日期<input name="date" type="date" required></label><label>分类<select name="category"><option value="tech">技术</option><option value="invest">投资</option><option value="language">语言</option><option value="life">生活</option><option value="other">其他</option></select></label><label class="wide">标题<input name="title" maxlength="200" required></label><label class="wide">标签（最多 5 个）<input name="tags" placeholder="逗号或空格分隔"></label><label>时长（分钟，可选）<input name="duration_min" type="number" min="0" max="1440"></label><label class="wide">详情（可选）<textarea name="content" maxlength="10000"></textarea></label></div><div class="diary-form-actions"><button type="button" class="secondary" data-close-diary>取消</button><button type="submit" class="primary">保存日记</button></div></form></dialog>
   <dialog id="trash-dialog" aria-labelledby="trash-title"><div class="dialog-inner"><div class="dialog-head"><h2 id="trash-title">回收站</h2><button type="button" class="close-btn" id="trash-close" aria-label="关闭">×</button></div><p class="field-hint" id="trash-hint">删除的计划保留 30 天，之后自动永久清理。恢复后会回到原计划周期。</p><div class="manage-toolbar"><button class="secondary" id="trash-select-all">全选</button><button class="secondary" id="trash-restore-selected">恢复所选</button><button class="clear-btn" id="trash-delete-selected">永久删除所选</button></div><div class="manage-list" id="trash-list"></div><div class="dialog-actions"><button class="secondary" id="trash-empty">清空回收站</button><button class="secondary" id="trash-done">完成</button></div></div></dialog>
   <dialog id="archive-dialog" aria-labelledby="archive-title"><div class="dialog-inner"><div class="dialog-head"><h2 id="archive-title">已归档计划</h2><button type="button" class="close-btn" id="archive-close" aria-label="关闭">×</button></div><p class="field-hint" id="archive-hint">归档不会删除计划；可以随时取消归档。归档计划不参与普通列表进度统计。</p><div class="manage-list" id="archive-list"></div><div class="dialog-actions"><button class="secondary" id="archive-done">完成</button></div></div></dialog>
   <dialog id="release-dialog" class="release-dialog" aria-labelledby="release-title"><div class="dialog-inner"><div class="dialog-head"><h2 id="release-title">版本与更新记录</h2><button type="button" class="close-btn" id="release-close" aria-label="关闭">×</button></div><div class="release-summary"><div class="release-stat"><small>当前运行版本</small><strong id="release-current-version">V10.73.35</strong></div><div class="release-stat"><small>GitHub Pages 部署状态</small><div class="release-status" id="release-deploy-status"><span class="release-status-dot"></span><span id="release-deploy-text">尚未检查</span></div><div class="release-meta" id="release-deploy-meta">打开此窗口后检查 GitHub Actions 部署记录。</div></div></div><div class="release-toolbar"><strong>全部更新履历</strong><button type="button" class="secondary" id="release-refresh">刷新部署状态</button></div><div class="release-history" id="release-history" aria-live="polite">正在读取更新履历…</div><div class="dialog-actions"><a class="secondary" id="release-github-link" href="https://github.com/ouyangxinwei/daily_weekly_planner/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer" style="text-decoration:none">在 GitHub 查看完整记录</a><button type="button" class="secondary" id="release-done">关闭</button></div></div></dialog>
@@ -392,19 +387,19 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
     <div class="health-toolbar"><span id="health-check-time">检查时间：—</span><button type="button" class="primary" id="health-check-run">开始检查 / 刷新</button></div>
     <div class="health-list" id="health-check-results"><p class="runtime-log-empty">点击“开始检查”执行只读检查。业务数据不会被修改。</p></div>
   </div></dialog>
-  <script src="./i18n.js"></script>
-  <script src="./logger.js"></script>
-  <script src="./runtime-logs.js"></script>
-  <script src="./health-check.js"></script>
-  <script src="./module-registry.js"></script>
-  <script src="./workspace-shell.js"></script>
-  <script src="./auth-context.js"></script>
-  <script src="./src/weather/weather-dashboard.js"></script>
-  <script src="./src/stock/stock-dashboard.js"></script>
+  <script type="module" src="./src/platform/app-bootstrap.js"></script>
+  
+  
+  
+  
+  
+  
+  
+  
   <!-- Compatibility marker for historical static checks; runtime APP_VERSION is defined in src/planner/planner-core.js: APP_VERSION='V10.73.35_documentation_alignment'. -->
-  <script src="./credential-fields.js"></script>
-  <script src="./src/planner/planner-domain.js"></script>
-  <script src="./src/planner/planner-core.js"></script>
+  
+  
+  
   <script data-admin-workspace-navigation>
 (() => {
   const root = document.querySelector('.admin-management-tools[data-admin-workspace]');
@@ -421,125 +416,17 @@ dialog.admin-subworkspace-page::backdrop{display:none!important}
   activate('data');
 })();
   </script>
-  <script src="./src/diary/diary.js"></script>
-  <script src="./src/repository-management/repository-management.js" defer></script>
-  <script src="./role-control.js"></script>
-  <script src="./entry-flow.js"></script>
-  <script src="./src/learning-meetings/learning-meetings.js"></script>
-  <script src="./src/agent/agent-workspace.js" defer></script>
-  <script src="./src/ai-management/ai-management-workspace.js" defer></script>
-  <script type="module" src="./src/language-learning/language-workspace.js?v=2.1.3"></script>
-  <script type="module" src="./src/company/company-module.js"></script>
-<dialog id="repository-management-dialog" aria-labelledby="repository-management-title">
-    <div class="rm-shell">
-      <header class="rm-header">
-        <div class="rm-header-copy">
-          <h2 id="repository-management-title" data-rm-i18n="title">仓库管理</h2>
-          <p class="rm-subtitle" data-rm-i18n="subtitle">独立维护 GitHub 仓库信息；不会混入计划数据或云端快照。</p>
-        </div>
-        <div class="rm-actions">
-          <button class="secondary" id="repository-add" type="button" data-rm-i18n="add">＋ 新增仓库</button>
-          <button class="secondary" id="repository-export" type="button" data-rm-i18n="export">导出 JSON</button>
-          <button class="secondary" id="repository-import" type="button" data-rm-i18n="import">导入 JSON</button>
-          <a class="rm-link-button" id="repository-github-prompt" href="./docs/github-repository-export-prompt.md" target="_blank" rel="noopener noreferrer" data-rm-i18n="githubPrompt">GitHub 提取提示词</a>
-          <button class="secondary rm-clear-button" id="repository-clear" type="button" data-rm-i18n="clearAll" disabled>清空清单</button>
-          <button class="close-btn" id="repository-close" type="button" aria-label="关闭">×</button>
-        </div>
-      </header>
-      <div class="rm-stats" id="repository-stats" aria-live="polite"></div>
-      <div class="rm-toolbar">
-        <input class="rm-search" id="repository-search" type="search" data-rm-placeholder="search" placeholder="搜索仓库名称、地址、技术栈、标签或备注">
-        <label><span class="sr-only">分类筛选</span><select id="repository-category-filter"><option value="all">全部分类</option></select></label>
-        <label><span class="sr-only">状态筛选</span><select id="repository-status-filter"><option value="all">全部状态</option></select></label>
-        <label><span class="sr-only">标记筛选</span><select id="repository-tag-filter"><option value="all">全部标记</option></select></label>
-      </div>
-      <p class="rm-status" id="repository-status-message" role="status" aria-live="polite"></p>
-      <section class="rm-list" id="repository-list" aria-live="polite"></section>
-      <form class="rm-editor rm-hidden" id="repository-editor" novalidate>
-        <h3 id="repository-editor-title">新增仓库</h3>
-        <input id="repository-id" type="hidden">
-        <div class="rm-form-grid">
-          <div class="rm-field"><label for="repository-name" data-rm-i18n="name">仓库名称</label><input id="repository-name" maxlength="120" required></div>
-          <div class="rm-field"><label for="repository-url" data-rm-i18n="url">GitHub 地址</label><input id="repository-url" type="url" placeholder="https://github.com/owner/repository" required></div>
-          <div class="rm-field"><label for="repository-category" data-rm-i18n="categoryLabel">分类</label><input id="repository-category" maxlength="60" list="repository-category-options" value="待分类"><datalist id="repository-category-options"><option value="计划管理"><option value="技术扩展"><option value="金融研究"><option value="数据采集"><option value="开发规范"><option value="生活工具"><option value="知识管理"><option value="外语学习"><option value="游戏"><option value="待分类"></datalist></div>
-          <div class="rm-field"><label for="repository-status" data-rm-i18n="statusLabel">状态</label><select id="repository-status"><option value="待整理">待整理</option><option value="进行中">进行中</option><option value="已暂停">已暂停</option><option value="已完成">已完成</option><option value="未完成">未完成</option></select></div>
-          <div class="rm-field"><label for="repository-priority" data-rm-i18n="priority">优先级</label><select id="repository-priority"><option value="高">高</option><option value="中" selected>中</option><option value="低">低</option></select></div>
-          <div class="rm-field"><label for="repository-branch" data-rm-i18n="branchLabel">默认分支</label><input id="repository-branch" maxlength="120"></div>
-          <div class="rm-field rm-wide"><label for="repository-tech" data-rm-i18n="stack">技术栈（逗号分隔）</label><input id="repository-tech" placeholder="JavaScript, Python, FastAPI"></div>
-          <div class="rm-field rm-wide"><label for="repository-tags" data-rm-i18n="tags">特殊标记（逗号分隔）</label><input id="repository-tags" placeholder="待部署, 待测试, 未完成"></div>
-          <div class="rm-field rm-wide"><label for="repository-notes" data-rm-i18n="notes">备注</label><textarea id="repository-notes" maxlength="5000"></textarea><small class="rm-hint" data-rm-i18n="notesHint">暂时卡住的问题可添加「未完成」标记，并在备注中记录原因和后续处理。</small></div>
-        </div>
-        <div class="rm-editor-actions"><button class="secondary" id="repository-cancel-edit" type="button" data-rm-i18n="cancel">取消</button><button class="primary" type="submit" data-rm-i18n="save">保存</button></div>
-      </form>
-      <section class="rm-preview rm-hidden" id="repository-import-preview">
-        <h3 data-rm-i18n="importTitle">导入预览</h3>
-        <div class="rm-stats" id="repository-import-summary"></div>
-        <p class="rm-muted" data-rm-i18n="importSummary">导入采用合并方式：相同仓库按 GitHub 地址或 ID 匹配，不会清空未出现在文件中的现有记录。</p>
-        <pre class="rm-preview-list" id="repository-import-details"></pre>
-        <div class="rm-editor-actions"><button class="secondary" id="repository-import-cancel" type="button" data-rm-i18n="discard">取消导入</button><button class="primary" id="repository-import-confirm" type="button" data-rm-i18n="confirmImport">确认导入并合并</button></div>
-      </section>
-      <input id="repository-import-file" type="file" accept="application/json,.json" hidden>
-    </div>
-  </dialog>
-<dialog id="agent-workspace-dialog" class="agent-workspace-dialog" aria-labelledby="agent-workspace-title" style="width:min(960px, calc(100vw - 32px)); max-width:960px; padding:0;">
-  <div class="dialog-inner">
-    <div class="dialog-head">
-      <div><h2 id="agent-workspace-title">Agent 工作流</h2><p>连接独立 Agent 服务，管理任务、执行 Run 并查看执行报告。</p></div>
-      <button class="close-btn" id="agent-close" type="button" aria-label="关闭">×</button>
-    </div>
-    <p id="agent-status" role="status" aria-live="polite">尚未连接 Agent。</p>
-    <section id="agent-login-panel" class="agent-login-panel">
-      <h3>连接 Agent</h3>
-      <div class="agent-form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
-        <label for="agent-username">Agent 用户名
-          <input id="agent-username" name="username" type="text" autocomplete="username" required>
-        </label>
-        <label for="agent-password">Agent 密码
-          <input id="agent-password" name="password" type="password" autocomplete="current-password" required>
-        </label>
-      </div>
-      <button class="primary" id="agent-connect" type="button">连接 Agent</button>
-    </section>
-    <section id="agent-main-panel" hidden>
-      <div class="agent-create-panel">
-        <h3>创建任务</h3>
-        <form id="agent-create-task" class="agent-form-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;">
-          <label>任务标题
-            <input id="agent-task-title" name="title" type="text" maxlength="160" required>
-          </label>
-          <label>目标仓库
-            <input id="agent-target-repository" name="target_repository" type="text" placeholder="owner/repository" required>
-          </label>
-          <label>标准仓库
-            <input id="agent-standard-repository" name="standard_repository" type="text" value="ouyangxinwei/oooo_Dev_Standard">
-          </label>
-          <label style="grid-column:1/-1;">任务说明
-            <textarea id="agent-task-description" name="description" rows="3"></textarea>
-          </label>
-          <div><button class="primary" type="submit">创建任务</button></div>
-        </form>
-      </div>
-      <div class="agent-task-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;">
-        <h3>任务列表</h3>
-        <button class="secondary" id="agent-refresh" type="button">刷新</button>
-      </div>
-      <div id="agent-task-list" aria-live="polite"><p class="agent-empty">连接后加载任务列表。</p></div>
-    </section>
-    <section id="agent-run-panel" hidden>
-      <div class="agent-run-toolbar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-        <h3 id="agent-run-title">Run 详情</h3>
-        <div class="agent-run-actions">
-          <button class="primary" id="agent-execute" type="button" hidden>执行下一步</button>
-          <button class="secondary" id="agent-pause" type="button" hidden>暂停</button>
-          <button class="secondary" id="agent-resume" type="button" hidden>恢复</button>
-        </div>
-      </div>
-      <ol id="agent-run-steps" class="agent-run-steps"></ol>
-      <h4>执行报告</h4>
-      <pre id="agent-report" class="agent-report" style="white-space:pre-wrap;overflow-wrap:anywhere;">报告将在汇总步骤完成后生成。</pre>
-    </section>
-  </div>
-</dialog>
+  
+  
+  
+  
+  
+  
+  
+  
+  
+<dialog id="repository-management-dialog" aria-labelledby="repository-management-title"></dialog>
+<dialog id="agent-workspace-dialog" class="agent-workspace-dialog" aria-labelledby="agent-workspace-title" style="width:min(960px, calc(100vw - 32px)); max-width:960px; padding:0;"></dialog>
 <script data-admin-inline-subworkspaces>
 (() => {
   const root = document.querySelector('.admin-management-tools[data-admin-workspace]');

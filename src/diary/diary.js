@@ -1,43 +1,318 @@
-(()=>{'use strict';
-// i18n and auth come from the module registry context (batch 5); globals remain the fallback.
-let i18n=null,authApi=null;
-// Registry ctx (rollout R2): mountRoot = ctx.root, reportError = ctx.reportError; both stay null on the legacy boot path.
-// Cloud failures are reported once, where the RPC is made; "not signed in" is a user state and is not reported.
-let mountRoot=null,reportError=null;const report=(e,step)=>{if(reportError)reportError(e,step)};
-const root=()=>mountRoot||document.getElementById('development-diary'),$=s=>root()?.querySelector(s),t=s=>(i18n||window.PlannerI18n)?.t(s)||s;
-const st={week:ws(new Date()),day:ld(new Date()),mode:'week',entries:[],keyword:'',category:'all',error:'',loading:false};let ready=false,editing=null,formSession=0,loadId=0;
-function ld(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
-function dt(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d,12)}
-function add(s,n){const d=dt(s);d.setDate(d.getDate()+n);return ld(d)}
-function ws(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate(),12);x.setDate(x.getDate()-((x.getDay()+6)%7));return ld(x)}
-function end(){return add(st.week,6)}
-function fmt(s,o={}){const l=(i18n||window.PlannerI18n)?.getLanguage?.()||'zh';return new Intl.DateTimeFormat(l==='ja'?'ja-JP':l==='en'?'en-US':'zh-CN',o).format(dt(s))}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-const cats=[['tech','技术'],['invest','投资'],['language','语言'],['life','生活'],['other','其他']];
-function auth(){const a=(authApi||window.PlannerCompanyContext)?.getAuth?.();if(!a?.username||!a?.password||!a?.url||!a?.key)throw Error(t('请先登录慢慢计划账号。'));return a}
-async function rpc(name,params){const a=auth();let r;try{r=await fetch(a.url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:a.key,'Content-Type':'application/json'},body:JSON.stringify({p_username:a.username,p_password:a.password,...params})})}catch(e){report(e,name);throw e}const b=await r.text();let d;try{d=b?JSON.parse(b):null}catch(_){}if(!r.ok){const err=Error(d?.message||d?.details||t('日记服务暂时不可用，请稍后重试。'));report(err,name);throw err}return d}
-function filtered(){return st.entries.filter(e=>st.category==='all'||e.category===st.category)}
-function entry(e){return '<article class="diary-entry"><button class="diary-entry-toggle" data-toggle="'+esc(e.id)+'" aria-expanded="false"><i></i><b>'+esc(e.title)+'</b><span class="diary-category">'+t(cats.find(c=>c[0]===e.category)?.[1]||'其他')+'</span></button><div class="diary-detail" data-detail="'+esc(e.id)+'" hidden>'+(e.content?'<p>'+esc(e.content).replace(/\n/g,'<br>')+'</p>':'<p class="diary-muted">'+t('没有补充详情。')+'</p>')+'<div class="diary-tags">'+(e.tags||[]).map(x=>'<span>'+esc(x)+'</span>').join('')+(e.duration_min!=null?'<span>'+e.duration_min+' '+t('分钟')+'</span>':'')+'</div><div class="diary-actions"><button class="secondary" data-edit="'+esc(e.id)+'">'+t('编辑')+'</button><button class="clear-btn" data-delete="'+esc(e.id)+'">'+t('删除')+'</button></div></div></article>'}
-function day(date,rows){return '<section class="diary-day"><button class="diary-day-head" data-day="'+date+'"><b>'+esc(fmt(date,{weekday:'short'}))+' '+esc(fmt(date,{month:'2-digit',day:'2-digit'}))+'</b><span>'+(rows.length?rows.length+' '+t('条记录'):t('空白日'))+'</span></button>'+(rows.length?rows.map(entry).join(''):'<p class="diary-empty">'+t('这一天还没有记录。')+'</p>')+'</section>'}
-function render(){const h=root();if(!h)return;h.querySelector('[data-week]').textContent=fmt(st.week,{year:'numeric',month:'2-digit',day:'2-digit'})+' – '+fmt(end(),{year:'numeric',month:'2-digit',day:'2-digit'});h.querySelector('[data-mode-week]').setAttribute('aria-pressed',String(st.mode==='week'));h.querySelector('[data-mode-day]').setAttribute('aria-pressed',String(st.mode==='day'));h.querySelector('[data-keyword]').value=st.keyword;h.querySelector('[data-category]').value=st.category;h.querySelector('[data-status]').textContent=st.error||(st.loading?t('正在读取日记…'):'');const rows=filtered(),out=h.querySelector('[data-days]');
-if(st.keyword){out.innerHTML=rows.length?rows.map(e=>day(e.date,[e])).join(''):'<p class="diary-empty">'+t('没有找到符合条件的日记。')+'</p>';h.querySelector('[data-label]').textContent=t('搜索结果（最多显示 50 条）')}
-else if(st.mode==='day'){out.innerHTML=day(st.day,rows.filter(e=>e.date===st.day));h.querySelector('[data-label]').textContent=t('日视图')+' · '+st.day}
-else{out.innerHTML=Array.from({length:7},(_,i)=>{const d=add(st.week,i);return day(d,rows.filter(e=>e.date===d))}).join('');h.querySelector('[data-label]').textContent=t('本周记录')}
-h.querySelector('[data-retry]').hidden=!st.error}
+// Entry: state, user actions and lifecycle. Shared capabilities come only from the registry ctx.
+import { addDays, formatDiaryDate, parseDate, toDateString, weekStart } from './diary-date.js';
+import { createDiaryApi } from './diary-api.js';
+import { checkEntry, mergeEdit, sameEntry } from './diary-rules.js';
+import { TEXTS } from './diary-texts.js';
+import { dayHtml, emptyHtml, mountDialog, mountShell, translate } from './diary-view.js';
+
+// entries: null until the current view has been read. error: a Chinese source text.
+const startState = () => ({
+  week: weekStart(new Date()), day: toDateString(new Date()), mode: 'week', keyword: '', category: 'all',
+  entries: null, shownView: '', error: '', loading: false, expanded: new Set()
+});
+let state = startState();
+let host = null;
+let dialog = null;
+let form = null;
+let i18n = null;
+let api = null;
+let loadId = 0;
+let account = 0;       // changes at sign-out: a late answer then belongs to someone else and is dropped
+let editing = null;    // the entry in the form, or null for a new one
+let formSession = 0;   // changes each time the form opens, so a late save cannot close a newer form
+let unanswered = false; // the form was sent as a new entry and no answer arrived
+const removing = new Set();
+
+const t = text => i18n?.t(text) || text;
+const $ = selector => host.querySelector(selector);
+const submitButton = () => form.querySelector('[type="submit"]');
+const inDiary = () => document.body.classList.contains('diary-mode');
+const weekEnd = () => addDays(state.week, 6);
+const warn = error => alert(t(error.message));
+const formatDate = (value, options) => formatDiaryDate(value, i18n?.getLanguage?.() || 'zh', options);
+
+// ---------- Page ----------
+function daysHtml() {
+  if (!state.entries) return ''; // not read: nothing may be called blank
+  const rows = state.entries.filter(entry => state.category === 'all' || entry.category === state.category);
+  const tools = { t, formatDate, expanded: state.expanded };
+  const rowsOf = date => rows.filter(entry => entry.date === date);
+  if (state.keyword) {
+    return rows.length ? rows.map(entry => dayHtml(entry.date, [entry], tools)).join('') : emptyHtml(t('没有找到符合条件的日记。'));
+  }
+  const dates = state.mode === 'day' ? [state.day] : Array.from({ length: 7 }, (_, index) => addDays(state.week, index));
+  return dates.map(date => dayHtml(date, rowsOf(date), tools)).join('');
+}
+
+function viewLabel() {
+  if (state.keyword) return t('搜索结果（最多显示 50 条）');
+  return state.mode === 'day' ? t('日视图') + ' · ' + state.day : t('本周记录');
+}
+
+function render() {
+  const full = { year: 'numeric', month: '2-digit', day: '2-digit' };
+  $('[data-week]').textContent = formatDate(state.week, full) + ' – ' + formatDate(weekEnd(), full);
+  $('[data-mode-week]').setAttribute('aria-pressed', String(state.mode === 'week'));
+  $('[data-mode-day]').setAttribute('aria-pressed', String(state.mode === 'day'));
+  $('[data-category]').value = state.category;
+  $('[data-label]').textContent = viewLabel();
+  $('[data-status]').textContent = state.error ? t(state.error) : state.loading ? t('正在读取日记…') : '';
+  $('[data-retry]').hidden = !state.error;
+  $('[data-days]').innerHTML = daysHtml();
+}
+
+function showLanguage() {
+  host.setAttribute('aria-label', t('开发日记'));
+  translate(host, t);
+  translate(dialog, t);
+  render();
+}
+
+// ---------- Reading ----------
+function fetchEntries() {
+  if (state.keyword) return api.search(state.keyword, state.category === 'all' ? null : state.category);
+  if (state.mode === 'day') return api.listDay(state.day);
+  return api.listWeek(state.week, weekEnd());
+}
+
 // Only the latest request may update the page: an earlier one that answers late belongs to another week or view.
-async function load(){const id=++loadId;let rows=[],error='';st.loading=true;st.error='';render();try{rows=st.keyword?await rpc('planner_diary_search',{p_keyword:st.keyword,p_category:st.category==='all'?null:st.category}):st.mode==='day'?await rpc('planner_diary_list_day',{p_date:st.day}):await rpc('planner_diary_list_week',{p_week_start:st.week,p_week_end:end()});if(!Array.isArray(rows)){const err=Error(t('日记数据格式不正确。'));report(err,'load');throw err}}catch(e){rows=[];error=e.message||t('日记加载失败，请重试。')}if(id!==loadId)return;st.entries=rows;st.error=error;st.loading=false;render()}
-// The submit button stays disabled while a save is running, so a second click cannot create a duplicate entry.
-const submitButton=()=>document.querySelector('#diary-form [type="submit"]');
-function form(entry=null){editing=entry;formSession++;submitButton().disabled=false;const d=document.getElementById('diary-dialog'),f=document.getElementById('diary-form');f.reset();f.elements.date.value=entry?.date||ld(new Date());f.elements.title.value=entry?.title||'';f.elements.category.value=entry?.category||'other';f.elements.tags.value=(entry?.tags||[]).join(', ');f.elements.duration_min.value=entry?.duration_min??'';f.elements.content.value=entry?.content||'';d.querySelector('[data-dialog-title]').textContent=t(entry?'编辑日记':'记一笔');d.showModal()}
-function tagList(v){return [...new Set(v.split(/[，,\s]+/).map(x=>x.trim()).filter(Boolean))]}
-async function save(ev){ev.preventDefault();const button=submitButton(),session=formSession;if(button.disabled)return;const f=ev.currentTarget,title=f.elements.title.value.trim(),dur=f.elements.duration_min.value.trim();if(!title){f.elements.title.setCustomValidity(t('标题不能为空。'));f.elements.title.reportValidity();f.elements.title.setCustomValidity('');return}if(title.length>200){f.elements.title.setCustomValidity(t('标题最多 200 个字符。'));f.elements.title.reportValidity();f.elements.title.setCustomValidity('');return}if(dur!==''&&(!Number.isInteger(+dur)||+dur<0||+dur>1440)){f.elements.duration_min.setCustomValidity(t('时长请输入 0 到 1440 的整数。'));f.elements.duration_min.reportValidity();f.elements.duration_min.setCustomValidity('');return}if(tagList(f.elements.tags.value).length>5){f.elements.tags.setCustomValidity(t('标签最多 5 个。'));f.elements.tags.reportValidity();f.elements.tags.setCustomValidity('');return}const p={date:f.elements.date.value||ld(new Date()),title,category:f.elements.category.value,tags:tagList(f.elements.tags.value),duration_min:dur===''?null:+dur,content:f.elements.content.value};button.disabled=true;try{const params={p_date:p.date,p_title:p.title,p_content:p.content,p_category:p.category,p_tags:p.tags,p_duration_min:p.duration_min};const r0=editing?await rpc('planner_diary_update',{...params,p_id:editing.id}):await rpc('planner_diary_create',params);const r=Array.isArray(r0)?r0[0]:r0;if(!r){const err=Error(t('保存日记失败。'));report(err,'save');throw err}st.day=r.date;st.week=ws(dt(r.date));st.mode='week';st.keyword='';if(session===formSession){button.disabled=false;document.getElementById('diary-dialog').close()}await load()}catch(e){alert(e.message||t('保存日记失败。'))}finally{if(session===formSession)button.disabled=false}}
-async function remove(id){if(!confirm(t('确定删除这条日记吗？此操作无法撤销。')))return;try{await rpc('planner_diary_delete',{p_id:id});await load()}catch(e){alert(e.message||t('删除日记失败。'))}}
-function bind(){const h=root();h.querySelector('[data-prev]').onclick=()=>{st.week=add(st.week,-7);st.day=st.week;load()};h.querySelector('[data-next]').onclick=()=>{st.week=add(st.week,7);st.day=st.week;load()};h.querySelector('[data-today]').onclick=()=>{st.week=ws(new Date());st.day=ld(new Date());st.mode='week';st.keyword='';load()};document.getElementById('diary-new-entry')?.addEventListener('click',()=>form());h.querySelector('[data-mode-week]').onclick=()=>{st.mode='week';st.keyword='';load()};h.querySelector('[data-mode-day]').onclick=()=>{st.mode='day';st.keyword='';load()};h.querySelector('[data-category]').onchange=e=>{st.category=e.target.value;if(st.keyword)load();else render()};h.querySelector('[data-search]').onsubmit=e=>{e.preventDefault();st.keyword=h.querySelector('[data-keyword]').value.trim();load()};h.querySelector('[data-clear]').onclick=()=>{st.keyword='';load()};h.querySelector('[data-retry]').onclick=load;
-h.addEventListener('click',e=>{const b=e.target.closest('[data-toggle]');if(b){const d=h.querySelector('[data-detail="'+CSS.escape(b.dataset.toggle)+'"]');d.hidden=!d.hidden;b.setAttribute('aria-expanded',String(!d.hidden));return}const a=e.target.closest('[data-edit]');if(a){form(st.entries.find(x=>x.id===a.dataset.edit));return}const x=e.target.closest('[data-delete]');if(x){remove(x.dataset.delete);return}const dayBtn=e.target.closest('[data-day]');if(dayBtn){st.day=dayBtn.dataset.day;st.mode='day';st.keyword='';load()}});
-document.getElementById('diary-form').onsubmit=save;document.querySelectorAll('[data-close-diary]').forEach(b=>b.onclick=()=>document.getElementById('diary-dialog').close())}
-function activate(){if(!ready){ready=true;bind()}load()}
-function init(ctx){if(ctx){i18n=ctx.i18n||null;authApi=ctx.auth||null;if(ctx.root)mountRoot=ctx.root;if(typeof ctx.reportError==='function')reportError=ctx.reportError}const b=document.getElementById('module-diary');b?.addEventListener('click',()=>{document.body.classList.add('diary-mode');b.setAttribute('aria-pressed','true');activate()});document.querySelectorAll('[id^="module-"]:not(#module-diary),[id^="workspace-"]').forEach(x=>x.addEventListener('click',()=>{document.body.classList.remove('diary-mode');b?.setAttribute('aria-pressed','false')}));window.addEventListener('planner-language-change',render);window.addEventListener('planner-auth-change',()=>{if(document.body.classList.contains('diary-mode'))load()})}
-if(window.PlannerModules)window.PlannerModules.register({id:'diary',name:'开发日记',owner:'项目所有者',mount:'#development-diary',init});
-else document.addEventListener('DOMContentLoaded',()=>init(),{once:true});
-window.DevelopmentDiary={refresh:load};
-})();
+async function load() {
+  const id = ++loadId;
+  const view = state.keyword ? 'search ' + state.category + ' ' + state.keyword
+    : state.mode + ' ' + (state.mode === 'day' ? state.day : state.week);
+  if (view !== state.shownView) Object.assign(state, { entries: null, shownView: view });
+  Object.assign(state, { error: '', loading: true });
+  render();
+  let entries = null;
+  let error = '';
+  try {
+    entries = await fetchEntries();
+  } catch (failure) {
+    error = failure.message;
+  }
+  if (id !== loadId) return;
+  Object.assign(state, { entries, error, loading: false });
+  render();
+}
+
+// Changes the view, then reads it. A changed keyword is also put into the search field;
+// otherwise the field is left alone, so that a text not yet searched for stays.
+function show(changes) {
+  Object.assign(state, changes);
+  if ('keyword' in changes) $('[data-keyword]').value = changes.keyword;
+  return load();
+}
+
+// ---------- Form ----------
+function openForm(entry = null) {
+  editing = entry;
+  formSession += 1;
+  unanswered = false;
+  submitButton().disabled = false;
+  const fields = form.elements;
+  form.reset();
+  fields.date.value = entry?.date || toDateString(new Date());
+  fields.title.value = entry?.title || '';
+  fields.category.value = entry?.category || 'other';
+  fields.tags.value = (entry?.tags || []).join(', ');
+  fields.duration_min.value = entry?.duration_min ?? '';
+  fields.content.value = entry?.content || '';
+  const heading = dialog.querySelector('[data-dialog-title]');
+  heading.dataset.t = entry ? '编辑日记' : '记一笔';
+  translate(dialog, t);
+  dialog.showModal();
+}
+
+// Returns the entry to save, or null after showing the validation message.
+function readForm() {
+  const values = Object.fromEntries(['date', 'title', 'category', 'tags', 'duration_min', 'content']
+    .map(name => [name, form.elements[name].value]));
+  const { entry, field, message } = checkEntry(values, toDateString(new Date()));
+  if (entry) return entry;
+  const input = form.elements[field];
+  input.setCustomValidity(t(message));
+  input.reportValidity();
+  input.setCustomValidity('');
+  return null;
+}
+
+// ---------- Saving ----------
+// task: { account, session } of the moment "save" was pressed. Both functions return the saved row,
+// or null when nothing was written.
+
+// After a save without an answer the entry may already be in the cloud: look before writing again.
+async function createEntry(entry, task) {
+  if (unanswered) {
+    const twin = (await api.listDay(entry.date)).find(row => sameEntry(row, entry));
+    if (task.account !== account) return null;
+    if (twin && !confirm(t('上次保存没有收到回应，但云端已经有一条内容相同的日记。要再保存一条吗？'))) return twin;
+  }
+  try {
+    return await api.create(entry);
+  } catch (error) {
+    if (error.lost && task.session === formSession) unanswered = true;
+    throw error;
+  }
+}
+
+// The entry may have been changed elsewhere since the form opened: read it again and keep what was
+// changed there. A save made between this reading and the writing is still overwritten.
+async function updateEntry(base, entry, task) {
+  const latest = (await api.listDay(base.date)).find(row => row.id === base.id);
+  if (task.account !== account) return null;
+  let next = entry;
+  let question = '';
+  if (!latest) question = '这条日记在别处被删除或改了日期。仍要按现在的内容保存吗？';
+  else {
+    const merged = mergeEdit(base, entry, latest);
+    next = merged.entry;
+    if (merged.conflict) question = '这条日记在别处已经修改过。要用这次修改的内容覆盖吗？';
+  }
+  if (question && !confirm(t(question))) {
+    if (inDiary()) load(); // show what is in the cloud; the form keeps the input
+    return null;
+  }
+  const row = await api.update(base.id, next);
+  if (!row && task.account === account) {
+    if (inDiary()) load();
+    throw Error('这条日记已经不存在，可能在其他地方删除了。输入的内容还在，需要保留请复制后新建。');
+  }
+  return row;
+}
+
+async function save(event) {
+  event.preventDefault();
+  const button = submitButton();
+  if (button.disabled) return; // a save is already running: a second one would create a duplicate entry
+  const entry = readForm();
+  if (!entry) return;
+  const task = { account, session: formSession };
+  button.disabled = true;
+  try {
+    const row = editing ? await updateEntry(editing, entry, task) : await createEntry(entry, task);
+    if (!row || task.account !== account) return;
+    if (task.session === formSession) dialog.close();
+    if (!inDiary()) return; // the next visit reads again
+    if (state.category !== 'all' && state.category !== row.category) state.category = 'all'; // the entry must be seen
+    await show({ day: row.date, week: weekStart(parseDate(row.date)), mode: 'week', keyword: '' });
+  } catch (error) {
+    if (task.account === account) warn(error); // also after leaving the diary: the entry was not saved
+  } finally {
+    if (task.session === formSession) button.disabled = false;
+  }
+}
+
+async function remove(id) {
+  if (removing.has(id) || !confirm(t('确定删除这条日记吗？此操作无法撤销。'))) return;
+  const owner = account;
+  removing.add(id);
+  try {
+    const found = await api.remove(id);
+    if (owner !== account) return;
+    if (!found) alert(t('这条日记已经不存在，可能在其他地方删除了。'));
+    if (inDiary()) await load();
+  } catch (error) {
+    if (owner !== account) return;
+    warn(error);
+    if (error.lost && inDiary()) await load(); // it may have been deleted
+  } finally {
+    removing.delete(id);
+  }
+}
+
+// ---------- Events ----------
+function onListClick(event) {
+  const hit = name => event.target.closest('[data-' + name + ']');
+  const toggle = hit('toggle');
+  if (toggle) {
+    const id = toggle.dataset.toggle;
+    if (!state.expanded.delete(id)) state.expanded.add(id);
+    const detail = $('[data-detail="' + CSS.escape(id) + '"]');
+    detail.hidden = !state.expanded.has(id);
+    toggle.setAttribute('aria-expanded', String(!detail.hidden));
+    return;
+  }
+  const edit = hit('edit');
+  if (edit) return openForm(state.entries.find(entry => entry.id === edit.dataset.edit));
+  const del = hit('delete');
+  if (del) return remove(del.dataset.delete);
+  const day = hit('day');
+  if (day) return show({ day: day.dataset.day, mode: 'day', keyword: '' });
+}
+
+// Everything of the account leaves the page, whether the diary is shown or not.
+function signedOut() {
+  account += 1;
+  loadId += 1;
+  formSession += 1;
+  state = startState();
+  editing = null;
+  removing.clear();
+  dialog.close(); // an open window would block the sign-in page
+  form.reset();
+  $('[data-keyword]').value = '';
+  if (inDiary()) load(); // says that signing in is needed
+  else render();
+}
+
+function bind() {
+  // A week in the day view starts at its Monday, as before. Moving leaves the search results.
+  const moveWeek = days => {
+    const week = addDays(state.week, days);
+    show({ week, day: week, keyword: '' });
+  };
+  $('[data-prev]').onclick = () => moveWeek(-7);
+  $('[data-next]').onclick = () => moveWeek(7);
+  $('[data-today]').onclick = () => show({ week: weekStart(new Date()), day: toDateString(new Date()), mode: 'week', keyword: '' });
+  $('[data-mode-week]').onclick = () => show({ mode: 'week', keyword: '' });
+  $('[data-mode-day]').onclick = () => show({ mode: 'day', keyword: '' });
+  $('[data-category]').onchange = event => {
+    state.category = event.target.value;
+    if (state.keyword) load(); else render();
+  };
+  $('[data-search]').onsubmit = event => {
+    event.preventDefault();
+    show({ keyword: $('[data-keyword]').value.trim() });
+  };
+  $('[data-clear]').onclick = () => show({ keyword: '' });
+  $('[data-retry]').onclick = load;
+  host.addEventListener('click', onListClick);
+  form.onsubmit = save;
+  dialog.querySelectorAll('[data-close-diary]').forEach(button => { button.onclick = () => dialog.close(); });
+  document.getElementById('diary-new-entry')?.addEventListener('click', () => openForm());
+  window.addEventListener('planner-language-change', showLanguage);
+  window.addEventListener('planner-auth-change', signedOut);
+  window.addEventListener('planner-cloud-authenticated', () => { if (inDiary()) load(); });
+}
+
+// The only place that touches host page elements for navigation: the diary button, the other
+// navigation buttons and the body class the host stylesheet uses to switch views.
+function bindNavigation() {
+  const button = document.getElementById('module-diary');
+  button?.addEventListener('click', () => {
+    document.body.classList.add('diary-mode');
+    button.setAttribute('aria-pressed', 'true');
+    load(); // every visit shows the latest entries
+  });
+  document.querySelectorAll('[id^="module-"]:not(#module-diary),[id^="workspace-"]').forEach(other => {
+    other.addEventListener('click', () => {
+      document.body.classList.remove('diary-mode');
+      button?.setAttribute('aria-pressed', 'false');
+    });
+  });
+}
+
+function init(ctx) {
+  host = ctx.root;
+  i18n = ctx.i18n;
+  api = createDiaryApi({ auth: ctx.auth, reportError: ctx.reportError });
+  i18n?.addTexts?.(TEXTS);
+  mountShell(host);
+  dialog = mountDialog();
+  form = dialog.querySelector('#diary-form');
+  showLanguage();
+  bind();
+  bindNavigation();
+}
+
+window.PlannerModules.register({ id: 'diary', name: '开发日记', owner: '项目所有者', mount: '#development-diary', init });

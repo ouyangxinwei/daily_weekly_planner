@@ -2,7 +2,7 @@
 
 > 状态：**已完成**。用户已批准（2026-12-10），L1～L4 全部已实施，页面验收和 E2E 由用户确认通过（2026-12-10），见 §9。
 > 对应[契约差异表与试点方案](modular-framework-contract-gap-and-pilot-2026-12-10.md) §3 第 3 项：契约只有 `init`，没有销毁，也没有处理重复进入。
-> 契约本身见[基线与契约](modular-framework-baseline-and-contract-2026-12-10.md) §5；注册表实现见 [module-registry.js](../module-registry.js)。
+> 契约本身见[基线与契约](modular-framework-baseline-and-contract-2026-12-10.md) §5；注册表实现见 [module-registry.js](https://github.com/ouyangxinwei/daily_weekly_planner/blob/Code_Refactoring_BK261226/module-registry.js)。
 
 ## 1. 结论
 
