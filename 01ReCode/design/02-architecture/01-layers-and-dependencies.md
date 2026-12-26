@@ -45,6 +45,10 @@
     │   ├── credential-fields.js  登录表单
     │   ├── entry-flow.js         入口流程
     │   ├── role-control.js       界面模式
+    │   ├── theme.js              深色、浅色主题
+    │   ├── release-info.js       版本号、更新记录、部署状态
+    │   ├── automation-status.js  自动化测试状态
+    │   ├── github.js             读取本仓库在 GitHub 的公开状态
     │   ├── i18n.js  logger.js  runtime-logs.js  health-check.js
     │   └── shared/               公共函数
     ├── planner/    company/      diary/       weather/    stock/

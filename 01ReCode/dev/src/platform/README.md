@@ -10,6 +10,8 @@
 | `role-control.js` | `role-control.js` | `window.PlannerRole` |
 | `credential-fields.js` | `credential-fields.js` | `window.PlannerCredentialFields` |
 | `entry-flow.js` | `entry-flow.js` | 事件 `planner-workspace-entry` |
+| `theme.js`、`release-info.js`、`automation-status.js`、`github.js` | `planner-core.js` 的一部分 | 无；由 `app-bootstrap.js` 启动 |
+| `i18n.js` | `i18n.js` | `window.PlannerI18n`；增加 `addTexts()`，模块用它登记自己的翻译 |
 | `shared/` | 多个模块内的重复实现 | `escapeHtml`、`basicToken`、`PROJECT_URL`、`functionUrl`、`WORKSPACES` |
 
 本批已将 `i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js` 移入重构工作区，保留现有全局 API 与运行逻辑；通过 `bootstrap.js` 按旧宿主页顺序加载。

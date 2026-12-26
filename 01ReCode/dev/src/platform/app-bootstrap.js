@@ -70,6 +70,9 @@ async function startRecodeApp() {
   await loadStep('platform.health-check', () => import('./health-check.js'));
   await loadStep('platform.module-registry', () => import('./module-registry.js'));
   await loadStep('platform.workspace-shell', () => import('./workspace-shell.js'));
+  await loadStep('platform.theme', async () => (await import('./theme.js')).startTheme());
+  await loadStep('platform.release-info', async () => (await import('./release-info.js')).startReleaseInfo());
+  await loadStep('platform.automation-status', async () => (await import('./automation-status.js')).startAutomationStatus());
   await loadStep('platform.auth-context', () => import('./auth-context.js'));
   await loadStep('weather', () => import('../weather/weather-dashboard.js'));
   await loadStep('stock', () => import('../stock/stock-dashboard.js'));

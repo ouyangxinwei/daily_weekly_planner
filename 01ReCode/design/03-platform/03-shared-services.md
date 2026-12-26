@@ -116,4 +116,4 @@
 
 ## 5. 主题
 
-没有独立的平台文件。Planner 和 Project Hub 分别读写 `personal-planner:theme:v1`，并设置 `<html data-theme>`。两处实现重复，可以考虑合并到平台，优先级低。
+重构版由 `platform/theme.js` 读写 `personal-planner:theme:v1`，并设置 `<html data-theme>`。Project Hub 是独立页面，仍有自己的实现，可以考虑合并，优先级低。

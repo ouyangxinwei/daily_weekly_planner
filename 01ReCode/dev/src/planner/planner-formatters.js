@@ -43,31 +43,6 @@ export function formatCalendarDate(value, locale) {
   }).format(value);
 }
 
-export function normalizeVersionDisplay(value) {
-  const raw = String(value || '').trim();
-  const version = raw.charAt(0).toLowerCase() === 'v' ? raw.slice(1) : raw;
-  const parts = version.split('.');
-  if (parts.length < 2 || parts.length > 4 || parts.some(part => part === '' || !Number.isInteger(Number(part)))) return null;
-  return 'V' + parts.join('.');
-}
-
-// Parse release-note Markdown without touching the DOM. Keep the host's existing heading
-// and bullet recognition rules; callers remain responsible for rendering textContent safely.
-export function parseReleaseHistory(markdown) {
-  const entries = [];
-  let current = null;
-  for (const line of String(markdown ?? '').split(/\r?\n/)) {
-    const heading = line.match(/^#{1,2}\s+(V\d+(?:\.\d+)?[^\n]*)/);
-    if (heading) {
-      current = { title: heading[1].replace(/\s+—\s+/, ' · '), items: [] };
-      entries.push(current);
-      continue;
-    }
-    if (current && /^[-*]\s+/.test(line)) current.items.push(line.replace(/^[-*]\s+/, ''));
-  }
-  return entries;
-}
-
 // Pure copy selection for the Planner's time-of-day greeting.
 export function getPlannerGreeting(module, hour) {
   if (module === 'memo') return '把重要的事情先记下来。';
@@ -90,11 +65,6 @@ export function getModuleNoun(module) {
     future: '未来目标',
     memo: '备忘'
   })[module] || '计划';
-}
-
-export function getModuleRecordLabel(module) {
-  const noun = getModuleNoun(module);
-  return noun.endsWith('记录') ? noun : noun + '记录';
 }
 
 // Preserve the Planner's existing module-aware copy substitutions.

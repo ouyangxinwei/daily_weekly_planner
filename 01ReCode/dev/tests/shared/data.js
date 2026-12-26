@@ -17,12 +17,6 @@ export function localMinute(offsetMinutes = 0) {
   return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate()) + 'T' + pad(date.getHours()) + ':' + pad(date.getMinutes());
 }
 
-// Stored Planner partition with one plan.
-export function planState(id, title, fields = {}) {
-  const now = new Date().toISOString();
-  const plan = { id, title, note: '', referenceUrl: '', category: '其他', period: 'daily', priority: 3, createdAt: now, updatedAt: now, ...fields };
-  return JSON.stringify({ schemaVersion: 1, categories: ['其他'], plans: [plan], completions: {}, trash: [] });
-}
 
 // `offset` moves the first day, for example -3 for an old forecast.
 export function weatherCity(temperature, offset = 0) {
