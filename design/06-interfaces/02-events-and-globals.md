@@ -60,7 +60,7 @@
 | 对象 | 使用方 |
 |---|---|
 | `PlannerDomain` | Planner（由启动程序设置） |
-| `PlannerLearningMeetings` | Planner |
+| `PlannerLearningMeetings` | Planner、页面测试 |
 | `CompanyWebsite`、`CompanyBusiness`、`CompanyRecords` | 页面测试使用 `CompanyBusiness`；模块内部用 `company-parts.js` |
 | `LanguageWorkspace` | 目前没有使用方 |
 
@@ -71,6 +71,7 @@
 | 依赖 | 说明 | 目标 |
 |---|---|---|
 | Planner → 学习会议 | 切换分区时调用 `PlannerLearningMeetings.closeWorkspace()` | 改由宿主导航处理，见 [Planner](../04-modules/01-planner.md) |
+| 学习会议 → 宿主导航和日记按钮 | 直接监听挂载点外的 `[id^="workspace-"]` 按钮和 `#module-diary`，并设置后者的 `aria-pressed` | 改由宿主导航处理 |
 | 云端模块 → Planner | `getAuth()` 每次都通过 Planner 读取连接配置 | 见下 |
 | 健康检查 → Planner | 由 Planner 传入 Key 名和请求函数 | 各模块自行提供检查 |
 

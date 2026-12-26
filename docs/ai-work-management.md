@@ -54,6 +54,7 @@
 - [x] 旧 JSON schema v1 导入兼容。
 - 历史后端兼容记录：旧云端 schema v1 的转换逻辑曾存在；当前不作为用户可用功能或验收目标。
 - [x] 历史 Supabase Edge Function 与数据库写入校验曾完成更新（不代表当前界面启用云端同步）。
+- 2026-12-26 更新：下面两条是旧记录，`tests/e2e/` 已不在仓库中。现在的测试在 `tests/ai-management/`，见[测试说明](../tests/README.md)；真实浏览器验收仍未完成。
 - [x] 已建立 Playwright 自动化回归用例：`tests/e2e/ai-management-workspace.spec.js`，覆盖工具/评分维护、旧 schema v1 本地迁移、JSON 导出、旧 JSON 导入、非法评分拒绝、导入失败时不覆盖原 LocalStorage，以及导入后刷新仍保留数据；刷新持久化断言于 2026-12-05 新增，**整组用例尚未实际运行，不代表测试通过**。
 - [ ] 执行上述 Playwright 自动化回归（当前按用户要求暂缓，不自动启动）。
 - [ ] 真实用户浏览器验收（评分维护、JSON 导入/导出、导入后刷新持久化、异常 JSON 处理与本地数据保护；当前暂缓，待用户方便时安排）。

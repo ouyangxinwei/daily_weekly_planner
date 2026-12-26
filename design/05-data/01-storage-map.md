@@ -42,7 +42,7 @@
 | `personal-planner:memo-migration:v1` | 备忘迁移标记 `'1'`（整体下载时写入，代码不读取它决定行为） | Planner |
 | `personal-planner:active-module:v1` | 当前分区 | Planner |
 | `personal-planner:sort-mode:v1` | 排序方式 | Planner |
-| `personal-planner:theme:v1` | `light` / `dark` | 平台；Planner 和 Project Hub 读写 |
+| `personal-planner:theme:v1` | `light` / `dark` | 平台和 Project Hub 读写 |
 | `personal-planner:language:v1` | `zh` / `en` / `ja` | 平台 |
 | `personal-planner:active-workspace:v1` | 当前工作区 | 平台 |
 | `personal-planner:supabase-config:v1` | 项目地址和公开客户端 key | 平台；目前由 Planner 读写 |

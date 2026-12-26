@@ -1,16 +1,15 @@
 # 外语学习工作区 V2.0.0（应用 V10.35）
 
 ## 定位
-在慢慢计划内部提供独立的外语学习工作区。参考 TOEIC Study System 的学习内容组织与练习交互，但不复用其源代码、数据库或数据结构。需求、影响分析与验收见 `requirements_V10.35_language_workspace_v2.md`、`impact_analysis_V10.35_language_workspace_v2.md`、`acceptance_V10.35_language_workspace_v2.md`。
+在慢慢计划内部提供独立的外语学习工作区。参考 TOEIC Study System 的学习内容组织与练习交互，但不复用其源代码、数据库或数据结构。当前设计见[模块设计](../design/04-modules/05-language-learning.md)。
 
 ## 实现文件
-- `src/language-learning/language-workspace.js`
-- `src/language-learning/language-workspace.css`
+`src/language-learning/`：`language-workspace.js`（入口）、`language-model.js`、`language-store.js`、`language-state.js`、`language-view.js`、`language-dom.js`、`language-toeic.js`、`language-workspace.css`。
 
 ## 入口与导航
 - 顶部「计划工作区 / 外语学习工作区」切换。外语学习工作区隐藏模块切换栏与计划区域；主题、界面语言、账号与系统工具保持可用。
 - 当前工作区保存在 `personal-planner:active-workspace:v1`（`plan` / `language`），刷新后恢复。`index.html` 头部的 `<script data-workspace-boot>` 提前设置 `html[data-workspace]`，避免计划列表闪现。
-- 工作区导航：学习首页、学习内容、练习中心、错题管理、学习记录、数据管理；点击卡片「学习」进入内容详情。
+- 工作区导航：学习首页、学习内容、托业题库、练习中心、错题管理、学习记录、数据管理；点击卡片「学习」进入内容详情。
 - 计划工作区中的「外语任务」模块即原外语学习任务列表（`personal-language:v1`），与本工作区数据完全独立。
 
 ## 学习状态
@@ -50,5 +49,4 @@ V10.34 无法识别 V2 数据，并会在任意操作后以空数据覆盖。回
 单词与词汇、语法学习、学习统计、学习时长、间隔重复、音频、云同步、三语界面尚未实现（计划于 V10.36 以后）。工作区界面文案以中文为主。
 
 ## 测试
-- `npm run test:validate:language`：V10.34 / V10.35 静态契约与迁移单元校验。
-- `tests/e2e/language-workspace.spec.js`：工作区切换、外语任务、迁移、只读保护、状态、练习、筛选分页、笔记、导入导出。
+- 规则测试 `npm test`，页面测试 `npm run test:pages`；本模块的测试在 `tests/language-learning/`，见[测试说明](../tests/README.md)。

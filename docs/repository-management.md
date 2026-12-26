@@ -13,7 +13,7 @@
 - 初始导入数据为 16 个仓库；名称、URL 和默认分支来自仓库清单。分类为暂定建议，技术栈留空，状态为「待整理」，均标记「待核实」。
 - 这份个人仓库清单不保存在公开应用仓库，也不由页面自动下载 seed；应由用户本地持有 JSON 并主动导入。
 
-- 当前前端实现文件：`src/repository-management/repository-management.js`、`src/repository-management/repository-management.css`。本次仅调整文件位置和引用，不改变云端 API、数据库结构、JSON schema、认证方式或用户数据。
+- 当前前端实现文件在 `src/repository-management/`：`repository-management.js`（入口）、`repository-api.js`、`repository-model.js`、`repository-view.js`、`repository-text.js`、`repository-management.css`。
 
 ## 3. 数据字段
 
@@ -80,7 +80,7 @@ Envelope 保持兼容 V10.67：
 ### 一键清空
 - 工具栏增加「清空清单」按钮；清单为空时禁用。
 - 二次确认提示当前记录数量、云端清除范围、无法在应用内撤销，以及 GitHub 仓库和原始 JSON 备份不会被删除。
-- 取消不发送云端请求；确认后仅调用现有 `PUT /repositories`，提交空的 `repositories: []` 快照。
+- 取消不发送云端请求；确认后先用 `GET /repositories` 重新读取，再用现有 `PUT /repositories` 提交空的 `repositories: []` 快照。
 - 只有云端写入成功后才更新前端状态；失败时保留当前列表并显示错误。
 - 清空前建议使用现有「导出 JSON」保存备份。清空只是把当前账号的仓库数组替换为空数组，不删除 Supabase 表行、planner 数据、公司业务记录、GitHub 真实仓库或备份文件。
 

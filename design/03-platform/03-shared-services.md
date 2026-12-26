@@ -97,7 +97,7 @@
 | `dom.js` | `createElement(tag, attrs, children)` | 创建元素，`text` 用 `textContent` 写入 | Planner、Company、Repository、Learning Meetings、Stock、Project Hub、日志、健康检查 |
 | `html.js` | `escapeHtml(value)` | 拼接 HTML 前转义 | Diary、Language、Agent、AI Management |
 | `basic-auth.js` | `basicToken(user, password)` | 生成 Basic 认证内容 | Company、Repository、Agent |
-| `project.js` | `PROJECT_URL`、`functionUrl(name)` | Supabase 项目地址 | Company、Repository、Agent、Stock |
+| `project.js` | `PROJECT_URL`、`functionUrl(name)` | Supabase 项目地址 | Company、Repository、Agent、Stock、平台登录表单 |
 | `workspaces.js` | `WORKSPACES` | 工作区清单 | 注册表、工作区切换 |
 
 规则：

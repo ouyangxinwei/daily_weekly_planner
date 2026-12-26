@@ -40,7 +40,7 @@
 
 ## 3. company-api
 
-成功返回 `{ data, request_id }`，失败返回 `{ error, request_id }`。列表统一返回 `{ items, total, limit, offset }`。
+成功返回 `{ data, request_id }`（三个创建接口 `POST /files`、`/customers`、`/records` 返回 201，响应体只有 `{ data }`，请求号在响应头 `X-Request-Id`），失败返回 `{ error, request_id }`。列表统一返回 `{ items, total, limit, offset }`。
 
 | 路径 | 方法 | 用途 |
 |---|---|---|
@@ -67,14 +67,15 @@
 
 | HTTP | 错误码 |
 |---|---|
-| 400 | `VALIDATION_ERROR`、各种 `INVALID_*` |
+| 400 | `VALIDATION_ERROR`、各种 `INVALID_*`、`TASK_PROJECT_REQUIRED`、`TASK_PROJECT_INVALID`、`FILE_ENDPOINT_REQUIRED`、`FILE_TYPE_NOT_ALLOWED`、`FILE_VERIFICATION_FAILED`、`FILE_CONTENT_MISMATCH`、`AUTOMATIC_PROGRESS_IS_READ_ONLY` |
 | 401 | `AUTHENTICATION_FAILED` |
 | 403 | `ORIGIN_NOT_ALLOWED` |
-| 404 | `RECORD_NOT_FOUND`、`NOT_FOUND` |
+| 404 | `RECORD_NOT_FOUND`、`NOT_FOUND`、`FILE_OBJECT_MISSING` |
 | 405 | `METHOD_NOT_ALLOWED` |
-| 409 | `RECORD_IN_USE_OR_INVALID_RELATION` |
+| 409 | `RECORD_IN_USE_OR_INVALID_RELATION`、`FILE_NOT_UPLOADED`、`FILE_METADATA_INVALID` |
 | 413、415 | `REQUEST_TOO_LARGE`、`FILE_TOO_LARGE`、`UNSUPPORTED_MEDIA_TYPE` |
 | 429 | `RATE_LIMITED` |
+| 500 | `INTERNAL_ERROR` |
 | 502、503 | `STORAGE_SIGN_FAILED`、`DATABASE_UNAVAILABLE`、`LIST_INCOMPLETE` 等 |
 
 ### 限流
@@ -115,7 +116,7 @@
 
 规则：
 
-- 页面代码不直接调用 `fetch`，由模块的 `*-api.js` 负责。Planner、健康检查、版本信息和 Weather 尚未做到。
+- 页面代码不直接调用 `fetch`，由模块的 `*-api.js` 负责。Planner、健康检查、版本信息、Weather 和 Stock（请求在 `stock-data.js`）尚未做到。
 - 错误在请求层记录一次。未登录、账号错误等属于用户状态，不记为程序错误。
 - 日志不写请求正文、密码或签名地址。
 - 写请求不自动重试，因为接口没有防重复机制，重试可能产生重复记录。

@@ -89,10 +89,11 @@
 | 例外 | 位置 | 处理方向 |
 |---|---|---|
 | Planner 直接调用学习会议的 `closeWorkspace()` | `planner-core.js` → `window.PlannerLearningMeetings` | 改为平台事件或 `ctx` 能力；改动前要确认切换顺序 |
+| 学习会议监听挂载点外的导航按钮，并设置日记按钮的 `aria-pressed` | `learning-meetings.js` → `[id^="workspace-"]`、`#module-diary` | 改由宿主导航处理 |
 | Planner 大量直接读取平台全局对象 | `planner-core.js` | 逐步改用 `ctx` |
 | Company 三部分对外暴露全局对象 | `window.CompanyWebsite`、`CompanyBusiness`、`CompanyRecords` | 页面测试使用 `CompanyBusiness`；调整测试后再移除 |
 | 外语学习暴露全局对象 | `window.LanguageWorkspace` | 代码和测试中没有使用方，可移除 |
-| Planner 直接 `import` 平台文件 | `planner-core.js` 从 `release-info.js` 取版本号 | 改由 `ctx` 提供 |
+| Planner 直接 `import` 平台文件 | `planner-core.js`、`planner-backup.js` 从 `release-info.js` 取版本号 | 改由 `ctx` 提供 |
 | 平台入口和登录表单依赖 Planner 的页面元素 | `sync-url`、`sync-key`、`sync-logout` 等 | 同步设置归属确定后再调整 |
 | 健康检查了解 Planner 的数据结构 | `health-check.js` 的 `checkLocal()` | 改由 Planner 提供检查函数 |
 | 部分模块查询整个页面 | 多个 `*-dom.js` | 逐步限制在 `ctx.root` 内 |
