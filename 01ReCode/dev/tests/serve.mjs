@@ -14,7 +14,8 @@ const TYPES = {
 };
 
 async function answer(url) {
-  const path = decodeURIComponent(url.pathname);
+  // As on the real site, the address of a folder gives its index.html.
+  const path = decodeURIComponent(url.pathname).replace(/\/$/, '/index.html');
   const file = resolve(ROOT, '.' + path);
   const hidden = path.split(/[\\/]/).some(part => part.startsWith('.')); // .env, .git and similar
   if (hidden || !file.startsWith(ROOT + sep)) return null;
@@ -28,6 +29,6 @@ createServer(async (request, response) => {
   if (url.pathname === '/') return response.writeHead(302, { Location: TESTS + 'index.html' }).end();
   const content = await answer(url).catch(() => null);
   if (content === null) return response.writeHead(404).end('Not found');
-  const type = TYPES[extname(url.pathname)] || 'application/octet-stream';
+  const type = TYPES[extname(url.pathname.replace(/\/$/, '/index.html'))] || 'application/octet-stream';
   response.writeHead(200, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-store' }).end(content);
 }).listen(PORT, '127.0.0.1', () => console.log('Page tests: http://127.0.0.1:' + PORT + '/'));

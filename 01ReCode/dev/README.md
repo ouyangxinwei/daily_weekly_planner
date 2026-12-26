@@ -32,7 +32,7 @@
 
 | 模块 | 代码 | 测试 | 主要变化 |
 |---|---|---|---|
-| 平台层（第一批） | 6 个脚本和公共函数完成 | 登录和入口已覆盖（模拟云端） | 见 [platform/README](src/platform/README.md) |
+| 平台层（第一批） | 6 个脚本和公共函数完成 | 登录、入口和离线缓存已覆盖（模拟云端） | 见 [platform/README](src/platform/README.md) |
 | 平台基础能力（WP-02b） | i18n、logger、runtime logs、health check 与有序 bootstrap 已写入 | 语言、日志和日志页面已覆盖；健康检查未测试 | 保留旧 API、Key/schema；已由开发宿主页接入 |
 | Weather | 完成 | 改动曾在正式页面上通过相关测试；本目录版本未测试 | 页面结构移入模块；暂时保留旧的单文件写法和回退 |
 | Stock | 完成 | 验收项目已覆盖（模拟云端） | 拆为入口、数据、页面、文案；页面框架只在模块中；修正丢失的卡片样式；不可用的回应不再覆盖缓存 |
@@ -106,7 +106,7 @@
 - 已新增 index.html，以正式只读 index.html 为结构基准，保留原有页面挂载点、对话框、内联管理导航与样式布局。
 - 页面外部脚本统一改由 src/platform/app-bootstrap.js 按正式加载顺序动态导入，模块只在 DOM 就绪后启动。
 - Planner Core 迁入 src/planner/planner-core.js；其纯规则通过 planner-domain.js 的模块导出桥接到 Core 需要的 window.PlannerDomain。
-- 开发宿主页不注册 Service Worker；正式源码、正式入口、缓存清单和部署配置未修改。
+- 开发宿主页不注册 Service Worker（2026-12-26 已写好 `sw.js` 和测试，上线时注册）；正式源码、正式入口、缓存清单和部署配置未修改。
 - 当前仅完成代码搭建，未测试、未构建、未运行页面。模块挂载点、CSS 路径、启动时序、登录与各业务流程均待集中验证。
 - **WP-06b｜Planner Domain 职责拆分：代码已写入，未测试。** 纯规则按周期/完成、回收站/归档、列表/检索、分类/状态规范化拆为四个模块，planner-domain.js 保留原聚合 API。
 

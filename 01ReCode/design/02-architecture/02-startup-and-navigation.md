@@ -96,4 +96,8 @@
 
 - `APP_FILES` 是手写清单。已核对：清单中没有不存在的文件，`src/` 下的 JS 和 CSS 都已列入。
 - 清单文件或内容变化时要更新 `CACHE_NAME`。
-- 重构版的文件有上百个，漏写一个就可能导致离线时无法启动，上线前应加入自动检查。见[上线与回滚](../07-migration/01-cutover-and-rollback.md)。
+- 重构版的 `01ReCode/dev/sw.js` 做法相同，**尚未注册**。与正式版的差异：
+  - 缓存名以 `slowly-planner-recode-` 开头，只删除自己的旧缓存。
+  - 离线打开带参数的地址（例如 `?entry=admin`）时显示对应页面，不一律回到首页。
+  - 清单由[规则测试](../../dev/tests/platform/sw.test.mjs)自动核对，漏写 `src/` 下的文件时测试失败。
+- 上线时的做法见[上线与回滚](../07-migration/01-cutover-and-rollback.md)。
