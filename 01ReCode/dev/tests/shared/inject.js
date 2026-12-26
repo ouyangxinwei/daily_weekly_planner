@@ -21,6 +21,7 @@
       realSetItem.call(this, key, value);
     };
   }
+  if (window.parent.blockDatabase) IDBFactory.prototype.open = () => { throw new Error('database is blocked'); };
   // Timers of a minute or more are kept, so a test can run them without waiting.
   window.setInterval = (callback, delay, ...rest) => {
     if (delay >= 60000) testing.minuteTimers.push(callback);

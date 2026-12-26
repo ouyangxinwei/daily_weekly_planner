@@ -27,9 +27,16 @@
     try { return crypto.randomUUID(); }
     catch (_) { return 'log-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10); }
   }
+  function isCredential(token) {
+    try { return atob(token).includes(':'); }
+    catch (_) { return false; }
+  }
   function redactString(value) {
     return String(value)
-      .replace(/(password|passwd|token|authorization|api[_-]?key|secret|service[_-]?role|access[_-]?key)(\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;]+)/ig, '$1$2[REDACTED]')
+      // Basic credentials are base64 of "user:password"; other words after "Basic" stay readable.
+      .replace(/Basic\s+([A-Za-z0-9+\/]{8,}={0,2})/g, (text, token) => isCredential(token) ? 'Basic [REDACTED]' : text)
+      // The optional quote also covers JSON text such as {"p_password":"..."}.
+      .replace(/(password|passwd|token|authorization|api[_-]?key|secret|service[_-]?role|access[_-]?key)(["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;]+)/ig, '$1$2[REDACTED]')
       .replace(/Bearer\s+[A-Za-z0-9._~+\/-]+=*/ig, 'Bearer [REDACTED]')
       .replace(/(https?:\/\/[^\s/?#]+\/[^\s?#]*\?[^\s#]*)(?=[\s"'<>]|$)/ig, '[URL REDACTED]');
   }
@@ -230,7 +237,7 @@
   }
   async function clear() {
     fallback = [];
-    if (!db) return false;
+    if (!db) return true; // without the database every record is in memory
     await transaction('readwrite', store => store.clear());
     return true;
   }

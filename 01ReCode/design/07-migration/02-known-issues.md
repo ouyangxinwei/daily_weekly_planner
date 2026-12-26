@@ -58,6 +58,8 @@
 | 切回中文后，一部分文字仍是外文（C10） | [多语言](../03-platform/03-shared-services.md) |
 | 用户填写的项目名称等被自动翻译 | [Project Hub](../04-modules/11-project-hub.md) |
 | 执行操作时不能关闭 | [Agent](../04-modules/10-agent.md) |
+| **日志中可能保存认证内容和密码（安全问题）**；日志内容被自动翻译等 4 项（测试发现） | [运行日志](../03-platform/03-shared-services.md) |
+| 验证中返回或关闭后仍记下登录状态、重复提交、网络失败显示英文（测试发现） | [登录与入口](../03-platform/02-auth-and-entry.md) |
 | **退出主应用后 Agent 仍然连着（安全问题）**；任务内容被自动翻译、没有 Run 的任务仍能操作其他任务的 Run、标准仓库留空的任务无法创建 Run 等 10 项（测试发现） | 同上 |
 | 退出后业务内容仍留在页面中、登录后不刷新、用户内容被自动翻译等（测试发现） | [Company](../04-modules/02-company.md) |
 | 确认删除时标题被改写、每分钟刷新列表等 5 项 | [Planner](../04-modules/01-planner.md) |

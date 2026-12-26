@@ -44,7 +44,9 @@ import { createPlannerTrash } from './planner-trash.js';
     function cloudMessage(message){$('sync-message').textContent=message;$('sync-panel-message').textContent=message;$('sync-status').textContent=message}function allCloudMessage(message){$('sync-all-message').textContent=message;$('sync-all-status').textContent=message}function clearCloudMessage(){cloudMessage('')}function clearAllCloudMessage(){allCloudMessage('')}
     function updateCloudUI(){const signedIn=Boolean(authSession()&&authSession().username);$('sync-copy').textContent=signedIn?'已登录：'+authSession().username:'登录 Supabase 后，可独立同步'+moduleNoun()+'数据';$('sync-status').textContent=signedIn?'已连接，可选择上传或下载':'尚未连接';['sync-upload','sync-download','sync-all-upload','sync-all-download'].forEach(id=>$(id).disabled=!signedIn);$('sync-url').value=cloudConfig.url;$('sync-key').value=cloudConfig.key;$('sync-all-copy').textContent=signedIn?'已登录：'+authSession().username:'七模块整体云端同步';$('sync-all-status').textContent='计划 · 工作 · 外语任务 · 整理 · 成绩 · 未来 · 备忘'}
     function getCloudConfig(){const url=$('sync-url').value.trim().replace(/\/$/,'');const key=$('sync-key').value.trim();if(!/^https:\/\//i.test(url)||!key)throw new Error('请填写有效的 Supabase 项目 URL 和公开客户端 key。');cloudConfig={url,key};cloudSettingsSaved();if($('gate-url'))$('gate-url').value=url;if($('gate-key'))$('gate-key').value=key;return cloudConfig}
-    async function supabaseRequest(path,options={}){const config=getCloudConfig(),method=options.method||'GET',safePath=String(path||'').split('?')[0],trace=window.AppLogger?window.AppLogger.start('Cloud','supabaseRequest',{path:safePath,method}):null;try{const headers={apikey:config.key,'Content-Type':'application/json',...(options.headers||{})};const response=await fetch(config.url+path,{...options,headers});const body=await response.text();let data=null;try{data=body?JSON.parse(body):null}catch(error){}if(!response.ok)throw new Error(data&&(data.msg||data.message||data.error_description||data.error)||'Supabase 请求失败（'+response.status+'）');if(trace)window.AppLogger.end(trace,'SUCCESS',{status:response.status,path:safePath});return data}catch(error){if(trace)window.AppLogger.fail(trace,error,{path:safePath,method});throw error}}
+    const NETWORK_ERROR='网络请求失败，请检查网络连接后重试。';
+    window.PlannerI18n?.addTexts({[NETWORK_ERROR]:['The network request failed. Check your connection and try again.','通信に失敗しました。ネットワーク接続を確認して、もう一度お試しください。']});
+    async function supabaseRequest(path,options={}){const config=getCloudConfig(),method=options.method||'GET',safePath=String(path||'').split('?')[0],trace=window.AppLogger?window.AppLogger.start('Cloud','supabaseRequest',{path:safePath,method}):null;try{const headers={apikey:config.key,'Content-Type':'application/json',...(options.headers||{})};const response=await fetch(config.url+path,{...options,headers}).catch(error=>{throw new Error(NETWORK_ERROR,{cause:error})});const body=await response.text();let data=null;try{data=body?JSON.parse(body):null}catch(error){}if(!response.ok)throw new Error(data&&(data.msg||data.message||data.error_description||data.error)||'Supabase 请求失败（'+response.status+'）');if(trace)window.AppLogger.end(trace,'SUCCESS',{status:response.status,path:safePath});return data}catch(error){if(trace)window.AppLogger.fail(trace,error,{path:safePath,method});throw error}}
     async function uploadCloudState(){const module=activeModule;const localState=cloneState(state);try{if(storageBlockedModules.has(module))throw new Error('当前模块本地数据异常，已禁止上传；请先导入有效备份恢复。');if(!authSession())throw new Error('请重新登录。');cloudMessage('正在检查本地与云端数据时间…');let remote=await fetchCloudSnapshot();const localMeta=readLocalSyncMeta(),remoteMeta=cloudSyncMeta(remote);if(!confirmSync('upload',module,localMeta,remoteMeta)){clearCloudMessage();return;}const latest=await fetchCloudSnapshot();assertCloudUnchanged(remote,latest);remote=latest;let payload;if(module==='plan'){payload={...localState};for(const m of ALL_MODULES.filter(item=>item!=='plan')){const key=CLOUD_PARTITIONS[m];if(remote&&remote[key])payload[key]=remote[key]}}else{const planner=remote&&safePlannerCloudState(remote)?remote:loadModuleState('plan');payload={...planner};for(const m of ALL_MODULES.filter(item=>item!=='plan'&&item!==module)){const key=CLOUD_PARTITIONS[m];if(remote&&remote[key])payload[key]=remote[key]}payload[CLOUD_PARTITIONS[module]]=localState}payload.memo=payload.memo||emptyModuleState('memo');payload._memoMigrationVersion=1;const uploadTime=localMeta.modules[module]||new Date().toISOString();const moduleTimes={...remoteMeta.modules,[module]:uploadTime};payload._syncMeta={modules:moduleTimes};payload._clientSyncMeta={modules:moduleTimes};const ok=await supabaseRequest('/rest/v1/rpc/planner_put_data',{method:'POST',body:JSON.stringify({p_username:authSession().username,p_password:authSession().password,p_data:payload})});if(ok!==true)throw new Error('云端未接受本机数据。');localMeta.modules[module]=uploadTime;writeLocalSyncMeta(localMeta);cloudMessage(module==='plan'?'计划数据已上传到云端，其他模块数据保持不变。':moduleNoun()+'数据已独立上传到云端。')}catch(error){if(window.AppLogger)window.AppLogger.error('Cloud','uploadCloudState','Single-module upload failed',{module,error});cloudMessage(error.message||'上传失败，请检查连接和数据库设置。')}}
     async function downloadCloudState(){const module=activeModule;try{if(!authSession())throw new Error('请重新登录。');cloudMessage('正在读取并检查云端数据…');let data=await fetchCloudSnapshot();if(!data){cloudMessage('云端还没有备份。请先上传本机数据。');return}let source=module==='plan'?data:data[CLOUD_PARTITIONS[module]];if(module!=='plan'&&!source){cloudMessage('云端尚无当前模块备份；其他模块数据未受影响。请先上传当前模块数据。');return}const localMeta=readLocalSyncMeta(),remoteMeta=cloudSyncMeta(data);if(!confirmSync('download',module,localMeta,remoteMeta)){clearCloudMessage();return;}const latest=await fetchCloudSnapshot();assertCloudUnchanged(data,latest);data=latest;source=module==='plan'?data:data[CLOUD_PARTITIONS[module]];if(module!=='plan'&&!source)throw new Error('确认期间云端当前模块数据已不可用，请重新检查。');const imported=safeState(source,module);if(!imported)throw new Error('云端数据格式无法识别，当前本机数据未更改。');if(module!=='plan')imported.plans.forEach(plan=>{plan.period='daily';plan.cycleId=undefined});const ok=replaceState(imported);if(!ok)throw new Error('本机保存失败，已保留原数据。');const downloadedMeta=cloudSyncMeta(data);setLocalModuleSyncTime(module,downloadedMeta.modules[module]||downloadedMeta.updatedAt||new Date().toISOString());cloudMessage(moduleNoun()+'数据已下载到此设备；其他模块数据保持不变。')}catch(error){if(window.AppLogger)window.AppLogger.error('Cloud','downloadCloudState','Single-module download failed',{module,error});cloudMessage(error.message||'下载失败，请检查连接和数据库设置。')}}
     const SOURCE_MODULES=['plan','work','language','organize','results','future'];const ALL_MODULES=[...SOURCE_MODULES,'memo'];
@@ -301,8 +303,14 @@ document.addEventListener('click',event=>{
       Promise.resolve(task).catch(error=>allCloudMessage(error?.message||'整体同步启动失败。')).finally(()=>{delete button.dataset.syncRunning});
     });
     // Authenticate at the entry gate so workspace sync is ready immediately after entry.
-$('access-form')?.addEventListener('submit',async event=>{
+// The password field of the sign-in that is being checked. Closing its form removes the field,
+    // so an answer that arrives afterwards is ignored and the user stays signed out.
+    let checkingField=null;
+    $('access-form')?.addEventListener('submit',async event=>{
       event.preventDefault();
+      const passwordField=$('gate-password');
+      if(checkingField===passwordField)return;
+      checkingField=passwordField;
       entryDiagnostic('login-submit',{isTrusted:event.isTrusted,submitterId:event.submitter?.id||null});
       const username=$('gate-username').value.trim(),password=$('gate-password').value;
       try{
@@ -312,6 +320,7 @@ $('access-form')?.addEventListener('submit',async event=>{
         entryDiagnostic('login-rpc-start',{urlPresent:Boolean(url),keyPresent:Boolean(key),usernamePresent:Boolean(username)});
         cloudConfig={url,key};$('sync-url').value=url;$('sync-key').value=key;cloudSettingsSaved();$('access-error').textContent='正在验证…';
         const ok=await supabaseRequest('/rest/v1/rpc/planner_login',{method:'POST',body:JSON.stringify({p_username:username,p_password:password})});
+        if(!passwordField.isConnected)return;
         if(ok!==true)throw new Error('用户名或密码不正确。');
         entryDiagnostic('login-rpc-success');
         window.PlannerAuth.signIn({username,password});$('access-error').textContent='';$('gate-password').value='';
@@ -320,7 +329,10 @@ $('access-form')?.addEventListener('submit',async event=>{
         window.PlannerAuth.announceSignedIn();
       }catch(error){
         entryDiagnostic('login-rpc-failed',{errorName:error?.name||'Error'});
-        $('access-error').textContent=error.message||'登录失败，请检查网络和项目设置。';$('gate-password').value='';$('gate-password').focus();
+        if(!passwordField.isConnected)return;
+        $('access-error').textContent=error.message||'登录失败，请检查网络和项目设置。';passwordField.value='';passwordField.focus();
+      }finally{
+        if(checkingField===passwordField)checkingField=null;
       }
     });
     }
@@ -339,11 +351,28 @@ for(const moduleName of Object.keys(MODULE_KEYS))$('module-'+moduleName)?.addEve
 $('sync-upload')?.addEventListener('click',uploadCloudState);
     $('sync-download')?.addEventListener('click',downloadCloudState);
     }
+    // Closing the dialog removes the password field; an answer that arrives afterwards is ignored.
+    async function signInFromSyncDialog(){
+      const passwordField=$('sync-password');
+      try{
+        const username=$('sync-username').value.trim(),password=passwordField.value,url=$('sync-url').value.trim().replace(/\/$/,''),key=$('sync-key').value.trim();
+        if(!username||!password)throw new Error('请填写数据库用户名和密码。');
+        if(!/^https:\/\//i.test(url)||!key)throw new Error('请填写 Supabase 项目 URL 和公开客户端 key。');
+        cloudConfig={url,key};cloudSettingsSaved();
+        const ok=await supabaseRequest('/rest/v1/rpc/planner_login',{method:'POST',body:JSON.stringify({p_username:username,p_password:password})});
+        if(!passwordField.isConnected)return;
+        if(ok!==true)throw new Error('用户名或密码不正确。');
+        window.PlannerAuth.signIn({username,password});passwordField.value='';cloudMessage('云端账号登录成功。');updateCloudUI();
+      }catch(error){
+        if(!passwordField.isConnected)return;
+        cloudMessage(error.message||'云端登录失败。');passwordField.value='';
+      }
+    }
     // Cloud account dialog, sign-in and sign-out.
     function bindCloudAccount(){
     $('cloud-account').addEventListener('click',()=>{$('sync-dialog').showModal();updateCloudUI()});
     $('open-cloud-account').addEventListener('click',()=>{$('sync-dialog').showModal();updateCloudUI()});
-    $('sync-login').addEventListener('click',async()=>{try{const username=$('sync-username').value.trim(),password=$('sync-password').value,url=$('sync-url').value.trim().replace(/\/$/,''),key=$('sync-key').value.trim();if(!username||!password)throw new Error('请填写数据库用户名和密码。');if(!/^https:\/\//i.test(url)||!key)throw new Error('请填写 Supabase 项目 URL 和公开客户端 key。');cloudConfig={url,key};cloudSettingsSaved();const ok=await supabaseRequest('/rest/v1/rpc/planner_login',{method:'POST',body:JSON.stringify({p_username:username,p_password:password})});if(ok!==true)throw new Error('用户名或密码不正确。');window.PlannerAuth.signIn({username,password});$('sync-password').value='';cloudMessage('云端账号登录成功。');updateCloudUI();}catch(error){cloudMessage(error.message||'云端登录失败。');$('sync-password').value='';}});
+    $('sync-login').addEventListener('click',signInFromSyncDialog);
     $('sync-close').addEventListener('click',()=>$('sync-dialog').close());
     $('sync-done').addEventListener('click',()=>$('sync-dialog').close());
     $('sync-save-config').addEventListener('click',()=>{try{getCloudConfig();cloudMessage('Supabase 连接设置已保存。')}catch(error){cloudMessage(error.message)}});

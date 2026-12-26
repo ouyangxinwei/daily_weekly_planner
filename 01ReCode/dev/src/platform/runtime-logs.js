@@ -16,9 +16,15 @@ import { createElement } from './shared/dom.js';
     if (value !== undefined) el.textContent = value;
     return el;
   }
+  // Text taken from a record: it is shown as written, never translated.
+  function recorded(tag, className, value) {
+    const el = node(tag, className, value);
+    el.setAttribute('data-no-translate', '');
+    return el;
+  }
   function addCell(parent, title, value) {
     const wrap = node('div', 'runtime-log-detail-field');
-    wrap.append(node('strong', '', title), node('div', '', value));
+    wrap.append(node('strong', '', title), recorded('div', '', value));
     parent.append(wrap);
   }
   function download(name, content, type) {
@@ -56,9 +62,9 @@ import { createElement } from './shared/dom.js';
       const top = node('span', 'runtime-log-row-top');
       top.append(node('b', 'runtime-log-level level-' + record.level.toLowerCase(), record.level),
         node('time', '', dateValue(record.createdAt)));
-      const title = node('strong', 'runtime-log-row-title', record.functionName || record.module || 'System');
-      const meta = node('span', 'runtime-log-row-meta', [record.module, record.phase, record.result].filter(Boolean).join(' · '));
-      const msg = node('span', 'runtime-log-row-message', record.message || '');
+      const title = recorded('strong', 'runtime-log-row-title', record.functionName || record.module || 'System');
+      const meta = recorded('span', 'runtime-log-row-meta', [record.module, record.phase, record.result].filter(Boolean).join(' · '));
+      const msg = recorded('span', 'runtime-log-row-message', record.message || '');
       row.append(top, title, meta, msg);
       row.addEventListener('click', () => showDetail(record));
       host.append(row);
@@ -93,13 +99,13 @@ import { createElement } from './shared/dom.js';
     addCell(grid, 'Execution ID', record.executionId || '—');
     addCell(grid, 'Span ID', record.spanId || '—');
     addCell(grid, 'Parent Span ID', record.parentSpanId || '—');
-    host.append(grid, node('h3', '', '日志消息'), node('p', 'runtime-log-detail-message', record.message || '—'));
+    host.append(grid, node('h3', '', '日志消息'), recorded('p', 'runtime-log-detail-message', record.message || '—'));
     if (record.details && record.details.error) {
       host.append(node('h3', '', '错误信息'));
       const error = record.details.error;
-      host.append(node('pre', 'runtime-log-pre', typeof error === 'string' ? error : JSON.stringify(error, null, 2)));
+      host.append(recorded('pre', 'runtime-log-pre', typeof error === 'string' ? error : JSON.stringify(error, null, 2)));
     }
-    host.append(node('h3', '', '完整脱敏详情'), node('pre', 'runtime-log-pre', JSON.stringify(record.details || {}, null, 2)));
+    host.append(node('h3', '', '完整脱敏详情'), recorded('pre', 'runtime-log-pre', JSON.stringify(record.details || {}, null, 2)));
     const chain = $('runtime-log-chain'); chain.replaceChildren();
     if (record.executionId) {
       const related = (await window.AppLogger.list({ executionId: record.executionId })).sort((a,b) => a.createdAt-b.createdAt);
@@ -107,7 +113,7 @@ import { createElement } from './shared/dom.js';
       related.forEach(item => {
         const line = node('div', 'runtime-log-chain-item');
         line.append(node('b', 'level-' + item.level.toLowerCase(), item.level),
-          node('span', '', dateValue(item.createdAt) + ' · ' + item.functionName + ' · ' + item.phase + (item.result ? ' · ' + item.result : '')));
+          recorded('span', '', dateValue(item.createdAt) + ' · ' + item.functionName + ' · ' + item.phase + (item.result ? ' · ' + item.result : '')));
         chain.append(line);
       });
     } else chain.append(node('p', 'runtime-log-empty', '此记录没有 Execution ID。'));
@@ -127,11 +133,13 @@ import { createElement } from './shared/dom.js';
   function init() {
     if (!$('open-runtime-logs') || !window.AppLogger) return;
     $('open-runtime-logs').addEventListener('click', () => {
+      $('runtime-log-detail-dialog').hidden = true; // of an earlier visit
       $('runtime-log-dialog').showModal(); refresh();
     });
     $('runtime-log-refresh').addEventListener('click', refresh);
     ['runtime-log-level','runtime-log-module','runtime-log-from','runtime-log-to'].forEach(id => $(id).addEventListener('change', refresh));
-    $('runtime-log-search').addEventListener('input', () => { clearTimeout(window.__runtimeLogSearchTimer); window.__runtimeLogSearchTimer = setTimeout(refresh, 180); });
+    let searchTimer = null;
+    $('runtime-log-search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(refresh, 180); });
     $('runtime-log-export-json').addEventListener('click', exportJson);
     $('runtime-log-export-csv').addEventListener('click', exportCsv);
     $('runtime-log-debug').checked = window.AppLogger.getStatus().debugEnabled;
@@ -142,9 +150,10 @@ import { createElement } from './shared/dom.js';
     });
     $('runtime-log-clear').addEventListener('click', async () => {
       if (!confirm('确定清空当前设备保存的全部运行日志？此操作不可撤销。')) return;
-      const ok = await window.AppLogger.clear();
-      if (ok) { $('runtime-log-detail-dialog').hidden = true; await refresh(); }
-      else alert('日志存储不可用，无法清空。');
+      try { await window.AppLogger.clear(); }
+      catch { alert('日志存储不可用，无法清空。'); return; }
+      $('runtime-log-detail-dialog').hidden = true;
+      await refresh();
     });
     $('runtime-log-detail-close').addEventListener('click', () => { $('runtime-log-detail-dialog').hidden = true; });
     $('runtime-log-close').addEventListener('click', () => $('runtime-log-dialog').close());
