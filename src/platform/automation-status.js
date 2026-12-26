@@ -25,7 +25,7 @@ async function showLatestRun() {
     const [run] = runs.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
     if (run) {
       show(...resultOf(run), detailsOf(run));
-      showLink(run.html_url, '查看本次运行与测试报告');
+      showLink(run.html_url, '查看本次运行');
     } else {
       show('pending', '暂无运行记录', '首次自动化测试运行后，这里会显示结果。');
       showLink(REPOSITORY_URL + WORKFLOW, '打开 GitHub Actions');

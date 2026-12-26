@@ -120,4 +120,4 @@
 
 `releases.json` 是数组，新版本在前。每项有 `version`、`date`、`title`（`zh`、`en`、`ja`）和 `changes`；每条变化有 `type`（`added`、`improved`、`fixed`）和三种语言的文字。11.0.0 之前的项目没有 `changes`，按语言保存在 `notes` 中。编写和发布规则见[版本管理](../../docs/git-branching-workflow.md)第 8 节；格式和版本号一致性由[规则测试](../../tests/platform/releases.test.mjs)检查。
 
-“自动化测试”窗口（`automation-status.js`）读取 `nightly-e2e.yml` 的最近一次运行。该工作流现在只运行规则测试，窗口中的说明文字仍按原来的浏览器测试写，与实际不符。
+“自动化测试”窗口（`automation-status.js`）读取 `nightly-e2e.yml` 的最近一次运行。该工作流只运行规则测试，窗口中的说明文字与此一致；修改工作流时一并修改。
