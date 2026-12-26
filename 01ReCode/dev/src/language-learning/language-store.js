@@ -17,6 +17,7 @@ export function load() {
   if (!raw) { state.data = fresh(); return; }
   let parsed = null;
   try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+  lastRaw = raw;
   const upgraded = upgrade(parsed);
   if (!upgraded) {
     state.readOnly = true;
@@ -26,11 +27,7 @@ export function load() {
     return;
   }
   state.data = upgraded;
-  lastRaw = raw;
   if (parsed.schemaVersion === 1) {
-    if (upgraded.items.length !== parsed.items.length || upgraded.records.length !== parsed.records.length) {
-      state.readOnly = true; state.rawUnreadable = raw; state.data = fresh(); return;
-    }
     try {
       if (localStorage.getItem(BACKUP_KEY) === null) localStorage.setItem(BACKUP_KEY, raw);
       write();
@@ -43,14 +40,15 @@ export function load() {
 }
 
 // Another page may have saved since this one last read or wrote the data. Take over that version
-// before acting, so that saving here never overwrites it. Returns true when the data changed.
+// before acting, so that saving here never overwrites it. This also ends the read-only state when the
+// other page has restored the data. Returns true when the data changed.
 export function syncFromStorage() {
-  if (state.readOnly) return false;
   let raw = null;
   try { raw = localStorage.getItem(KEY); } catch (e) { return false; }
   if (raw === null || raw === lastRaw) return false;
   let parsed = null;
   try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+  lastRaw = raw;
   const latest = parsed?.schemaVersion === SCHEMA ? upgrade(parsed) : null;
   if (!latest) {
     state.readOnly = true;
@@ -59,7 +57,8 @@ export function syncFromStorage() {
     return true;
   }
   state.data = latest;
-  lastRaw = raw;
+  state.readOnly = false;
+  state.rawUnreadable = null;
   return true;
 }
 
@@ -98,6 +97,18 @@ export function act(item, action, silent) {
 // 首次打开未学习的内容时自动进入「学习中」
 export function ensureStarted(item) {
   if (item && item.status === 'not_started' && !state.readOnly) act(item, 'start', true);
+}
+
+// 练习中心：保持当前题目；没有时从未掌握的内容中抽取一题，需要复习的优先
+export function drawQuestion() {
+  const pool = items().filter(x => x.status !== 'mastered');
+  if (pool.some(x => x.id === state.quizId)) return;
+  const review = pool.filter(x => x.status === 'review');
+  const from = review.length ? review : pool;
+  const item = from[Math.floor(Math.random() * from.length)];
+  state.quizId = item?.id || null;
+  state.reveal = false;
+  ensureStarted(item);
 }
 
 export function hasMigrationBackup() {

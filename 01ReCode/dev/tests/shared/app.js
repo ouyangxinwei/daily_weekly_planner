@@ -28,12 +28,14 @@ export function closeApp() {
  * Opens a page of the rebuilt code, for example 'project-hub.html'.
  * storage: localStorage before the start; nothing else is kept from earlier tests.
  * cloud:   from createCloud(), when the answers at start matter.
+ * refuseSaving: gets a localStorage key, true makes saving it fail from the start, as with a full storage.
  */
-export async function openPage(path, { storage = {}, cloud = createCloud(), width = 1200 } = {}) {
+export async function openPage(path, { storage = {}, cloud = createCloud(), width = 1200, refuseSaving = null } = {}) {
   closeApp();
   localStorage.clear();
   Object.entries(storage).forEach(([key, value]) => localStorage.setItem(key, value));
   window.fakeCloud = cloud;
+  window.refuseSaving = refuseSaving;
   frame = document.createElement('iframe');
   frame.style.cssText = 'height:900px;border:1px solid #999;width:' + width + 'px';
   frame.src = '../' + path + '?test';

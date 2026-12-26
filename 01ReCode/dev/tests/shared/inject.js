@@ -11,6 +11,14 @@
     const url = new URL(input?.url || input, location.href);
     return url.origin === location.origin ? realFetch(url, options) : window.parent.fakeCloud.fetch(url.href, options);
   };
+  const { refuseSaving } = window.parent;
+  if (refuseSaving) {
+    const realSetItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (refuseSaving(key)) throw new Error('storage is full');
+      realSetItem.call(this, key, value);
+    };
+  }
   // Timers of a minute or more are kept, so a test can run them without waiting.
   window.setInterval = (callback, delay, ...rest) => {
     if (delay >= 60000) testing.minuteTimers.push(callback);

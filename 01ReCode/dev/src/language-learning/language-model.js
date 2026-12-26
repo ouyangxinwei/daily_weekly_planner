@@ -37,6 +37,13 @@ export const LETTERS = ['A', 'B', 'C', 'D'];
 export const uid = () => crypto.randomUUID ? crypto.randomUUID() : 'ls-' + Date.now() + '-' + Math.random().toString(16).slice(2);
 export const stamp = () => new Date().toISOString();
 const str = (v, max) => String(v ?? '').slice(0, max);
+// Calendar day of the user, for file names. toISOString() would give the day in London.
+export const dayKey = (date = new Date()) => [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(part => String(part).padStart(2, '0')).join('-');
+// Times are ISO texts. Files made by other programs may use numbers, which the lists cannot sort.
+const isoTime = v => {
+  if (typeof v === 'string') return v;
+  return typeof v === 'number' && !Number.isNaN(new Date(v).getTime()) ? new Date(v).toISOString() : '';
+};
 export const labelType = t => (TYPES.find(x => x[0] === t) || TYPES[TYPES.length - 1])[1];
 export const fresh = () => ({ schemaVersion: SCHEMA, items: [], records: [], notes: [], settings: { activeTab: 'home' } });
 
@@ -82,9 +89,9 @@ function normalizeItem(x) {
     options: Array.isArray(x.options) ? x.options.map(o => String(o)) : [],
     notes: String(x.notes ?? ''),
     status,
-    lastStudiedAt: x.lastStudiedAt || null,
-    createdAt: x.createdAt || stamp(),
-    updatedAt: x.updatedAt || x.createdAt || stamp()
+    lastStudiedAt: isoTime(x.lastStudiedAt) || null,
+    createdAt: isoTime(x.createdAt) || stamp(),
+    updatedAt: isoTime(x.updatedAt) || isoTime(x.createdAt) || stamp()
   };
   const exam = normalizeExam(x);
   if (exam) item.exam = exam; else delete item.exam;
@@ -94,12 +101,30 @@ function normalizeItem(x) {
 function normalizeRecord(r) {
   if (!r || typeof r !== 'object') return null;
   const action = ACTIONS[r.action] ? r.action : (V1_RESULT_ACTION[r.result] || 'review');
-  return { ...r, id: r.id || uid(), action, status: STATUS[r.status] ? r.status : ACTIONS[action][1], at: r.at || stamp() };
+  const record = { ...r, id: r.id || uid(), action, status: STATUS[r.status] ? r.status : ACTIONS[action][1], at: isoTime(r.at) || stamp() };
+  if (r.itemId) record.itemId = String(r.itemId);
+  return record;
 }
 
 function normalizeNote(n) {
   if (!n || typeof n !== 'object' || !n.itemId) return null;
-  return { id: n.id || uid(), itemId: String(n.itemId), text: str(n.text, NOTE_MAX), createdAt: n.createdAt || stamp(), updatedAt: n.updatedAt || n.createdAt || stamp() };
+  const createdAt = isoTime(n.createdAt) || stamp();
+  return { id: String(n.id || uid()), itemId: String(n.itemId), text: str(n.text, NOTE_MAX), createdAt, updatedAt: isoTime(n.updatedAt) || createdAt };
+}
+
+// Imported files may use an id twice. The later entry gets a new one ("a" -> "a-2"); otherwise
+// deleting one of them would delete both.
+function separateIds(list) {
+  const taken = new Set(list.map(x => x.id)), seen = new Set();
+  for (const x of list) {
+    if (seen.has(x.id)) {
+      let number = 2;
+      while (taken.has(x.id + '-' + number)) number++;
+      x.id += '-' + number;
+      taken.add(x.id);
+    }
+    seen.add(x.id);
+  }
 }
 
 // 把 V1 或 V2 对象转换为合法的 V2 对象；无法识别时返回 null
@@ -109,6 +134,7 @@ export function upgrade(d) {
   const items = d.items.map(normalizeItem);
   const records = d.records.map(normalizeRecord);
   if (items.some(x => !x) || records.some(x => !x)) return null;
+  separateIds(items);
   const typeOf = new Map(items.map(x => [x.id, x.type]));
   records.forEach(r => { if (!r.type && typeOf.has(r.itemId)) r.type = typeOf.get(r.itemId); });
   if (d.schemaVersion === 1) {
@@ -118,6 +144,7 @@ export function upgrade(d) {
     items.forEach(x => { x.lastStudiedAt = last.get(x.id) || null; });
   }
   const notes = Array.isArray(d.notes) ? d.notes.map(normalizeNote).filter(Boolean) : [];
+  separateIds(notes);
   const activeTab = TAB_IDS.includes(d.settings?.activeTab) ? d.settings.activeTab : 'home';
   return { schemaVersion: SCHEMA, items, records, notes, settings: { ...(d.settings || {}), activeTab } };
 }

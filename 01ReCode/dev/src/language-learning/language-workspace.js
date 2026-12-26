@@ -1,13 +1,21 @@
 // Entry: editor, notes, import/export, events and lifecycle.
 // Shared capabilities come only from the registry ctx. Data stays in this browser (no network access).
-import { LANGUAGES, NOTE_MAX, SCHEMA, stamp, TAB_IDS, uid, upgrade, WORKSPACE_VERSION } from './language-model.js';
+import { dayKey, LANGUAGES, NOTE_MAX, SCHEMA, stamp, TAB_IDS, uid, upgrade, WORKSPACE_VERSION } from './language-model.js';
 import { filters, openScripts, pages, shownAnswers, state, toeic } from './language-state.js';
 import { $, getRoot, setRoot, toast } from './language-dom.js';
-import { act, ensureStarted, findItem, load, save, setReportError, syncFromStorage } from './language-store.js';
+import { act, drawQuestion, ensureStarted, findItem, load, save, setReportError, syncFromStorage } from './language-store.js';
 import { clearPicks, pickOption, toeicIndex, toeicPages } from './language-toeic.js';
 import { editorHtml, refreshContentList, render } from './language-view.js';
 
 const IMPORT_MAX = 5 * 1024 * 1024;
+
+// Shows the page with the latest data, also when another page has saved in the meantime.
+function show() {
+  syncFromStorage();
+  if (!findItem(state.detailId)) state.detailId = null;
+  if (state.tab === 'practice' && !state.detailId) drawQuestion();
+  render();
+}
 
 // ---------- 编辑、删除、笔记 ----------
 // Imported items may use a language outside the standard list: add it as an option so saving keeps it.
@@ -41,6 +49,13 @@ function openEditor(item) {
   $('lw-title').focus();
 }
 
+// One option per line. Unchanged options stay as they are: imported ones may be empty or have several lines.
+function readOptions(old) {
+  const text = $('lw-options').value;
+  if (old && text === old.options.join('\n').replace(/\r\n?/g, '\n')) return old.options;
+  return text.split('\n').map(x => x.trim()).filter(Boolean);
+}
+
 function submitItem() {
   const title = $('lw-title').value.trim();
   if (!title) return;
@@ -56,7 +71,7 @@ function submitItem() {
     category: $('lw-category').value.trim() || '未分类',
     prompt: $('lw-prompt').value.trim(),
     answer: $('lw-answer').value.trim(),
-    options: $('lw-options').value.split(/\r?\n/).map(x => x.trim()).filter(Boolean),
+    options: readOptions(old),
     notes: $('lw-notes').value.trim(),
     status: old?.status || 'not_started',          // 编辑不改变学习状态
     lastStudiedAt: old?.lastStudiedAt || null,
@@ -69,20 +84,21 @@ function submitItem() {
   if (!save()) { state.data.items = before; return; }
   $('lw-editor').close();
   if (!old) { state.tab = 'content'; state.data.settings.activeTab = 'content'; state.detailId = null; pages.content = 1; save(); }
-  render();
+  show();
   toast(old ? '学习内容已更新' : '学习内容已保存');
 }
 
 function deleteItem(id) {
   const item = findItem(id);
-  if (!item || state.readOnly) return;
+  if (!item) return;
+  if (state.readOnly) { toast('当前为只读模式，无法删除。'); return; }
   if (!confirm('确定删除学习内容「' + item.title + '」？相关学习记录和笔记会保留。')) return;
   const before = state.data.items;
   state.data.items = state.data.items.filter(x => x.id !== id);
   if (!save()) { state.data.items = before; return; }
   if (state.detailId === id) state.detailId = null;
   if (state.quizId === id) state.quizId = null;
-  render();
+  show();
   toast('学习内容已删除，历史记录和笔记已保留');
 }
 
@@ -94,7 +110,8 @@ function addNote(item) {
   const t = stamp();
   state.data.notes.push({ id: uid(), itemId: item.id, text, createdAt: t, updatedAt: t });
   if (!save()) { state.data.notes.pop(); return; }
-  render();
+  box.value = '';
+  show();
   toast('笔记已添加');
 }
 
@@ -108,7 +125,7 @@ function updateNote(id) {
   note.text = text; note.updatedAt = stamp();
   if (!save()) { Object.assign(note, prev); return; }
   state.noteEditing = null;
-  render();
+  show();
   toast('笔记已更新');
 }
 
@@ -117,7 +134,7 @@ function deleteNote(id) {
   const before = state.data.notes;
   state.data.notes = state.data.notes.filter(n => n.id !== id);
   if (!save()) { state.data.notes = before; return; }
-  render();
+  show();
   toast('笔记已删除');
 }
 
@@ -129,10 +146,11 @@ function download(text, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+const exportRaw = () => download(state.rawUnreadable, 'language-study-raw-' + dayKey() + '.json');
+
 function exportBackup() {
-  const day = new Date().toISOString().slice(0, 10);
-  if (state.rawUnreadable) { download(state.rawUnreadable, 'language-study-raw-' + day + '.json'); toast('原始数据已导出'); return; }
-  download(JSON.stringify({ ...state.data, moduleType: 'language-workspace', app: 'daily-weekly-planner-language-workspace', workspaceVersion: WORKSPACE_VERSION, exportedAt: stamp() }, null, 2), 'language-study-backup-' + day + '.json');
+  if (state.rawUnreadable) { exportRaw(); toast('原始数据已导出'); return; }
+  download(JSON.stringify({ ...state.data, moduleType: 'language-workspace', app: 'daily-weekly-planner-language-workspace', workspaceVersion: WORKSPACE_VERSION, exportedAt: stamp() }, null, 2), 'language-study-backup-' + dayKey() + '.json');
   toast('学习数据备份已导出');
 }
 
@@ -147,12 +165,13 @@ async function importBackup(file) {
     const dropped = (Array.isArray(d.notes) ? d.notes.length : 0) - next.notes.length;
     const droppedText = dropped ? '文件中有 ' + dropped + ' 条笔记缺少必要信息，不会导入。\n' : '';
     if (!confirm(droppedText + '将导入 ' + next.items.length + ' 条学习内容、' + next.records.length + ' 条记录和 ' + next.notes.length + ' 条笔记，并替换当前工作区数据。继续吗？')) return;
+    if (state.rawUnreadable) exportRaw(); // the import replaces the unreadable original
     const old = state.data, wasReadOnly = state.readOnly, oldRaw = state.rawUnreadable;
     state.data = next; state.readOnly = false; state.rawUnreadable = null;
     if (!save()) { state.data = old; state.readOnly = wasReadOnly; state.rawUnreadable = oldRaw; throw Error('保存失败，原数据保持不变。'); }
     state.tab = 'home'; state.detailId = null; state.quizId = null;
     Object.keys(pages).forEach(k => { pages[k] = 1; });
-    render();
+    show();
     toast('学习数据已导入');
   } catch (e) { toast(e.message || '导入失败'); }
 }
@@ -163,7 +182,7 @@ function setTab(next) {
   state.detailId = null; state.noteEditing = null; state.quizId = null; state.reveal = false;
   state.data.settings.activeTab = state.tab;
   if (!state.readOnly) save();
-  render();
+  show();
 }
 
 function openDetail(id) {
@@ -171,13 +190,13 @@ function openDetail(id) {
   if (!item) return;
   state.detailFrom = state.tab; state.detailId = id; state.reveal = false; state.noteEditing = null;
   ensureStarted(item);
-  render();
+  show();
   getRoot().scrollIntoView({ block: 'start' });
 }
 
 const scrollToTop = () => getRoot().scrollIntoView({ block: 'start' });
 // 整页重绘后把键盘焦点放回原来的按钮
-function focusAfterRender(selector) {
+function focusAfterShow(selector) {
   const n = getRoot().querySelector(selector);
   if (n) n.focus({ preventScroll: true });
 }
@@ -186,48 +205,48 @@ function onClick(e) {
   const el = e.target.closest('[data-act]');
   if (!el || !getRoot().contains(el)) return;
   const id = el.dataset.id;
-  if (syncFromStorage()) render();
+  if (syncFromStorage()) show();
   switch (el.dataset.act) {
     case 'tab': setTab(el.dataset.tab); break;
     case 'add': openEditor(); break;
     case 'edit': { const item = findItem(id); if (item) openEditor(item); break; }
     case 'delete': deleteItem(id); break;
     case 'detail': openDetail(id); break;
-    case 'back': state.detailId = null; state.noteEditing = null; state.tab = state.detailFrom; render(); break;
-    case 'reveal': state.reveal = !state.reveal; render(); break;
-    case 'next': state.quizId = null; state.reveal = false; render(); break;
+    case 'back': state.detailId = null; state.noteEditing = null; state.tab = state.detailFrom; show(); break;
+    case 'reveal': state.reveal = !state.reveal; show(); break;
+    case 'next': state.quizId = null; state.reveal = false; show(); break;
     case 'study': {
       const item = findItem(id);
       if (item && act(item, el.dataset.action)) {
         if (!state.detailId) { state.quizId = null; state.reveal = false; }
-        render();
+        show();
       }
       break;
     }
-    case 'toeic-open': toeic.set = Number(el.dataset.set); toeic.test = Number(el.dataset.test); toeic.part = null; toeic.page = 0; render(); scrollToTop(); break;
-    case 'toeic-part': toeic.part = Number(el.dataset.part); toeic.page = 0; render(); scrollToTop(); break;
+    case 'toeic-open': toeic.set = Number(el.dataset.set); toeic.test = Number(el.dataset.test); toeic.part = null; toeic.page = 0; show(); scrollToTop(); break;
+    case 'toeic-part': toeic.part = Number(el.dataset.part); toeic.page = 0; show(); scrollToTop(); break;
     case 'toeic-nav':
       if (el.dataset.level === 'root') toeic.set = toeic.test = toeic.part = null; else toeic.part = null;
-      render(); scrollToTop(); break;
-    case 'toeic-page': toeic.page = Number(el.dataset.page) || 0; render(); scrollToTop(); break;
-    case 'toeic-pick': if (pickOption(id, el.dataset.letter)) { render(); focusAfterRender('[data-act="toeic-pick"][data-id="' + CSS.escape(id) + '"][data-letter="' + el.dataset.letter + '"]'); } break;
+      show(); scrollToTop(); break;
+    case 'toeic-page': toeic.page = Number(el.dataset.page) || 0; show(); scrollToTop(); break;
+    case 'toeic-pick': if (pickOption(id, el.dataset.letter)) { show(); focusAfterShow('[data-act="toeic-pick"][data-id="' + CSS.escape(id) + '"][data-letter="' + el.dataset.letter + '"]'); } break;
     case 'toeic-script': {
       const key = el.dataset.key;
       if (openScripts.has(key)) openScripts.delete(key); else openScripts.add(key);
-      render(); focusAfterRender('[data-act="toeic-script"][data-key="' + CSS.escape(key) + '"]'); break;
+      show(); focusAfterShow('[data-act="toeic-script"][data-key="' + CSS.escape(key) + '"]'); break;
     }
-    case 'toeic-answer': if (shownAnswers.has(id)) shownAnswers.delete(id); else shownAnswers.add(id); render(); break;
+    case 'toeic-answer': if (shownAnswers.has(id)) shownAnswers.delete(id); else shownAnswers.add(id); show(); break;
     case 'toeic-clear': {
       const list = toeicIndex().get(toeic.set)?.get(toeic.test)?.get(toeic.part);
       if (!list) break;
       const pageList = toeicPages(list, toeic.part);
       const pg = pageList[Math.min(Math.max(0, toeic.page), pageList.length - 1)];
-      if (clearPicks(pg.items.map(x => x.id))) render();
+      if (clearPicks(pg.items.map(x => x.id))) show();
       break;
     }
-    case 'page': pages[el.dataset.list] = Number(el.dataset.page) || 1; if (el.dataset.list === 'content') refreshContentList(); else render(); break;
-    case 'note-edit': state.noteEditing = id; render(); $('lw-note-edit')?.focus(); break;
-    case 'note-cancel': state.noteEditing = null; render(); break;
+    case 'page': pages[el.dataset.list] = Number(el.dataset.page) || 1; if (el.dataset.list === 'content') refreshContentList(); else show(); break;
+    case 'note-edit': state.noteEditing = id; show(); $('lw-note-edit')?.focus(); break;
+    case 'note-cancel': state.noteEditing = null; show(); break;
     case 'note-delete': deleteNote(id); break;
     case 'export': exportBackup(); break;
     case 'import': $('lw-import-file')?.click(); break;
@@ -241,7 +260,7 @@ function onFilter(e) {
   filters[el.dataset.filter] = el.value;
   pages.content = 1;
   if (el.dataset.filter === 'q') refreshContentList();
-  else if (el.dataset.filter === 'lang' || el.dataset.filter === 'type') render();
+  else if (el.dataset.filter === 'lang' || el.dataset.filter === 'type') show();
   else refreshContentList();
 }
 
@@ -251,13 +270,14 @@ function onSubmit(e) {
   e.preventDefault();
   syncFromStorage();
   if (form.dataset.form === 'item') submitItem();
-  else if (form.dataset.form === 'note-add') { const item = findItem(state.detailId); if (item && !state.readOnly) addNote(item); }
+  else if (form.dataset.form === 'note-add') { const item = findItem(state.detailId); if (item) addNote(item); }
   else if (form.dataset.form === 'note-edit') updateNote(form.dataset.id);
 }
 
 // ---------- 启动 ----------
 function init(ctx) {
   const root = ctx.root;
+  root.dataset.noTranslate = ''; // Chinese only: words being learned must not be translated by the platform
   setRoot(root);
   setReportError(ctx.reportError);
   root.innerHTML = '<div id="lw-view"></div><div class="lw-toast" id="lw-toast" role="status" aria-live="polite"></div>' + editorHtml();
@@ -275,7 +295,7 @@ function init(ctx) {
   root.addEventListener('submit', onSubmit);
   load();
   state.tab = TAB_IDS.includes(state.data.settings.activeTab) ? state.data.settings.activeTab : 'home';
-  if (ctx.workspace?.current?.() === 'language') render();
+  if (ctx.workspace?.current?.() === 'language') show();
 }
 
 // Read-only helper for the existing migration tests.
@@ -285,5 +305,5 @@ window.LanguageWorkspace = Object.freeze({
 
 window.PlannerModules.register({
   id: 'language-learning', name: '外语学习区', owner: '项目所有者',
-  mount: '#language-workspace-root', workspace: 'language', init, activate: () => render()
+  mount: '#language-workspace-root', workspace: 'language', init, activate: () => show()
 });

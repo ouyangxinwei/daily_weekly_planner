@@ -1,8 +1,8 @@
-// Page rendering: tabs, lists, details, practice and the editor form.
+// Page rendering: tabs, lists, details, practice and the editor form. Showing a page never changes the data.
 import { ACTIONS, labelType, LANGUAGES, NOTE_MAX, SCHEMA, STATUS, STATUS_ORDER, TABS, TYPE_LABELS, TYPES, WORKSPACE_VERSION } from './language-model.js';
 import { filters, pages, state } from './language-state.js';
 import { $, esc, fmtDate, fmtTime, statusBadge } from './language-dom.js';
-import { BACKUP_KEY, ensureStarted, findItem, hasMigrationBackup, items, KEY, syncFromStorage } from './language-store.js';
+import { BACKUP_KEY, findItem, hasMigrationBackup, items, KEY } from './language-store.js';
 import { cardPreview, toeicQuestion, toeicScript, toeicTabHtml } from './language-toeic.js';
 
 const PAGE_SIZE = 10;
@@ -95,9 +95,9 @@ function studyBody(item) {
 function notesHtml(item) {
   const list = state.data.notes.filter(n => n.itemId === item.id).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   return '<div class="lw-panel lw-notes"><div class="lw-panel-head"><div><h3>个人笔记</h3><p>记录自己的理解、例句和易错点。</p></div><span class="lw-count">' + list.length + ' 条</span></div>' +
-    '<form class="lw-note-form" data-form="note-add"><textarea id="lw-note-new" rows="3" maxlength="' + NOTE_MAX + '" placeholder="写下新的笔记"></textarea><button class="lw-primary" type="submit">添加笔记</button></form>' +
+    '<form class="lw-note-form" data-form="note-add"><textarea id="lw-note-new" data-owner="' + esc(item.id) + '" rows="3" maxlength="' + NOTE_MAX + '" placeholder="写下新的笔记"></textarea><button class="lw-primary" type="submit">添加笔记</button></form>' +
     (list.length ? '<div class="lw-note-list">' + list.map(n => state.noteEditing === n.id
-      ? '<form class="lw-note" data-form="note-edit" data-id="' + esc(n.id) + '"><textarea id="lw-note-edit" rows="3" maxlength="' + NOTE_MAX + '">' + esc(n.text) + '</textarea><div class="lw-note-actions"><button type="button" class="lw-link" data-act="note-cancel">取消</button><button class="lw-primary" type="submit">保存</button></div></form>'
+      ? '<form class="lw-note" data-form="note-edit" data-id="' + esc(n.id) + '"><textarea id="lw-note-edit" data-owner="' + esc(n.id) + '" rows="3" maxlength="' + NOTE_MAX + '">' + esc(n.text) + '</textarea><div class="lw-note-actions"><button type="button" class="lw-link" data-act="note-cancel">取消</button><button class="lw-primary" type="submit">保存</button></div></form>'
       : '<article class="lw-note"><p>' + esc(n.text) + '</p><div class="lw-note-actions"><small>' + fmtTime(n.updatedAt) + '</small><span><button type="button" class="lw-link" data-act="note-edit" data-id="' + esc(n.id) + '">编辑</button><button type="button" class="lw-link" data-act="note-delete" data-id="' + esc(n.id) + '">删除</button></span></div></article>'
     ).join('') + '</div>' : '<div class="lw-empty">还没有笔记。</div>') + '</div>';
 }
@@ -111,17 +111,8 @@ function detailHtml(item) {
 }
 
 function practiceHtml() {
-  const pool = items().filter(x => x.status !== 'mastered');
-  if (!pool.length) return '<div class="lw-empty">' + (items().length ? '所有内容都已标记掌握。' : '请先新增学习内容，再开始练习。') + '<br><button type="button" class="lw-primary" data-act="add">新增内容</button></div>';
-  let item = state.quizId && pool.find(x => x.id === state.quizId);
-  if (!item) {
-    const review = pool.filter(x => x.status === 'review');
-    const from = review.length ? review : pool;
-    item = from[Math.floor(Math.random() * from.length)];
-    state.quizId = item.id;
-    state.reveal = false;
-    ensureStarted(item);
-  }
+  const item = findItem(state.quizId);
+  if (!item) return '<div class="lw-empty">' + (items().length ? '所有内容都已标记掌握。' : '请先新增学习内容，再开始练习。') + '<br><button type="button" class="lw-primary" data-act="add">新增内容</button></div>';
   return '<div class="lw-quiz"><div class="lw-quiz-meta"><span>' + esc(item.language) + ' · ' + labelType(item.type) + (item.unit ? ' · ' + esc(item.unit) : '') + '</span>' + statusBadge(item.status) + '</div>' +
     '<h4>' + esc(item.title) + '</h4>' + studyBody(item) +
     '<div class="lw-quiz-actions"><button type="button" class="lw-link" data-act="next">下一题 →</button></div></div>';
@@ -144,11 +135,7 @@ function recordsHtml() {
 function renderTab() {
   const list = items();
   const count = s => list.filter(x => x.status === s).length;
-  if (state.detailId) {
-    const item = findItem(state.detailId);
-    if (item) return detailHtml(item);
-    state.detailId = null;
-  }
+  if (state.detailId) return detailHtml(findItem(state.detailId));
   if (state.tab === 'home') {
     const recent = list.slice().sort((a, b) => (b.lastStudiedAt || b.updatedAt || '').localeCompare(a.lastStudiedAt || a.updatedAt || '')).slice(0, 4);
     return '<div class="lw-stats">' +
@@ -185,10 +172,18 @@ function renderTab() {
     '<div class="lw-setting-row"><div><strong>版本</strong><p>外语学习区 V' + WORKSPACE_VERSION + ' · 数据结构 schemaVersion ' + SCHEMA + '</p></div><span class="lw-pill">V2</span></div></div>';
 }
 
+// Draws the page again and keeps notes that are still being written.
 export function render() {
-  syncFromStorage();
+  const typed = ['lw-note-new', 'lw-note-edit'].map(id => $(id)).filter(Boolean);
+  drawPage();
+  typed.forEach(old => {
+    const field = $(old.id);
+    if (field?.dataset.owner === old.dataset.owner) field.value = old.value;
+  });
+}
+
+function drawPage() {
   const view = $('lw-view');
-  if (!view) return;
   const nav = TABS.map(t => '<button type="button" data-act="tab" data-tab="' + t[0] + '" class="' + (state.tab === t[0] && !state.detailId ? 'active' : '') + '"' + (state.tab === t[0] && !state.detailId ? ' aria-current="page"' : '') + '><span>' + t[2] + '</span>' + t[1] + '</button>').join('');
   view.innerHTML = '<div class="lw-heading"><div><div class="lw-eyebrow">LANGUAGE LEARNING WORKSPACE</div><h2>外语学习</h2><p>把语言知识、练习和复习记录放在一个独立空间。</p></div><button type="button" class="lw-primary" data-act="add">＋ 新增学习内容</button></div>' +
     (state.readOnly ? '<div class="lw-alert" role="alert">学习数据无法识别或无法写入，已按只读方式打开，原数据未修改。请在「数据管理」导出数据后再处理。</div>' : '') +
