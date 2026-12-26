@@ -111,7 +111,6 @@ const APP_FILES = [
   './src/platform/app-bootstrap.js',
   './src/platform/auth-context.js',
   './src/platform/automation-status.js',
-  './src/platform/bootstrap.js',
   './src/platform/credential-fields.js',
   './src/platform/entry-flow.js',
   './src/platform/github.js',

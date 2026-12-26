@@ -1,7 +1,7 @@
 // Recode platform module.
 // Source baseline: repository root runtime-logs.js.
 // This module intentionally preserves the existing public API and runtime behavior.
-// It is imported for side effects by platform/bootstrap.js; do not load the root copy alongside it.
+// It is imported for side effects by platform/app-bootstrap.js; do not load the root copy alongside it.
 import { createElement } from './shared/dom.js';
 
 (function () {

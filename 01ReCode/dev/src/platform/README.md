@@ -14,7 +14,7 @@
 | `i18n.js` | `i18n.js` | `window.PlannerI18n`；增加 `addTexts()`，模块用它登记自己的翻译 |
 | `shared/` | 多个模块内的重复实现 | `escapeHtml`、`basicToken`、`PROJECT_URL`、`functionUrl`、`WORKSPACES` |
 
-本批已将 `i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js` 移入重构工作区，保留现有全局 API 与运行逻辑；通过 `bootstrap.js` 按旧宿主页顺序加载。
+本批已将 `i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js` 移入重构工作区，保留现有全局 API 与运行逻辑；由 `app-bootstrap.js` 按旧宿主页顺序加载。
 
 ## 加载顺序（制作重构版宿主页时必须遵守）
 
@@ -25,9 +25,8 @@
 
 ## 本批迁移说明（WP-02b，2026-12-25）
 
-- 新增：`i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js`、`bootstrap.js`。
+- 新增：`i18n.js`、`logger.js`、`runtime-logs.js`、`health-check.js`、`bootstrap.js`（`bootstrap.js` 没有页面使用，2026-12-26 删除）。
 - 四个既有脚本按当前仓库根目录源码复制到独立工作区，并添加来源说明；未修改词典、存储 Key、IndexedDB schema、日志字段、Supabase 检查、GitHub Actions 查询或公开全局 API。
-- `bootstrap.js` 依次加载 i18n、logger、运行日志面板、健康检查，保持旧宿主页加载顺序。
 - 当前仅供 Recode 宿主页后续接入；不得与根目录原脚本同时加载。正式入口、`index.html`、`sw.js` 和缓存清单均未修改。
 - 状态：代码已写入，**未测试、未构建、未接入正式页面**。动态加载时序、页面 DOM 兼容性及 ES module 执行环境待后续统一验证。
 
