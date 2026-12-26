@@ -1,10 +1,15 @@
 // Running version, and the window with the deployment status and the release notes.
 import { failureText, localTime, readGithub, REPOSITORY_URL, shortCommit, showStatus } from './github.js';
 
-export const APP_VERSION = 'V10.73.35_documentation_alignment';
-const SITE_ROOT = './'; // VERSION and the CHANGELOG files are in the root of the repository
+export const APP_VERSION = 'V11.0.0';
+const SITE_ROOT = './'; // VERSION and releases.json are in the root of the repository
 const VERSION_CHECK_INTERVAL = 5 * 60 * 1000;
-const CHANGELOGS = { zh: 'CHANGELOG.md', en: 'CHANGELOG.en.md', ja: 'CHANGELOG.ja.md' };
+// The words put before a change; releases from before 11.0.0 have plain notes without a type.
+export const CHANGE_TYPES = {
+  added: { zh: '新增：', en: 'New: ', ja: '追加：' },
+  improved: { zh: '改进：', en: 'Improved: ', ja: '改善：' },
+  fixed: { zh: '修复：', en: 'Fixed: ', ja: '修正：' }
+};
 const $ = id => document.getElementById(id);
 
 // ---------- Version ----------
@@ -27,15 +32,14 @@ async function refreshVersion() {
 }
 
 // ---------- Release notes ----------
-// Headings that start with a version, each with its list items.
-export function parseReleaseHistory(markdown) {
-  const releases = [];
-  for (const line of String(markdown ?? '').split(/\r?\n/)) {
-    const heading = line.match(/^#{1,2}\s+(V\d+.*)/);
-    if (heading) releases.push({ title: heading[1].replace(/\s+—\s+/, ' · '), items: [] });
-    else if (releases.length && /^[-*]\s+/.test(line)) releases.at(-1).items.push(line.replace(/^[-*]\s+/, ''));
-  }
-  return releases;
+// The entries of releases.json as title and lines in one language.
+export function releaseHistory(releases, language) {
+  return releases.map(release => ({
+    title: ['V' + release.version, release.title[language], release.date].filter(Boolean).join(' · '),
+    items: release.changes
+      ? release.changes.map(change => CHANGE_TYPES[change.type][language] + change[language])
+      : release.notes[language]
+  }));
 }
 
 function releaseEntry({ title, items }) {
@@ -52,13 +56,13 @@ function releaseEntry({ title, items }) {
 }
 
 async function showReleaseHistory() {
-  const file = CHANGELOGS[window.PlannerI18n.getLanguage()], host = $('release-history');
-  $('release-github-link').href = REPOSITORY_URL + '/blob/main/' + file;
+  const language = window.PlannerI18n.getLanguage(), host = $('release-history');
+  $('release-github-link').href = REPOSITORY_URL + '/blob/main/releases.json';
   host.textContent = '正在读取更新履历…';
   try {
-    const response = await fetch(SITE_ROOT + file, { cache: 'no-store' });
+    const response = await fetch(SITE_ROOT + 'releases.json', { cache: 'no-store' });
     if (!response.ok) throw new Error('HTTP ' + response.status);
-    const releases = parseReleaseHistory(await response.text());
+    const releases = releaseHistory(await response.json(), language);
     if (releases.length) host.replaceChildren(...releases.map(releaseEntry));
     else host.textContent = '未找到版本记录，请点击下方 GitHub 链接查看。';
   } catch (error) {

@@ -2,7 +2,7 @@
 
 个人计划与工作管理 PWA，持续演进为包含学习、资料整理和个人公司业务管理的综合工作区。
 
-- **当前仓库版本：** `10.73.35`（以根目录 `VERSION` 为准）
+- **当前仓库版本：** `11.0.0`（以根目录 `VERSION` 为准）
 - **在线入口：** https://ouyangxinwei.github.io/daily_weekly_planner/
 - **主要技术形态：** 静态 HTML / CSS / JavaScript，部署到 GitHub Pages，支持 PWA。
 - **日常开发分支：** `main`（唯一日常维护分支）。
@@ -59,7 +59,7 @@
 
 ## 版本记录
 
-简要版本变化分别维护在 [中文 CHANGELOG](CHANGELOG.md)、[English CHANGELOG](CHANGELOG.en.md) 和 [日本語 CHANGELOG](CHANGELOG.ja.md)。
+版本记录保存在 [releases.json](releases.json)，应用里的“版本信息”窗口读取它。命名和填写规则见[版本管理](docs/git-branching-workflow.md#8-版本管理)。
 
 ## 测试
 

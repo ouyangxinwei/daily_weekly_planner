@@ -12,6 +12,8 @@ on:
       - 'index.html'
       - 'project-hub.html'
       - 'package.json'
+      - 'releases.json'
+      - 'VERSION'
   workflow_dispatch:
 
 permissions:

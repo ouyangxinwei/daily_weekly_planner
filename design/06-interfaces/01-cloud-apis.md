@@ -99,7 +99,7 @@
 | `stock-market-api` | 20 秒 | 显示缓存 |
 | `api.open-meteo.com/v1/forecast` | 10 秒 | 显示缓存 |
 | GitHub 提交和工作流 | 无 | 显示失败 |
-| 同源 `VERSION`、`CHANGELOG*.md` | 无 | 显示失败 |
+| 同源 `VERSION`、`releases.json` | 无 | 显示失败 |
 
 - 行情接口只允许正式站点跨域访问，本地打开时请求会失败，属正常现象。
 - `ai-work-management-api` 提供 `/snapshot` 的读取和带版本检查的保存。源码传给 RPC 的参数名（`username`）与 SQL（`p_username`）不一致，推断调用会失败，待核验。是否有网页以外的调用方未知，不得擅自删除。

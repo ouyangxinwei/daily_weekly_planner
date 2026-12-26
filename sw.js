@@ -13,6 +13,7 @@ const APP_FILES = [
   './index.html',
   './project-hub.html',
   './VERSION',
+  './releases.json',
   './entry-flow.css',
   './icon.svg',
   './manifest.webmanifest',
