@@ -261,6 +261,7 @@ function onStorage(event) {
     const data = JSON.parse(event.newValue);
     if (!isCurrentData(data)) return;
     state = data;
+    readOnly = false; // another tab has saved valid data again
     render();
   } catch (_) { /* ignore unreadable data from another tab */ }
 }

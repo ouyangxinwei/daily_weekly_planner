@@ -27,18 +27,23 @@ function setLoading(busy) {
 }
 
 async function loadCashflow() {
-  state.cashflowTransactions = await fetchAll('transaction');
+  const session = state.session;
+  const transactions = await fetchAll('transaction');
+  if (session !== state.session) return;
+  state.cashflowTransactions = transactions;
   if (state.tab !== 'cashflowTrends') return;
   renderCashflow();
   feedback(t('loaded') + ' · ' + state.cashflowTransactions.length);
 }
 
 async function loadList(tab) {
+  const session = state.session;
   // One after another, to stay well inside the company-api rate limit.
   const customers = await fetchShared('customer');
   const projects = await fetchShared('project');
   const records = await fetchAll(tab === 'transactions' ? 'transaction' : 'document');
   const files = await fetchAll('file');
+  if (session !== state.session) return;
   state.customers = customers.sort(byTitle);
   state.projects = projects.sort(byTitle);
   state[tab] = sortByBusinessDate(records);
@@ -50,15 +55,16 @@ async function loadList(tab) {
 async function load() {
   if (!state.tab) return;
   if (state.busy) { state.reloadPending = true; return; }
-  const tab = state.tab;
+  const { tab, session } = state;
   setLoading(true);
   feedback(t('loading'));
   try {
     await (tab === 'cashflowTrends' ? loadCashflow() : loadList(tab));
   } catch (error) {
-    feedback(error.message || t('failed'), 'error');
+    if (session === state.session) feedback(error.message || t('failed'), 'error');
   } finally {
     setLoading(false);
+    if (session !== state.session) feedback('');
     // The tab changed or another load was asked for while this one was running.
     if (state.reloadPending || (state.tab && state.tab !== tab)) {
       state.reloadPending = false;
@@ -131,7 +137,11 @@ function bindEvents() {
 
   window.addEventListener('company-business-tab-change', event => showTab(event.detail?.tab));
   window.addEventListener('planner-language-change', () => { updateTabLabels(); render(); });
-  window.addEventListener('planner-auth-change', clearRecords);
+  window.addEventListener('planner-auth-change', () => {
+    clearRecords();
+    clearList();
+    clearCashflow();
+  });
 }
 
 // Called for every Company tab; tabs of the other parts only hide the panels here.

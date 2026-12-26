@@ -9,6 +9,7 @@ export const state = {
   importError: '',        // JSON parse / import errors, shown only inside the AI import view
   aiMonth: '',            // YYYY-MM selected in the AI helper
   aiSource: '',           // raw event text pasted by the user
+  aiPaste: '',            // JSON text in the import box; kept when the page is rendered again
   filters: { format: 'all', fee: 'all', region: 'all' },
   message: '',
   messageDanger: false

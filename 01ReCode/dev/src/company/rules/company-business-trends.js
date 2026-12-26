@@ -1,12 +1,4 @@
-import { addDays, getLocalDateKey, normalizeDateKey, requireDateKey } from '../shared/company-date.js';
-
-// Date keys stay as they are; timestamps are converted to the local calendar day.
-function localDateOf(value) {
-  const key = normalizeDateKey(value);
-  if (!key || String(value).length === 10) return key;
-  const timestamp = Date.parse(String(value));
-  return Number.isFinite(timestamp) ? getLocalDateKey(new Date(timestamp)) : '';
-}
+import { addDays, requireDateKey, toLocalDateKey } from '../shared/company-date.js';
 
 function monthStart(dateKey, offset = 0) {
   const [year, month] = dateKey.split('-').map(Number);
@@ -41,7 +33,7 @@ function makePeriods(mode, today) {
 function countByPeriod(records, periods, dateOf, today) {
   const counts = Object.fromEntries(periods.map(period => [period.key, 0]));
   for (const record of Array.isArray(records) ? records : []) {
-    const date = localDateOf(dateOf(record));
+    const date = toLocalDateKey(dateOf(record));
     if (!date || date > today) continue;
     const period = periods.find(item => date >= item.start && date <= item.end);
     if (period) counts[period.key] += 1;
@@ -66,7 +58,7 @@ export function getBusinessTrendReport(data = {}, mode = 'month', today = '') {
   const projectCompleted = countByPeriod(projectStatusHistory.filter(event => event?.new_status === 'completed' && event?.old_status !== 'completed'), periods, event => event?.changed_at, today);
   const taskCreated = countByPeriod(tasks, periods, record => record?.created_at, today);
   const taskCompleted = countByPeriod(taskStatusHistory.filter(event => event?.new_status === 'completed' && event?.old_status !== 'completed'), periods, event => event?.changed_at, today);
-  const followupRecorded = countByPeriod(followups, periods, record => localDateOf(record?.record_date) ? record.record_date : record?.created_at, today);
+  const followupRecorded = countByPeriod(followups, periods, record => toLocalDateKey(record?.record_date) ? record.record_date : record?.created_at, today);
   const series = periods.map(period => ({
     ...period,
     projectsCreated: projectCreated[period.key],

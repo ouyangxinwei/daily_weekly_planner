@@ -4,6 +4,7 @@ import {
   CURRENCIES, DOCUMENT_STATUSES, DOCUMENT_TYPES, TRANSACTION_DIRECTIONS, TRANSACTION_STATUSES,
   isValidAmountInput, normalizeAmountInput, recordRelations, relationPayload
 } from '../rules/company-records-rules.js';
+import { getLocalDateKey } from '../shared/company-date.js';
 import { currentFilters, dataOf, isTransactions, state } from './records-state.js';
 import { t } from './records-text.js';
 
@@ -42,7 +43,7 @@ export function openEditor(record = null) {
     addSelect(t('status'), 'cw-rec-status', translated(TRANSACTION_STATUSES), record?.status || 'completed');
     addField(t('amount') + ' *', 'cw-rec-amount', 'text', record?.amount != null ? normalizeAmountInput(record.amount) ?? '' : '', { inputMode: 'decimal', required: true, maxLength: 24 });
     addSelect(t('currency') + ' *', 'cw-rec-currency', CURRENCIES.map(code => [code, code]), record?.currency || 'JPY');
-    addField(t('transactionDate'), 'cw-rec-date', 'date', dateInput(record?.record_date) || new Date().toISOString().slice(0, 10));
+    addField(t('transactionDate'), 'cw-rec-date', 'date', dateInput(record?.record_date) || getLocalDateKey());
     addField(t('category'), 'cw-rec-category', 'text', data.category || '', { maxLength: 80 });
   } else {
     addSelect(t('documentType') + ' *', 'cw-rec-doctype', translated(DOCUMENT_TYPES), data.document_type || 'quote');

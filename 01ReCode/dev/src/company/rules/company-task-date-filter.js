@@ -1,4 +1,4 @@
-import { addDays, getLocalDateKey, normalizeDateKey } from '../shared/company-date.js';
+import { getLocalDateKey, next7DaysEnd, normalizeDateKey } from '../shared/company-date.js';
 
 export function matchesTaskDueDate(record, filter, today = getLocalDateKey()) {
   if (!filter) return true;
@@ -9,7 +9,7 @@ export function matchesTaskDueDate(record, filter, today = getLocalDateKey()) {
     case 'today':
       return Boolean(dueDate) && dueDate === today;
     case 'next7':
-      return Boolean(dueDate) && dueDate >= today && dueDate <= addDays(today, 6);
+      return Boolean(dueDate) && dueDate >= today && dueDate <= next7DaysEnd(today);
     case 'none':
       return !dueDate;
     default:

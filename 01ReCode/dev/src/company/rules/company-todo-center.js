@@ -1,9 +1,9 @@
-import { addDays, normalizeDateKey } from '../shared/company-date.js';
+import { next7DaysEnd, normalizeDateKey } from '../shared/company-date.js';
 
 export function getTodoCenterSections(tasks = [], followups = [], today) {
   const taskRecords = tasks.filter(record => record?.status !== 'completed');
   const datedTasks = taskRecords.map(record => ({ record, dueDate: normalizeDateKey(record?.due_date) }));
-  const next7End = addDays(today, 7);
+  const next7End = next7DaysEnd(today);
   const overdue = datedTasks.filter(item => item.dueDate && item.dueDate < today).map(item => item.record);
   const dueToday = datedTasks.filter(item => item.dueDate === today).map(item => item.record);
   const upcoming = datedTasks.filter(item => item.dueDate > today && item.dueDate <= next7End).map(item => item.record);

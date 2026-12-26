@@ -33,7 +33,8 @@ function responseError(payload, status) {
   const known = {
     AUTHENTICATION_FAILED: '账号或密码错误。',
     RATE_LIMITED: '请求过于频繁。',
-    RUN_ALREADY_OPEN: '该任务已有未结束的 Run。'
+    RUN_ALREADY_OPEN: '该任务已有未结束的 Run。',
+    STEP_IN_PROGRESS: '上一个步骤仍在执行，或者中断后没有结束。请等待约 1 分钟后重试；如果仍然如此，请先点“暂停”，再点“恢复”，然后重新执行。'
   };
   return {
     code: code || null,
@@ -44,6 +45,7 @@ function responseError(payload, status) {
 export async function request(path, method, body) {
   if (!auth) throw new Error('请先连接 Agent。');
 
+  const account = auth;
   const token = basicToken(auth.username, auth.password);
   let response;
   try {
@@ -69,6 +71,8 @@ export async function request(path, method, body) {
   } catch {
     // Non-JSON error responses still use the stable HTTP-status fallback below.
   }
+
+  if (auth !== account) throw new Error('连接已断开。'); // signed out while waiting
 
   if (!response.ok) {
     const failure = responseError(payload, response.status);

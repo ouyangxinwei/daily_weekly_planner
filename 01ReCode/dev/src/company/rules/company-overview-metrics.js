@@ -1,4 +1,4 @@
-import { addDays, normalizeDateKey } from '../shared/company-date.js';
+import { next7DaysEnd, normalizeDateKey } from '../shared/company-date.js';
 
 export function getBusinessOverviewMetrics(data, today) {
   const customers = Array.isArray(data?.customers) ? data.customers : [];
@@ -10,7 +10,7 @@ export function getBusinessOverviewMetrics(data, today) {
   const dueTodayTasks = taskDue.filter(task => normalizeDateKey(task.due_date) === today);
   const next7Tasks = taskDue.filter(task => {
     const due = normalizeDateKey(task.due_date);
-    return due >= today && due <= addDays(today, 6);
+    return due >= today && due <= next7DaysEnd(today);
   });
   const overdueFollowups = followups.filter(record => {
     const nextDate = normalizeDateKey(record?.data?.next_follow_up_date);

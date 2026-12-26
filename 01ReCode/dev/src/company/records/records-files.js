@@ -40,10 +40,11 @@ export function openAttachments(record) {
 }
 
 async function refreshFiles() {
-  const record = state.attachmentsFor;
+  const { attachmentsFor: record, session } = state;
   if (!record) return;
   try {
     const result = await request('/files?' + new URLSearchParams({ parent_record_id: record.id }).toString());
+    if (session !== state.session) return;
     state.filesByParent[record.id] = groupFilesByParent(result?.items)[record.id] || [];
     renderFiles();
   } catch (error) {

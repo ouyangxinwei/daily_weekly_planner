@@ -1,5 +1,5 @@
 import { CURRENCIES, getMonthlyCashflow } from './company-records-rules.js';
-import { addDays, normalizeDateKey, requireDateKey } from '../shared/company-date.js';
+import { next7DaysEnd, normalizeDateKey, requireDateKey } from '../shared/company-date.js';
 
 function safeArray(value) { return Array.isArray(value) ? value : []; }
 function timestamp(value) { const parsed = Date.parse(value || ''); return Number.isFinite(parsed) ? parsed : 0; }
@@ -18,13 +18,13 @@ export function getBusinessDecisionReport(data = {}, today) {
   const overdueProjects = openProjects.filter(item => normalizeDateKey(item.due_date) && normalizeDateKey(item.due_date) < date);
   const dueSoonProjects = openProjects.filter(item => {
     const due = normalizeDateKey(item.due_date);
-    return due && due >= date && due <= addDays(date, 7);
+    return due && due >= date && due <= next7DaysEnd(date);
   });
   const overdueTasks = openTasks.filter(item => normalizeDateKey(item.due_date) && normalizeDateKey(item.due_date) < date);
   const dueTodayTasks = openTasks.filter(item => normalizeDateKey(item.due_date) === date);
   const dueSoonTasks = openTasks.filter(item => {
     const due = normalizeDateKey(item.due_date);
-    return due && due > date && due <= addDays(date, 7);
+    return due && due > date && due <= next7DaysEnd(date);
   });
   const blockedTasks = openTasks.filter(item => item.status === 'blocked');
   const overdueFollowups = followups.filter(item => item.status === 'pending' && normalizeDateKey(item.data?.next_follow_up_date) && normalizeDateKey(item.data.next_follow_up_date) < date);

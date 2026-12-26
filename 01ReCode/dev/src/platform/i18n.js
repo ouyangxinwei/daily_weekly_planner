@@ -27,7 +27,6 @@ const locales={zh:'zh-CN',en:'en-US',ja:'ja-JP'};
 let language='zh';
 const sources=new WeakMap(),attributeSources=new WeakMap();
 Object.assign(dictionaries.en,{'备忘':'Memo','备忘事项':'Memo','备忘记录':'Memo records','备忘名称':'Memo title','新建备忘':'New Memo','备忘模块':'Memo module','备忘数据保存在此浏览器；登录后可独立同步':'Memo data is stored in this browser and can be synced independently after sign-in','把重要的事情随时记录下来':'Keep important things noted down','把重要的事情先记下来。':'Write down what matters.','搜索备忘名称、备注或参考网站':'Search memo titles, notes, or reference websites','例如：需要记住的事情':'e.g. Something to remember','来源：':'Source: ','七个模块':'Seven modules','七模块整体云端同步':'Seven-module cloud sync','整体上传成功：计划、工作、外语学习、整理、成绩、未来、备忘七个模块均已提交。':'All seven modules—Plan, Work, Language, Organize, Results, Future, and Memo—were uploaded.','七个模块的整体备份文件已导出':'Full backup of all seven modules exported','云端原有一星任务已迁移到备忘。':'Existing one-star items in the cloud have been moved to Memo.','云端备忘迁移暂未完成；原有云端数据保持不变，可重新登录后重试。':'Cloud Memo migration is pending. Existing cloud data is unchanged; sign in again to retry.'});Object.assign(dictionaries.ja,{'备忘':'メモ','备忘事项':'メモ','备忘记录':'メモ記録','备忘名称':'メモ名','新建备忘':'新しいメモ','备忘模块':'メモモジュール','备忘数据保存在此浏览器；登录后可独立同步':'メモはこのブラウザーに保存され、ログイン後に個別同期できます','把重要的事情随时记录下来':'大切なことをいつでも記録','把重要的事情先记下来。':'大切なことを書き留めましょう。','搜索备忘名称、备注或参考网站':'メモ名、メモ、参照サイトを検索','例如：需要记住的事情':'例：覚えておきたいこと','来源：':'出典：','七个模块':'7 モジュール','七模块整体云端同步':'7 モジュールのクラウド同期','整体上传成功：计划、工作、外语学习、整理、成绩、未来、备忘七个模块均已提交。':'7 つのモジュール（計画、仕事、語学学習、整理、成績、未来、メモ）をアップロードしました。','七个模块的整体备份文件已导出':'7 モジュール全体のバックアップをエクスポートしました','云端原有一星任务已迁移到备忘。':'クラウド内の既存の星 1 件の項目をメモに移動しました。','云端备忘迁移暂未完成；原有云端数据保持不变，可重新登录后重试。':'クラウドのメモ移行は保留中です。既存データは変更されていません。再ログインして再試行してください。'});const reverse={en:new Map(),ja:new Map()};
-Object.keys(dictionaries).forEach(lang=>Object.entries(dictionaries[lang]).forEach(([source,target])=>reverse[lang].set(target,source)));
 function trimTranslate(value,lang){
  const raw=String(value??'');const lead=(raw.match(/^\s*/)||[''])[0],trail=(raw.match(/\s*$/)||[''])[0];const core=raw.slice(lead.length,raw.length-trail.length);
  if(!core)return raw;
@@ -37,7 +36,7 @@ function trimTranslate(value,lang){
   for(const l of ['en','ja']){if(reverse[l].has(core))return lead+reverse[l].get(core)+trail}
   return raw;
  }
- const exact=reverse[lang].get(core);if(exact)return lead+exact+trail;
+ if(reverse[lang].has(core))return raw; // already in this language, e.g. written by a module with its own texts
  let m;
  if((m=core.match(/^(\d+) \/ (\d+) 完成$/)))return lang==='en'?lead+m[1]+' / '+m[2]+' completed'+trail:lead+m[1]+' / '+m[2]+' 件完了'+trail;
  if((m=core.match(/^已登录：(.*)$/)))return lead+(lang==='en'?'Signed in: ':'ログイン中：')+m[1]+trail;
@@ -214,7 +213,6 @@ function init(){
  window.dispatchEvent(new CustomEvent('planner-language-change',{detail:{language,locale:locales[language]}}));
 }
 window.PlannerI18n={getLanguage,setLanguage,locale,t};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 
 Object.assign(dictionaries.en,{"本地数据":"Local data","导出 JSON":"Export JSON","导入 JSON":"Import JSON","数据管理":"Data management","工具与账号管理已完成浏览器验收。JSON 导入/导出已开放；云端手动同步后续实施。当前数据保存在本设备。":"Tool and account management has passed browser acceptance. JSON import/export is now available; manual cloud sync will follow. Data is currently stored on this device.","可选择 JSON 备份文件恢复数据。":"Choose a JSON backup file to restore your data.","从 JSON 导入":"Import from JSON","当前数据不可导出。":"Current data cannot be exported.","JSON 备份已导出。":"JSON backup exported.","JSON 导出失败。":"JSON export failed.","当前本地数据无法读取。将使用此 JSON 文件恢复 AI 工具和账号数据，继续吗？":"Local data cannot be read. Restore AI tools and accounts from this JSON file?","导入采用按 ID 合并：文件中不存在的本地记录会保留；相同 ID 的记录会以文件内容更新。":"Import merges records by ID: local records absent from the file are retained; records with matching IDs are updated from the file.","新增工具":"New tools","更新工具":"Updated tools","新增账号":"New accounts","更新账号":"Updated accounts","确认导入吗？":"Confirm import?","JSON 数据恢复完成。":"JSON data restored.","JSON 数据导入完成。":"JSON data imported.","JSON 文件无效或版本不兼容，未修改本地数据。":"Invalid or incompatible JSON file. Local data was not changed."});
 Object.assign(dictionaries.ja,{"本地数据":"ローカルデータ","导出 JSON":"JSONをエクスポート","导入 JSON":"JSONをインポート","数据管理":"データ管理","工具与账号管理已完成浏览器验收。JSON 导入/导出已开放；云端手动同步后续实施。当前数据保存在本设备。":"ツール・アカウント管理のブラウザー確認は完了しました。JSONのインポート／エクスポートを利用できます。クラウド手動同期は今後実装します。現在のデータはこの端末に保存されています。","可选择 JSON 备份文件恢复数据。":"JSONバックアップファイルを選択してデータを復元できます。","从 JSON 导入":"JSONから復元","当前数据不可导出。":"現在のデータはエクスポートできません。","JSON 备份已导出。":"JSONバックアップをエクスポートしました。","JSON 导出失败。":"JSONのエクスポートに失敗しました。","当前本地数据无法读取。将使用此 JSON 文件恢复 AI 工具和账号数据，继续吗？":"ローカルデータを読み込めません。このJSONファイルからAIツールとアカウントを復元しますか？","导入采用按 ID 合并：文件中不存在的本地记录会保留；相同 ID 的记录会以文件内容更新。":"IDで統合してインポートします。ファイルにないローカル記録は保持し、同じIDの記録はファイルの内容で更新します。","新增工具":"新規ツール","更新工具":"更新ツール","新增账号":"新規アカウント","更新账号":"更新アカウント","确认导入吗？":"インポートしますか？","JSON 数据恢复完成。":"JSONデータを復元しました。","JSON 数据导入完成。":"JSONデータをインポートしました。","JSON 文件无效或版本不兼容，未修改本地数据。":"JSONファイルが無効、または互換性がありません。ローカルデータは変更されていません。"});
@@ -224,4 +222,9 @@ Object.assign(dictionaries.en,{"导入采用按 ID 合并：文件中不存在�
 Object.assign(dictionaries.ja,{"导入采用按 ID 合并：文件中不存在的本地工具会保留；相同 ID 的工具会以文件内容更新。":"ID単位で統合します。ファイルにないローカルツールは保持し、同じIDのツールはファイルの内容で更新します。","评分必须为 1～5 星。":"評価は1～5星で指定してください。"});
 Object.assign(dictionaries.en,{"降序":"Descending","升序":"Ascending","点击排序":"Click to sort"});
 Object.assign(dictionaries.ja,{"降序":"降順","升序":"昇順","点击排序":"クリックして並べ替え"});
+Object.assign(dictionaries.en,{"标签最多 5 个。":"Up to 5 tags are allowed."});
+Object.assign(dictionaries.ja,{"标签最多 5 个。":"タグは5個までです。"});
+// Runs last: both need every entry added above.
+Object.keys(dictionaries).forEach(lang=>Object.entries(dictionaries[lang]).forEach(([source,target])=>reverse[lang].set(target,source)));
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

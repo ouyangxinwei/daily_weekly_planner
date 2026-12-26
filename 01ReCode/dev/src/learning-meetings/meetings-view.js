@@ -66,7 +66,7 @@ export function createViews({ render, setMessage, download, exportJson, importJs
     const past = sorted.filter(isPast).reverse();
     const toolbar = h('div', { className: 'lm-toolbar' }, [
       h('button', { type: 'button', className: 'primary', text: T('add'), onclick: () => { state.editingId = null; state.view = 'form'; render(); } }),
-      h('button', { type: 'button', className: 'secondary', text: T('aiOpen'), onclick: () => { state.pendingImport = null; state.view = 'ai'; render(); } }),
+      h('button', { type: 'button', className: 'secondary', text: T('aiOpen'), onclick: () => { state.pendingImport = null; state.aiPaste = ''; state.view = 'ai'; render(); } }),
       h('button', { type: 'button', className: 'secondary', text: T('exportAll'), onclick: () => download(upcoming.length ? upcoming : sorted, 'learning-meetings-' + todayJst() + '.ics') }),
       h('button', { type: 'button', className: 'secondary', text: T('exportJson'), onclick: exportJson }),
       h('button', { type: 'button', className: 'secondary', text: T('importJson'), onclick: importJsonFile }),
@@ -125,7 +125,8 @@ export function createViews({ render, setMessage, download, exportJson, importJs
     source.value = state.aiSource;
     const promptBox = h('textarea', { className: 'lm-prompt', rows: 8, readonly: true });
     const details = h('details', { className: 'lm-prompt-details', ontoggle: () => { promptBox.value = aiPrompt(state.aiMonth, state.aiSource); } }, [h('summary', { text: T('showPrompt') }), promptBox]);
-    const paste = h('textarea', { className: 'lm-paste', rows: 8, placeholder: T('pastePlaceholder') });
+    const paste = h('textarea', { className: 'lm-paste', rows: 8, placeholder: T('pastePlaceholder'), oninput: e => { state.aiPaste = e.target.value; } });
+    paste.value = state.aiPaste;
     const children = [
       h('h3', { text: T('aiTitle') }),
       h('div', { className: 'lm-import-box' }, [
@@ -152,7 +153,6 @@ export function createViews({ render, setMessage, download, exportJson, importJs
       ])
     ];
     if (state.pendingImport) {
-      paste.value = state.pendingImport.text;
       const info = state.pendingImport.month
         ? T('previewInfoMonth', { ok: state.pendingImport.ok.length, outside: state.pendingImport.outside, skip: state.pendingImport.skip })
         : T('previewInfo', { ok: state.pendingImport.ok.length, skip: state.pendingImport.skip });

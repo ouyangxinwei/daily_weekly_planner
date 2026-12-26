@@ -18,6 +18,7 @@ function riskFor(variance) {
 }
 
 /**
+ * The start date of a project is stored in record_date.
  * Compares saved actual progress with a linear calendar-time plan.
  * Same-day plans are 100% on their planned date; cancelled projects are omitted.
  */
@@ -29,9 +30,9 @@ export function getProjectDeliveryAnalysis(data = {}, today) {
     if (project.status === 'completed') {
       return { project, actualProgress: actual, plannedProgress: 100, variance: null, risk: 'completed', overdue: false, dateIssue: '' };
     }
-    const start = normalizeDateKey(project?.start_date);
+    const start = normalizeDateKey(project?.record_date);
     const due = normalizeDateKey(project?.due_date);
-    if (!project?.start_date || !project?.due_date) {
+    if (!project?.record_date || !project?.due_date) {
       return { project, actualProgress: actual, plannedProgress: null, variance: null, risk: 'incomplete', overdue: false, dateIssue: 'missing_dates' };
     }
     if (!start || !due) {

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>重构版页面测试</title>
+  <style>
+    body { font: 14px/1.6 system-ui, sans-serif; margin: 20px; color: #222; background: #fff; }
+    #modules a { display: inline-block; margin: 0 6px 6px 0; padding: 4px 10px; border: 1px solid #bbb; border-radius: 6px; color: inherit; text-decoration: none; }
+    #modules a[aria-current] { background: #223; color: #fff; }
+    #summary { margin: 12px 0; font-weight: 600; }
+    #results { white-space: pre-wrap; }
+    .module { margin-top: 10px; font-weight: 600; }
+    .passed { color: #176b34; }
+    .failed { color: #b3261e; }
+    #app-frame { margin-top: 20px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>重构版页面测试</h1>
+  <nav id="modules" aria-label="模块"></nav>
+  <p id="summary" role="status"></p>
+  <div id="results"></div>
+  <div id="app-frame"></div>
+  <script type="module" src="./shared/runner.js"></script>
+</body>
+</html>

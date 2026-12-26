@@ -142,7 +142,26 @@ function exportJson(){
  const blob=new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='oooo_repositories_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-async function openManager(){const current=++session;setMessage('');initialized=false;records=[];pendingImport=null;updateAccess();$('repository-list').textContent='';dialog.showModal();try{if(await initialize(current))render()}catch(error){records=[];render();setMessage(error.message||'无法读取个人云端仓库资料。',true)}}
+// Every visit starts empty: nothing typed or shown last time may stay visible.
+async function openManager(){
+ const current=++session;
+ initialized=false;
+ records=[];
+ pendingImport=null;
+ closeEditor();
+ $('repository-import-preview').classList.add('rm-hidden');
+ $('repository-list').textContent='';
+ setMessage('');
+ updateAccess();
+ dialog.showModal();
+ try{
+  if(await initialize(current))render();
+ }catch(error){
+  records=[];
+  render();
+  setMessage(error.message||'无法读取个人云端仓库资料。',true);
+ }
+}
 function init(ctx){
  dialog=ctx.root;
  reportError=ctx.reportError;

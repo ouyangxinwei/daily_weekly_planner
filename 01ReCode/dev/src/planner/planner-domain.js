@@ -3,7 +3,8 @@
 import * as periods from './planner-domain-periods.js';
 import * as lifecycle from './planner-domain-lifecycle.js';
 import * as queries from './planner-domain-query.js';
+import * as reminders from './planner-domain-reminders.js';
 import * as normalization from './planner-domain-normalize.js';
 
-export const PlannerDomain = Object.freeze(Object.assign({}, periods, lifecycle, queries, normalization));
+export const PlannerDomain = Object.freeze(Object.assign({}, periods, lifecycle, queries, reminders, normalization));
 export default PlannerDomain;

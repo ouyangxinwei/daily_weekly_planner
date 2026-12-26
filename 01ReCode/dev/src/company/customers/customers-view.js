@@ -184,9 +184,11 @@ export function showEditor(customer) {
 }
 
 // Reads and checks the editor form; throws an Error with the message to show.
-export function readForm() {
+// `previous` is the saved data: fields that are not in the form are kept.
+export function readForm(previous) {
   const title = $('cw-title').value.trim();
-  const data = Object.fromEntries(Object.entries(DATA_FIELDS).map(([id, key]) => [key, $(id).value.trim()]));
+  const typed = Object.entries(DATA_FIELDS).map(([id, key]) => [key, $(id).value.trim()]);
+  const data = { ...previous, ...Object.fromEntries(typed) };
   if (!title) throw new Error('请填写客户名称。');
   if (data.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) throw new Error('请填写有效的电子邮箱。');
   if (data.website && !/^https?:\/\/[^\s]+$/i.test(data.website)) throw new Error('网站地址必须以 http:// 或 https:// 开头。');

@@ -9,7 +9,7 @@ import { escapeHtml } from '../platform/shared/html.js';
   (()=>{
     'use strict';
     const KEY='personal-planner:v1',WORK_KEY='personal-work:v1',LANGUAGE_KEY='personal-language:v1',ORGANIZE_KEY='personal-organizer:v1',RESULTS_KEY='personal-results:v1',FUTURE_KEY='personal-future:v1',MEMO_KEY='personal-memo:v1',MEMO_MIGRATION_KEY='personal-planner:memo-migration:v1',ACTIVE_MODULE_KEY='personal-planner:active-module:v1',THEME_KEY='personal-planner:theme:v1',SYNC_META_KEY='personal-planner:sync-meta:v1',APP_VERSION='V10.73.35_documentation_alignment',MAX_BACKUP_BYTES=2*1024*1024,SORT_KEY='personal-planner:sort-mode:v1',CONFIG_KEY='personal-planner:supabase-config:v1',SESSION_KEY='personal-planner:supabase-session:v1';
-    const {MODULE_CATEGORIES,getDefaultCategories,PERIODS,RANDOM_BASE,GLOBAL_SEARCH_PERIODS,VALID_PERIODS,periodKey,completionKey:getCompletionKey,isCompleted,updateCompletion,getPlanCompletions,removePlanCompletions,movePlansToTrash,restoreTrashEntry,restoreTrashEntries,removeTrashItems,cleanExpiredTrash:cleanExpiredTrashRules,getArchivedPlans,updatePlanArchive,getPlanList,getProgressStats,getPagination,getPriorityDistribution,findFirstPriorityPeriod,findGlobalSearchMatch,getActiveTabPlans,getCompletedTabPlans,getExpiredRandomPlans,countCategoryUsage,validPriority,validDueAt,normalizeReferenceUrl,normalizePlan}=window.PlannerDomain;const MODULE_KEYS={plan:KEY,work:WORK_KEY,language:LANGUAGE_KEY,organize:ORGANIZE_KEY,results:RESULTS_KEY,future:FUTURE_KEY,memo:MEMO_KEY},CLOUD_PARTITIONS={plan:null,work:'work',language:'language',organize:'organizer',results:'results',future:'future',memo:'memo'};let activeModule='plan',moduleCache={plan:null,work:null,language:null,organize:null,results:null,future:null,memo:null};
+    const {MODULE_CATEGORIES,getDefaultCategories,PERIODS,RANDOM_BASE,GLOBAL_SEARCH_PERIODS,VALID_PERIODS,periodKey,completionKey:getCompletionKey,isCompleted,updateCompletion,getPlanCompletions,removePlanCompletions,movePlansToTrash,restoreTrashEntry,restoreTrashEntries,removeTrashItems,cleanExpiredTrash:cleanExpiredTrashRules,getArchivedPlans,updatePlanArchive,getPlanList,getProgressStats,getPagination,getPriorityDistribution,findFirstPriorityPeriod,findGlobalSearchMatch,getActiveTabPlans,getCompletedTabPlans,getExpiredRandomPlans,countCategoryUsage,validPriority,validDueAt,takeDuePlans,normalizeReferenceUrl,normalizePlan}=window.PlannerDomain;const MODULE_KEYS={plan:KEY,work:WORK_KEY,language:LANGUAGE_KEY,organize:ORGANIZE_KEY,results:RESULTS_KEY,future:FUTURE_KEY,memo:MEMO_KEY},CLOUD_PARTITIONS={plan:null,work:'work',language:'language',organize:'organizer',results:'results',future:'future',memo:'memo'};let activeModule='plan',moduleCache={plan:null,work:null,language:null,organize:null,results:null,future:null,memo:null};
     const $=id=>document.getElementById(id);
     // Registry ctx (Planner rollout): plannerRoot = ctx.root (#app-shell) and reportError = ctx.reportError, set in startPlanner.
     // Without the registry both stay null: the id lookup is used and storage failures are only shown, as before.
@@ -77,7 +77,36 @@ import { escapeHtml } from '../platform/shared/html.js';
     function loadSortMode(){try{const saved=localStorage.getItem(SORT_KEY);return SORT_MODES.includes(saved)?saved:'priority-desc'}catch(error){return 'priority-desc'}}
     function formatDueAt(value){return formatDueAtValue(value,window.PlannerI18n.locale())}
     function requestNotificationPermission(){if(!('Notification'in window))return Promise.resolve('unsupported');if(Notification.permission==='granted')return Promise.resolve('granted');if(Notification.permission==='denied')return Promise.resolve('denied');return Notification.requestPermission()}
-    function notifyDuePlans(){if(!('Notification'in window)||Notification.permission!=='granted')return;const now=Date.now(),due=[],next=cloneState();for(const plan of next.plans){if(plan.archivedAt)continue;const dueAt=validDueAt(plan.dueAt);if(!dueAt||isCompleted(next.completions,completionKey(plan))||plan.notifiedFor===dueAt||new Date(dueAt).getTime()>now)continue;plan.notifiedFor=dueAt;due.push({title:plan.title,dueAt,id:plan.id})}if(!due.length||!save(next))return;state=next;for(const item of due){try{const notification=new Notification(window.PlannerI18n.t('慢慢计划 · 计划提醒'),{body:`${item.title} · ${formatDueAt(item.dueAt)}`,tag:`planner-${item.id}`});notification.onclick=()=>{window.focus();notification.close()}}catch(error){showStorageError('无法显示通知。请检查浏览器通知权限。')}}}
+    // Modules that are not on screen are read from storage again, so the latest saved data is updated.
+    function takeDuePlansInBackground(module){
+      if(storageBlockedModules.has(module))return [];
+      let stored=null;
+      try{stored=safeState(JSON.parse(localStorage.getItem(MODULE_KEYS[module])),module)}catch(error){}
+      if(!stored)return [];
+      try{
+        const due=takeDuePlans(stored,module);
+        if(!due.length)return due;
+        const meta=readLocalSyncMeta();
+        meta.modules[module]=new Date().toISOString();
+        localStorage.setItem(MODULE_KEYS[module],JSON.stringify(stored));
+        writeLocalSyncMeta(meta);
+        if(moduleCache[module])moduleCache[module]=stored;
+        return due;
+      }catch(error){report(error,'reminder');return []}
+    }
+    function showReminder(item){
+      try{
+        const notification=new Notification(window.PlannerI18n.t('慢慢计划 · 计划提醒'),{body:`${item.title} · ${formatDueAt(item.dueAt)}`,tag:`planner-${item.id}`});
+        notification.onclick=()=>{window.focus();notification.close()};
+      }catch(error){showStorageError('无法显示通知。请检查浏览器通知权限。')}
+    }
+    function notifyDuePlans(){
+      if(!('Notification'in window)||Notification.permission!=='granted')return;
+      const next=cloneState(),due=takeDuePlans(next,activeModule);
+      if(due.length){if(save(next))state=next;else due.length=0}
+      for(const module of ALL_MODULES)if(module!==activeModule)due.push(...takeDuePlansInBackground(module));
+      due.forEach(showReminder);
+    }
     function safeState(raw,module=activeModule){return window.PlannerDomain.normalizeState(raw,{defaults:getDefaultCategories(module),validPeriods:VALID_PERIODS})}
     function safePlannerCloudState(raw){return safeState(raw,'plan')}
     function load(){try{const raw=localStorage.getItem(moduleStorageKey());if(raw){const parsed=safeState(JSON.parse(raw),activeModule);if(parsed){state=parsed;storageBlockedModules.delete(activeModule)}else{state=emptyModuleState(activeModule);storageBlockedModules.add(activeModule);report(new Error('Unrecognised local data: '+activeModule),'load');showStorageError('本地数据格式无法识别。原始数据已保留；导入有效备份前，当前模块禁止修改和同步。')}}else{state=emptyModuleState(activeModule);storageBlockedModules.delete(activeModule)}}catch(e){state=emptyModuleState(activeModule);storageBlockedModules.add(activeModule);report(e,'load');showStorageError('无法读取浏览器本地数据。原始数据已保留；恢复前禁止修改和同步。')}}

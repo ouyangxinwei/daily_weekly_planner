@@ -18,7 +18,7 @@
 
 | 条件 | 现状 |
 |---|---|
-| 各模块在重构版中通过测试 | **Weather 已通过**（2026-12-26，见[测试结果](../04-modules/07-weather.md)），其余未完成 |
+| 各模块在重构版中通过测试 | **Weather 已通过**（2026-12-26，见[测试结果](../04-modules/07-weather.md)）；其他模块只覆盖一部分，范围见 [`dev/tests/README.md`](../../dev/tests/README.md) |
 | 自动测试（E2E）能运行 | 本机未安装测试浏览器；多数用例只能在 GitHub 上手动启动 |
 | Planner：B1～B3 验收 | 待验收 |
 | R0/G0 | 未通过。所有者的 D1-A 决定允许继续重构源码 |
@@ -42,7 +42,7 @@
 
 | 项目 | 现状 | 需要做的 |
 |---|---|---|
-| Project Hub 链接 | 在当前页打开 | 与正式版一致，在新标签页打开，见[登录与入口](../03-platform/02-auth-and-entry.md)第 4 节 |
+| Project Hub | 入口已改为在新标签页打开，但页面仍是作废的原型 | 按正式版整理，见[Project Hub](../04-modules/11-project-hub.md) |
 | 离线缓存 | 重构版不注册 `sw.js` | 恢复注册 |
 | 版本号 | 从 `../../VERSION` 读取 | 改回正式路径 |
 | `index.html` | 没有 `manifest`，带有 `noindex` | 以正式版为准，只改脚本加载方式 |

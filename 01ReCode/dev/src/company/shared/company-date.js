@@ -16,6 +16,14 @@ export function getLocalDateKey(date = new Date()) {
   return date.getFullYear() + '-' + pad(date.getMonth() + 1) + '-' + pad(date.getDate());
 }
 
+// Date keys stay as they are; timestamps are converted to the local calendar day.
+export function toLocalDateKey(value) {
+  const key = normalizeDateKey(value);
+  if (!key || String(value).length === 10) return key;
+  const timestamp = Date.parse(String(value));
+  return Number.isFinite(timestamp) ? getLocalDateKey(new Date(timestamp)) : '';
+}
+
 // Value for <input type="datetime-local">, which shows and returns local time.
 export function toLocalDateTimeInput(value) {
   const date = value ? new Date(value) : new Date();
@@ -26,6 +34,9 @@ export function addDays(dateKey, days) {
   const [year, month, day] = dateKey.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
+
+// Last day of "the next 7 days", which include today. Used wherever that range is shown.
+export const next7DaysEnd = today => addDays(today, 6);
 
 // Throws unless `today` is exactly one valid date key.
 export function requireDateKey(today) {

@@ -182,7 +182,7 @@ function readTask(previous) {
   };
 }
 
-function readFollowup() {
+function readFollowup(previous) {
   const { customerId, ...common } = readRequired();
   const projectId = read('cw-biz-project') || null, when = read('cw-biz-date');
   return {
@@ -191,6 +191,7 @@ function readFollowup() {
     related_record_ids: projectId ? [customerId] : [],
     record_date: (when ? new Date(when) : new Date()).toISOString(),
     data: {
+      ...previous,
       customer_id: customerId, project_id: projectId, project_title: findProject(projectId)?.title || '',
       method: read('cw-biz-method'), outcome: read('cw-biz-outcome'),
       next_follow_up_date: read('cw-biz-next') || null, notes: read('cw-biz-notes')

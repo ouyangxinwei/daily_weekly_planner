@@ -3,6 +3,7 @@ import { addDays, formatDiaryDate, parseDate, toDateString, weekStart } from './
 import { createDiaryApi } from './diary-api.js';
 import { dayHtml, emptyHtml, mountDialog, mountShell } from './diary-view.js';
 
+const MAX_TAGS = 5;
 const state = {
   week: weekStart(new Date()), day: toDateString(new Date()), mode: 'week',
   entries: [], keyword: '', category: 'all', error: '', loading: false
@@ -117,12 +118,13 @@ function readForm() {
   if (duration !== '' && (!Number.isInteger(+duration) || +duration < 0 || +duration > 1440)) {
     return reject(fields.duration_min, '时长请输入 0 到 1440 的整数。');
   }
-  const tags = fields.tags.value.split(/[，,\s]+/).map(tag => tag.trim()).filter(Boolean);
+  const tags = [...new Set(fields.tags.value.split(/[，,\s]+/).filter(Boolean))];
+  if (tags.length > MAX_TAGS) return reject(fields.tags, '标签最多 5 个。');
   return {
     date: fields.date.value || toDateString(new Date()),
     title,
     category: fields.category.value,
-    tags: [...new Set(tags)].slice(0, 5),
+    tags,
     duration_min: duration === '' ? null : +duration,
     content: fields.content.value
   };
@@ -210,10 +212,11 @@ function bindNavigation() {
   button?.addEventListener('click', () => {
     document.body.classList.add('diary-mode');
     button.setAttribute('aria-pressed', 'true');
-    if (opened) return;
-    opened = true;
-    bind();
-    load();
+    if (!opened) {
+      opened = true;
+      bind();
+    }
+    load(); // every visit shows the latest entries
   });
   document.querySelectorAll('[id^="module-"]:not(#module-diary),[id^="workspace-"]').forEach(other => {
     other.addEventListener('click', () => {

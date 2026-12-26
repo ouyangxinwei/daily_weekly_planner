@@ -9,7 +9,7 @@ import { clearCustomers, mountShell, readForm, renderCustomers, setFeedback, set
 const PAGE_SIZE = 20;
 const state = {
   verifiedFor: '', items: [], total: 0, offset: 0, query: '', businessType: '', status: '',
-  editingId: null, busy: false, relationSummaries: {}
+  editing: null, busy: false, reloadPending: false, relationSummaries: {}
 };
 
 const request = createRequest('website', {
@@ -49,18 +49,32 @@ async function verifySession() {
   }
 }
 
+// A filter or page change while loading is remembered and read right afterwards.
 async function loadCustomers() {
-  if (state.busy) return;
-  if (!await verifySession()) return;
+  if (state.busy) { state.reloadPending = true; return; }
   state.busy = true;
-  setFeedback('正在读取客户资料…');
   $('cw-refresh').disabled = true;
+  try {
+    do {
+      state.reloadPending = false;
+      await readCustomers();
+    } while (state.reloadPending);
+  } finally {
+    state.busy = false;
+    $('cw-refresh').disabled = false;
+  }
+}
+
+async function readCustomers() {
+  if (!await verifySession()) return;
+  setFeedback('正在读取客户资料…');
   try {
     const params = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String(state.offset) });
     if (state.query) params.set('q', state.query);
     if (state.businessType) params.set('business_type', state.businessType);
     if (state.status) params.set('status', state.status);
     const result = await request('/customers?' + params.toString());
+    if (state.reloadPending) return; // the filters have changed: this list is out of date
     state.items = Array.isArray(result?.items) ? result.items : [];
     state.total = Number(result?.total || 0);
     state.relationSummaries = await loadRelations(state.items);
@@ -68,9 +82,6 @@ async function loadCustomers() {
     render();
   } catch (error) {
     setFeedback(error.message || '读取客户资料失败。', 'error');
-  } finally {
-    state.busy = false;
-    $('cw-refresh').disabled = false;
   }
 }
 
@@ -86,13 +97,13 @@ function resetFilters() {
 
 // ---------- Editing ----------
 function openEditor(customer = null) {
-  state.editingId = customer?.id || null;
+  state.editing = customer;
   showEditor(customer);
 }
 
 function closeEditor() {
   $('cw-editor').close();
-  state.editingId = null;
+  state.editing = null;
 }
 
 async function saveCustomer(event) {
@@ -101,10 +112,10 @@ async function saveCustomer(event) {
   saveButton.disabled = true;
   $('cw-form-error').textContent = '';
   try {
-    const payload = readForm();
-    const updating = Boolean(state.editingId);
+    const payload = readForm(state.editing?.data);
+    const updating = Boolean(state.editing);
     if (updating) {
-      await request(customerPath(state.editingId), 'PATCH', payload);
+      await request(customerPath(state.editing.id), 'PATCH', payload);
     } else {
       await request('/customers', 'POST', payload);
       state.offset = 0;

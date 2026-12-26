@@ -30,7 +30,7 @@ function projectCard(row) {
     button(project.title || '—', 'cw-delivery-project-title', () => openProjectById(project.id)),
     el('span', 'cw-delivery-badge cw-delivery-' + (overdue ? 'overdue' : risk), riskText(row))
   );
-  const dates = (dateText(project.start_date) || '—') + ' – ' + (dateText(project.due_date) || '—');
+  const dates = (dateText(project.record_date) || '—') + ' – ' + (dateText(project.due_date) || '—');
   const card = el('article', 'cw-delivery-card' + (overdue ? ' is-overdue' : '') + (risk === 'high' ? ' is-high-risk' : ''));
   card.append(head, el('p', 'cw-delivery-meta', statusText(project.status) + ' · ' + t('deliveryStartDate') + ': ' + dates));
   if (row.dateIssue) {

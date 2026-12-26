@@ -1,4 +1,4 @@
-import { addDays, normalizeDateKey, requireDateKey } from '../shared/company-date.js';
+import { addDays, normalizeDateKey, requireDateKey, toLocalDateKey } from '../shared/company-date.js';
 
 function followupCustomerId(record, customerIds) {
   const data = record?.data && typeof record.data === 'object' ? record.data : {};
@@ -41,9 +41,9 @@ export function getCustomerRelationshipHealth(data = {}, today, staleDays = 30) 
       return next && next < date;
     });
     const withoutNextDate = pending.filter(item => !normalizeDateKey(item.data?.next_follow_up_date));
-    const lastContact = customerFollowups.map(item => normalizeDateKey(item.record_date) || normalizeDateKey(item.created_at)).filter(Boolean).sort().at(-1) || '';
+    const lastContact = customerFollowups.map(item => toLocalDateKey(item.record_date) || toLocalDateKey(item.created_at)).filter(Boolean).sort().at(-1) || '';
     const nextDates = pending.map(item => normalizeDateKey(item.data?.next_follow_up_date)).filter(key => key && key >= date).sort();
-    const created = normalizeDateKey(customer.created_at);
+    const created = toLocalDateKey(customer.created_at);
     const noHistory = customerFollowups.length === 0;
     const stale = lastContact ? lastContact < staleBefore : (created ? created < staleBefore : false);
     const reasons = [];

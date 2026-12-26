@@ -4,6 +4,7 @@ export const TABS = ['transactions', 'documents', 'cashflowTrends'];
 
 export const state = {
   tab: '', busy: false, reloadPending: false,
+  session: 0,             // changes on sign-in and sign-out; replies to earlier reads are then dropped
   customers: [], projects: [], transactions: [], documents: [],
   cashflowTransactions: [], cashflowCurrency: 'JPY',
   filesByParent: {},
@@ -25,6 +26,7 @@ export const dataOf = record => record?.data && typeof record.data === 'object' 
 
 // After a sign-in change nothing of the previous account may stay visible.
 export function clearRecords() {
+  state.session++;
   Object.assign(state, {
     customers: [], projects: [], transactions: [], documents: [], cashflowTransactions: [], filesByParent: {}
   });

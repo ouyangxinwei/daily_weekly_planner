@@ -144,7 +144,9 @@ async function importBackup(file) {
     if (d && d.moduleType && d.moduleType !== 'language-workspace') throw Error('这不是外语学习区的备份，原数据未改变。');
     const next = upgrade(d);
     if (!next) throw Error('文件格式不正确，原数据未改变。');
-    if (!confirm('将导入 ' + next.items.length + ' 条学习内容、' + next.records.length + ' 条记录和 ' + next.notes.length + ' 条笔记，并替换当前工作区数据。继续吗？')) return;
+    const dropped = (Array.isArray(d.notes) ? d.notes.length : 0) - next.notes.length;
+    const droppedText = dropped ? '文件中有 ' + dropped + ' 条笔记缺少必要信息，不会导入。\n' : '';
+    if (!confirm(droppedText + '将导入 ' + next.items.length + ' 条学习内容、' + next.records.length + ' 条记录和 ' + next.notes.length + ' 条笔记，并替换当前工作区数据。继续吗？')) return;
     const old = state.data, wasReadOnly = state.readOnly, oldRaw = state.rawUnreadable;
     state.data = next; state.readOnly = false; state.rawUnreadable = null;
     if (!save()) { state.data = old; state.readOnly = wasReadOnly; state.rawUnreadable = oldRaw; throw Error('保存失败，原数据保持不变。'); }

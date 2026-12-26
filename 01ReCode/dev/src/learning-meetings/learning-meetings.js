@@ -72,6 +72,7 @@ function importJsonFile() {
     if (!file) return;
     const text = await file.text();
     state.view = 'ai';
+    state.aiPaste = text;
     try { state.pendingImport = Object.assign({ text }, parseImport(text, null, state.meetings)); state.message = ''; state.importError = ''; render(); }
     catch (e) { state.pendingImport = null; state.importError = e.message; state.message = ''; render(); }
   };
@@ -122,6 +123,15 @@ function render() {
   workspace.querySelector('#learning-meetings-root').replaceChildren(...parts.filter(Boolean));
 }
 
+// A language change rebuilds the page: put back what the user already typed in the form.
+function renderKeepingForm() {
+  const findForm = () => (state.view === 'form' ? workspace.querySelector('.lm-form') : null);
+  const typed = [...(findForm()?.elements || [])].filter(field => field.name).map(field => [field.name, field.value]);
+  render();
+  const form = findForm();
+  if (form) typed.forEach(([name, value]) => { form.elements[name].value = value; });
+}
+
 // ---------- actions ----------
 async function submitForm(form, existing) {
   const data = Object.fromEntries(new FormData(form).entries());
@@ -129,6 +139,8 @@ async function submitForm(form, existing) {
   if (!data.startDate) { setMessage(T('errStart'), true); return; }
   if (data.endDate && data.endDate < data.startDate) { setMessage(T('errEnd'), true); return; }
   if (data.endTime && !data.startTime) { setMessage(T('errEndTime'), true); return; }
+  const oneDay = !data.endDate || data.endDate === data.startDate;
+  if (oneDay && data.endTime && data.endTime < data.startTime) { setMessage(T('errTimeOrder'), true); return; }
   data.reminderMinutes = Number(data.reminderMinutes);
   const m = normalize(data, existing);
   if (!m) { setMessage(T('errStart'), true); return; }
@@ -147,7 +159,21 @@ async function clearAll() {
 async function importPending() {
   if (!state.pendingImport || !state.pendingImport.ok.length) { setMessage(T('errNothing'), true); return; }
   const n = state.pendingImport.ok.length;
-  if (await persist(state.meetings.concat(state.pendingImport.ok), T('imported', { n }), { recovery: !state.loaded })) { state.pendingImport = null; state.aiSource = ''; state.view = 'list'; render(); }
+  if (!state.loaded && !saveUnreadableData()) return;
+  if (!await persist(state.meetings.concat(state.pendingImport.ok), T('imported', { n }), { recovery: !state.loaded })) return;
+  Object.assign(state, { pendingImport: null, aiSource: '', aiPaste: '', view: 'list' });
+  render();
+}
+// Recovery replaces the unreadable data, so the original text is downloaded first.
+function saveUnreadableData() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw !== null) saveFile(raw, 'learning-meetings-before-recovery-' + todayJst() + '.txt', 'text/plain;charset=utf-8');
+    return true;
+  } catch (e) {
+    setMessage(T('errLoad', { m: e.message }), true);
+    return false;
+  }
 }
 
 // ---------- workspace ----------
@@ -179,7 +205,7 @@ function openWorkspace() {
   workspace.hidden = false;
   document.body.classList.add('learning-meetings-mode');
   document.title = T('title');
-  state.view = 'list'; state.editingId = null; state.pendingImport = null; state.importError = ''; state.message = ''; state.messageDanger = false;
+  Object.assign(state, { view: 'list', editingId: null, pendingImport: null, aiPaste: '', importError: '', message: '', messageDanger: false });
   load();
   render();
 }
@@ -192,7 +218,7 @@ function init(ctx) {
   $('open-learning-meetings')?.addEventListener('click', openWorkspace);
   document.querySelectorAll('[id^="workspace-"]').forEach(button => button.addEventListener('click', closeWorkspace));
   window.addEventListener('planner-auth-change', () => { state.message = ''; closeWorkspace(); });
-  window.addEventListener('planner-language-change', () => { if (!workspace.hidden) { document.title = T('title'); render(); } });
+  window.addEventListener('planner-language-change', () => { if (!workspace.hidden) { document.title = T('title'); renderKeepingForm(); } });
 }
 
 // Planner calls closeWorkspace() when switching modules; the other functions are kept for existing tests.
