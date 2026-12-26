@@ -1,23 +1,24 @@
 // DOM only: page shell and rendering.
-import { createElement as el } from '../platform/shared/dom.js';
-import { SYMBOLS, copy, getLanguage, locale, number, money, percent, signedMoney, changeClass, formatDate } from './stock-text.js';
+import { createElement } from '../platform/shared/dom.js';
+import { copy, companyName, money, percent, signedMoney, changeClass, compactNumber, formatDate, japanTime } from './stock-text.js';
+
+const el = (tag, className, text) => createElement(tag, { className, text });
 
 const SHELL = `
-<div class="stock-dashboard-head"><h2 class="stock-dashboard-title" data-stock-title>美股七巨头</h2><div class="stock-dashboard-meta"><span data-stock-status role="status" aria-live="polite">正在读取最近交易周行情…</span><span data-stock-time></span><button class="secondary" type="button" data-stock-refresh>立即刷新</button></div></div><p class="stock-period" data-stock-period></p><div class="stock-grid" data-stock-grid><p class="stock-loading">正在读取七只股票行情…</p></div><p class="stock-note" data-stock-note>日线行情可能延迟或暂时不可用，仅供信息参考，不构成投资建议。</p>
+<div class="stock-dashboard-head"><h2 class="stock-dashboard-title" data-stock-title></h2><div class="stock-dashboard-meta"><span data-stock-status role="status" aria-live="polite"></span><span data-stock-time></span><button class="secondary" type="button" data-stock-refresh></button></div></div><p class="stock-period" data-stock-period></p><div class="stock-grid" data-stock-grid></div><p class="stock-note" data-stock-note></p>
 `;
 
-// index.html only needs the empty mount section; markup that already exists is reused.
 export function mountShell(host) {
-  if (!host.querySelector('[data-stock-grid]')) host.innerHTML = SHELL;
+  host.setAttribute('data-no-translate', ''); // every text comes from stock-text.js
+  host.innerHTML = SHELL;
 }
 
-function renderCard(stock, offline = false) {
+function renderCard(stock, outdated) {
   const labels = copy();
-  const meta = SYMBOLS.find(item => item.symbol === stock.symbol) || { name: stock.name, zh: stock.name, ja: stock.name };
   const card = el('article', 'stock-card');
   const head = el('div', 'stock-card-head');
   const identity = el('div', 'stock-identity');
-  identity.append(el('strong', 'stock-company', getLanguage() === 'zh' ? meta.zh : getLanguage() === 'ja' ? meta.ja : meta.name));
+  identity.append(el('strong', 'stock-company', companyName(stock)));
   identity.append(el('span', 'stock-symbol', stock.symbol));
   head.append(identity);
   const daily = el('span', 'stock-change ' + changeClass(stock.dayChangePercent), labels.daily + ' ' + percent(stock.dayChangePercent));
@@ -35,7 +36,7 @@ function renderCard(stock, offline = false) {
   const days = el('div', 'stock-days');
   days.append(el('div', 'stock-days-heading', labels.days));
   const list = el('div', 'stock-days-list');
-  (stock.days || []).forEach(day => {
+  stock.days.forEach(day => {
     const row = el('div', 'stock-day-row');
     row.append(el('span', 'stock-day-date', formatDate(day.date, true)));
     row.append(el('strong', 'stock-day-close', money(day.close, stock.currency)));
@@ -50,48 +51,54 @@ function renderCard(stock, offline = false) {
   const header = el('div', 'stock-detail-row stock-detail-header');
   [labels.date, labels.open, labels.high, labels.low, labels.close, labels.volume].forEach(label => header.append(el('span', '', label)));
   table.append(header);
-  (stock.days || []).forEach(day => {
+  stock.days.forEach(day => {
     const row = el('div', 'stock-detail-row');
     row.append(el('span', '', formatDate(day.date)));
     row.append(el('span', '', money(day.open, stock.currency)));
     row.append(el('span', '', money(day.high, stock.currency)));
     row.append(el('span', '', money(day.low, stock.currency)));
     row.append(el('span', '', money(day.close, stock.currency)));
-    row.append(el('span', '', number(day.volume) ? new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(day.volume) : '—'));
+    row.append(el('span', '', compactNumber(day.volume)));
     table.append(row);
   });
   details.append(table);
   card.append(details);
-  if (offline) card.append(el('span', 'stock-offline-label', labels.cache));
+  if (outdated) card.append(el('span', 'stock-offline-label', labels.cache));
   return card;
 }
-// status is a key of the text table, so a language change can show the same state again.
-let last = [null, false, 'loading'];
-export function renderAgain(host) { render(host, ...last); }
-export function render(host, data, offline = false, status = 'updated') {
-  last = [data, offline, status];
+function renderStocks(host, data, outdated) {
   const labels = copy();
   const grid = host.querySelector('[data-stock-grid]');
-  grid.replaceChildren();
-  const stocks = Array.isArray(data?.stocks) ? data.stocks : [];
-  if (stocks.length) {
-    stocks.forEach(stock => grid.append(renderCard(stock, offline)));
-    const missing = data.missingSymbols || [];
-    if (missing.length) grid.append(el('p', 'stock-missing', labels.partial + ': ' + missing.join(', ')));
-    const start = data.periodStart || stocks.flatMap(s => s.days.map(d => d.date)).sort()[0];
-    const end = data.periodEnd || stocks.flatMap(s => s.days.map(d => d.date)).sort().slice(-1)[0];
-    host.querySelector('[data-stock-period]').textContent = labels.period + ': ' + formatDate(start) + ' – ' + formatDate(end) + ' (US Eastern)';
-    host.querySelector('[data-stock-status]').textContent = offline ? labels[status] : labels[missing.length ? 'partial' : status];
-    const updated = data.fetchedAt ? new Date(data.fetchedAt) : new Date();
-    host.querySelector('[data-stock-time]').textContent = labels.lastUpdated + ': ' + new Intl.DateTimeFormat(locale(), {
-      timeZone: 'Asia/Tokyo', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
-    }).format(updated) + ' (JST)';
-  } else {
-    grid.append(el('p', 'stock-loading', labels[status]));
-    host.querySelector('[data-stock-period]').textContent = '';
-    host.querySelector('[data-stock-status]').textContent = labels[status];
-    host.querySelector('[data-stock-time]').textContent = '';
-  }
+  grid.replaceChildren(...data.stocks.map(stock => renderCard(stock, outdated)));
+  const missing = data.missingSymbols || [];
+  if (missing.length) grid.append(el('p', 'stock-missing', labels.partial + ': ' + missing.join(', ')));
+  const dates = data.stocks.flatMap(stock => stock.days.map(day => day.date)).sort();
+  host.querySelector('[data-stock-period]').textContent =
+    labels.period + ': ' + formatDate(data.periodStart || dates[0]) + ' – ' + formatDate(data.periodEnd || dates.at(-1)) + ' (US Eastern)';
+  host.querySelector('[data-stock-time]').textContent = labels.lastUpdated + ': ' + japanTime(data.fetchedAt);
+}
+
+function renderMessage(host, message) {
+  host.querySelector('[data-stock-grid]').replaceChildren(el('p', 'stock-loading', message));
+  host.querySelector('[data-stock-period]').textContent = '';
+  host.querySelector('[data-stock-time]').textContent = '';
+}
+
+// What is on the page, kept so that a language change can show the same state again.
+// status:   a key of the text table (loading, updated, cached, offline, failed).
+// outdated: the data is shown although it should have been read again; the cards say so.
+let shown = { status: 'loading' };
+export function renderAgain(host) { render(host, shown); }
+
+export function render(host, state) {
+  shown = state;
+  const { data, status, outdated = false } = state;
+  const labels = copy();
+  if (data) renderStocks(host, data, outdated);
+  else renderMessage(host, labels[status]);
+  const partial = !outdated && data?.missingSymbols?.length;
+  host.querySelector('[data-stock-status]').textContent = labels[partial ? 'partial' : status];
+  host.setAttribute('aria-label', labels.region);
   host.querySelector('[data-stock-title]').textContent = labels.title;
   host.querySelector('[data-stock-note]').textContent = labels.note + ' ' + labels.source;
   const button = host.querySelector('[data-stock-refresh]');
