@@ -6,6 +6,7 @@ const CACHE_PREFIX = 'slowly-planner-recode-';
 // The caches of the app before the rebuild.
 const FORMER_PREFIX = 'daily-weekly-planner-';
 const CACHE_NAME = CACHE_PREFIX + 'v1'; // change the number when a listed file is removed or renamed
+// Released: 11.1.1
 
 // Everything the pages need to start. sw.test.mjs fails when a file of src/ is missing here.
 const APP_FILES = [

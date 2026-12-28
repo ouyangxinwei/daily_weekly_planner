@@ -35,7 +35,7 @@ html[data-theme=dark]{color-scheme:dark;--ph-bg:#11161e;--ph-surface:#202733;--p
 .ph-type-tag,.ph-status-tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
 .ph-type-tag.is-app{background:#e4f5eb;color:#26734c}
 .ph-type-tag.is-game{background:#eee8ff;color:#6549a0}
-.ph-project-id{font-size:11px;color:var(--ph-muted)}
+.ph-project-id{font-size:20px;color:var(--ph-muted)}
 .ph-status-tag{background:#edf0f5;color:#596276}
 .ph-status-tag.status-active{background:#e2f5eb;color:#26734c}
 .ph-status-tag.status-paused{background:#fff1d8;color:#96651b}

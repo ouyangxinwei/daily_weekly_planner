@@ -1,5 +1,22 @@
 [
 {
+  "version": "11.1.1",
+  "date": "2026-12-28",
+  "title": {
+    "zh": "项目编号更醒目",
+    "en": "Larger project numbers",
+    "ja": "プロジェクト番号を大きく表示"
+  },
+  "changes": [
+    {
+      "type": "improved",
+      "zh": "项目管理中心卡片上的项目编号字号加大。",
+      "en": "Project numbers on the project hub cards are larger.",
+      "ja": "プロジェクト管理センターのカードのプロジェクト番号を大きくしました。"
+    }
+  ]
+},
+{
   "version": "11.1.0",
   "date": "2026-12-28",
   "title": {

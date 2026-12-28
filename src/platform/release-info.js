@@ -1,7 +1,7 @@
 // Running version, and the window with the deployment status and the release notes.
 import { failureText, localTime, readGithub, REPOSITORY_URL, shortCommit, showStatus } from './github.js';
 
-export const APP_VERSION = 'V11.1.0';
+export const APP_VERSION = 'V11.1.1';
 const SITE_ROOT = './'; // VERSION and releases.json are in the root of the repository
 const VERSION_CHECK_INTERVAL = 5 * 60 * 1000;
 // The words put before a change; releases from before 11.0.0 have plain notes without a type.
