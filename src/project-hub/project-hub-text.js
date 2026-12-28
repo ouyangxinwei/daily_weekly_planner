@@ -74,6 +74,9 @@ const TEXTS = {
     confirmRestore: '将项目恢复为规划中，继续吗？',
     noProject: '项目不存在。',
     saveFailed: '保存失败，原有数据没有改变。请检查浏览器的存储空间。',
+    copyAiPrompt: '复制 AI 整理提示词',
+    aiPromptCopied: 'AI 整理提示词已复制，可以粘贴到其他 AI 中使用。',
+    aiPromptCopyFailed: '复制失败，请检查浏览器权限后重试。',
     // Form errors
     formNameRequired: '项目名称不能为空。',
     nameInvalid: '项目名称不能为空，最多 120 个字符。',
@@ -171,6 +174,9 @@ const TEXTS = {
     confirmRestore: 'Restore this project as planned?',
     noProject: 'Project not found.',
     saveFailed: 'Saving failed and the existing data was not changed. Check the browser storage space.',
+    copyAiPrompt: 'Copy AI organization prompt',
+    aiPromptCopied: 'AI organization prompt copied. You can paste it into another AI.',
+    aiPromptCopyFailed: 'Copy failed. Check browser permissions and try again.',
     // Form errors
     formNameRequired: 'Project name is required.',
     nameInvalid: 'A project name is required (up to 120 characters).',
@@ -268,6 +274,9 @@ const TEXTS = {
     confirmRestore: '計画中として復元しますか？',
     noProject: 'プロジェクトが見つかりません。',
     saveFailed: '保存できませんでした。元のデータは変更されていません。ブラウザーの保存容量を確認してください。',
+    copyAiPrompt: 'AI整理プロンプトをコピー',
+    aiPromptCopied: 'AI整理プロンプトをコピーしました。他のAIに貼り付けて使用できます。',
+    aiPromptCopyFailed: 'コピーできませんでした。ブラウザーの権限を確認して再試行してください。',
     // Form errors
     formNameRequired: 'プロジェクト名を入力してください。',
     nameInvalid: 'プロジェクト名は必須です（120文字まで）。',
