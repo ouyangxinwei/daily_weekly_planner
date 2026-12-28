@@ -1,5 +1,28 @@
 [
 {
+  "version": "11.1.0",
+  "date": "2026-12-28",
+  "title": {
+    "zh": "项目管理中心的 AI 提示词",
+    "en": "AI prompt in the project hub",
+    "ja": "プロジェクト管理センターの AI プロンプト"
+  },
+  "changes": [
+    {
+      "type": "added",
+      "zh": "项目管理中心可以一键复制整理项目用的 AI 提示词。",
+      "en": "The project hub can copy an AI prompt for organizing projects.",
+      "ja": "プロジェクト管理センターで、プロジェクト整理用の AI プロンプトをコピーできます。"
+    },
+    {
+      "type": "improved",
+      "zh": "提示词改为快速版，读取范围更小，用脚本生成和校验数据。",
+      "en": "The prompt is now shorter: it reads less and builds and checks the data with a script.",
+      "ja": "プロンプトを短くしました。読み取る範囲を絞り、データの生成と検証はスクリプトで行います。"
+    }
+  ]
+},
+{
   "version": "11.0.0",
   "date": "2026-12-26",
   "title": {

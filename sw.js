@@ -135,6 +135,7 @@ const APP_FILES = [
   './src/platform/shared/workspaces.js',
   './src/platform/theme.js',
   './src/platform/workspace-shell.js',
+  './src/project-hub/project-hub-ai-prompt.js',
   './src/project-hub/project-hub-editor.js',
   './src/project-hub/project-hub-errors.js',
   './src/project-hub/project-hub-files.js',
