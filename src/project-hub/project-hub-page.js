@@ -3,6 +3,7 @@ import '../platform/i18n.js';
 import { createEditor } from './project-hub-editor.js';
 import { failureText, locatedErrors } from './project-hub-errors.js';
 import { exportRegistry, importFile } from './project-hub-files.js';
+import { PROJECT_HUB_AI_PROMPT } from './project-hub-ai-prompt.js';
 import { bindFilters, renderList } from './project-hub-list.js';
 import { createProjectHubService } from './project-hub-service.js';
 import { STORAGE_KEY } from './project-hub-storage.js';
@@ -84,6 +85,28 @@ function toggleTheme() {
   try { localStorage.setItem(THEME_KEY, theme); } catch { /* the theme still changes for this visit */ }
 }
 
+async function copyAiPrompt() {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(PROJECT_HUB_AI_PROMPT);
+    } else {
+      const textarea = document.createElement('textarea');
+      textarea.value = PROJECT_HUB_AI_PROMPT;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.append(textarea);
+      textarea.select();
+      const copied = document.execCommand('copy');
+      textarea.remove();
+      if (!copied) throw new Error('Clipboard copy was unavailable.');
+    }
+    showMessage(() => t('aiPromptCopied'));
+  } catch {
+    showMessage(() => t('aiPromptCopyFailed'), true);
+  }
+}
+
 // ---------- Other tabs ----------
 // This page has its own tab: going back closes it, and the planner stays signed in.
 // Without a planner tab, the links open the planner as usual.
@@ -115,6 +138,7 @@ async function importChosenFile({ target }) {
 
 function start() {
   $('ph-new').addEventListener('click', () => editor.open());
+  $('ph-copy-ai-prompt').addEventListener('click', copyAiPrompt);
   $('ph-export').addEventListener('click', () => {
     exportRegistry(service);
     showMessage(() => t('exportDone'));
