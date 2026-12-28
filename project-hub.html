@@ -67,6 +67,7 @@
     <div class="ph-list-heading">
       <div><h2 data-text="projectList"></h2><p id="ph-count">0</p></div>
       <div class="ph-data-actions">
+        <button class="ph-button ph-quiet" id="ph-copy-ai-prompt" type="button" data-text="copyAiPrompt"></button>
         <button class="ph-button ph-quiet" id="ph-import" type="button" data-text="importJson"></button>
         <button class="ph-button ph-quiet" id="ph-export" type="button" data-text="exportJson"></button>
         <input id="ph-import-file" type="file" accept="application/json,.json" hidden>
@@ -132,7 +133,7 @@
               </select>
             </label>
           </div>
-          <label class="ph-field" id="ph-path-wrap" hidden><span data-text="projectPath"></span><input id="ph-path" placeholder="apps/ooooApp01"></label>
+          <label class="ph-field" id="ph-path-wrap" hidden><span data-text="projectPath"></span><input id="ph-path" placeholder="relative/project/path"></label>
           <p class="ph-hint" data-text="repoHint"></p>
         </div>
         <label class="ph-field ph-span-2"><span data-text="tech"></span><input id="ph-tech"></label>
