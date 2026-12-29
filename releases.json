@@ -1,5 +1,22 @@
 [
 {
+  "version": "11.1.2",
+  "date": "2026-12-29",
+  "title": {
+    "zh": "打开更快",
+    "en": "Faster start",
+    "ja": "起動を高速化"
+  },
+  "changes": [
+    {
+      "type": "improved",
+      "zh": "打开应用时同时下载所需文件，更快可以点击进入。",
+      "en": "The app downloads its files together when it opens, so you can sign in sooner.",
+      "ja": "起動時に必要なファイルをまとめて読み込むようにし、より早くログインできるようにしました。"
+    }
+  ]
+},
+{
   "version": "11.1.1",
   "date": "2026-12-28",
   "title": {
