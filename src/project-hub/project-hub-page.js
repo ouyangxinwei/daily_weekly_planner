@@ -10,6 +10,7 @@ import { STORAGE_KEY } from './project-hub-storage.js';
 import { language, t, translatePage } from './project-hub-text.js';
 
 const THEME_KEY = 'personal-planner:theme:v1'; // shared with the planner
+const VIEW_KEY = 'planner:project-hub:view:v1'; // 'cards' or 'rows', apart from the project data
 const THEME_COLORS = { light: '#f7f8fc', dark: '#11161e' };
 const $ = id => document.getElementById(id);
 
@@ -47,6 +48,20 @@ function renderMessages() {
 }
 
 // ---------- List ----------
+let view = 'cards';
+
+function showView(value) {
+  view = value === 'rows' ? 'rows' : 'cards';
+  document.querySelectorAll('[data-view]').forEach(node => node.setAttribute('aria-pressed', String(node.dataset.view === view)));
+}
+function savedView() {
+  try { return localStorage.getItem(VIEW_KEY); } catch { return null; }
+}
+function chooseView({ currentTarget }) {
+  showView(currentTarget.dataset.view);
+  try { localStorage.setItem(VIEW_KEY, view); } catch { /* the view still changes for this visit */ }
+  render();
+}
 function changeStatus(project, status, question, done) {
   if (!window.confirm(t(question))) return;
   const result = service.setStatus(project.id, status);
@@ -61,7 +76,7 @@ const actions = {
 };
 function render() {
   const registry = service.getRegistry();
-  if (registry) renderList(registry.projects, actions);
+  if (registry) renderList(registry.projects, actions, view);
 }
 
 // ---------- Language and theme ----------
@@ -151,6 +166,8 @@ function start() {
   window.addEventListener('planner-language-change', showLanguage);
   window.addEventListener('storage', followOtherTabs);
   bindFilters(render);
+  document.querySelectorAll('[data-view]').forEach(node => node.addEventListener('click', chooseView));
+  showView(savedView());
 
   showTheme(savedTheme());
   const { ok, details } = service.loadResult;

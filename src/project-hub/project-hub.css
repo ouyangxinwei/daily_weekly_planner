@@ -58,6 +58,22 @@ html[data-theme=dark] .ph-status-tag.status-archived{background:#343d49;color:#c
 .ph-project-footer small{color:var(--ph-muted);font-size:10px}
 .ph-card-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
 .ph-small{padding:7px 9px;font-size:10px;text-decoration:none}
+.ph-view-switch{display:flex;margin-left:auto}
+.ph-view-switch .ph-button{border-radius:0}
+.ph-view-switch .ph-button:first-child{border-radius:10px 0 0 10px}
+.ph-view-switch .ph-button:last-child{border-radius:0 10px 10px 0;border-left:0}
+.ph-view-switch .ph-button[aria-pressed=true]{background:var(--ph-brand);border-color:var(--ph-brand);color:#fff}
+.ph-project-list.is-rows{grid-template-columns:minmax(0,1fr);gap:6px}
+.ph-project-row{min-width:0;border:1px solid var(--ph-line);border-radius:11px;background:var(--ph-surface)}
+.ph-project-row summary{display:grid;grid-template-columns:150px minmax(0,220px) minmax(0,1fr) auto;align-items:center;gap:14px;padding:10px 14px;cursor:pointer;list-style:none}
+.ph-project-row summary::-webkit-details-marker{display:none}
+.ph-row-name{font-size:14px;overflow-wrap:anywhere}
+.ph-row-description{overflow:hidden;color:var(--ph-muted);font-size:13px;text-overflow:ellipsis;white-space:nowrap}
+.ph-row-toggle{color:var(--ph-brand);font-size:12px;white-space:nowrap}
+.ph-row-toggle::before{content:'▸ '}
+.ph-project-row[open] .ph-row-toggle::before{content:'▾ '}
+.ph-row-body{padding:12px 14px;border-top:1px solid var(--ph-line)}
+.ph-row-tags{display:flex;gap:7px}
 .ph-empty{grid-column:1/-1;padding:50px 18px;text-align:center;border:1px dashed var(--ph-line);border-radius:16px;color:var(--ph-muted)}
 .ph-empty h3{margin:0 0 7px;color:var(--ph-ink);font-size:16px}
 .ph-empty p{margin:0;font-size:13px}
@@ -91,6 +107,9 @@ html[data-theme=dark] .ph-error{background:#4b2930;color:#ffd8df}
   .ph-toolbar{grid-template-columns:1fr 1fr}
   .ph-toolbar input{grid-column:1/-1}
   .ph-project-list{grid-template-columns:1fr}
+  .ph-project-row summary{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+  .ph-project-row .ph-project-id,.ph-row-name,.ph-row-description{grid-column:1}
+  .ph-row-toggle{grid-column:2;grid-row:1}
 }
 @media(max-width:480px){
   .ph-shell{width:calc(100% - 22px);padding:20px 0}
@@ -102,6 +121,7 @@ html[data-theme=dark] .ph-error{background:#4b2930;color:#ffd8df}
   .ph-toolbar{gap:7px}
   .ph-list-heading{align-items:flex-start;flex-direction:column}
   .ph-data-actions{width:100%}
+  .ph-view-switch{margin-left:0}
   .ph-data-actions .ph-button{flex:1}
   .ph-project-card{padding:14px}
   .ph-project-footer{align-items:flex-start;flex-direction:column}

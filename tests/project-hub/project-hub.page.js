@@ -35,6 +35,20 @@ async function saveInOtherTab(text) {
 }
 
 export const tests = {
+  async '列表：只显示编号、名称、简介，点开看其余内容；记住所选方式'() {
+    const app = await openHub([project('ooooApp01', { name: 'ONE', description: 'ABOUT', repository: REPOSITORY })]);
+    await app.click(app.button('.ph-view-switch', '列表'));
+    equal([app.$$('.ph-project-card').length, app.$$('.ph-project-row').length], [0, 1], 'rows instead of cards');
+    contains(app.text('.ph-project-row summary'), 'ooooApp01', 'number');
+    contains(app.text('.ph-project-row summary'), 'ABOUT', 'description');
+    check(!app.$('.ph-project-row').open, 'the rest is closed');
+    await app.click('.ph-project-row summary');
+    check(app.$('.ph-project-row').open && app.button(LIST, '编辑'), 'the rest and the actions open');
+    equal(localStorage.getItem('planner:project-hub:view:v1'), 'rows', 'remembered');
+    await app.click(app.button('.ph-view-switch', '卡片'));
+    equal([app.$$('.ph-project-card').length, app.$$('.ph-project-row').length], [1, 0], 'cards again');
+    noErrors(app);
+  },
   async '新建：两类编号分别递增，名称未改时跟随编号'() {
     const app = await openHub();
     contains(app.text(LIST), '还没有项目', 'empty list');

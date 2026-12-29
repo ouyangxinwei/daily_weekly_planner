@@ -29,6 +29,7 @@
 | `planner:ai-work-management:v1` | AI 管理 | 2 |
 | `planner:learning_meetings` | 学习会议 | 无版本号 |
 | `planner:project-hub:registry:v1` | Project Hub | 1.0.0 |
+| `planner:project-hub:view:v1` | Project Hub | `cards` 或 `rows` |
 
 - Key 名中的 `v1` 不代表 schema 版本，以数据内的 `schemaVersion` 为准。
 - Planner 的七个 Key 属于**同一个业务域**，不是七个模块。

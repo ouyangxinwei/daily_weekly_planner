@@ -1,5 +1,22 @@
 [
 {
+  "version": "11.2.0",
+  "date": "2026-12-29",
+  "title": {
+    "zh": "项目列表视图",
+    "en": "Project list view",
+    "ja": "プロジェクトのリスト表示"
+  },
+  "changes": [
+    {
+      "type": "added",
+      "zh": "项目管理中心可以在卡片和列表之间切换；列表一行一个项目，点“详细信息”展开其余内容。",
+      "en": "The project hub switches between cards and a list: one line per project, and Details opens the rest.",
+      "ja": "プロジェクト管理センターでカードとリストを切り替えられます。リストは1件1行で、「詳細」を開くと残りの内容が表示されます。"
+    }
+  ]
+},
+{
   "version": "11.1.2",
   "date": "2026-12-29",
   "title": {
